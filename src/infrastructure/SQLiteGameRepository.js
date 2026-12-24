@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import { SQLiteActivityLockRepository } from './SQLiteActivityLockRepository.js';
 import { mapSQLiteItemRow, sqliteEquipmentMaxHpBonus } from './SQLiteItemMapper.js';
 
 export class SQLiteGameRepository {
@@ -12,6 +13,7 @@ export class SQLiteGameRepository {
     this.db.exec('PRAGMA foreign_keys = ON;');
     this.#migrate();
     this.#migrateCombatResults();
+    this.activityLocks = new SQLiteActivityLockRepository({ database: this.db });
   }
 
   close() { this.db.close(); }

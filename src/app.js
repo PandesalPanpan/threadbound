@@ -99,6 +99,7 @@ function homePage({ connected, authMode, capabilities = {} }) {
 export function createApp({ config, threadedGateway, repository, codexRepository, manifestRepository }) {
   const app = express();
   const eventBus = new EventBus();
+  app.locals.eventBus = eventBus;
   const realtimeHub = new RealtimeHub();
   app.locals.realtimeHub = realtimeHub;
   const streamRepository = new SQLiteActivityStreamRepository({ database: repository.db });
@@ -589,6 +590,8 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     const knownMessage = error instanceof Error ? error.message : 'Unknown error';
     const conflictCodes = new Set([
       'stale_run_version',
+      'activity_locked',
+      'worn_by_teammate',
       'stale_formation_version',
       'invalid_formation_version',
       'invalid_arena_formation',

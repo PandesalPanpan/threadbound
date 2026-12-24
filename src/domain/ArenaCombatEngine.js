@@ -152,6 +152,9 @@ function normalizeUnit(source, team, index) {
     weaponFamily: loadout.weaponFamily || prepared.weaponFamily,
     ...(loadout.signatureSkillId ? { skillCode: loadout.signatureSkillId } : {}),
   }, { defaultSkill: null });
+  // Team traits and run cards add to the bonuses that Equipment provides.
+  const healingPower = loadout.bonuses.healingPower + Number(source.combatBonuses?.healingPower || 0);
+  const movementSpeed = Math.min(2, loadout.bonuses.movementSpeed + Number(source.combatBonuses?.movementSpeed || 0));
   const role = loadout.role || arenaCombatRole(combatantWithLoadout);
   const ranges = arenaRanges(combatantWithLoadout, role);
   return {
@@ -162,9 +165,9 @@ function normalizeUnit(source, team, index) {
     combatProfileCode: loadout.profileCode,
     basicActionCode: loadout.basicActionCode,
     basicActionLabel: loadout.basicActionLabel,
-    healingPower: integerStat(loadout.bonuses.healingPower, `${id} Healing Power`),
+    healingPower: integerStat(healingPower, `${id} Healing Power`),
     attackSpeedBonus: loadout.bonuses.attackSpeed,
-    movementSpeedBonus: loadout.bonuses.movementSpeed,
+    movementSpeedBonus: movementSpeed,
     attackRange: ranges.attack,
     supportRange: ranges.support,
     x: 0,

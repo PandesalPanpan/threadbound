@@ -65,6 +65,7 @@ export class AdventureService {
   }
 
   adventure(playerId) {
+    this.repository.activityLocks?.assertAllowed(playerId, 'adventure');
     if (this.repository.getActiveRun(playerId)) {
       const error = new Error('Finish the active dungeon before starting an Adventure.');
       error.code = 'adventure_during_dungeon';

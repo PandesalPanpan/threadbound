@@ -53,7 +53,7 @@ export class SQLiteCookingRepository {
         throw error;
       }
 
-      const equippedRows = this.db.prepare('SELECT item_id FROM player_equipment WHERE player_id = ?').all(playerId);
+      const equippedRows = this.db.prepare('SELECT item_id FROM player_equipment WHERE player_id = ? UNION SELECT item_id FROM teammate_equipment').all(playerId);
       const equippedItemIds = new Set(equippedRows.map((row) => row.item_id));
       if (player.equipped_item_id) equippedItemIds.add(player.equipped_item_id);
 
