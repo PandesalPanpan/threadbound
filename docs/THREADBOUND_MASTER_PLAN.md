@@ -268,18 +268,18 @@ does not satisfy any Phase K gate. Rules and API contract:
 recruiting and team traits are now in scope, and Team, Dungeon, and Battle may
 use full-screen views (see [ADR 0002](adr/0002-full-screen-play-views.md)).
 
-- [ ] **PV2-O01** Repair interruptions and early play: Resume bar, Blackjack
+- [x] **PV2-O01** Repair interruptions and early play: Resume bar, Blackjack
   10-minute auto-stand, percentage healing, no Dungeon entry at 0 HP; retire the
   Timing Lab and Battle view; make the Arena Lab development-only.
-- [ ] **PV2-O02** Sign in through live Threaded, host Threadbound on the owner's
+- [x] **PV2-O02** Sign in through live Threaded, host Threadbound on the owner's
   VPS, and link to it from Threaded. Points and Honey purchases stay out of scope.
-- [ ] **PV2-O03** Hired teammates, daily roster, team equipment and formation, and
+- [x] **PV2-O03** Hired teammates, daily roster, team equipment and formation, and
   traits, used by Hunts and Dungeon runs.
-- [ ] **PV2-O04** One complete branching Dungeon run with elites, run cards, shop,
+- [x] **PV2-O04** One complete branching Dungeon run with elites, run cards, shop,
   rest, boss, loot at risk, and permanent teammate death; solo and two-player.
-- [ ] **PV2-O05** Full-screen mobile Team, Dungeon, and Battle views with larger
+- [x] **PV2-O05** Full-screen mobile Team, Dungeon, and Battle views with larger
   fighters and improved battle animation; tappable gambling.
-- [ ] **PV2-O06** Auto-Hunt.
+- [x] **PV2-O06** Auto-Hunt.
 - [ ] **PV2-O07** Move the remaining Dungeons onto branching runs.
 
 ### Phase L — production lifecycle gates

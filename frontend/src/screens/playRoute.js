@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export const PLAY_VIEWS = Object.freeze(['home', 'team', 'dungeon', 'town', 'bag', 'profile', 'fight']);
+export const PLAY_VIEWS = Object.freeze(['home', 'team', 'dungeon', 'town', 'bag', 'profile', 'fight', 'auto-hunt']);
 
 /** Reads the open screen from the address. Unknown views fall back to Home. */
 export function parseRoute(search = '') {
@@ -26,6 +26,8 @@ export function openPlayView(target) {
 
 /** The one way into the current Dungeon run, or the Dungeon list when there is none. */
 export const openDungeonRun = () => openPlayView({ view: 'dungeon' });
+
+export const openAutoHunt = () => openPlayView({ view: 'auto-hunt' });
 
 /** Screens live in the address, so Back, refresh, and shared links all work. */
 export function usePlayRoute() {

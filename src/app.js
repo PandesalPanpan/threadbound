@@ -55,6 +55,7 @@ const LOCAL_PROFILES = Object.freeze({
     o: Object.freeze({ id: 'local:o', name: 'Local Weaver O', username: 'local-o', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     p: Object.freeze({ id: 'local:p', name: 'Local Weaver P', username: 'local-p', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     q: Object.freeze({ id: 'local:q', name: 'Local Weaver Q', username: 'local-q', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    r: Object.freeze({ id: 'local:r', name: 'Local Weaver R', username: 'local-r', capabilities: Object.freeze({ arcWorkshop: false }) }),
   } : {}),
 });
 const INITIAL_STREAM_LIMIT = 30;
@@ -154,6 +155,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   });
   const gameService = new GameService({ repository, eventBus, arcManifestService, progressionRepository });
   const huntService = new HuntService({ repository, eventBus, progressionRepository });
+  app.locals.huntService = huntService;
   const adventureService = new AdventureService({ repository, eventBus, progressionRepository });
   const duelService = new DuelService({ repository, eventBus });
   const shopService = new ShopService({ repository, eventBus });

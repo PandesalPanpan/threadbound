@@ -48,6 +48,10 @@ measured balance work; everything else is a decision.
 - Earns about half of manual hunting (tune). Never causes permanent death.
 - Blocks manual Hunts, Adventures, and Dungeon runs. Chat, Shop, Bank, and
   gambling stay available. One summary receipt on finish, not one per fight.
+- As built: one ordinary Hunt every 15 seconds, the manual pace, at half Gold, XP,
+  item chance, and potion chance. It follows the Hero's HP; "rest" waits for full HP.
+  A lost fight costs carried Gold like any Hunt. Time the server is down is skipped,
+  never replayed. The finished result stays on the Auto-Hunt screen until the next one.
 
 ## API contract
 
@@ -108,8 +112,8 @@ RunView     { id, version, dungeonId, name, status: "active"|"won"|"left"|"lost"
               lastBattle: { id, outcome, arenaReplay, deaths: [fighterId], rewards }|null }
 Card        { id, name, description, rarity }
 EnemySummary{ id, name, visualAssetId, role, maxHp, attack, count, behavior }
-AutoHuntView{ id, status: "hunting"|"resting"|"finished", startedAt, endsAt, settings,
-              totals: { fights, wins, gold, xp, items: [Item] }, team: [Fighter], stopReason|null }
+AutoHuntView{ id, stopText|null, status: "hunting"|"resting"|"finished", startedAt, endsAt, settings,
+              totals: { fights, wins, gold, goldLost, xp, potions, itemCount, items: [Item] (newest 12) }, team: [Fighter], stopReason|null }
 ```
 
 `arenaReplay` is the existing versioned `arena-combat-replay`. The leader chooses
@@ -165,8 +169,8 @@ the route, takes the first card, drinks potions under 45% HP, and never leaves e
 | 4 frontline | 42% | 57% | 8.3 |
 | 3 ranged | 55% | 45% | 6.0 |
 | 2 healers | 59% | 69% | 13.4 |
-| Wild strikers | 73% | 22% | 6.7 |
-| Spellbound | 36% | 58% | 7.2 |
+| Wild strikers | 54% | 31% | 7.0 |
+| Spellbound | 46% | 59% | 6.8 |
 | Over-levelled (level 9-10, better gear) | 98% | 7% | 6.9 |
 
 - No fight reached the 60 second limit.
@@ -179,8 +183,9 @@ the route, takes the first card, drinks potions under 45% HP, and never leaves e
 Known limits:
 
 - With 100 runs, a result can be off by about 10 points either way.
-- Wild strikers are above the half to two thirds target, spellbound and 4 frontline
-  are below it.
+- Every prepared build now wins 42-59%; 4 frontline and spellbound sit just below half.
+  Wild strikers were strong because of Chain Brawler's Attack, not the Wild trait:
+  removing the trait barely changed their 73%. Its Attack went from 8 to 6.
 - 98% of the prepared team's losses are at the boss, so earlier fights wear the team
   down more than they end runs.
 - Two-player runs were tested for correctness but not measured for balance.
