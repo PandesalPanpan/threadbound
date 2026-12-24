@@ -104,6 +104,20 @@ test('Hunt replays the committed roster inline without browser-side simulation',
   await expect(sharedHunt.getByTestId('shared-battle-enemy')).toContainText(hunt.enemy.name);
   const replay = sharedHunt.getByTestId('shared-battle-surface');
   await expect(replay).toHaveAttribute('data-arena-replay-surface', 'true');
+  // Restarts and pauses inside the page: a short early Hunt can finish between two separate clicks.
+  const resetAndPauseReplay = async (target = replay) => {
+    await target.evaluate((surface) => new Promise((resolve) => {
+      const button = (name) => surface.querySelector(`button[aria-label="${name} battle replay"]`);
+      button('Restart').click();
+      const pauseEarly = () => {
+        if (Number(surface.getAttribute('data-replay-progress')) < 0.1 && button('Pause')) { button('Pause').click(); resolve(); }
+        else requestAnimationFrame(pauseEarly);
+      };
+      requestAnimationFrame(pauseEarly);
+    }));
+    await expect(target.getByRole('button', { name: 'Play battle replay' })).toBeVisible();
+  };
+  await resetAndPauseReplay();
   await expect(replay.getByRole('img', { name: /8 by 8 battle arena/ })).toBeVisible();
   await expect(replay.getByTestId(`arena-replay-unit-${player.id}`)).toBeVisible();
   await expect(replay.getByTestId(`arena-replay-unit-${enemy.id}`)).toBeVisible();
@@ -126,12 +140,6 @@ test('Hunt replays the committed roster inline without browser-side simulation',
   const speedOne = speedControls.getByRole('button', { name: '1×' });
   const speedTwo = speedControls.getByRole('button', { name: '2×' });
   const speedFour = speedControls.getByRole('button', { name: '4×' });
-  const resetAndPauseReplay = async () => {
-    await replay.getByRole('button', { name: 'Restart battle replay' }).click();
-    await page.waitForFunction((surface) => Number(surface.getAttribute('data-replay-progress')) < 0.1, await replay.elementHandle(), { polling: 'raf' });
-    await replay.getByRole('button', { name: 'Pause battle replay' }).click();
-    await expect(replay.getByRole('button', { name: 'Play battle replay' })).toBeVisible();
-  };
   await speedOne.click();
   await expect(speedOne).toHaveAttribute('aria-pressed', 'true');
   await resetAndPauseReplay();
@@ -168,6 +176,7 @@ test('Hunt replays the committed roster inline without browser-side simulation',
   await expect.poll(() => page.evaluate(() => window.localStorage.getItem('threadbound:arena-replay-speed'))).toBe('2');
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.screenshot({ path: 'ux-review/react-arena-replay-speed-desktop.png', fullPage: true });
+  await resetAndPauseReplay();
   await replay.getByRole('button', { name: 'Skip to battle result' }).click();
   await expect(replay.getByTestId('shared-battle-result')).toBeVisible();
   expect(simulationRequests).toEqual([]);
@@ -178,6 +187,7 @@ test('Hunt replays the committed roster inline without browser-side simulation',
   const restoredReplay = page.getByTestId('stream-hunt-rich-card').last().getByTestId('shared-battle-surface');
   await expect(restoredReplay).toHaveAttribute('data-replay-speed', '2');
   await expect(restoredReplay.getByRole('group', { name: 'Replay speed' }).getByRole('button', { name: '2×' })).toHaveAttribute('aria-pressed', 'true');
+  await resetAndPauseReplay(restoredReplay);
   await restoredReplay.getByRole('button', { name: 'Skip to battle result' }).click();
 });
 

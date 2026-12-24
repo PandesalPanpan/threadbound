@@ -217,6 +217,8 @@ test('a wounded player gets Heal and a countdown, and cannot enter a Dungeon at 
   await expect(card).toBeVisible();
   wounded = false;
   await expect(card.getByTestId('recovery-continue')).toBeEnabled({ timeout: 8000 });
+  // A dashboard poll may still be in flight when the page closes.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
 });
 
 test('home page hero text is not clipped at 390px', async ({ page }) => {
