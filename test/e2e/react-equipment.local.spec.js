@@ -24,18 +24,16 @@ async function command(page, value) {
   await page.getByTestId('stream-send').click();
 }
 
-async function statusCard(page) {
-  await command(page, 'status');
-  const card = page.getByTestId('stream-player-status').last();
-  await expect(card).toBeVisible();
-  return card;
+// Older cards stay in the stream, so wait for the new one before touching it.
+async function openCard(page, value, testId) {
+  const cards = page.getByTestId(testId);
+  const before = await cards.count();
+  await command(page, value);
+  await expect(cards).toHaveCount(before + 1);
+  return cards.nth(before);
 }
 
-async function latestStreamCard(page, testId) {
-  const cards = page.getByTestId(testId);
-  await expect(cards.last()).toBeVisible();
-  return cards.nth((await cards.count()) - 1);
-}
+const statusCard = (page) => openCard(page, 'status', 'stream-player-status');
 
 async function readVisibleStats(card) {
   return card.locator('.shell-stat-grid--five .shell-stat').evaluateAll((rows) => Object.fromEntries(rows.map((row) => [
@@ -83,8 +81,7 @@ test('Hunts earn Gold for official-art armor that equips into Defense and Max HP
   const beforeStats = await readVisibleStats(beforeCard);
   const beforeDashboard = await dashboard(context);
 
-  await command(page, 'shop');
-  const shop = page.getByTestId('stream-shop-rich-card').last();
+  const shop = await openCard(page, 'shop', 'stream-shop-rich-card');
   const armorOffer = shop.locator('[data-testid="stream-shop-item"][data-item-id="bronzeweave-coat"]');
   await expect(armorOffer).toBeVisible();
   await expect(armorOffer.locator('img[data-visual-asset-id]')).toHaveAttribute('data-visual-asset-id', 'item.bronzeweave-coat.v1');
@@ -98,16 +95,14 @@ test('Hunts earn Gold for official-art armor that equips into Defense and Max HP
   expect(armor).toMatchObject({ name: 'Bronzeweave Coat', slot: 'armor', defenseBonus: 1, maxHpBonus: 4, visualAssetId: 'item.bronzeweave-coat.v1' });
   expect(purchasedState.character.gold).toBe(beforeDashboard.character.gold - 8);
 
-  await command(page, 'inventory');
-  let inventory = await latestStreamCard(page, 'stream-inventory-rich-card');
+  let inventory = await openCard(page, 'inventory', 'stream-inventory-rich-card');
   const armorTile = inventory.locator(`[data-testid="stream-inventory-item"][data-item-id="${armor.id}"]`);
   await expect(armorTile.locator('img[data-visual-asset-id]')).toHaveAttribute('data-visual-asset-id', 'item.bronzeweave-coat.v1');
   await armorTile.getByRole('button', { name: 'Inspect Bronzeweave Coat' }).click();
   await armorTile.getByRole('button', { name: 'Equip' }).click();
   await expect.poll(async () => (await dashboard(context)).character.equipment.armor?.id).toBe(armor.id);
 
-  await command(page, 'inventory');
-  inventory = await latestStreamCard(page, 'stream-inventory-rich-card');
+  inventory = await openCard(page, 'inventory', 'stream-inventory-rich-card');
   await expect(inventory.getByTestId('equipment-slot-armor')).toContainText('Bronzeweave Coat');
   await expect(inventory.getByTestId('equipment-slot-armor')).toContainText('+1 Defense · +4 Max HP');
   await expect(inventory.getByTestId('equipment-slot-armor').locator('img')).toHaveAttribute('data-visual-asset-id', 'item.bronzeweave-coat.v1');
@@ -134,8 +129,7 @@ test('Hunts earn Gold for official-art armor that equips into Defense and Max HP
   await expect(desktopStatus.getByTestId('equipment-slot-armor')).toContainText('+1 Defense · +4 Max HP');
   await desktopStatus.screenshot({ path: `${REVIEW_DIR}/react-equipment-status-desktop.png` });
 
-  await command(page, 'shop');
-  let loadoutShop = page.getByTestId('stream-shop-rich-card').last();
+  let loadoutShop = await openCard(page, 'shop', 'stream-shop-rich-card');
   const bowOffer = loadoutShop.locator('[data-testid="stream-shop-item"][data-item-id="ashstring-bow"]');
   await bowOffer.getByRole('button', { name: 'Inspect Ashstring Bow' }).click();
   await expect(bowOffer.getByTestId('shop-item-loadout-ashstring-bow')).toContainText('Ranged');
@@ -143,8 +137,7 @@ test('Hunts earn Gold for official-art armor that equips into Defense and Max HP
   await bowOffer.getByRole('button', { name: 'Buy' }).click();
   await expect.poll(async () => (await dashboard(context)).inventory.some((item) => item.source === 'shop:ashstring-bow')).toBe(true);
 
-  await command(page, 'shop');
-  loadoutShop = page.getByTestId('stream-shop-rich-card').last();
+  loadoutShop = await openCard(page, 'shop', 'stream-shop-rich-card');
   const staffOffer = loadoutShop.locator('[data-testid="stream-shop-item"][data-item-id="copper-sparkstaff"]');
   await staffOffer.getByRole('button', { name: 'Inspect Copper Sparkstaff' }).click();
   await expect(staffOffer.getByTestId('shop-item-loadout-copper-sparkstaff')).toContainText('Healer');
@@ -157,8 +150,7 @@ test('Hunts earn Gold for official-art armor that equips into Defense and Max HP
   const staff = state.inventory.find((item) => item.source === 'shop:copper-sparkstaff');
   expect(bow?.id).toBeTruthy();
   expect(staff?.id).toBeTruthy();
-  await command(page, 'inventory');
-  let inventoryCard = await latestStreamCard(page, 'stream-inventory-rich-card');
+  let inventoryCard = await openCard(page, 'inventory', 'stream-inventory-rich-card');
   let bowTile = inventoryCard.locator(`[data-testid="stream-inventory-item"][data-item-id="${bow.id}"]`);
   await bowTile.getByRole('button', { name: 'Inspect Ashstring Bow' }).click();
   await expect(bowTile.getByTestId(`item-loadout-${bow.id}`)).toContainText('Ranged');
@@ -166,8 +158,7 @@ test('Hunts earn Gold for official-art armor that equips into Defense and Max HP
   await bowTile.getByRole('button', { name: 'Equip' }).click();
   await expect.poll(async () => (await dashboard(context)).character.combatLoadout.role).toBe('Ranged');
 
-  await command(page, 'inventory');
-  inventoryCard = await latestStreamCard(page, 'stream-inventory-rich-card');
+  inventoryCard = await openCard(page, 'inventory', 'stream-inventory-rich-card');
   const staffTile = inventoryCard.locator(`[data-testid="stream-inventory-item"][data-item-id="${staff.id}"]`);
   await staffTile.getByRole('button', { name: 'Inspect Copper Sparkstaff' }).click();
   await expect(staffTile.getByTestId(`item-loadout-${staff.id}`)).toContainText('Healer');
@@ -176,8 +167,7 @@ test('Hunts earn Gold for official-art armor that equips into Defense and Max HP
   await expect.poll(async () => (await dashboard(context)).character.combatLoadout.role).toBe('Healer');
   const healerDashboard = await dashboard(context);
   expect(healerDashboard.character.signatureSkill.name).toBe('Mending Chorus');
-  await command(page, 'status');
-  const healerStatus = page.getByTestId('stream-player-status').last();
+  const healerStatus = await openCard(page, 'status', 'stream-player-status');
   await expect(healerStatus.getByTestId('status-combat-loadout')).toContainText('Healer');
   await expect(healerStatus.getByTestId('status-combat-loadout')).toContainText('Heal an injured ally');
   await page.setViewportSize({ width: 390, height: 844 });
