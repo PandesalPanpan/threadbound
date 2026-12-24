@@ -48,12 +48,16 @@ test('a Hunt plays in chat, opens full screen, fits every size, and leads to the
   await page.setViewportSize(PHONE);
   await signIn(page, 'c');
   await page.goto('/game');
+  const topHealth = page.getByTestId('game-shell-health');
+  const healthBefore = await topHealth.innerText();
   await page.getByTestId('stream-context-hunt').click();
   const card = page.getByTestId('stream-hunt-rich-card').last();
   const inline = card.getByTestId('shared-battle-surface');
   await expect(inline).toHaveAttribute('data-replay-state', 'playing');
   await expect(inline.locator('.theater-stage')).toBeInViewport({ ratio: 0.9 });
   await expect(inline.getByTestId('shared-battle-result')).toHaveCount(0);
+  // The top bar must not give away the result.
+  await expect(topHealth).toHaveText(healthBefore);
   await inline.getByRole('button', { name: 'Pause battle replay' }).click();
   const before = Number(await inline.getAttribute('data-replay-progress'));
   await inline.getByRole('button', { name: 'Watch full screen' }).click();

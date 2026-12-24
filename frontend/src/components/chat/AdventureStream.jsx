@@ -104,7 +104,7 @@ function finalBattleDetail(metadata, victory) {
   return loss > 0 ? `−${loss} Gold · Bank safe` : 'No reward · Recover before the next Hunt';
 }
 
-function HuntSharedCard({ entry, viewerId, assets }) {
+function HuntSharedCard({ entry, viewerId, assets, onFightShown }) {
   const metadata = entry.metadata || {};
   const victory = Boolean(metadata.victory);
   const draw = metadata.battleOutcome === 'draw';
@@ -116,6 +116,7 @@ function HuntSharedCard({ entry, viewerId, assets }) {
   const itemAsset = metadata.itemName ? resolveShellAsset({ id: metadata.itemId, name: metadata.itemName, visualAssetId: metadata.itemVisualAssetId }, assets, ['item', 'icon']) : null;
   const [replayComplete, setReplayComplete] = useState(!replay);
   const revealFinal = !replay || replayComplete;
+  useEffect(() => { if (revealFinal) onFightShown?.(entry.id); }, [revealFinal, entry.id, onFightShown]);
   return (
     <RichCard
       kind="hunt"
@@ -361,8 +362,8 @@ function QuestRewardSharedCard({ entry, viewerId }) {
 
 const SHARED_RICH_EVENT_TYPES = new Set(['HuntResolved', 'AdventureResolved', 'DuelResolved', 'NpcInteracted', 'QuestClaimed', 'BlackjackPlayed', 'CoinflipPlayed', 'SlotsPlayed', 'InventoryViewed', 'StatusViewed', 'ShopViewed', 'DungeonStarted', 'CombatActionResolved', 'DungeonEncounterContinued', 'DungeonPotionUsed', 'DungeonRetreated', 'DungeonFailed']);
 
-function SharedEntryCard({ entry, viewerId, assets, areas, onRequest, onCommand, onDungeonReplayComplete, busy, latestBlackjack, dashboard, interactiveDungeon = true }) {
-  if (entry.eventType === 'HuntResolved') return <HuntSharedCard entry={entry} viewerId={viewerId} assets={assets} />;
+function SharedEntryCard({ entry, viewerId, assets, areas, onRequest, onCommand, onDungeonReplayComplete, onFightShown, busy, latestBlackjack, dashboard, interactiveDungeon = true }) {
+  if (entry.eventType === 'HuntResolved') return <HuntSharedCard entry={entry} viewerId={viewerId} assets={assets} onFightShown={onFightShown} />;
   if (entry.eventType === 'AdventureResolved') return <AdventureSharedCard entry={entry} viewerId={viewerId} assets={assets} />;
   if (entry.eventType === 'DuelResolved') return <DuelSharedCard entry={entry} viewerId={viewerId} assets={assets} />;
   if (entry.eventType === 'NpcInteracted') return <NpcSharedCard entry={entry} viewerId={viewerId} assets={assets} areas={areas} />;
@@ -375,7 +376,7 @@ function SharedEntryCard({ entry, viewerId, assets, areas, onRequest, onCommand,
   return null;
 }
 
-export function AdventureStream({ entries = [], ephemeralCard = null, panel = null, onLoadMore = null, hasMore = false, connected = false, viewerId = null, assets = [], areas = null, onRequest = () => {}, onCommand = () => {}, onDungeonReplayComplete = null, busy = false, dashboard = null }) {
+export function AdventureStream({ entries = [], ephemeralCard = null, panel = null, onLoadMore = null, hasMore = false, connected = false, viewerId = null, assets = [], areas = null, onRequest = () => {}, onCommand = () => {}, onDungeonReplayComplete = null, onFightShown = null, busy = false, dashboard = null }) {
   const logRef = useRef(null);
   const nearBottomRef = useRef(true);
   const lastTopRef = useRef(0);
@@ -429,8 +430,8 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
     const roundId = entry.eventType === 'BlackjackPlayed' ? entry.metadata?.round?.id : null;
     const isLatestBlackjack = !roundId || latestBlackjack.get(roundId) === entry.id;
     const sharedCard = kind === 'system' && SHARED_RICH_EVENT_TYPES.has(entry.eventType) && (entry.eventType !== 'BlackjackPlayed' || isLatestBlackjack)
-       ? <SharedEntryCard entry={entry} viewerId={viewerId} assets={assets} areas={areas} onRequest={onRequest} onCommand={onCommand} onDungeonReplayComplete={onDungeonReplayComplete} busy={busy} latestBlackjack={roundId ? latestBlackjack.get(roundId) : null} dashboard={dashboard} interactiveDungeon={entry.id === latestDungeonEntryId} />
+       ? <SharedEntryCard entry={entry} viewerId={viewerId} assets={assets} areas={areas} onRequest={onRequest} onCommand={onCommand} onDungeonReplayComplete={onDungeonReplayComplete} onFightShown={onFightShown} busy={busy} latestBlackjack={roundId ? latestBlackjack.get(roundId) : null} dashboard={dashboard} interactiveDungeon={entry.id === latestDungeonEntryId} />
       : null;
     return <article className={`stream-entry stream-${kind}-entry${sharedCard ? ' stream-entry--rich' : ''}`} key={entryKey(entry)} data-entry-id={entry.id || undefined} data-testid={`stream-${kind}-entry`}><span className={`stream-entry__avatar stream-entry__avatar--${kind}`} aria-hidden="true">{String(sharedCard ? actorLabel(entry) : entry.actorName || (kind === 'chat' ? 'W' : '✦')).slice(0, 1)}</span><div className="stream-entry__content"><div className="stream-entry__meta"><strong>{sharedCard ? actorLabel(entry) : (entry.actorName === 'THREADBOUND' ? 'Threadbound' : entry.actorName) || 'Threadbound'}</strong><time dateTime={entry.createdAt || undefined}>{formatEntryTime(entry.createdAt)}</time></div>{sharedCard || <p>{entryBody(entry)}</p>}</div></article>;
-  }) : <div className="stream-empty"><span aria-hidden="true">✦</span><p>Your first result will land here.</p></div>}{ephemeralCard ? <div className="stream-active-card">{ephemeralCard}</div> : null}</div></section>;
+  }) : <div className="stream-empty"><h2>Start with a Hunt</h2><p>One quick fight for Gold, XP, and maybe gear. Then hire a team before you try a Dungeon.</p></div>}{ephemeralCard ? <div className="stream-active-card">{ephemeralCard}</div> : null}</div></section>;
 }

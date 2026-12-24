@@ -98,6 +98,7 @@ function Threshold({ dungeonId, navigate, onEnter, busy }) {
     <ScreenHead title={dungeon?.name || 'Dungeon'} onBack={back} />
     <div className="run-door" aria-hidden="true"><Icon id="icon.dungeon.v1" size={168} />{dungeon?.boss ? <Figure entity={{ ...dungeon.boss, isBoss: true }} side="foe" size={120} base={false} /> : null}</div>
     {dungeon?.boss || dungeon?.recommendedLevel ? <p className="run-lead">{dungeon.boss ? `${dungeon.boss.name} waits at the end.` : ''}{dungeon.recommendedLevel ? ` Best from level ${dungeon.recommendedLevel}.` : ''}</p> : null}
+    {players.length < 2 && !Number(risk?.teammates || 0) ? <Notice tone="bad" testId="enter-alone">You have no teammates. Almost nobody comes back alone. <button type="button" className="play-link" onClick={() => navigate('team')}>Hire someone first</button></Notice> : null}
     <RiskList risk={risk} team={risk?.fighters || []} title="If your team falls in here" />
     <p className="run-aside">A teammate who drops to 0 HP is dead for good, even if you win that fight. You can leave with your loot any time you are not in a fight.</p>
     {players.length > 1 ? <p className="run-aside" data-testid="enter-party">{joinNames(players.map((player) => player.name))} go in together, each with one teammate. If either of you leaves, the run ends for both.</p> : null}
@@ -221,7 +222,7 @@ function Aftermath({ run, leader, busy, onContinue, onLeave }) {
   const gold = Number(rewards.gold || 0); const items = rewards.items || (rewards.item ? [rewards.item] : []);
   const xp = Number(rewards.xp ?? rewards.experience ?? 0);
   return <div className="run-aftermath">
-    <h2 className="run-title">{dead.length ? `You won. ${joinNames(dead.map((fighter) => fighter.name))} $did not make it.` : 'You won, and everyone is still standing'}</h2>
+    <h2 className="run-title">{dead.length ? `You won. ${joinNames(dead.map((fighter) => fighter.name))} did not make it.` : 'You won, and everyone is still standing'}</h2>
     <div className="run-survivors" aria-hidden="true">{run.team.filter((fighter) => fighter.hp > 0).map((fighter, index) => <Figure key={fighter.id} entity={fighter} size={dead.length ? 84 : 116} flip={index % 2 === 1} />)}</div>
     {dead.length ? <ul className="run-dead">{dead.map((fighter) => <li key={fighter.id}><Figure entity={fighter} size={104} base={false} /><Candle lit={false} size={52} /><span><b>{fighter.name}</b><small>Level {fighter.level} {fighter.roleLabel || fighter.role}.{Object.values(fighter.equipment || {}).some(Boolean) ? ' What they wore is in the loot.' : ''}</small></span></li>)}</ul> : null}
     <section><h3>From this fight</h3><Loot gold={gold} items={items} />{xp ? <p className="play-muted">+{xp} XP, paid when the run ends</p> : null}</section>

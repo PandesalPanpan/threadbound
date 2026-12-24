@@ -148,9 +148,10 @@ kbd { margin-left: 8px; padding: 2px 5px; color: rgba(23, 19, 31, .75); backgrou
 .stream-entry__content > p { margin: 5px 0 0; color: #d9d9df; font-size: 12px; line-height: 1.5; }
 .stream-chat-entry .stream-entry__content { padding: 9px 11px; background: rgba(97, 173, 255, .06); border: 1px solid rgba(97, 173, 255, .12); border-radius: 0 10px 10px 10px; }
 .stream-chat-entry .stream-entry__content > p { margin-top: 4px; }
-.stream-empty { display: grid; place-items: center; gap: 8px; min-height: 160px; color: var(--tb-muted); text-align: center; }
+.stream-empty { display: grid; place-content: center; justify-items: center; gap: 8px; min-height: 160px; color: var(--tb-muted); text-align: center; }
 .stream-empty span { display: grid; width: 34px; height: 34px; place-items: center; color: var(--tb-purple-bright); border: 1px solid rgba(158, 120, 255, .4); border-radius: 50%; }
-.stream-empty p { margin: 0; font-size: 11px; }
+.stream-empty h2 { margin: 0; color: var(--tb-text); font-size: 20px; }
+.stream-empty p { max-width: 34ch; margin: 0; font-size: 15px; line-height: 1.45; }
 .stream-active-card { max-width: 620px; margin: 24px auto 0; }
 .stream-entry--rich { max-width: 660px; }
 .stream-entry--rich .stream-entry__content { min-width: 0; }
