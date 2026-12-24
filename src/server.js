@@ -11,7 +11,14 @@ const codexRepository = new SQLiteCodexRepository({ database: repository.db });
 const manifestRepository = new SQLiteArcManifestRepository({ database: repository.db });
 const threadedGateway = config.authMode === 'threaded' ? new ThreadedGateway(config.threaded) : null;
 const app = createApp({ config, threadedGateway, repository, codexRepository, manifestRepository });
-installGamblingRoutes(app, { repository });
+const gambling = installGamblingRoutes(app, { repository });
+
+// Finishes idle Blackjack hands for players who never come back.
+function sweepIdleHands() {
+  try { gambling.settleIdleHands(); } catch (error) { console.error('Blackjack auto-stand sweep failed:', error); }
+}
+sweepIdleHands();
+const idleHandSweep = setInterval(sweepIdleHands, 15_000);
 
 const server = app.listen(config.port, '127.0.0.1', () => {
   console.log(`Threadbound listening on http://127.0.0.1:${config.port} (${config.authMode} auth)`);
@@ -19,6 +26,7 @@ const server = app.listen(config.port, '127.0.0.1', () => {
 app.locals.realtimeHub.attachWebSocketServer(server);
 
 function shutdown() {
+  clearInterval(idleHandSweep);
   app.locals.realtimeHub.close();
   server.close(() => {
     repository.close();

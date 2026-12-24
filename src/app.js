@@ -25,6 +25,7 @@ import { ArenaFormationService } from './application/ArenaFormationService.js';
 import { AreaService } from './application/AreaService.js';
 import { TownService } from './application/TownService.js';
 import { QuestService } from './application/QuestService.js';
+import { ResumeService } from './application/ResumeService.js';
 import { RunCommandIdempotencyService } from './application/RunCommandIdempotencyService.js';
 import { QUEST_CATALOG } from './content/QuestCatalog.js';
 import { isModernCharacterAsset, VISUAL_ASSETS, VISUAL_ASSET_CATALOG_VERSION } from './content/VisualAssetCatalog.js';
@@ -101,6 +102,8 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   const eventBus = new EventBus();
   const realtimeHub = new RealtimeHub();
   app.locals.realtimeHub = realtimeHub;
+  const resumeService = new ResumeService();
+  app.locals.resumeService = resumeService;
   const streamRepository = new SQLiteActivityStreamRepository({ database: repository.db });
   const inventoryRepository = new SQLiteInventoryRepository({ database: repository.db });
   const runCommandRepository = new SQLiteRunCommandRepository({ database: repository.db });
@@ -317,6 +320,12 @@ export function createApp({ config, threadedGateway, repository, codexRepository
         dungeonReadiness,
       },
     });
+  });
+
+  app.get('/api/resume', requireConnection, (request, response) => {
+    response.setHeader('Cache-Control', 'no-store');
+    // serverTime lets a phone with a wrong clock still show the right countdown.
+    return response.json({ items: resumeService.list(request.session.threaded.playerId), serverTime: new Date().toISOString() });
   });
 
   app.get('/api/visual-assets', requireConnection, (_request, response) => {
