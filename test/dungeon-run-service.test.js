@@ -106,6 +106,7 @@ test('one fight commits once: retry, double click, and stale version', () => {
   assert.equal(first.view.lastBattle.arenaReplay.kind, 'arena-combat-replay');
   assert.equal(f.receipts().filter((entry) => entry.eventType === 'DungeonRunFight').length, 1);
   assert.equal(f.gold(), 0, 'found Gold is still at risk');
+  assert.ok(!JSON.stringify(first.view).includes('service-seed'), 'the run seed never reaches the browser');
   f.close();
 });
 

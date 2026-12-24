@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { simulateArenaCombat } from './ArenaCombatEngine.js';
 import { generateDungeonMap, openNodeIds } from './DungeonMapPolicy.js';
 import { fighterCombatant } from './FighterPolicy.js';
@@ -169,10 +170,12 @@ export function resolveFight(state, playerId, { content, battleId, createItem })
   const after = next(state);
   const stop = node(after, after.currentNodeId);
   const seed = `${after.seed}:fight:${stop.id}`;
+  // Replays reach the browser. A hash keeps the run seed, and so later shops and cards, secret.
+  const battleSeed = createHash('sha256').update(seed).digest('hex').slice(0, 32);
   const battle = simulateArenaCombat({
     ...runCombatants(after, content),
-    seed,
-    context: { activity: 'dungeon', battleId: seed, dungeonId: content.id, dungeonName: content.name, roomIndex: stop.row, stopType: stop.type },
+    seed: battleSeed,
+    context: { activity: 'dungeon', battleId: battleSeed, dungeonId: content.id, dungeonName: content.name, roomIndex: stop.row, stopType: stop.type },
   });
   const won = battle.outcome === 'victory';
   const hpAfter = new Map(battle.combatants.map((unit) => [unit.id, unit.hp]));
