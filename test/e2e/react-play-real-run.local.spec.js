@@ -5,7 +5,7 @@ import { expectPhoneReady, signIn } from './helpers/play-mock.js';
 test('a new player is warned, hires a team, fights once, and leaves the Dungeon', async ({ page, context }) => {
   const read = async (path) => (await context.request.get(path)).json();
   await page.setViewportSize({ width: 390, height: 844 });
-  await signIn(page, 'l');
+  await signIn(page, 'q');
 
   await page.goto('/game?view=dungeon');
   await page.getByTestId('dungeon-door-frayed-hollow').click();
