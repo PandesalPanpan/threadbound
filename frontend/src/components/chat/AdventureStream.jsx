@@ -379,6 +379,7 @@ function SharedEntryCard({ entry, viewerId, assets, areas, onRequest, onCommand,
 export function AdventureStream({ entries = [], ephemeralCard = null, panel = null, onLoadMore = null, hasMore = false, connected = false, viewerId = null, assets = [], areas = null, onRequest = () => {}, onCommand = () => {}, onDungeonReplayComplete = null, busy = false, dashboard = null }) {
   const logRef = useRef(null);
   const nearBottomRef = useRef(true);
+  const lastTopRef = useRef(0);
   const hadEphemeralCardRef = useRef(Boolean(ephemeralCard));
   const shownPanelRef = useRef(null);
   const latestBlackjack = useMemo(() => {
@@ -396,7 +397,10 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
   }, [entries]);
   const onScroll = useCallback((event) => {
     const element = event.currentTarget;
-    nearBottomRef.current = element.scrollHeight - element.scrollTop - element.clientHeight < 72;
+    // Only the reader scrolling up stops the chat from following.
+    if (element.scrollHeight - element.scrollTop - element.clientHeight < 72) nearBottomRef.current = true;
+    else if (element.scrollTop < lastTopRef.current - 4) nearBottomRef.current = false;
+    lastTopRef.current = element.scrollTop;
   }, []);
 
   useEffect(() => {
@@ -407,8 +411,19 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
     const openedPanel = Boolean(panel) && panel !== shownPanelRef.current;
     shownPanelRef.current = panel;
     if (!element || (!nearBottomRef.current && !dismissedEphemeralCard && !openedPanel)) return;
-    element.scrollTo({ top: element.scrollHeight, behavior: 'smooth' });
+    nearBottomRef.current = true;
+    // Jump, never glide: the end of a glide can undo a later scroll and hide a card that just grew.
+    element.scrollTo({ top: element.scrollHeight, behavior: 'instant' });
   }, [entries.length, ephemeralCard, panel]);
+
+  // The newest card grows when a game opens or a fight ends. Keep its end in view.
+  useEffect(() => {
+    const element = logRef.current;
+    if (!element?.lastElementChild || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => { if (nearBottomRef.current) element.scrollTop = element.scrollHeight; });
+    observer.observe(element.lastElementChild);
+    return () => observer.disconnect();
+  }, [entries.length, ephemeralCard]);
 
   return <section className="game-shell-stream" aria-labelledby="adventure-stream-title"><header className="game-shell-stream__header"><div><span className="shell-kicker">ADVENTURE STREAM</span><h1 id="adventure-stream-title">The shared thread</h1></div><span className={`stream-live-pill${connected ? ' is-live' : ''}`} data-testid="stream-connection"><i /> {connected ? 'LIVE' : 'SYNC'}</span></header><div ref={logRef} className="game-shell-stream__log" data-testid="adventure-stream-log" role="log" aria-live="polite" onScroll={onScroll}>{hasMore && onLoadMore ? <button className="stream-load-more" type="button" onClick={onLoadMore}>Load earlier receipts</button> : null}{entries.length ? entries.map((entry) => {
     const kind = entryKind(entry);

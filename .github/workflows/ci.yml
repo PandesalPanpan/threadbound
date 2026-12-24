@@ -18,6 +18,10 @@ jobs:
       - run: npm test
 
   browser-e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [threaded, simple-local, react-local, workshop]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,22 +30,20 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npm run test:e2e:${{ matrix.suite }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ux-review-screenshots
+          name: ux-review-screenshots-${{ matrix.suite }}
           path: ux-review/
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-reports
+          name: playwright-reports-${{ matrix.suite }}
           path: |
-            playwright-report-threaded/
-            playwright-report-simple-local/
-            playwright-report-workshop/
+            playwright-report-*/
             test-results/
           retention-days: 7
 
