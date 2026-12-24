@@ -4,7 +4,7 @@ import { BlackjackService } from '../src/application/BlackjackService.js';
 import { SQLiteBankRepository } from '../src/infrastructure/SQLiteBankRepository.js';
 import { SQLiteGameRepository } from '../src/infrastructure/SQLiteGameRepository.js';
 
-function setup({ deck, roundId = 'blackjack-round-1', gold = 100 } = {}) {
+function setup({ deck, roundId = 'blackjack-round-1', gold = 100, ...options } = {}) {
   const repository = new SQLiteGameRepository({ filename: ':memory:', idFactory: () => 'blackjack-player' });
   const player = repository.getOrCreatePlayer({ threadedUserId: 'blackjack-user', displayName: 'Blackjack Tester' });
   repository.addThreadDust(player.id, gold);
@@ -12,6 +12,7 @@ function setup({ deck, roundId = 'blackjack-round-1', gold = 100 } = {}) {
     repository,
     idFactory: () => roundId,
     deckFactory: () => deck || ['10H', '9S', '7C', '7D', '5H', '10C'],
+    ...options,
   });
   return { repository, player, service };
 }
@@ -122,6 +123,118 @@ test('natural Blackjack settles wager and payout in the same start transaction',
     assert.equal(result.round.payoutGold, 20);
     assert.equal(result.carriedGold, 110);
     assert.equal(service.browse(player.id).round, null, 'resolved naturals must not block the next round');
+  } finally {
+    repository.close();
+  }
+});
+
+function clock(start = '2026-12-24T12:00:00.000Z') {
+  let time = Date.parse(start);
+  return { now: () => new Date(time), advance: (seconds) => { time += seconds * 1000; } };
+}
+
+test('an open hand shows when it stands by itself, and each action restarts that time', () => {
+  const time = clock();
+  const { repository, player, service } = setup({ deck: ['2H', '9S', '3C', '7D', '4H', '5H', '10C', 'KC'], now: time.now });
+  try {
+    const started = service.start(player.id, 10, { idempotencyKey: 'timer-start-1' });
+    assert.equal(started.round.expiresAt, '2026-12-24T12:10:00.000Z');
+    time.advance(300);
+    const hit = service.hit(player.id, started.round.id, { idempotencyKey: 'timer-hit-01' });
+    assert.equal(hit.round.status, 'active');
+    assert.equal(hit.round.expiresAt, '2026-12-24T12:15:00.000Z');
+    assert.deepEqual(service.resumeItem(player.id), {
+      kind: 'blackjack', id: started.round.id, title: 'Blackjack hand', detail: 'You 9 · Dealer 9+ · 10 Gold bet', expiresAt: '2026-12-24T12:15:00.000Z',
+    });
+    time.advance(599);
+    assert.equal(service.browse(player.id).round.status, 'active');
+    time.advance(1);
+    assert.equal(service.browse(player.id).round, null);
+    assert.equal(service.resumeItem(player.id), null);
+  } finally {
+    repository.close();
+  }
+});
+
+test('an idle hand stands exactly once with one receipt however many requests and sweeps race', () => {
+  const time = clock();
+  const receipts = [];
+  const published = [];
+  const { repository, player, service } = setup({
+    now: time.now,
+    recordAutoStand: (playerId, result) => { receipts.push([playerId, result.round.outcome]); return { id: `receipt-${receipts.length}` }; },
+    publishAutoStand: (_playerId, receipt) => published.push(receipt.id),
+  });
+  try {
+    // Player 17 against dealer 16, who draws a five for 21.
+    const started = service.start(player.id, 10, { idempotencyKey: 'idle-start-1' });
+    assert.equal(repository.getPlayer(player.id).threadDust, 90);
+    // A second service is a second server process with a list read before the first one settled.
+    const other = new BlackjackService({ repository, now: time.now, recordAutoStand: () => assert.fail('settled twice') });
+    time.advance(600);
+    const staleList = service.blackjackRepository.listIdleRounds({ lastActionAt: new Date(time.now().getTime() - 600_000) });
+    assert.equal(staleList.length, 1);
+    assert.equal(service.settleIdleHands().length, 1);
+    other.blackjackRepository.listIdleRounds = () => staleList;
+    assert.deepEqual(other.settleIdleHands(), []);
+    assert.deepEqual(service.settleIdleHands(), []);
+    assert.deepEqual(receipts, [[player.id, 'loss']]);
+    assert.deepEqual(published, ['receipt-1']);
+    assert.equal(repository.getPlayer(player.id).threadDust, 90);
+
+    // A late tap is refused, and a retry of the original deal still replays.
+    assert.throws(() => service.hit(player.id, started.round.id, { idempotencyKey: 'idle-late-hit' }), (error) => error.code === 'blackjack_round_resolved');
+    assert.equal(service.start(player.id, 10, { idempotencyKey: 'idle-start-1' }).replayed, true);
+    assert.equal(repository.getPlayer(player.id).threadDust, 90);
+  } finally {
+    repository.close();
+  }
+});
+
+test('an idle winning hand pays before the next deal checks carried Gold', () => {
+  const time = clock();
+  let round = 0;
+  const { repository, player, service } = setup({ gold: 10, deck: ['10H', '10S', '9C', '7D', '10C'], idFactory: () => `paid-round-${++round}`, now: time.now });
+  try {
+    service.start(player.id, 10, { idempotencyKey: 'paid-start-1' });
+    assert.equal(repository.getPlayer(player.id).threadDust, 0);
+    time.advance(3600);
+    const next = service.start(player.id, 20, { idempotencyKey: 'paid-start-2' });
+    assert.equal(next.round.id, 'paid-round-2');
+    assert.equal(next.carriedGold, 0);
+  } finally {
+    repository.close();
+  }
+});
+
+test('a failed receipt leaves the idle hand open with its wager instead of half settling it', () => {
+  const time = clock();
+  let fail = true;
+  const { repository, player, service } = setup({ gold: 10, deck: ['10H', '10S', '9C', '7D', '10C'], now: time.now, recordAutoStand: () => { if (fail) throw new Error('disk full'); return {}; } });
+  const error = console.error;
+  console.error = () => {};
+  try {
+    service.start(player.id, 10, { idempotencyKey: 'atomic-start-1' });
+    time.advance(601);
+    assert.deepEqual(service.settleIdleHands(), []);
+    assert.equal(repository.getPlayer(player.id).threadDust, 0);
+    fail = false;
+    assert.equal(service.settleIdleHands().length, 1);
+    assert.equal(repository.getPlayer(player.id).threadDust, 20);
+  } finally {
+    console.error = error;
+    repository.close();
+  }
+});
+
+test('hands saved before auto-stand existed settle from their old SQLite timestamp', () => {
+  const { repository, player, service } = setup();
+  try {
+    const started = service.start(player.id, 10, { idempotencyKey: 'legacy-start-1' });
+    repository.db.prepare("UPDATE blackjack_rounds SET updated_at = datetime('now', '-9 minutes') WHERE id = ?").run(started.round.id);
+    assert.equal(service.browse(player.id).round.status, 'active');
+    repository.db.prepare("UPDATE blackjack_rounds SET updated_at = datetime('now', '-11 minutes') WHERE id = ?").run(started.round.id);
+    assert.equal(service.browse(player.id).round, null);
   } finally {
     repository.close();
   }

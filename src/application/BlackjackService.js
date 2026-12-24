@@ -1,6 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
 import {
   applyBlackjackAction,
+  BLACKJACK_AUTO_STAND_SECONDS,
+  isBlackjackRoundExpired,
   normalizeBlackjackWager,
   projectBlackjackRound,
   shuffleBlackjackDeck,
@@ -33,10 +35,9 @@ function responseFor({ round, carriedGold }) {
 /**
  * Application boundary for Gold-only Blackjack.
  *
- * M9-01 deliberately stops at authoritative game/economy behavior. Rich chat-card
- * presentation and public receipts are added later by M9-04. The repository owns
- * wager/payout transactions and idempotent command replay; this service owns use-
- * case coordination and delegates card rules to BlackjackPolicy.
+ * The repository owns wager/payout transactions and idempotent command replay;
+ * this service owns use-case coordination and delegates card rules to
+ * BlackjackPolicy. Every entry point first settles a hand left idle too long.
  */
 export class BlackjackService {
   constructor({
@@ -45,6 +46,11 @@ export class BlackjackService {
     random = Math.random,
     idFactory = randomUUID,
     deckFactory = ({ random: source }) => shuffleBlackjackDeck({ random: source }),
+    now = () => new Date(),
+    // Writes the auto-stand receipt inside the settling transaction.
+    recordAutoStand = () => null,
+    // Announces that receipt once the transaction has committed.
+    publishAutoStand = () => {},
   } = {}) {
     if (!repository) throw new Error('BlackjackService requires the game repository.');
     if (typeof random !== 'function') throw new Error('BlackjackService random source must be a function.');
@@ -55,9 +61,52 @@ export class BlackjackService {
     this.random = random;
     this.idFactory = idFactory;
     this.deckFactory = deckFactory;
+    this.now = now;
+    this.recordAutoStand = recordAutoStand;
+    this.publishAutoStand = publishAutoStand;
+  }
+
+  /** Stands every idle hand, or only one player's. Safe to call repeatedly. */
+  settleIdleHands(playerId = null, now = this.now()) {
+    const lastActionAt = new Date(now.getTime() - BLACKJACK_AUTO_STAND_SECONDS * 1000);
+    const settled = [];
+    for (const round of this.blackjackRepository.listIdleRounds({ lastActionAt, playerId })) {
+      let result = null;
+      try {
+        result = this.blackjackRepository.settleIdleRound({
+          roundId: round.id,
+          isIdle: (current) => isBlackjackRoundExpired(current, now),
+          resolveRound: (current) => applyBlackjackAction(current, 'stand'),
+          responseFactory: responseFor,
+          recordReceipt: this.recordAutoStand,
+          now,
+        });
+      } catch (error) {
+        // Nothing was committed. Keep going so one bad hand cannot block the rest.
+        console.error(`Blackjack hand ${round.id} could not stand automatically:`, error);
+      }
+      if (!result) continue;
+      settled.push(result);
+      this.publishAutoStand(result.playerId, result.receipt);
+    }
+    return settled;
+  }
+
+  /** The player's open hand as a Resume item, or null. */
+  resumeItem(playerId) {
+    const { round } = this.browse(playerId);
+    if (!round) return null;
+    return {
+      kind: 'blackjack',
+      id: round.id,
+      title: 'Blackjack hand',
+      detail: `You ${round.playerScore} · Dealer ${round.dealerScore}+ · ${round.wager} Gold bet`,
+      expiresAt: round.expiresAt,
+    };
   }
 
   browse(playerId) {
+    this.settleIdleHands(playerId);
     return Object.freeze({
       round: projectBlackjackRound(this.blackjackRepository.getActiveRound(playerId)),
       carriedGold: this.blackjackRepository.carriedGold(playerId),
@@ -68,6 +117,8 @@ export class BlackjackService {
   start(playerId, wager, { idempotencyKey } = {}) {
     const amount = normalizeBlackjackWager(wager);
     const key = normalizeIdempotencyKey(idempotencyKey);
+    const now = this.now();
+    this.settleIdleHands(playerId, now);
     const deck = this.deckFactory({ random: this.random });
     const round = startBlackjackRound({
       id: String(this.idFactory()),
@@ -81,6 +132,7 @@ export class BlackjackService {
       fingerprint: fingerprint({ action: 'start', wager: amount }),
       round,
       responseFactory: responseFor,
+      now,
     });
     return Object.freeze({ ...result.response, replayed: result.replayed });
   }
@@ -101,6 +153,8 @@ export class BlackjackService {
       throw error;
     }
     const key = normalizeIdempotencyKey(idempotencyKey);
+    const now = this.now();
+    this.settleIdleHands(playerId, now);
     const result = this.blackjackRepository.applyAction({
       playerId,
       roundId: targetRoundId,
@@ -109,6 +163,7 @@ export class BlackjackService {
       fingerprint: fingerprint({ action, roundId: targetRoundId }),
       resolveRound: (round) => applyBlackjackAction(round, action),
       responseFactory: responseFor,
+      now,
     });
     return Object.freeze({ ...result.response, replayed: result.replayed });
   }

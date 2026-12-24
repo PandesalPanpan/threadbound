@@ -376,10 +376,11 @@ function SharedEntryCard({ entry, viewerId, assets, areas, onRequest, onCommand,
   return null;
 }
 
-export function AdventureStream({ entries = [], ephemeralCard = null, onLoadMore = null, hasMore = false, connected = false, viewerId = null, assets = [], areas = null, onRequest = () => {}, onCommand = () => {}, onDungeonReplayComplete = null, busy = false, dashboard = null }) {
+export function AdventureStream({ entries = [], ephemeralCard = null, panel = null, onLoadMore = null, hasMore = false, connected = false, viewerId = null, assets = [], areas = null, onRequest = () => {}, onCommand = () => {}, onDungeonReplayComplete = null, busy = false, dashboard = null }) {
   const logRef = useRef(null);
   const nearBottomRef = useRef(true);
   const hadEphemeralCardRef = useRef(Boolean(ephemeralCard));
+  const shownPanelRef = useRef(null);
   const latestBlackjack = useMemo(() => {
     const latest = new Map();
     for (const entry of entries) {
@@ -402,9 +403,12 @@ export function AdventureStream({ entries = [], ephemeralCard = null, onLoadMore
     const element = logRef.current;
     const dismissedEphemeralCard = hadEphemeralCardRef.current && !ephemeralCard;
     hadEphemeralCardRef.current = Boolean(ephemeralCard);
-    if (!element || (!nearBottomRef.current && !dismissedEphemeralCard)) return;
+    // A newly opened card must come into view even when the player had scrolled up.
+    const openedPanel = Boolean(panel) && panel !== shownPanelRef.current;
+    shownPanelRef.current = panel;
+    if (!element || (!nearBottomRef.current && !dismissedEphemeralCard && !openedPanel)) return;
     element.scrollTo({ top: element.scrollHeight, behavior: 'smooth' });
-  }, [entries.length, ephemeralCard]);
+  }, [entries.length, ephemeralCard, panel]);
 
   return <section className="game-shell-stream" aria-labelledby="adventure-stream-title"><header className="game-shell-stream__header"><div><span className="shell-kicker">ADVENTURE STREAM</span><h1 id="adventure-stream-title">The shared thread</h1></div><span className={`stream-live-pill${connected ? ' is-live' : ''}`} data-testid="stream-connection"><i /> {connected ? 'LIVE' : 'SYNC'}</span></header><div ref={logRef} className="game-shell-stream__log" data-testid="adventure-stream-log" role="log" aria-live="polite" onScroll={onScroll}>{hasMore && onLoadMore ? <button className="stream-load-more" type="button" onClick={onLoadMore}>Load earlier receipts</button> : null}{entries.length ? entries.map((entry) => {
     const kind = entryKind(entry);

@@ -7,7 +7,7 @@ Hunts remain lightweight commands, but damage becomes durable attrition with und
 ## Decisions
 
 1. Store current out-of-combat health and potion count on the player record.
-2. Recover one HP per minute outside active runs, calculated lazily from the last health change.
+2. Recover 1% of Max HP every 6 seconds outside active runs, calculated lazily from the last health change. Writers store the moment the latest whole HP arrived, so partial progress is never lost or paid twice, and Max HP changes settle HP first.
 3. **Heal** is the canonical routine player action: outside an active dungeon, a wounded player may consume one selected Health Potion; the Minor tier restores up to 8 HP, stronger tiers restore their catalog amount, and no potion can be wasted at full health.
 4. Natural out-of-combat HP recovery is presented as part of Heal rather than as a separate headline recovery system. `/rest` and `/recovery` remain compatibility aliases for viewing the live next-HP/full-heal countdown; `/potion` and the existing recovery route remain migration adapters for older callers.
 5. Hunts persist remaining HP and may award a potion alongside Gold/gear. The canonical Hunt path also enforces the short server-owned cooldown defined by the master plan.

@@ -200,6 +200,7 @@ export class HuntService {
         this.repository.addThreadDust(playerId, result.gold);
         growth = this.progressionRepository.grantExperienceInTransaction(playerId, result.experience, {
           currentHealthAfterCombat: result.remainingHp,
+          healthUpdatedAt: player.healthRecoveredAt,
         });
         if (item) this.repository.addItem(playerId, item);
         if (healthPotionsFound) this.repository.addConsumable(playerId, 'minor-health-potion', healthPotionsFound);
@@ -214,7 +215,7 @@ export class HuntService {
           goldLost: applied.goldLost,
         });
       }
-      if (!growth) this.repository.setPlayerHealth(playerId, result.remainingHp);
+      if (!growth) this.repository.setPlayerHealth(playerId, result.remainingHp, player.healthRecoveredAt);
       const fightBuffsConsumed = this.fightBuffRepository.consumeFightInTransaction(playerId);
       const progression = progressionForExperience(this.progressionRepository.get(playerId).experience);
       const levelsGained = growth?.levelsGained || 0;
@@ -369,6 +370,7 @@ export class HuntService {
       consumableId: potion.id,
       heal: potion.heal,
       currentHealth: player.currentHealth,
+      updatedAt: player.healthRecoveredAt,
     });
     this.eventBus.publish({ type: 'HealthPotionUsed', playerId, healMethod: plan.method, potionId: potion.id, potionName: potion.name, potionHeal: potion.heal, ...recovery });
     return recovery;

@@ -11,7 +11,7 @@ server-side domain engine. See the completed audit and handoff in
 [ARENA_COMBAT_INTEGRATION.md](ARENA_COMBAT_INTEGRATION.md) and Phase M of the
 master plan.
 
-Open `/arena-combat` (or `/react-battle/?view=arena`) on the current branch. This is a separate, public, browser-local experiment alongside `/active-timing`, explicitly requested for evaluating an alternative combat direction. It does not complete or reorder any master-plan milestone. Phase K human reviews remain the earliest open gates.
+Open `/arena-combat` on a development server; it returns 404 when `NODE_ENV=production`. This is a separate, browser-local experiment, explicitly requested for evaluating an alternative combat direction. It does not complete or reorder any master-plan milestone. Phase K human reviews remain the earliest open gates.
 
 Select a teammate and tap an empty tile in the bottom three rows. Selecting an occupied deployment tile swaps the two teammates. Keyboard users can focus a tile and press Enter. Start battle locks the formation and runs a 3v3 simulation. Pause, Resume, 1×/2×/4×, Replay battle, and Reposition control the replay. Reposition preserves the formation and restores prototype health.
 

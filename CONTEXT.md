@@ -26,16 +26,8 @@ The live combat system: automatic spatial combat where units choose targets, mov
 
 ## Arena Lab
 
-An isolated sandbox for trying arena combat with a fixed test team. It never affects a player's progress and is not live arena combat.
+A development-only sandbox for trying arena combat with a fixed test team. It never affects a player's progress, is not live arena combat, and is unavailable in production.
 _Avoid_: Arena combat prototype
-
-## Timing Lab
-
-An isolated experiment in manual combat where the player's tap and hold timing decides how well attacks, skills, and guards land. It is not part of live combat.
-
-## Battle view
-
-A preview of an older turn-by-turn battle presentation using a fixed roster. It does not show a player's real fights.
 
 ## Arena formation
 

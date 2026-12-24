@@ -171,6 +171,7 @@ export class AdventureService {
           this.repository.addThreadDust(playerId, rewards.gold);
           growth = this.progressionRepository.grantExperienceInTransaction(playerId, rewards.experience, {
             currentHealthAfterCombat: result.remainingHp,
+            healthUpdatedAt: player.healthRecoveredAt,
           });
           if (item) this.repository.addItem(playerId, item);
         } else if (result.remainingHp <= 0) {
@@ -185,7 +186,7 @@ export class AdventureService {
           });
         }
 
-        if (!growth) this.repository.setPlayerHealth(playerId, result.remainingHp);
+        if (!growth) this.repository.setPlayerHealth(playerId, result.remainingHp, player.healthRecoveredAt);
         const fightBuffsConsumed = this.fightBuffRepository.consumeFightInTransaction(playerId);
         const progression = progressionForExperience(this.progressionRepository.get(playerId).experience);
         const levelsGained = growth?.levelsGained || 0;

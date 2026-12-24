@@ -1,4 +1,5 @@
 import { growthForLevelChange } from '../domain/CharacterGrowthPolicy.js';
+import { resolvePassiveRecovery } from '../domain/HealingPolicy.js';
 import { progressionForExperience } from '../domain/LevelProgressionPolicy.js';
 import { sqliteEquipmentMaxHpBonus } from './SQLiteItemMapper.js';
 
@@ -47,8 +48,8 @@ export class SQLitePlayerProgressionRepository {
    * Transaction-neutral XP grant for claim/reward transactions that already
    * own this shared SQLite connection. The caller must rollback on failure.
    */
-  grantExperienceInTransaction(playerId, amount, { currentHealthAfterCombat = null } = {}) {
-    const player = this.db.prepare('SELECT max_health, current_health, growth_level_applied FROM players WHERE id = ?').get(playerId);
+  grantExperienceInTransaction(playerId, amount, { currentHealthAfterCombat = null, healthUpdatedAt = new Date().toISOString() } = {}) {
+    const player = this.db.prepare('SELECT max_health, current_health, health_updated_at, growth_level_applied FROM players WHERE id = ?').get(playerId);
     if (!player) throw new Error('Player not found.');
 
     const current = this.get(playerId);
@@ -76,20 +77,24 @@ export class SQLitePlayerProgressionRepository {
     const baseMaxHealth = Math.max(1, Number(player.max_health || 1)) + maxHealthIncrease;
     const equippedMaxHpBonus = sqliteEquipmentMaxHpBonus(this.db, playerId);
     const maxHealth = baseMaxHealth + equippedMaxHpBonus;
-    const suppliedHealth = currentHealthAfterCombat == null
-      ? Number(player.current_health || 0)
-      : Math.max(0, Math.floor(Number(currentHealthAfterCombat) || 0));
+    const settled = currentHealthAfterCombat == null
+      ? resolvePassiveRecovery({
+        storedHealth: player.current_health,
+        maxHealth: Number(player.max_health || 1) + equippedMaxHpBonus,
+        healthUpdatedAt: player.health_updated_at,
+      })
+      : { currentHealth: Math.max(0, Math.floor(Number(currentHealthAfterCombat) || 0)), recoveredAt: healthUpdatedAt };
     // If XP was written by an older path after this repository was constructed,
     // reconcile its missing Max HP without retroactively healing that stale XP.
     // Only levels crossed by this grant add their HP delta to current health.
-    const currentHealth = Math.min(maxHealth, Math.max(0, suppliedHealth + earnedGrowth.maxHealthIncrease));
+    const currentHealth = Math.min(maxHealth, Math.max(0, settled.currentHealth + earnedGrowth.maxHealthIncrease));
 
     if (maxHealthIncrease > 0 || currentHealthAfterCombat != null) {
       this.db.prepare(`
         UPDATE players
-        SET max_health = ?, current_health = ?, growth_level_applied = ?, health_updated_at = CURRENT_TIMESTAMP
+        SET max_health = ?, current_health = ?, growth_level_applied = ?, health_updated_at = ?
         WHERE id = ?
-      `).run(baseMaxHealth, currentHealth, targetGrowth, playerId);
+      `).run(baseMaxHealth, currentHealth, targetGrowth, settled.recoveredAt, playerId);
     }
 
     const updated = this.get(playerId);

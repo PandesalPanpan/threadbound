@@ -21,9 +21,15 @@ M9-04 exposed the Gold-only Blackjack, Coinflip, and Slots foundations from M9-0
 - The cap is enforced before any repository mutation, so rejected wagers cannot debit or credit Gold.
 - Existing payout tables, odds, idempotency, and transaction guarantees are unchanged.
 
+## React shell (PV2-O01)
+
+- `gambling`, `blackjack`, `coinflip`, and `slots` without a wager open the tappable Gold games card: pick a game, a chip or custom wager, then Deal, Heads/Tails, or Spin. Opening the card posts nothing to the stream. Typed wagers keep working.
+- `GET /api/resume` lists unfinished activities. The Resume bar above the composer opens the live hand from anywhere, including after a reload or a new sign-in.
+- Open hands show the time left before they stand automatically.
+
 ## Player contract
 
-Gambling follows one visible player command -> one concise Threadbound receipt:
+In the legacy shell, gambling follows one visible player command -> one concise Threadbound receipt:
 
 - `gambling` or `casino` -> a short command guide for Blackjack, Coinflip, and Slots;
 - `blackjack` -> current Blackjack state/help without starting a wager;

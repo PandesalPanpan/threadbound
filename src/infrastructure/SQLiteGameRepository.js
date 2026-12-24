@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
+import { resolvePassiveRecovery } from '../domain/HealingPolicy.js';
 import { mapSQLiteItemRow, sqliteEquipmentMaxHpBonus } from './SQLiteItemMapper.js';
 
 export class SQLiteGameRepository {
@@ -150,14 +151,14 @@ export class SQLiteGameRepository {
     return this.getConsumableQuantity(playerId, consumableId);
   }
 
-  useConsumable(playerId, { consumableId = 'minor-health-potion', heal = 8, currentHealth = null, updatedAt = new Date().toISOString() } = {}) {
+  useConsumable(playerId, { consumableId = 'minor-health-potion', heal = 8, currentHealth = null, updatedAt = null } = {}) {
     this.db.exec('BEGIN IMMEDIATE');
     try {
-      const row = this.db.prepare('SELECT current_health, max_health FROM players WHERE id = ?').get(playerId);
+      const row = this.getPlayer(playerId);
       if (!row) throw new Error('Player not found.');
-      const maxHealth = Math.max(1, Number(row.max_health || 1) + sqliteEquipmentMaxHpBonus(this.db, playerId));
+      const maxHealth = row.effectiveMaxHealth;
       const startingHealth = currentHealth == null
-        ? Number(row.current_health)
+        ? row.currentHealth
         : Math.max(0, Math.min(maxHealth, Math.floor(Number(currentHealth))));
       if (startingHealth >= maxHealth) {
         const error = new Error('You are already at full health.');
@@ -178,7 +179,7 @@ export class SQLiteGameRepository {
         error.code = 'no_health_potions';
         throw error;
       }
-      this.db.prepare('UPDATE players SET current_health = ?, health_updated_at = ? WHERE id = ?').run(nextHealth, updatedAt, playerId);
+      this.db.prepare('UPDATE players SET current_health = ?, health_updated_at = ? WHERE id = ?').run(nextHealth, updatedAt || row.healthRecoveredAt, playerId);
       this.#syncLegacyPotionProjection(playerId);
       const remaining = this.getConsumableQuantity(playerId, consumableId);
       this.db.exec('COMMIT');
@@ -189,7 +190,7 @@ export class SQLiteGameRepository {
     }
   }
 
-  useHealthPotion(playerId, { heal = 8, updatedAt = new Date().toISOString() } = {}) {
+  useHealthPotion(playerId, { heal = 8, updatedAt = null } = {}) {
     return this.useConsumable(playerId, { consumableId: 'minor-health-potion', heal, updatedAt });
   }
 
@@ -617,9 +618,6 @@ export class SQLiteGameRepository {
   }
 
   #decodePlayer(row) {
-    const healthTimestamp = String(row.health_updated_at || '');
-    const updatedAt = healthTimestamp ? new Date(healthTimestamp.includes('T') ? healthTimestamp : `${healthTimestamp.replace(' ', 'T')}Z`).getTime() : Date.now();
-    const elapsedMinutes = Math.max(0, Math.floor((Date.now() - updatedAt) / 60000));
     const storedHealth = Number.isInteger(row.current_health) ? row.current_health : row.max_health;
     const baseMaxHealth = Math.max(1, Number(row.max_health || 1));
     const effectiveMaxHealth = baseMaxHealth + sqliteEquipmentMaxHpBonus(this.db, row.id);
@@ -636,9 +634,9 @@ export class SQLiteGameRepository {
     const minorPotion = this.db.prepare("SELECT quantity FROM player_consumables WHERE player_id = ? AND consumable_id = 'minor-health-potion'").get(row.id);
     const healthPotions = minorPotion ? Number(minorPotion.quantity || 0) : (row.health_potions ?? 1);
     const maxHealth = activeMaxHealth ?? effectiveMaxHealth;
-    const currentHealth = activeHealth == null
-      ? Math.min(maxHealth, storedHealth + elapsedMinutes)
-      : Math.max(0, Math.min(maxHealth, Number(activeHealth)));
+    const recovery = activeHealth == null
+      ? resolvePassiveRecovery({ storedHealth, maxHealth, healthUpdatedAt: row.health_updated_at })
+      : { currentHealth: Math.max(0, Math.min(maxHealth, Number(activeHealth))), recoveredAt: new Date().toISOString() };
     return {
       id: row.id,
       threadedUserId: row.threaded_user_id,
@@ -647,9 +645,11 @@ export class SQLiteGameRepository {
       baseMaxHealth,
       maxHealth,
       effectiveMaxHealth,
-      currentHealth,
+      currentHealth: recovery.currentHealth,
       healthPotions,
       healthUpdatedAt: row.health_updated_at,
+      // Store this with any HP derived from `currentHealth` to keep part-healed progress.
+      healthRecoveredAt: recovery.recoveredAt,
       threadDust: row.thread_dust,
       equippedItemId: row.equipped_item_id,
     };

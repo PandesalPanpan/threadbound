@@ -140,7 +140,7 @@ test('a leveling Quest claim preserves HP regenerated since the last persisted h
     catalog: [REPEATABLE_QUEST],
   });
   try {
-    const staleHealthAt = new Date(Date.now() - 5 * 60_000).toISOString();
+    const staleHealthAt = new Date(Date.now() - 76_000).toISOString();
     repository.setPlayerHealth(player.id, 20, staleHealthAt);
     assert.equal(repository.getPlayer(player.id).currentHealth, 25);
 

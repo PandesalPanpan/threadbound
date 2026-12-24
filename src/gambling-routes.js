@@ -35,7 +35,7 @@ function blackjackReceipt(playerName, result, action) {
     return `${playerName} · Blackjack · ${titleize(action)} · You ${handText(round.playerHand, round.playerScore)} · Dealer ${dealerCards} = ${dealerScore} · ${round.wager} Gold wager · type hit or stand.`;
   }
   const delta = goldDelta(round);
-  return `${playerName} · Blackjack · ${titleize(round.outcome)} · You ${handText(round.playerHand, round.playerScore)} · Dealer ${handText(round.dealerHand, round.dealerScore)} · ${deltaText(delta)} · ${result.carriedGold} Gold carried.`;
+  return `${playerName} · Blackjack · ${action === 'auto-stand' ? 'Time ran out, stood · ' : ''}${titleize(round.outcome)} · You ${handText(round.playerHand, round.playerScore)} · Dealer ${handText(round.dealerHand, round.dealerScore)} · ${deltaText(delta)} · ${result.carriedGold} Gold carried.`;
 }
 
 function coinflipReceipt(playerName, result) {
@@ -82,10 +82,35 @@ export function installGamblingRoutes(app, { repository }) {
   if (!app) throw new Error('installGamblingRoutes requires an Express app.');
   if (!repository) throw new Error('installGamblingRoutes requires the game repository.');
 
-  const blackjack = new BlackjackService({ repository });
+  const blackjack = new BlackjackService({
+    repository,
+    recordAutoStand: (playerId, result) => appendReceipt(playerId, 'BlackjackPlayed', (playerName) => blackjackReceipt(playerName, result, 'auto-stand'), {
+      game: 'blackjack', action: 'auto-stand', round: result.round, carriedGold: result.carriedGold,
+    }),
+    publishAutoStand: (playerId, entry) => publishReceipt(playerId, entry),
+  });
+  app.locals.resumeService?.register((playerId) => blackjack.resumeItem(playerId));
   const coinflip = new CoinflipService({ repository });
   const slots = new SlotsService({ repository });
   const streamRepository = new SQLiteActivityStreamRepository({ database: repository.db });
+
+  function appendReceipt(playerId, eventType, body, metadata) {
+    const playerName = repository.getPlayer(playerId)?.displayName || 'Adventurer';
+    return streamRepository.append({
+      kind: 'system',
+      eventType,
+      actorPlayerId: playerId,
+      actorName: 'THREADBOUND',
+      body: body(playerName),
+      metadata: { playerId, playerName, ...metadata },
+    });
+  }
+
+  function publishReceipt(playerId, entry) {
+    app.locals.realtimeHub?.broadcast({ type: 'stream_entry', entry });
+    app.locals.realtimeHub?.broadcast({ type: 'state_changed', eventType: entry.eventType }, { playerIds: [playerId] });
+    return entry;
+  }
 
   const requireConnection = (request, response, next) => {
     if (!request.session?.threaded?.playerId) {
@@ -96,18 +121,7 @@ export function installGamblingRoutes(app, { repository }) {
 
   const record = (request, eventType, body, metadata) => {
     const playerId = request.session.threaded.playerId;
-    const playerName = repository.getPlayer(playerId)?.displayName || 'Adventurer';
-    const entry = streamRepository.append({
-      kind: 'system',
-      eventType,
-      actorPlayerId: playerId,
-      actorName: 'THREADBOUND',
-      body,
-      metadata: { playerId, playerName, ...metadata },
-    });
-    app.locals.realtimeHub?.broadcast({ type: 'stream_entry', entry });
-    app.locals.realtimeHub?.broadcast({ type: 'state_changed', eventType }, { playerIds: [playerId] });
-    return entry;
+    return publishReceipt(playerId, appendReceipt(playerId, eventType, () => body, metadata));
   };
 
   const respond = (handler) => (request, response) => {
@@ -118,6 +132,8 @@ export function installGamblingRoutes(app, { repository }) {
       return response.status(status).json({
         error: error?.code || (status === 500 ? 'internal_error' : 'game_rule_violation'),
         message: error instanceof Error ? error.message : 'Unknown error',
+        // Dealing over an open hand returns that hand so the player can finish it.
+        ...(error?.code === 'blackjack_round_active' ? { blackjack: blackjack.browse(request.session.threaded.playerId) } : {}),
       });
     }
   };
@@ -193,4 +209,6 @@ export function installGamblingRoutes(app, { repository }) {
     }
     return response.status(201).json({ slots: result, entry });
   }));
+
+  return { settleIdleHands: () => blackjack.settleIdleHands() };
 }

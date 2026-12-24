@@ -11,7 +11,6 @@ import { CodexService } from './application/CodexService.js';
 import { ArcManifestService } from './application/ArcManifestService.js';
 import { ActivityStreamService } from './application/ActivityStreamService.js';
 import { CombatPreviewService } from './application/CombatPreviewService.js';
-import { BattleSimulationService } from './application/BattleSimulationService.js';
 import { GameService } from './application/GameService.js';
 import { HuntService } from './application/HuntService.js';
 import { AdventureService } from './application/AdventureService.js';
@@ -25,6 +24,7 @@ import { ArenaFormationService } from './application/ArenaFormationService.js';
 import { AreaService } from './application/AreaService.js';
 import { TownService } from './application/TownService.js';
 import { QuestService } from './application/QuestService.js';
+import { ResumeService } from './application/ResumeService.js';
 import { RunCommandIdempotencyService } from './application/RunCommandIdempotencyService.js';
 import { QUEST_CATALOG } from './content/QuestCatalog.js';
 import { isModernCharacterAsset, VISUAL_ASSETS, VISUAL_ASSET_CATALOG_VERSION } from './content/VisualAssetCatalog.js';
@@ -52,6 +52,8 @@ const LOCAL_PROFILES = Object.freeze({
     l: Object.freeze({ id: 'local:l', name: 'Local Weaver L', username: 'local-l', capabilities: Object.freeze({ arcWorkshop: false }) }),
     m: Object.freeze({ id: 'local:m', name: 'Local Weaver M', username: 'local-m', capabilities: Object.freeze({ arcWorkshop: false }) }),
     n: Object.freeze({ id: 'local:n', name: 'Local Weaver N', username: 'local-n', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    o: Object.freeze({ id: 'local:o', name: 'Local Weaver O', username: 'local-o', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    p: Object.freeze({ id: 'local:p', name: 'Local Weaver P', username: 'local-p', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
   } : {}),
 });
 const INITIAL_STREAM_LIMIT = 30;
@@ -103,6 +105,8 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   const eventBus = new EventBus();
   const realtimeHub = new RealtimeHub();
   app.locals.realtimeHub = realtimeHub;
+  const resumeService = new ResumeService();
+  app.locals.resumeService = resumeService;
   const streamRepository = new SQLiteActivityStreamRepository({ database: repository.db });
   const inventoryRepository = new SQLiteInventoryRepository({ database: repository.db });
   const runCommandRepository = new SQLiteRunCommandRepository({ database: repository.db });
@@ -147,7 +151,6 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     }
   });
   const gameService = new GameService({ repository, eventBus, arcManifestService, progressionRepository });
-  const battleSimulationService = new BattleSimulationService({ gameService });
   const huntService = new HuntService({ repository, eventBus, progressionRepository });
   const adventureService = new AdventureService({ repository, eventBus, progressionRepository });
   const duelService = new DuelService({ repository, eventBus });
@@ -227,9 +230,8 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   const serveReactGame = (request, response, next) => response.sendFile('react-battle/index.html', { root: 'public' }, (error) => error ? next(error) : undefined);
   const serveLegacyGame = (request, response) => request.session.threaded ? response.type('html').send(gamePage(config.authMode, sessionCapabilities(request.session.threaded))) : response.redirect('/');
   const serveReactCodex = (request, response, next) => response.sendFile('react-battle/index.html', { root: 'public' }, (error) => error ? next(error) : undefined);
-  // Public route for the browser-local timing experiment; it has no player or save dependency.
-  app.get('/active-timing', serveReactGame);
-  app.get('/arena-combat', serveReactGame);
+  // Development-only sandbox; it has no player or save dependency.
+  app.get('/arena-combat', (request, response, next) => process.env.NODE_ENV === 'production' ? response.status(404).send('Not found') : serveReactGame(request, response, next));
   const serveLegacyCodex = (request, response) => request.session.threaded ? response.type('html').send(codexPage(config.authMode, sessionCapabilities(request.session.threaded))) : response.redirect('/');
   app.get('/game', (request, response, next) => {
     if (!request.session.threaded?.playerId) return response.redirect('/');
@@ -321,6 +323,12 @@ export function createApp({ config, threadedGateway, repository, codexRepository
         dungeonReadiness,
       },
     });
+  });
+
+  app.get('/api/resume', requireConnection, (request, response) => {
+    response.setHeader('Cache-Control', 'no-store');
+    // serverTime lets a phone with a wrong clock still show the right countdown.
+    return response.json({ items: resumeService.list(request.session.threaded.playerId), serverTime: new Date().toISOString() });
   });
 
   app.get('/api/visual-assets', requireConnection, (_request, response) => {
@@ -482,11 +490,6 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     const hunt = huntService.hunt(playerId);
     return response.json({ hunt, dashboard: gameService.dashboard(playerId), quests: questService.browse(playerId) });
   });
-  app.get('/api/battle-simulation', requireConnection, (request, response) => {
-    response.setHeader('Cache-Control', 'no-store');
-    return response.json(battleSimulationService.preview(request.session.threaded.playerId));
-  });
-  app.post('/api/battle-simulation', requireConnection, (request, response) => response.status(201).json(battleSimulationService.preview(request.session.threaded.playerId)));
   app.post('/api/adventure', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;
     const adventure = adventureService.adventure(playerId);

@@ -407,6 +407,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .manifest-row { padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
 .pill { padding: 3px 7px; border-radius: 999px; color: var(--cyan); background: rgba(85,214,255,.1); font-size: .72rem; }
 .home-shell { max-width: 760px; }
+/* The home hero has no padding, so rounded, clipped corners would cut into its text. */
+html .home-shell .page-hero { overflow: visible; border-radius: 0; box-shadow: none; }
+html .home-shell .page-hero::after { content: none; }
+html .home-shell > .panel { padding: 16px; }
 .signout { margin: 15px 0; }
 
 .mobile-game-nav { display: none; }

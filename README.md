@@ -42,7 +42,8 @@ Typed commands remain available even when they are not one of the two surfaced a
 `hunt` resolves a short encounter from the player's current Area. Area-authored
 enemies, rewards, and loot improve along the four-Area progression ladder.
 Hunt damage persists instead of resetting after every command. Outside active
-dungeons, Hunt HP regenerates lazily at one HP per minute.
+dungeons, HP regenerates lazily at 1% of Max HP every 6 seconds (10 minutes from
+empty to full).
 
 Minor Health Potions restore up to 8 Hunt HP. New characters begin with one potion, Hunts may find more, and Mara's in-thread field shop provides a recovery sink for Gold. Higher potion tiers unlock with later Areas.
 
@@ -173,13 +174,12 @@ Local auth has two hard boundaries:
 
 For the real integration path, use `THREADBOUND_AUTH_MODE=threaded` and configure `THREADED_BASE_URL`, `THREADED_CLIENT_ID`, and `THREADED_REDIRECT_URI`.
 
-## Combat prototypes
+## Combat prototype
 
-The current branch includes two isolated local experiments: `/active-timing`
-for manual attack/defense timing and `/arena-combat` for an overhead 3v3 arena.
-In the Arena Lab, select teammates, place them in the deployment zone, and
+`/arena-combat` is an isolated overhead 3v3 arena for development. It returns
+404 when `NODE_ENV=production`. In the Arena Lab, select teammates, place them in the deployment zone, and
 watch automatic movement, targeting, attacks, and skills. Pause, playback speed,
-replay, and reposition controls help compare formations. These prototypes do
+replay, and reposition controls help compare formations. It does
 not grant rewards or save player progress. See `docs/ARENA_COMBAT_PROTOTYPE.md`.
 
 The overhead arena is the owner-approved authoritative system for every live

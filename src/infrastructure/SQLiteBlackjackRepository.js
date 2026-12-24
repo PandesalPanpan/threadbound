@@ -48,6 +48,15 @@ export class SQLiteBlackjackRepository {
     `).get(String(playerId || '').trim()));
   }
 
+  /** Open hands whose last action was at or before `lastActionAt`, oldest first. */
+  listIdleRounds({ lastActionAt, playerId = null }) {
+    return this.db.prepare(`
+      SELECT * FROM blackjack_rounds
+      WHERE status = 'active' AND unixepoch(updated_at) <= ? AND (? IS NULL OR player_id = ?)
+      ORDER BY unixepoch(updated_at)
+    `).all(Math.floor(lastActionAt.getTime() / 1000), playerId, playerId).map(rowRound);
+  }
+
   carriedGold(playerId) {
     const row = this.db.prepare('SELECT thread_dust FROM players WHERE id = ?').get(String(playerId || '').trim());
     if (!row) {
@@ -58,7 +67,7 @@ export class SQLiteBlackjackRepository {
     return Number(row.thread_dust || 0);
   }
 
-  startRound({ playerId, idempotencyKey, fingerprint, round, responseFactory }) {
+  startRound({ playerId, idempotencyKey, fingerprint, round, responseFactory, now = new Date() }) {
     const ownerId = requiredText(playerId, 'Blackjack player id');
     const key = requiredText(idempotencyKey, 'Blackjack idempotency key');
     const requestFingerprint = requiredText(fingerprint, 'Blackjack request fingerprint');
@@ -73,7 +82,7 @@ export class SQLiteBlackjackRepository {
         return { replayed: true, response: replay };
       }
       if (this.getActiveRound(ownerId)) {
-        const error = new Error('Finish the active Blackjack round before starting another.');
+        const error = new Error('You already have a Blackjack hand open. Finish it first.');
         error.code = 'blackjack_round_active';
         throw error;
       }
@@ -85,7 +94,7 @@ export class SQLiteBlackjackRepository {
       }
 
       this.db.prepare('UPDATE players SET thread_dust = thread_dust - ? WHERE id = ?').run(round.wager, ownerId);
-      this.#insertRound(round);
+      this.#insertRound(round, now);
       if (round.status === 'resolved' && round.payoutGold > 0) {
         this.db.prepare('UPDATE players SET thread_dust = thread_dust + ? WHERE id = ?').run(round.payoutGold, ownerId);
       }
@@ -100,7 +109,7 @@ export class SQLiteBlackjackRepository {
     }
   }
 
-  applyAction({ playerId, roundId, action, idempotencyKey, fingerprint, resolveRound, responseFactory }) {
+  applyAction({ playerId, roundId, action, idempotencyKey, fingerprint, resolveRound, responseFactory, now = new Date() }) {
     const ownerId = requiredText(playerId, 'Blackjack player id');
     const targetRoundId = requiredText(roundId, 'Blackjack round id');
     const key = requiredText(idempotencyKey, 'Blackjack idempotency key');
@@ -123,18 +132,13 @@ export class SQLiteBlackjackRepository {
         throw error;
       }
       if (current.status !== 'active') {
-        const error = new Error('This Blackjack round is already resolved.');
+        const error = new Error('This Blackjack hand has already finished.');
         error.code = 'blackjack_round_resolved';
         throw error;
       }
 
       const next = resolveRound(current, command);
-      this.#updateRound(next);
-      if (next.status === 'resolved' && next.payoutGold > 0) {
-        this.db.prepare('UPDATE players SET thread_dust = thread_dust + ? WHERE id = ?').run(next.payoutGold, ownerId);
-      }
-      const carriedGold = this.carriedGold(ownerId);
-      const response = responseFactory({ round: this.getRound(targetRoundId), carriedGold });
+      const response = this.#commitRound(next, now, responseFactory);
       this.#recordCommand({ playerId: ownerId, idempotencyKey: key, fingerprint: requestFingerprint, action: command, roundId: targetRoundId, response });
       this.db.exec('COMMIT');
       return { replayed: false, response };
@@ -142,6 +146,36 @@ export class SQLiteBlackjackRepository {
       try { this.db.exec('ROLLBACK'); } catch {}
       throw error;
     }
+  }
+
+  /**
+   * Settles one idle hand and writes its receipt in the same transaction. Returns
+   * null when another request or sweep already finished it or it is not idle.
+   */
+  settleIdleRound({ roundId, isIdle, resolveRound, responseFactory, recordReceipt = () => null, now = new Date() }) {
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const current = this.getRound(roundId);
+      if (!current || current.status !== 'active' || !isIdle(current)) {
+        this.db.exec('COMMIT');
+        return null;
+      }
+      const response = this.#commitRound(resolveRound(current), now, responseFactory);
+      const receipt = recordReceipt(current.playerId, response);
+      this.db.exec('COMMIT');
+      return { playerId: current.playerId, response, receipt };
+    } catch (error) {
+      try { this.db.exec('ROLLBACK'); } catch {}
+      throw error;
+    }
+  }
+
+  #commitRound(next, now, responseFactory) {
+    this.#updateRound(next, now);
+    if (next.status === 'resolved' && next.payoutGold > 0) {
+      this.db.prepare('UPDATE players SET thread_dust = thread_dust + ? WHERE id = ?').run(next.payoutGold, next.playerId);
+    }
+    return responseFactory({ round: this.getRound(next.id), carriedGold: this.carriedGold(next.playerId) });
   }
 
   #replay(playerId, idempotencyKey, fingerprint) {
@@ -167,12 +201,12 @@ export class SQLiteBlackjackRepository {
     `).run(playerId, idempotencyKey, fingerprint, action, roundId, JSON.stringify(response));
   }
 
-  #insertRound(round) {
+  #insertRound(round, now) {
     this.db.prepare(`
       INSERT INTO blackjack_rounds (
         id, player_id, wager, deck_json, next_card_index, player_hand_json,
-        dealer_hand_json, status, outcome, payout_gold, resolved_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 'resolved' THEN CURRENT_TIMESTAMP ELSE NULL END)
+        dealer_hand_json, status, outcome, payout_gold, updated_at, resolved_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 'resolved' THEN CURRENT_TIMESTAMP ELSE NULL END)
     `).run(
       round.id,
       round.playerId,
@@ -184,15 +218,16 @@ export class SQLiteBlackjackRepository {
       round.status,
       round.outcome,
       round.payoutGold,
+      now.toISOString(),
       round.status,
     );
   }
 
-  #updateRound(round) {
+  #updateRound(round, now) {
     this.db.prepare(`
       UPDATE blackjack_rounds
       SET next_card_index = ?, player_hand_json = ?, dealer_hand_json = ?, status = ?,
-          outcome = ?, payout_gold = ?, updated_at = CURRENT_TIMESTAMP,
+          outcome = ?, payout_gold = ?, updated_at = ?,
           resolved_at = CASE WHEN ? = 'resolved' THEN COALESCE(resolved_at, CURRENT_TIMESTAMP) ELSE NULL END
       WHERE id = ?
     `).run(
@@ -202,6 +237,7 @@ export class SQLiteBlackjackRepository {
       round.status,
       round.outcome,
       round.payoutGold,
+      now.toISOString(),
       round.status,
       round.id,
     );

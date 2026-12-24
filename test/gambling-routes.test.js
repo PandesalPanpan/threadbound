@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import express from 'express';
 import session from 'express-session';
+import { ResumeService } from '../src/application/ResumeService.js';
 import { installGamblingRoutes } from '../src/gambling-routes.js';
 import { SQLiteActivityStreamRepository } from '../src/infrastructure/SQLiteActivityStreamRepository.js';
 import { SQLiteGameRepository } from '../src/infrastructure/SQLiteGameRepository.js';
@@ -19,7 +20,8 @@ async function fixture() {
     next();
   });
   app.locals.realtimeHub = { broadcast() {} };
-  installGamblingRoutes(app, { repository });
+  app.locals.resumeService = new ResumeService();
+  const gambling = installGamblingRoutes(app, { repository });
 
   const server = await new Promise((resolve) => {
     const listener = app.listen(0, '127.0.0.1', () => resolve(listener));
@@ -30,6 +32,8 @@ async function fixture() {
     repository,
     player,
     stream,
+    gambling,
+    resume: app.locals.resumeService,
     request: (path, options = {}) => fetch(`${baseUrl}${path}`, options),
     close: () => new Promise((resolve) => server.close(() => { repository.close(); resolve(); })),
   };
@@ -123,5 +127,53 @@ test('Slots and Blackjack routes expose Gold-only compact stream receipts', asyn
     assert.equal(Object.prototype.hasOwnProperty.call(blackjackEntry.metadata.round, 'privateDeck'), false);
   } finally {
     await f.close();
+  }
+});
+
+test('an open hand is resumable, returned when dealing again, and auto-stands with one receipt', async () => {
+  const f = await fixture();
+  try {
+    let hand = null;
+    for (let attempt = 0; attempt < 30 && hand?.status !== 'active'; attempt += 1) {
+      const dealt = await f.request('/api/gambling/blackjack', jsonPost({ wager: 1 }, `resume-route-deal-${attempt}`));
+      hand = (await dealt.json()).blackjack.round;
+    }
+    assert.equal(hand.status, 'active');
+    const [item] = f.resume.list(f.player.id);
+    assert.equal(item.kind, 'blackjack');
+    assert.equal(item.id, hand.id);
+    assert.ok(Date.parse(item.expiresAt) > Date.now() + 590_000);
+
+    const again = await f.request('/api/gambling/blackjack', jsonPost({ wager: 1 }, 'resume-route-again'));
+    assert.equal(again.status, 409);
+    const refused = await again.json();
+    assert.equal(refused.error, 'blackjack_round_active');
+    assert.equal(refused.blackjack.round.id, hand.id);
+
+    f.repository.db.prepare("UPDATE blackjack_rounds SET updated_at = datetime('now', '-11 minutes') WHERE id = ?").run(hand.id);
+    const reads = await Promise.all(Array.from({ length: 5 }, () => f.request('/api/gambling').then((response) => response.json())));
+    assert.ok(reads.every((read) => read.blackjack.round === null));
+    f.gambling.settleIdleHands();
+    assert.deepEqual(f.resume.list(f.player.id), []);
+    const receipts = f.stream.listRecent({ limit: 80 }).filter((entry) => entry.metadata.action === 'auto-stand');
+    assert.equal(receipts.length, 1);
+    assert.equal(receipts[0].metadata.round.id, hand.id);
+    assert.match(receipts[0].body, /^Route Gambler · Blackjack · Time ran out, stood · (Win|Loss|Push) · /);
+  } finally {
+    await f.close();
+  }
+});
+
+test('a broken Resume provider does not hide the others', () => {
+  const resume = new ResumeService();
+  const error = console.error;
+  console.error = () => {};
+  try {
+    resume.register(() => { throw new Error('broken'); });
+    resume.register(() => null);
+    resume.register((playerId) => ({ kind: 'dungeon-run', id: playerId, title: 'Run', detail: 'Row 2', secret: 'no' }));
+    assert.deepEqual(resume.list('p1'), [{ kind: 'dungeon-run', id: 'p1', title: 'Run', detail: 'Row 2', expiresAt: null }]);
+  } finally {
+    console.error = error;
   }
 });

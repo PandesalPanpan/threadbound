@@ -12,6 +12,8 @@ M9-01 introduces the authoritative Blackjack game/economy boundary without pulli
 - Player actions are `hit` and `stand` only. Split, double-down, insurance, surrender, and other variants are intentionally deferred.
 - The dealer hits below 17 and stands on 17 or higher.
 - A win credits twice the wager after the wager was debited (net +1× wager); a push returns the wager; a loss returns nothing.
+- A hand with no Deal, Hit, or Stand for 10 minutes stands automatically. The server settles it on the next access or in a 15 second sweep, in one transaction with the payout and its single stream receipt.
+- Dealing while a hand is open answers `409 blackjack_round_active` and includes that hand as `blackjack`, so the client can open it.
 - A natural 21 is resolved immediately using the same even-money settlement in this foundation. Payout tuning/caps belong to M9-05.
 
 ## Boundaries

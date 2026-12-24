@@ -2,6 +2,10 @@ import { normalizeGamblingWager } from './GamblingBalancePolicy.js';
 
 const SUITS = Object.freeze(['C', 'D', 'H', 'S']);
 const RANKS = Object.freeze(['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']);
+
+/** A hand with no action for this long stands automatically. */
+export const BLACKJACK_AUTO_STAND_SECONDS = 600;
+
 const CARD_VALUES = Object.freeze({ A: 11, J: 10, Q: 10, K: 10 });
 
 function integer(value, label) {
@@ -179,6 +183,19 @@ export function applyBlackjackAction(roundInput, action) {
   return round;
 }
 
+/** When an open hand stands by itself, or null for a finished hand. */
+export function blackjackExpiresAt(round) {
+  if (round?.status !== 'active') return null;
+  const value = String(round.updatedAt || '');
+  const lastAction = new Date(value.includes('T') ? value : `${value.replace(' ', 'T')}Z`).getTime();
+  return Number.isFinite(lastAction) ? new Date(lastAction + BLACKJACK_AUTO_STAND_SECONDS * 1000).toISOString() : null;
+}
+
+export function isBlackjackRoundExpired(round, now = new Date()) {
+  const expiresAt = blackjackExpiresAt(round);
+  return expiresAt !== null && Date.parse(expiresAt) <= now.getTime();
+}
+
 export function projectBlackjackRound(roundInput) {
   if (!roundInput) return null;
   const round = frozenRound(roundInput);
@@ -197,5 +214,6 @@ export function projectBlackjackRound(roundInput) {
     dealerScore: scoreBlackjackHand(dealerVisible).total,
     dealerHiddenCardCount: active ? Math.max(0, round.dealerHand.length - dealerVisible.length) : 0,
     availableActions: Object.freeze(active ? ['hit', 'stand'] : []),
+    expiresAt: blackjackExpiresAt(roundInput),
   });
 }

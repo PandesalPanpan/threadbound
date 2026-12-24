@@ -1,0 +1,9 @@
+.resume-bar { flex: 0 0 auto; display: grid; gap: 6px; padding: 8px 12px; background: #0f1117; border-top: 1px solid var(--tb-border); }
+.resume-bar__item { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 620px; min-height: 48px; margin: 0 auto; padding: 6px 12px; color: var(--tb-text); text-align: left; background: rgba(245, 176, 71, .1); border: 1px solid rgba(245, 176, 71, .4); border-radius: 9px; cursor: pointer; }
+.resume-bar__item:disabled { cursor: progress; opacity: .7; }
+.resume-bar__copy { min-width: 0; flex: 1; }
+.resume-bar__copy strong, .resume-bar__copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resume-bar__copy strong { font-size: 13px; }
+.resume-bar__copy small { margin-top: 2px; color: var(--tb-muted); font-size: 11px; }
+.resume-bar__time { color: var(--tb-gold); font-family: var(--tb-mono); font-size: 13px; }
+.resume-bar__item b { color: var(--tb-gold); font-size: 12px; }

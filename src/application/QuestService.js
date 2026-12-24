@@ -172,6 +172,7 @@ export class QuestService {
       gold: quest.reward.gold,
       experience: quest.reward.experience,
       currentHealthAfterCombat: player.currentHealth,
+      healthUpdatedAt: player.healthRecoveredAt,
       progressionRepository: this.progressionRepository,
     });
     const result = Object.freeze({
