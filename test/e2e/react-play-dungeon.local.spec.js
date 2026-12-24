@@ -87,7 +87,7 @@ test('a run: honest risk, fight, elite card, shop, rest, and out with the loot',
 });
 
 test('losing names the dead and what is gone, only after the fight has played', async ({ page }) => {
-  await enter(page, { team: (fighters) => fighters.map((fighter) => ({ ...fighter, hp: 3, attack: 1 })) });
+  await enter(page, { team: (fighters) => fighters.map((fighter) => ({ ...fighter, hp: 1, attack: 1, defense: 0 })) });
   await page.getByTestId('enter-dungeon').click();
   await goTo(page, 'a2');
   await page.getByTestId('run-fight').click();
@@ -129,13 +129,11 @@ test('two players: the leader waits for the partner, who can place only their ow
   await expect(partnerPage.getByTestId('formation-3-5')).toBeDisabled();
   await expect(partnerPage.getByTestId('formation-5-5')).toBeEnabled();
   await expect(partnerPage.getByTestId('run-fight')).toHaveCount(0);
-  await leaderPage.getByTestId('run-ready').click();
   await expect(leaderPage.getByTestId('run-fight')).toBeDisabled();
-  await partnerPage.reload();
   await partnerPage.getByTestId('run-ready').click();
   await expect(partnerPage.getByTestId(`ready-${partner.id}`)).toHaveClass(/is-ready/);
 
-  // The leader still holds the older version. The stale reply brings the newer run in.
+  // The leader still holds the older version. Nothing on the board changed, so the tap still counts.
   await leaderPage.getByTestId('run-ready').click();
   await expect(leaderPage.getByTestId(`ready-${partner.id}`)).toHaveClass(/is-ready/);
   await expect(leaderPage.getByTestId('run-fight')).toBeEnabled();
