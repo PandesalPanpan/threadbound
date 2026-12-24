@@ -17,20 +17,20 @@ export const TRAITS = Object.freeze([
   Object.freeze({
     id: 'deadeye', name: 'Deadeye', summary: 'Ranged fighters gain Attack',
     tiers: Object.freeze([
-      tier(2, '+3', onlyFor(isRole('ranged'), { attack: 3 })),
-      tier(4, '+5', onlyFor(isRole('ranged'), { attack: 5 })),
+      tier(2, '+4', onlyFor(isRole('ranged'), { attack: 4 })),
+      tier(4, '+6', onlyFor(isRole('ranged'), { attack: 6 })),
     ]),
   }),
   Object.freeze({
-    id: 'spellbound', name: 'Spellbound', summary: 'The team starts each fight with Mana',
+    id: 'spellbound', name: 'Spellbound', summary: 'The team starts each fight with Mana and builds more with each attack',
     tiers: Object.freeze([
-      tier(2, '40', everyone({ mana: 40 })),
-      tier(4, '80', everyone({ mana: 80 })),
+      tier(2, '60 and +10', everyone({ mana: 60, manaGain: 10 })),
+      tier(4, '100 and +20', everyone({ mana: 100, manaGain: 20 })),
     ]),
   }),
   Object.freeze({
     id: 'lifebinder', name: 'Lifebinder', summary: 'Healing is stronger and everyone gains Defense',
-    tiers: Object.freeze([tier(2, '+2 healing, +1 Defense', everyone({ healingPower: 2, defense: 1 }))]),
+    tiers: Object.freeze([tier(2, '+1 healing, +1 Defense', everyone({ healingPower: 1, defense: 1 }))]),
   }),
   Object.freeze({
     id: 'swift', name: 'Swift', summary: 'The team gains Speed',

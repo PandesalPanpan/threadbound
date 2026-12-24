@@ -34,7 +34,7 @@ export class TeamService {
       maxTeammates: TEAM_RULES.maxTeammates,
       traits: projectTeamTraits(fighters),
       gold: this.repository.getPlayer(playerId).threadDust,
-      locked: this.locks.kindFor(playerId),
+      locked: this.locks.kindFor(playerId) || (this.repository.getActiveRun(playerId) ? 'dungeon-run' : null),
       roster: {
         refreshesAt: rosterRefreshesAt(roster.day),
         offers: roster.offers.map((offer) => ({

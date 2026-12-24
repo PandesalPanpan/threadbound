@@ -1,5 +1,6 @@
 import { normalizeCookingRecipe, planCookingConsumption } from '../domain/CookingRecipePolicy.js';
 import { isItemLossProtected, SQLiteEquipmentRepository } from './SQLiteEquipmentRepository.js';
+import { SQLiteActivityLockRepository } from './SQLiteActivityLockRepository.js';
 import { SQLiteFightBuffRepository } from './SQLiteFightBuffRepository.js';
 
 function ingredientCandidate(row) {
@@ -17,6 +18,7 @@ export class SQLiteCookingRepository {
   constructor({ database } = {}) {
     if (!database) throw new Error('SQLiteCookingRepository requires the shared database.');
     this.db = database;
+    this.activityLocks = new SQLiteActivityLockRepository({ database });
     // Cooking must protect every canonical equipped slot even when this repository
     // is constructed directly in a focused worker/test before another service has
     // initialized equipment persistence.
@@ -30,6 +32,7 @@ export class SQLiteCookingRepository {
     try {
       const player = this.db.prepare('SELECT id, equipped_item_id FROM players WHERE id = ?').get(playerId);
       if (!player) throw new Error('Player not found.');
+      this.activityLocks.assertAllowed(playerId, 'cook');
 
       const activeRun = this.db.prepare("SELECT 1 FROM dungeon_runs dr JOIN dungeon_run_participants rp ON rp.run_id = dr.id WHERE rp.player_id = ? AND dr.phase IN ('combat', 'event', 'upgrade', 'boss', 'between_encounter') LIMIT 1").get(playerId);
       if (activeRun) {

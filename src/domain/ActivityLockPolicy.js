@@ -12,6 +12,7 @@ const DOING = Object.freeze({
   equip: 'changing equipment',
   upgrade: 'upgrading equipment',
   sell: 'selling equipment',
+  cook: 'cooking',
   shop: 'visiting the Shop',
   deposit: 'depositing Gold',
   heal: 'using a potion here',

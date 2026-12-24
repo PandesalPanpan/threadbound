@@ -62,7 +62,7 @@ test('traits count each fighter once and activate at 2 and 4', () => {
 test('a role trait only helps fighters in that role', () => {
   const team = [fighter('bow', { role: 'ranged', traits: ['deadeye'] }), fighter('sword', { traits: ['deadeye'] })];
   const [bow, sword] = applyTeamTraits(team.map(fighterCombatant), team);
-  assert.equal(bow.attack, 9);
+  assert.equal(bow.attack, 10);
   assert.equal(sword.attack, 6);
 });
 

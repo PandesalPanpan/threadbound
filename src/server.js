@@ -2,6 +2,7 @@ import { config } from './config.js';
 import { createApp } from './app.js';
 import { installGamblingRoutes } from './gambling-routes.js';
 import { installTeamRoutes } from './team-routes.js';
+import { installDungeonRunRoutes } from './dungeon-run-routes.js';
 import { SQLiteGameRepository } from './infrastructure/SQLiteGameRepository.js';
 import { SQLiteCodexRepository } from './infrastructure/SQLiteCodexRepository.js';
 import { SQLiteArcManifestRepository } from './infrastructure/SQLiteArcManifestRepository.js';
@@ -14,6 +15,7 @@ const threadedGateway = config.authMode === 'threaded' ? new ThreadedGateway(con
 const app = createApp({ config, threadedGateway, repository, codexRepository, manifestRepository });
 installGamblingRoutes(app, { repository });
 installTeamRoutes(app, { repository });
+installDungeonRunRoutes(app, { repository });
 
 const server = app.listen(config.port, '127.0.0.1', () => {
   console.log(`Threadbound listening on http://127.0.0.1:${config.port} (${config.authMode} auth)`);

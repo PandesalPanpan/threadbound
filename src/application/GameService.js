@@ -413,7 +413,7 @@ export class GameService {
         healthPotions: row.healthPotions,
         potions,
         consumables: potions,
-        healthRecovery: healthRecovery({ ...row, currentHealth }, Date.now(), Boolean(activeRun)),
+        healthRecovery: healthRecovery({ ...row, currentHealth }, Date.now(), Boolean(activeRun) || this.repository.activityLocks?.kindFor(playerId) === 'dungeon-run'),
         gold: character.gold,
         experience: progression.experience,
         xp: progression.experience,
