@@ -138,7 +138,8 @@ test('two players: the leader waits for the partner, who can place only their ow
   await expect(leaderPage.getByTestId(`ready-${partner.id}`)).toHaveClass(/is-ready/);
   await expect(leaderPage.getByTestId('run-fight')).toBeEnabled();
 
-  // Either player may end the run, and both then see how it ended.
+  // Either player may end the run, and both then see how it ended. The mock sends no live updates, so reload first.
+  await partnerPage.reload();
   await partnerPage.getByTestId('run-leave').click();
   await expect(partnerPage.getByTestId('leave-confirm')).toContainText('The run ends here for');
   await partnerPage.getByTestId('leave-confirm').getByRole('button', { name: 'Leave with loot' }).click();
