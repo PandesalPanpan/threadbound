@@ -149,7 +149,43 @@ the route, cards, and shop purchases; each player places only their own fighters
 
 ### Balance evidence
 
-BALANCE_PLACEHOLDER
+Measured 2026-12-24 with `npm run simulate:dungeon-runs -- 100`: 100 seeded Frayed Hollow
+runs per lineup through the real rules and combat engine. A simple fixed player picks
+the route, takes the first card, drinks potions under 45% HP, and never leaves early.
+"Prepared" means a level 4 Hero and three level 3 paid teammates in basic Equipment.
+
+| Lineup | Wins | Wins that lost a teammate | Seconds per fight |
+| --- | --- | --- | --- |
+| New Hero alone | 0% (dies in the first fight) | - | 3.3 |
+| New Hero + 3 free recruits | 0% (about 3 fights) | - | 7.0 |
+| Prepared: tank, archer, healer | 51% | 45% | 8.9 |
+| Same team, bad formation | 10% | 80% | 10.1 |
+| Same team, traits removed | 5% | 80% | 9.9 |
+| Same team, avoids elites | 46% | 57% | 8.9 |
+| 4 frontline | 42% | 57% | 8.3 |
+| 3 ranged | 55% | 45% | 6.0 |
+| 2 healers | 59% | 69% | 13.4 |
+| Wild strikers | 73% | 22% | 6.7 |
+| Spellbound | 36% | 58% | 7.2 |
+| Over-levelled (level 9-10, better gear) | 98% | 7% | 6.9 |
+
+- No fight reached the 60 second limit.
+- One card held from the first fight moves the prepared team by -9 to +48 points
+  (60 runs per card). This is an upper limit: real cards arrive later. Strongest:
+  Shoulder to Shoulder, Hold the Line, Long Reach. Weakest: Challenge.
+- Hunts (`npm run simulate:hunts -- 100`): every lineup wins. New Hero alone 5.1s and
+  -35% HP; with 3 free recruits 6.9s and -29%; with 3 paid teammates 6.7s and -8%.
+
+Known limits:
+
+- With 100 runs, a result can be off by about 10 points either way.
+- Wild strikers are above the half to two thirds target, spellbound and 4 frontline
+  are below it.
+- 98% of the prepared team's losses are at the boss, so earlier fights wear the team
+  down more than they end runs.
+- Two-player runs were tested for correctness but not measured for balance.
+- The simulation cannot say whether runs are fun or whether losses feel fair. Real
+  playtests decide the next tuning.
 
 ## Boundaries
 
