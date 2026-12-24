@@ -1,0 +1,43 @@
+import { useMemo } from 'react';
+import { BagScreen } from './BagScreen.jsx';
+import { DungeonScreen } from './DungeonScreen.jsx';
+import { FightScreen } from './FightScreen.jsx';
+import { ProfileScreen } from './ProfileScreen.jsx';
+import { TeamScreen } from './TeamScreen.jsx';
+import { TownScreen } from './TownScreen.jsx';
+import { PlayContext } from './playContext.js';
+import { usePlayRoute } from './playRoute.js';
+import { Icon, Notice } from './ui.jsx';
+import './theme.css';
+import './screens.css';
+
+const SCREENS = Object.freeze({ team: TeamScreen, dungeon: DungeonScreen, town: TownScreen, bag: BagScreen, profile: ProfileScreen, fight: FightScreen });
+const TABS = Object.freeze([
+  { view: 'home', label: 'Home', icon: 'icon.campfire.v1' },
+  { view: 'team', label: 'Team', icon: 'icon.party.v1' },
+  { view: 'dungeon', label: 'Dungeon', icon: 'icon.dungeon.v1' },
+  { view: 'town', label: 'Town', icon: 'icon.camp.v1' },
+  { view: 'bag', label: 'Bag', icon: 'icon.inventory-bag.v1' },
+]);
+
+/**
+ * Holds the chat and the full-screen views side by side. The chat stays
+ * mounted, so its place, its fights, and its live connection survive a visit
+ * to another screen.
+ */
+export function PlayFrame({ shell, children }) {
+  const { route, navigate, back } = usePlayRoute();
+  const home = route.view === 'home';
+  const Screen = SCREENS[route.view] || null;
+  const value = useMemo(() => ({ route, navigate, back, shell, homeActive: home }), [route, navigate, back, shell, home]);
+  return <PlayContext.Provider value={value}>
+    <div className="play-frame" data-view={route.view} data-mood={route.view === 'dungeon' ? 'dread' : 'camp'}>
+      <div className="play-home" hidden={!home}>{children}</div>
+      {Screen ? <main className={`play-screen is-${route.view}`} key={`${route.view}-${route.place || ''}`} data-testid={`screen-${route.view}`}>
+        {shell.error ? <Notice tone="bad" onClose={shell.clearError} testId="screen-error">{shell.error}</Notice> : null}
+        <Screen />
+      </main> : null}
+      <nav className="play-nav" aria-label="Main">{TABS.map((tab) => { const here = tab.view === route.view || (tab.view === 'home' && route.view === 'fight') || (tab.view === 'team' && route.view === 'profile'); return <a key={tab.view} href={tab.view === 'home' ? window.location.pathname : `${window.location.pathname}?view=${tab.view}`} aria-current={here ? 'page' : undefined} data-testid={`nav-${tab.view}`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); navigate(tab.view); }}><Icon id={tab.icon} size={30} /><span>{tab.label}</span></a>; })}</nav>
+    </div>
+  </PlayContext.Provider>;
+}

@@ -1,0 +1,114 @@
+/*
+ * The look of the game: ink outlines and flat, muted heraldic colour, taken
+ * from the figures themselves. Camp is dusk-lit slate felt. The Dungeon is
+ * near-dark with one light. Everything sits on these tokens.
+ */
+.play-frame {
+  --ink: #171c22; --ground: #2b3742; --panel: #364451; --panel-2: #43525f; --line: #526270;
+  --bone: #f4e8cd; --soft: #c2c4b8; --gold: #e4b04c; --moss: #8fbf5a; --slate: #7d9fc2; --brick: #d5594a; --danger: #a8352d; --paper: #e6d8b6; --paper-ink: #2a2120;
+  --tb-bg: var(--ground); --tb-bg-deep: var(--ink); --tb-surface: var(--panel); --tb-surface-raised: var(--panel-2); --tb-surface-soft: var(--panel);
+  --tb-border: var(--ink); --tb-border-soft: rgba(23, 28, 34, .7); --tb-text: var(--bone); --tb-muted: var(--soft); --tb-muted-blue: var(--soft);
+  --tb-purple: var(--gold); --tb-purple-bright: var(--gold); --tb-blue: var(--slate); --tb-green: var(--moss); --tb-red: #ef7c6b; --tb-gold: var(--gold); --tb-cyan: #a9cbe4;
+  --tb-mono: var(--tb-font); --tb-shadow: none;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; overflow: hidden; color: var(--bone); background: var(--ground);
+}
+.play-frame[data-mood='dread'] { --ink: #0c090c; --ground: #1a141b; --panel: #2a222b; --panel-2: #3a303b; --line: #4d404d; --bone: #eee1ca; --soft: #b8acb0; }
+.play-frame button:focus-visible, .play-frame a:focus-visible, .play-frame input:focus-visible, .play-frame [tabindex]:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
+
+.play-home { min-width: 0; min-height: 0; height: 100%; overflow: hidden; }
+.play-home[hidden] { display: none; }
+
+/* The bar under the thumb. */
+.play-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 4px env(safe-area-inset-bottom); background: var(--ink); }
+.play-nav a { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 62px; color: var(--soft); font-size: 13px; font-weight: 700; }
+.play-nav a .play-icon { opacity: .72; transition: transform .18s, opacity .18s; }
+.play-nav a[aria-current] { color: var(--bone); background: var(--ground); }
+.play-nav a[aria-current] .play-icon { opacity: 1; transform: translateY(-2px) scale(1.1); }
+
+/* Chat, brought into the same look. */
+.play-home .game-shell { height: 100%; min-height: 0; background: var(--ground); }
+.play-home .game-shell-topbar { background: var(--ink); border-bottom: 0; backdrop-filter: none; }
+.play-home .game-shell-center { background: var(--ground); }
+.play-home .game-shell-layout, .play-home .game-shell-center { min-height: 0; }
+.play-home :is(p, li, span, small, b, strong, button, input, a, time) { letter-spacing: 0; }
+:is(.play-home, .play-screen) .shell-kicker, .play-home .panel-kicker { font-family: var(--tb-font); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--soft); }
+:is(.play-home, .play-screen) .shell-rich-card { background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; box-shadow: none; }
+:is(.play-home, .play-screen) .shell-rich-card::before, :is(.play-home, .play-screen) .shell-rich-card::after { display: none; }
+:is(.play-home, .play-screen) .shell-rich-card__header { background: none; border-bottom: 0; padding-bottom: 8px; }
+:is(.play-home, .play-screen) .shell-rich-card__header h2 { font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+:is(.play-home, .play-screen) .shell-rich-card__header p { font-size: 14px; line-height: 1.4; }
+:is(.play-home, .play-screen) .shell-rich-card__body :is(p, li, span, a, time):not(.theater *):not(.shell-kicker) { font-size: 14px; line-height: 1.4; }
+:is(.play-home, .play-screen) .shell-rich-card__body small:not(.theater *) { font-size: 13px; line-height: 1.35; }
+:is(.play-home, .play-screen) .shell-rich-card__body :is(strong, h3):not(.theater *) { font-size: 15px; line-height: 1.3; }
+:is(.play-home, .play-screen) .shell-rich-card__body .shell-stat strong { font-size: 18px; }
+:is(.play-home, .play-screen) .shell-button { min-height: 44px; padding: 0 16px; color: var(--bone); background: var(--panel-2); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 3px 0 var(--ink); font-size: 15px; font-weight: 700; }
+:is(.play-home, .play-screen) .shell-button--primary { color: var(--paper-ink); background: var(--gold); }
+:is(.play-home, .play-screen) .shell-button--danger { background: var(--danger); }
+:is(.play-home, .play-screen) .shell-button:disabled { opacity: .5; box-shadow: none; }
+.play-home .stream-entry__content > p, .play-home .stream-entry p { font-size: 15px; line-height: 1.45; }
+.play-home .stream-entry__meta strong { font-size: 14px; }
+.play-home .stream-entry__meta time { font-size: 13px; }
+:is(.play-home, .play-screen) .shell-composer { background: var(--ink); border: 2px solid var(--ink); border-radius: 6px; }
+:is(.play-home, .play-screen) .shell-composer input { font-size: 16px; }
+:is(.play-home, .play-screen) .shell-composer__send { color: var(--paper-ink); background: var(--gold); border-radius: 4px; }
+:is(.play-home, .play-screen) .shell-suggestion-button { min-height: 48px; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 3px 0 var(--ink); }
+:is(.play-home, .play-screen) .shell-suggestion-button span { font-size: 16px; font-weight: 800; }
+:is(.play-home, .play-screen) .shell-suggestion-button small { font-size: 13px; }
+
+@media (min-width: 900px) {
+  .play-frame { grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .play-nav { grid-row: 1; grid-column: 1; grid-template-columns: 1fr; align-content: start; gap: 4px; padding: 14px 0; }
+  .play-nav a { min-height: 84px; }
+  .play-home, .play-screen { grid-column: 2; grid-row: 1; }
+}
+
+/* The chat column on a phone: every pixel goes to the message. */
+.play-home .stream-live-pill { font-size: 13px; }
+.play-home .game-shell-stream__header h1 { margin: 0; }
+:is(.play-home, .play-screen) .shell-rich-card__body:has(> .theater) { padding: 0 0 16px; }
+:is(.play-home, .play-screen) .shell-rich-card__body:has(> .theater) > :not(.theater) { margin-inline: 14px; }
+:is(.play-home, .play-screen) .shell-rich-card__body > .theater { border-width: 2px 0; border-radius: 0; }
+.play-home .stream-shared-card:is(.is-owner, .is-observer) { border-color: var(--ink); box-shadow: none; }
+.play-home .stream-shared-card .shell-rich-card__header { background: none; }
+:is(.play-home, .play-screen) .stream-card-facts span, :is(.play-home, .play-screen) .stream-card-facts strong { font-size: 14px; }
+.play-home .game-shell-health, .play-home .game-shell-currency { min-height: 44px; font-size: 15px; font-weight: 750; }
+.play-home .game-shell-brand__mark { color: var(--paper-ink); background: var(--gold); border-radius: 6px; box-shadow: none; }
+.play-home .game-shell-nav { font-size: 14px; }
+@media (max-width: 760px) {
+  .play-home .game-shell-topbar { display: flex; min-height: 52px; padding: 0 8px 0 12px; gap: 14px; }
+  .play-home .game-shell-brand span:last-child, .play-home .game-shell-connection { display: none; }
+  .play-home .game-shell-nav { flex: 1; justify-content: start; gap: 4px; font-size: 14px; }
+  .play-home .game-shell-nav a { display: grid; min-height: 44px; padding: 0 8px; align-items: center; border: 0; }
+  .play-home .game-shell-nav a[aria-current] { display: none; }
+  .play-home .game-shell-currency small { display: none; }
+  .play-home .game-shell-health { display: inline-flex; }
+  .play-home .game-shell-stream__header { min-height: 34px; padding: 4px 14px; }
+  .play-home .game-shell-stream__header h1 { color: var(--soft); font-size: 14px; font-weight: 600; }
+  .play-home .game-shell-stream__log { padding: 14px 10px 20px; overflow-y: auto; }
+  .play-home .stream-entry--rich { grid-template-columns: minmax(0, 1fr); }
+  .play-home .stream-entry--rich .stream-entry__avatar { display: none; }
+}
+
+:is(.play-home, .play-screen) .shell-leaderboard-row { padding: 12px 0; background: none; border: 0; border-top: 2px solid var(--ink); border-radius: 0; }
+:is(.play-home, .play-screen) .shell-leaderboard-name strong { font-size: 17px !important; }
+:is(.play-home, .play-screen) .shell-leaderboard-name :is(span, em) { padding: 0; color: var(--soft); background: none; border: 0; font-family: var(--tb-font); font-size: 14px; font-style: normal; letter-spacing: 0; text-transform: none; }
+:is(.play-home, .play-screen) .shell-leaderboard-metrics { gap: 2px 12px; }
+:is(.play-home, .play-screen) .shell-leaderboard-metrics :is(span, strong) { font-size: 14px !important; }
+:is(.play-home, .play-screen) .shell-leaderboard-place { color: var(--bone); background: none; border: 0; font-size: 17px !important; font-weight: 800; }
+
+.play-home .stream-card-detail { font-size: 14px !important; }
+.play-home .shell-composer__hint { font-size: 14px; }
+.play-home .shell-composer__hint button { min-height: 32px; font-size: 14px; }
+.play-home .quick-rail__button { min-height: 56px; }
+.play-home :is(.game-shell-quick-rail, .game-shell-context-rail) :is(small, p, button, a, span) { font-size: 14px; line-height: 1.35; }
+.play-home :is(.game-shell-quick-rail, .game-shell-context-rail) strong { font-size: 15px; }
+.play-home :is(.context-metrics > div, .context-section) { border-color: var(--ink); }
+
+.play-home :is(.game-shell-brand, .game-shell-location strong) { font-size: 15px; }
+.play-home :is(.game-shell-currency small, .game-shell-connection) { font-size: 13px; }
+:is(.play-home, .play-screen) .shell-rich-card .shell-button { font-size: 15px; }
+.play-home :is(.shell-section-heading button, .shell-dungeon-choice b) { font-size: 14px !important; }
+.play-home .stream-entry__avatar { font-size: 14px; }
+.play-home .shell-rich-card__body :is(span, small, strong, label):not(.theater *) { letter-spacing: 0; text-transform: none; }
+.play-home .shell-dungeon-choice.is-selected { background: var(--panel-2); border-color: var(--gold); }
+:is(.play-home, .play-screen) .shell-leaderboard-actions .shell-button { min-height: 44px; padding-inline: 16px; font-size: 15px; }
