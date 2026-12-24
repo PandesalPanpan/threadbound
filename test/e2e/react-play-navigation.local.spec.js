@@ -78,7 +78,7 @@ test('a Hunt plays in chat, opens full screen, fits every size, and leads to the
   const seen = await fight.evaluate(async (root) => {
     const result = { numbers: 0, covering: 0, stroked: 0 };
     const until = performance.now() + 4000;
-    while (performance.now() < until) {
+    while (performance.now() < until && root.dataset.replayState !== 'complete') {
       for (const number of root.querySelectorAll('.theater-number')) {
         const bar = root.querySelector(`[data-plate-for="${number.dataset.targetId}"] .theater-plate__hp`)?.getBoundingClientRect();
         const box = number.getBoundingClientRect();
@@ -94,6 +94,8 @@ test('a Hunt plays in chat, opens full screen, fits every size, and leads to the
   expect(seen.numbers).toBeGreaterThan(0);
   expect(seen).toMatchObject({ covering: 0, stroked: 0 });
 
+  // A short fight can end while it is watched, and Skip is off once it has.
+  await fight.getByRole('button', { name: 'Restart battle replay' }).click();
   await fight.getByRole('button', { name: 'Skip to battle result' }).click();
   await expect(fight.getByTestId('shared-battle-result')).toBeVisible();
   const first = await fight.getAttribute('data-replay-battle-id');
