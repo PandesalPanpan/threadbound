@@ -9,7 +9,7 @@ import { ResumeBar } from './components/shell/ResumeBar.jsx';
 import { QuickRail } from './components/shell/QuickRail.jsx';
 import { syncServerClock } from './shell/countdown.js';
 import { PlayFrame } from './screens/PlayFrame.jsx';
-import { openDungeonRun } from './screens/playRoute.js';
+import { openAutoHunt, openDungeonRun } from './screens/playRoute.js';
 import { commandLabel, normalizeCommand } from './shell/presentation.js';
 
 function sortEntries(entries) {
@@ -550,8 +550,9 @@ export function GameShellApp() {
   const contextualActions = useMemo(() => {
     if (dashboard?.activeRun) return [{ command: 'status', label: 'Status', hint: 'Your HP and gear' }];
     if (resumeItems.some((item) => item.kind === 'dungeon-run')) return [{ command: 'dungeon', label: 'Dungeon', hint: 'Your team is waiting', onOpen: openDungeonRun }, { command: 'gambling', label: 'Games', hint: 'Play for Gold' }];
+    if (resumeItems.some((item) => item.kind === 'auto-hunt')) return [{ command: 'auto-hunt', label: 'Auto-Hunt', hint: 'Your team is out', onOpen: openAutoHunt }, { command: 'gambling', label: 'Games', hint: 'Play for Gold' }];
     if (Number(dashboard?.character?.currentHealth) === 0) return [{ command: 'recovery', label: 'Heal', hint: 'You have 0 HP' }, { command: 'gambling', label: 'Games', hint: 'Play while you heal' }];
-    if (dashboard?.simpleLoop?.huntAvailable) return [{ command: 'hunt', label: 'Hunt', hint: 'Quick battle' }, { command: 'dungeon', label: 'Dungeon', hint: 'Risk your team', onOpen: openDungeonRun }];
+    if (dashboard?.simpleLoop?.huntAvailable) return [{ command: 'hunt', label: 'Hunt', hint: 'Quick battle' }, { command: 'dungeon', label: 'Dungeon', hint: 'Risk your team', onOpen: openDungeonRun }, { command: 'auto-hunt', label: 'Auto-Hunt', hint: 'While you are away', onOpen: openAutoHunt }];
     return [{ command: 'inventory', label: 'Inventory', hint: 'Gear and potions' }, { command: 'quest', label: 'Quest', hint: 'What to do next' }];
   }, [dashboard, resumeItems]);
 
@@ -588,7 +589,7 @@ export function GameShellApp() {
         <QuickRail dashboard={presentedDashboard} onCommand={handleCommand} />
         <main className="game-shell-center">
           <AdventureStream entries={entries} ephemeralCard={ephemeralCard} panel={panel} onLoadMore={loadEarlier} hasMore={false} connected={connected} viewerId={viewerId} assets={assets} areas={presentedAreas} onRequest={request} onCommand={handleCommand} onDungeonReplayComplete={markDungeonReplayComplete} onFightShown={markFightShown} busy={busy} dashboard={presentedDashboard} />
-          <ResumeBar items={resumeItems} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : item.kind === 'dungeon-run' ? openDungeonRun() : handleCommand('dungeon')} busy={busy} />
+          <ResumeBar items={resumeItems} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : item.kind === 'dungeon-run' ? openDungeonRun() : item.kind === 'auto-hunt' ? openAutoHunt() : handleCommand('dungeon')} busy={busy} />
           <CommandComposer onSubmit={handleCommand} busy={busy} contextualActions={contextualActions} />
           {busy ? <span className="game-shell-busy" role="status" data-testid="stream-busy">Working</span> : null}
         </main>

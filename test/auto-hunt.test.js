@@ -95,14 +95,14 @@ test('totals match what the player really received, and one receipt ends it', ()
   const f = fixture({ seed: 'totals' });
   f.strong();
   f.begin({ maxMinutes: 15 });
-  f.step(40);
+  f.step(70);
   const { status, stopReason, totals } = f.view();
   assert.deepEqual([status, stopReason], ['finished', 'time']);
-  assert.equal(totals.fights, 30, 'one fight each 30 seconds for 15 minutes');
+  assert.equal(totals.fights, 60, 'one fight each 15 seconds for 15 minutes');
   assert.equal(f.gold(), totals.gold - totals.goldLost);
   assert.equal(totals.itemCount, f.repository.listItems(f.playerId).filter((item) => item.source === 'hunt').length);
   assert.equal(f.receipts().length, 1);
-  assert.match(f.receipts()[0].body, /Auto-Hunt ended · \d+\/30 won · \+\d+ Gold · \+\d+ XP/);
+  assert.match(f.receipts()[0].body, /Auto-Hunt ended · \d+\/60 won · \+\d+ Gold · \+\d+ XP/);
   assert.equal(f.repository.activityLocks.kindFor(f.playerId), null);
   f.close();
 });
@@ -172,6 +172,20 @@ test('a teammate can be beaten in Auto-Hunt but never dies', () => {
   f.step(60);
   assert.ok(f.view().totals.fights > 0);
   assert.equal(f.view().team.length, 4);
+  f.close();
+});
+
+test('a failed ending keeps the fight that was already saved', (t) => {
+  t.mock.method(console, 'error', () => {});
+  const f = fixture({ fights: [{ gold: 5 }] });
+  f.begin({ goldTarget: 5 });
+  const append = f.auto.commands.stream.append;
+  f.auto.commands.stream.append = () => { throw new Error('boom'); };
+  f.step();
+  assert.deepEqual([f.view().status, f.view().totals.gold], ['hunting', 5]);
+  f.auto.commands.stream.append = append;
+  f.step();
+  assert.deepEqual([f.view().status, f.view().totals.fights, f.view().totals.gold], ['finished', 1, 5]);
   f.close();
 });
 

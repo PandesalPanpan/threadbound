@@ -78,7 +78,9 @@ export class AutoHuntService {
         changes.push({ playerId: saved.playerId, entry: this.#step(saved) });
       } catch (error) {
         console.error(`Auto-Hunt ${saved.id} could not take its next step:`, error);
-        this.#save(saved);
+        // Read again: the fight itself may already be saved.
+        const current = this.hunts.latest(saved.playerId);
+        if (current.status !== 'finished') this.#save(current);
       }
     }
     return changes;

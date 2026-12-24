@@ -1,6 +1,8 @@
-/** Auto-Hunt pays half of a manual Hunt, one fight at a time, for at most 8 hours. */
+import { HUNT_COOLDOWN_SECONDS } from './HuntCooldownPolicy.js';
+
+/** Auto-Hunt keeps the pace of manual Hunts, pays half, and lasts at most 8 hours. */
 export const AUTO_HUNT_RULES = Object.freeze({
-  secondsPerFight: 30,
+  secondsPerFight: HUNT_COOLDOWN_SECONDS,
   rewardShare: 0.5,
   minutes: Object.freeze({ min: 15, max: 480 }),
   hpPercent: Object.freeze({ min: 10, max: 90 }),

@@ -37,7 +37,7 @@ export function CommandComposer({ onSubmit, busy = false, contextualActions = []
     <section className="shell-composer-wrap" aria-label="Adventure command composer">
       {contextualActions.length ? (
         <div className="shell-context-actions" aria-label="Suggested actions">
-          {contextualActions.slice(0, 2).map((action) => (
+          {contextualActions.slice(0, 3).map((action) => (
             <button key={action.command} type="button" className="shell-suggestion-button" onClick={() => (action.onOpen ? action.onOpen() : onSubmit(action.command))} disabled={busy} data-testid={`stream-context-${action.command}`}>
               <span>{action.label}</span><small>{action.hint}</small>
             </button>

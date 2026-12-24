@@ -48,6 +48,10 @@ measured balance work; everything else is a decision.
 - Earns about half of manual hunting (tune). Never causes permanent death.
 - Blocks manual Hunts, Adventures, and Dungeon runs. Chat, Shop, Bank, and
   gambling stay available. One summary receipt on finish, not one per fight.
+- As built: one ordinary Hunt every 15 seconds, the manual pace, at half Gold, XP,
+  item chance, and potion chance. It follows the Hero's HP; "rest" waits for full HP.
+  A lost fight costs carried Gold like any Hunt. Time the server is down is skipped,
+  never replayed. The finished result stays on the Auto-Hunt screen until the next one.
 
 ## API contract
 
@@ -108,8 +112,8 @@ RunView     { id, version, dungeonId, name, status: "active"|"won"|"left"|"lost"
               lastBattle: { id, outcome, arenaReplay, deaths: [fighterId], rewards }|null }
 Card        { id, name, description, rarity }
 EnemySummary{ id, name, visualAssetId, role, maxHp, attack, count, behavior }
-AutoHuntView{ id, status: "hunting"|"resting"|"finished", startedAt, endsAt, settings,
-              totals: { fights, wins, gold, xp, items: [Item] }, team: [Fighter], stopReason|null }
+AutoHuntView{ id, stopText|null, status: "hunting"|"resting"|"finished", startedAt, endsAt, settings,
+              totals: { fights, wins, gold, goldLost, xp, potions, itemCount, items: [Item] (newest 12) }, team: [Fighter], stopReason|null }
 ```
 
 `arenaReplay` is the existing versioned `arena-combat-replay`. The leader chooses
