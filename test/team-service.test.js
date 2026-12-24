@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ArenaFormationService } from '../src/application/ArenaFormationService.js';
+import { CookingService } from '../src/application/CookingService.js';
 import { HuntService } from '../src/application/HuntService.js';
 import { InventoryService } from '../src/application/InventoryService.js';
 import { TeamService } from '../src/application/TeamService.js';
@@ -208,4 +209,19 @@ test('team routes follow the contract', async () => {
   assert.deepEqual(missing.body, { error: 'fighter_not_found', message: 'That fighter is not on your team.' });
   assert.equal((await f.post('/api/team/formation', { placements: null })).status, 422);
   await f.close();
+});
+
+test('cooking never uses up something a teammate is wearing', () => {
+  const f = teamFixture();
+  const mate = f.hireFree();
+  const boots = f.giveItem('boots');
+  const stew = { id: 'stew', name: 'Stew', areaNumber: 1, ingredients: [{ itemDefinitionId: boots.definitionId, quantity: 1 }], buff: { code: 'attack_boost_minor', fights: 2 } };
+  const cooking = new CookingService({ repository: f.repository, eventBus: { publish() {} }, recipes: [stew] });
+  f.service.equip(f.playerId, { fighterId: mate.id, itemId: boots.id }, key());
+  assert.throws(() => cooking.cook(f.playerId, stew.id));
+  assert.ok(f.repository.getItem(boots.id));
+  f.service.unequip(f.playerId, { fighterId: mate.id, slot: 'boots' }, key());
+  cooking.cook(f.playerId, stew.id);
+  assert.equal(f.repository.getItem(boots.id), null);
+  f.close();
 });

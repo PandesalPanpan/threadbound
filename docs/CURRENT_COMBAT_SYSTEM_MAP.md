@@ -196,3 +196,19 @@ Individual improvement means stable contracts and focused tests, not complete is
 - Comparison lab: `frontend/src/ArenaCombatPrototypeApp.jsx`, `frontend/src/battle/arenaCombatPrototype.js`.
 
 This was a code-level architecture review; no gameplay tests or fresh visual-parity validation were run for the documentation change.
+
+## Teams and branching runs (PV2-O03, PV2-O04)
+
+Teams and branching Dungeon runs call the same `simulateArenaCombat` as every other
+fight. They added four opt-in inputs; combatants without them behave exactly as before:
+
+- `targetingProfile: "nearest"` and `"backline"` choose enemies' targets by position, and
+  the enemy stays on that target until it falls. Only branching runs use them.
+- `combatBonuses: { healingPower, movementSpeed }` add to the Equipment bonuses.
+- `healingFatigue` makes each heal a unit gives in one battle weaker than the last.
+
+Traits and run cards are plain modifiers applied by `TeamCombatModifierPolicy` before
+the simulation. The browser never computes them. Rules live in `DungeonRunPolicy`,
+`DungeonMapPolicy`, `RunCardCatalog`, `TraitPolicy`, and `FighterPolicy`; use cases in
+`TeamService` and `DungeonRunService`; storage in `SQLiteTeamRepository` and
+`SQLiteDungeonRunRepository`.
