@@ -169,8 +169,8 @@ the route, takes the first card, drinks potions under 45% HP, and never leaves e
 | 4 frontline | 42% | 57% | 8.3 |
 | 3 ranged | 55% | 45% | 6.0 |
 | 2 healers | 59% | 69% | 13.4 |
-| Wild strikers | 73% | 22% | 6.7 |
-| Spellbound | 36% | 58% | 7.2 |
+| Wild strikers | 54% | 31% | 7.0 |
+| Spellbound | 46% | 59% | 6.8 |
 | Over-levelled (level 9-10, better gear) | 98% | 7% | 6.9 |
 
 - No fight reached the 60 second limit.
@@ -183,8 +183,9 @@ the route, takes the first card, drinks potions under 45% HP, and never leaves e
 Known limits:
 
 - With 100 runs, a result can be off by about 10 points either way.
-- Wild strikers are above the half to two thirds target, spellbound and 4 frontline
-  are below it.
+- Every prepared build now wins 42-59%; 4 frontline and spellbound sit just below half.
+  Wild strikers were strong because of Chain Brawler's Attack, not the Wild trait:
+  removing the trait barely changed their 73%. Its Attack went from 8 to 6.
 - 98% of the prepared team's losses are at the boss, so earlier fights wear the team
   down more than they end runs.
 - Two-player runs were tested for correctness but not measured for balance.
