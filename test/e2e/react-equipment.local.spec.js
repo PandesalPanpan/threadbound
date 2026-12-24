@@ -33,6 +33,14 @@ async function openCard(page, value, testId) {
   return cards.nth(before);
 }
 
+// Buying posts a refreshed shop card, which must arrive before the next command.
+async function buy(page, offer) {
+  const shops = page.getByTestId('stream-shop-rich-card');
+  const before = await shops.count();
+  await offer.getByRole('button', { name: 'Buy' }).click();
+  await expect(shops).toHaveCount(before + 1);
+}
+
 const statusCard = (page) => openCard(page, 'status', 'stream-player-status');
 
 async function readVisibleStats(card) {
@@ -87,7 +95,7 @@ test('Hunts earn Gold for official-art armor that equips into Defense and Max HP
   await expect(armorOffer.locator('img[data-visual-asset-id]')).toHaveAttribute('data-visual-asset-id', 'item.bronzeweave-coat.v1');
   await armorOffer.getByRole('button', { name: 'Inspect Bronzeweave Coat' }).click();
   await expect(armorOffer.getByRole('tooltip')).toContainText('+1 Defense · +4 Max HP');
-  await armorOffer.getByRole('button', { name: 'Buy' }).click();
+  await buy(page, armorOffer);
 
   await expect.poll(async () => (await dashboard(context)).inventory.some((item) => item.source === 'shop:bronzeweave-coat')).toBe(true);
   const purchasedState = await dashboard(context);
@@ -134,7 +142,7 @@ test('Hunts earn Gold for official-art armor that equips into Defense and Max HP
   await bowOffer.getByRole('button', { name: 'Inspect Ashstring Bow' }).click();
   await expect(bowOffer.getByTestId('shop-item-loadout-ashstring-bow')).toContainText('Ranged');
   await expect(bowOffer.getByTestId('shop-item-loadout-ashstring-bow')).toContainText('80% Attack damage');
-  await bowOffer.getByRole('button', { name: 'Buy' }).click();
+  await buy(page, bowOffer);
   await expect.poll(async () => (await dashboard(context)).inventory.some((item) => item.source === 'shop:ashstring-bow')).toBe(true);
 
   loadoutShop = await openCard(page, 'shop', 'stream-shop-rich-card');
@@ -142,7 +150,7 @@ test('Hunts earn Gold for official-art armor that equips into Defense and Max HP
   await staffOffer.getByRole('button', { name: 'Inspect Copper Sparkstaff' }).click();
   await expect(staffOffer.getByTestId('shop-item-loadout-copper-sparkstaff')).toContainText('Healer');
   await expect(staffOffer.getByTestId('shop-item-loadout-copper-sparkstaff')).toContainText('Mending Chorus');
-  await staffOffer.getByRole('button', { name: 'Buy' }).click();
+  await buy(page, staffOffer);
   await expect.poll(async () => (await dashboard(context)).inventory.some((item) => item.source === 'shop:copper-sparkstaff')).toBe(true);
 
   state = await dashboard(context);
