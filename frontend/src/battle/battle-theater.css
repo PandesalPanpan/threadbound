@@ -125,7 +125,8 @@
 
 @media (min-width: 900px) {
   .theater-stage { height: 420px; }
-  .theater-strip { justify-content: center; }
+  .theater.is-full .theater-strip { padding-inline: max(0px, calc(50% - 480px)); }
+  .theater.is-full .theater-strip[data-count='1'] { padding-inline: max(0px, calc(50% - 280px)); }
   .theater-chip { padding-inline: 14px; }
   .theater.is-full .theater-controls { justify-content: center; gap: 12px; padding-bottom: 14px; }
   .theater.is-full .theater-caption { text-align: center; }

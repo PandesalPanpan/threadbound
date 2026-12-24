@@ -53,7 +53,8 @@ const speck = (seed) => { const value = Math.sin(seed * 127.1) * 43758.5453; ret
 export function groundMarkup(environment) {
   const scene = SCENES[environment] || SCENES.field;
   const parts = [`<rect x="-900" y="-400" width="2600" height="1400" fill="${scene.outer}"/>`];
-  parts.push(`<rect x="-9" y="-9" width="818" height="818" rx="14" fill="${INK}" opacity=".5"/>`);
+  // The floor runs on past the board in a duller shade, so wide stages have no edge.
+  for (let y = 0; y < 9; y += 1) for (let x = -8; x < 16; x += 1) if ((x < 0 || x > 7 || y > 7) && (x + y) % 2) parts.push(`<rect x="${x * 100}" y="${y * 100}" width="100" height="100" fill="${scene.mark}" opacity=".55"/>`);
   for (let y = 0; y < 8; y += 1) for (let x = 0; x < 8; x += 1) {
     parts.push(`<rect x="${x * 100}" y="${y * 100}" width="100" height="100" fill="${(x + y) % 2 ? scene.dark : scene.light}"/>`);
     const chance = speck(x * 9 + y * 31 + 3);
@@ -74,8 +75,7 @@ export function groundMarkup(environment) {
     edge.push(`<rect x="-900" y="-92" width="2600" height="26" fill="${scene.wall}" ${outline}/><rect x="-900" y="-44" width="2600" height="22" fill="${scene.wall}" ${outline}/>`);
     for (let x = -860; x < 1700; x += 170) edge.push(`<rect x="${x}" y="-130" width="28" height="126" rx="5" fill="#8a6453" ${outline}/><path d="M${x + 74} -104h48v66l-24-15-24 15z" fill="${scene.trim}" ${outline}/>`);
   } else {
-    for (let x = -880; x < 1700; x += 118) { const lift = speck(x) * 60; edge.push(`<ellipse cx="${x}" cy="${-52 - lift / 2}" rx="${84 + lift / 3}" ry="${72 + lift}" fill="${speck(x + 2) > 0.5 ? scene.wall : scene.trim}" ${outline}/>`); }
-    edge.push(`<rect x="-900" y="-26" width="2600" height="24" fill="${scene.outer}"/>`);
+    for (let x = -880; x < 1700; x += 118) { const lift = speck(x) * 60; edge.push(`<ellipse cx="${x}" cy="${-86 - lift}" rx="${84 + lift / 3}" ry="${72 + lift}" fill="${speck(x + 2) > 0.5 ? scene.wall : scene.trim}" ${outline}/>`); }
   }
   return `<svg viewBox="${GROUND.left * -100} ${GROUND.above * -100} ${GROUND.columns * 100} ${GROUND.rows * 100}" width="${GROUND.columns * GROUND.tile}" height="${GROUND.rows * GROUND.tile}" aria-hidden="true" focusable="false">${parts.join('')}${edge.join('')}</svg>`;
 }

@@ -8,6 +8,7 @@ import './battle-theater.css';
 
 const SPEED_KEY = 'threadbound:arena-replay-speed';
 const ART = 200;
+const RESULT_ROOM = 112;
 const FINISHED_AFTER_MS = 45 * 1000;
 const GEAR_SLOTS = Object.freeze([['weapon', 'Weapon'], ['helmet', 'Helmet'], ['armor', 'Armor'], ['boots', 'Boots'], ['accessory', 'Accessory']]);
 const OUTCOME_TITLES = Object.freeze({ victory: 'Victory', room_clear: 'Room clear', defeat: 'Defeat', draw: 'Draw' });
@@ -164,7 +165,9 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
     if (!visibleRef.current || !width || !height) return;
 
     const frame = sampleBattle(plan, time, { reduced });
-    const view = projectCamera(frame.camera, { width, height });
+    // Once the last blow has landed, the scene slides up to stand clear of the result banner.
+    const cleared = reduced ? Number(time >= plan.durationMs) : Math.min(1, Math.max(0, (time - plan.durationMs) / 500));
+    const view = projectCamera(frame.camera, { width, height: height - RESULT_ROOM * cleared * cleared * (3 - 2 * cleared) });
     const left = view.left + frame.shakeX; const top = view.top + frame.shakeY;
     const figure = Math.min(view.tile * 1.5, height * 0.42) / ART;
     const at = (x, y) => [left + (x + 0.5) * view.tile, top + (y + 0.66) * view.row];
@@ -392,13 +395,13 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
       </div>
       <span className="theater-progress"><i ref={progressRef} /></span>
       {onExpand ? <button type="button" className="theater-expand" onClick={() => { playheads.set(headKey, clockRef.current); onExpand(headKey); }} aria-label="Watch full screen"><Glyph name="expand" /></button> : null}
-      {complete ? <div className={`theater-result is-${good ? 'good' : status === 'draw' ? 'draw' : 'bad'}`} style={{ animationDelay: `${(500 + Math.max(0, lastDeath)) / speed}ms` }} data-testid="shared-battle-result"><strong>{OUTCOME_TITLES[status] || 'Draw'}</strong>{finalTitle ? <b>{finalTitle}</b> : null}<span>{finalDetail || (battleLabel ?? '')}</span></div> : null}
+      {complete ? <div className={`theater-result is-${good ? 'good' : status === 'draw' ? 'draw' : 'bad'}`} style={{ animationDelay: `${(500 + Math.max(0, lastDeath)) / speed}ms` }} role="status" data-testid="shared-battle-result"><strong>{OUTCOME_TITLES[status] || 'Draw'}</strong>{finalTitle ? <b>{finalTitle}</b> : null}<span>{finalDetail || (battleLabel ?? '')}</span></div> : null}
     </div>
     <ul className="theater-strip is-players" data-count={players.length} aria-label="Your side">{players.map((unit) => <Chip key={unit.id} unit={unit} assets={assets} showGear={showGear} />)}</ul>
     {children}
     <div className="theater-caption" aria-live={complete || variant === 'full' ? 'polite' : 'off'}>
       {latestBeat?.skill && !complete ? <span className="shared-battle-action-label sr-only">{latestBeat.skill.name}</span> : null}
-      <p>{complete ? finalDetail || finalTitle || OUTCOME_TITLES[status] : describeMoment(plan, now)}</p>
+      <p>{complete ? 'The fight is over' : describeMoment(plan, now)}</p>
       {manaUpdates.length ? <span className="sr-only" data-testid="shared-battle-status-updates">{manaUpdates.join('. ')}</span> : null}
     </div>
     <div className="theater-controls" aria-label="Battle replay controls" role="group">
