@@ -50,7 +50,7 @@ export function CommandComposer({ onSubmit, busy = false, contextualActions = []
           ref={inputRef}
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          placeholder="Message party or type /command…"
+          placeholder="Chat, or type a command"
           aria-label="Adventure Stream command"
           autoComplete="off"
           data-testid="stream-message"
@@ -62,7 +62,7 @@ export function CommandComposer({ onSubmit, busy = false, contextualActions = []
           {suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => { setValue(suggestion); }}>/ {suggestion}</button>)}
         </div>
       ) : null}
-      <p className="shell-composer__hint"><kbd>Enter</kbd> send · try <button type="button" onClick={() => onSubmit('help')}>help</button> for the full thread.</p>
+      <p className="shell-composer__hint"><button type="button" onClick={() => onSubmit('help')}>What can I do here?</button></p>
     </section>
   );
 }

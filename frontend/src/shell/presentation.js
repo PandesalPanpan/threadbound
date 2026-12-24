@@ -67,13 +67,13 @@ export const COMMAND_ALIASES = Object.freeze({
 
 export const QUICK_COMMANDS = Object.freeze([
   Object.freeze({ command: 'hunt', label: 'Hunt', icon: '✦', hint: 'Quick battle' }),
-  Object.freeze({ command: 'dungeon', label: 'Dungeon', icon: '⌁', hint: 'Shared room replay' }),
-  Object.freeze({ command: 'inventory', label: 'Inventory', icon: '▣', hint: 'Gear and HP' }),
-  Object.freeze({ command: 'quest', label: 'Quest', icon: '◇', hint: 'Current objectives' }),
-  Object.freeze({ command: 'party', label: 'Party', icon: '◎', hint: 'Weaver group' }),
-  Object.freeze({ command: 'shop', label: 'Shop', icon: '◌', hint: 'Gold and supplies' }),
+  Object.freeze({ command: 'dungeon', label: 'Dungeon', icon: '⌁', hint: 'Go deeper' }),
+  Object.freeze({ command: 'inventory', label: 'Inventory', icon: '▣', hint: 'Equipment and HP' }),
+  Object.freeze({ command: 'quest', label: 'Quest', icon: '◇', hint: 'What to do next' }),
+  Object.freeze({ command: 'party', label: 'Party', icon: '◎', hint: 'Play with a friend' }),
+  Object.freeze({ command: 'shop', label: 'Shop', icon: '◌', hint: 'Potions and Equipment' }),
   Object.freeze({ command: 'area', label: 'Area', icon: '⌖', hint: 'Travel and Town' }),
-  Object.freeze({ command: 'bank', label: 'Bank', icon: '▤', hint: 'Gold balance' }),
+  Object.freeze({ command: 'bank', label: 'Bank', icon: '▤', hint: 'Keep Gold safe' }),
 ]);
 
 export const COMMAND_SUGGESTIONS = Object.freeze([
@@ -112,7 +112,7 @@ export function commandLabel(command) {
 }
 
 export function entryBody(entry) {
-  return String(entry?.body || entry?.message || entry?.text || 'A new thread result was recorded.');
+  return String(entry?.body || entry?.message || entry?.text || 'Something happened.');
 }
 
 export function entryKind(entry) {

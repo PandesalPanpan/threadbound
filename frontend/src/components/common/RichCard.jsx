@@ -1,9 +1,9 @@
-export function RichCard({ kind, kicker = 'SHARED THREAD', title, subtitle, children, actions = null, testId, className = '' }) {
+export function RichCard({ kind, kicker = '', title, subtitle, children, actions = null, testId, className = '' }) {
   return (
     <article className={`shell-rich-card shell-rich-card--${kind || 'default'} ${className}`.trim()} data-rich-card-kind={kind || 'default'} data-testid={testId || 'stream-command-card'}>
       <header className="shell-rich-card__header">
         <div>
-          <span className="shell-kicker">{kicker}</span>
+          {kicker ? <span className="shell-kicker">{kicker}</span> : null}
           {title ? <h2>{title}</h2> : null}
           {subtitle ? <p>{subtitle}</p> : null}
         </div>

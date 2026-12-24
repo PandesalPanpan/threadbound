@@ -8,6 +8,8 @@ import { LiveContextRail } from './components/shell/LiveContextRail.jsx';
 import { ResumeBar } from './components/shell/ResumeBar.jsx';
 import { QuickRail } from './components/shell/QuickRail.jsx';
 import { syncServerClock } from './shell/countdown.js';
+import { PlayFrame } from './screens/PlayFrame.jsx';
+import { openDungeonRun } from './screens/playRoute.js';
 import { commandLabel, normalizeCommand } from './shell/presentation.js';
 
 function sortEntries(entries) {
@@ -535,14 +537,14 @@ export function GameShellApp() {
   }, [entries]);
 
   const contextualActions = useMemo(() => {
-    if (dashboard?.activeRun) return [{ command: 'status', label: 'Status', hint: 'Read the shared receipt' }];
+    if (dashboard?.activeRun) return [{ command: 'status', label: 'Status', hint: 'Your HP and gear' }];
     if (Number(dashboard?.character?.currentHealth) === 0) return [{ command: 'recovery', label: 'Heal', hint: 'You have 0 HP' }, { command: 'gambling', label: 'Games', hint: 'Play while you heal' }];
-    if (dashboard?.simpleLoop?.huntAvailable) return [{ command: 'hunt', label: 'Hunt', hint: 'Quick battle' }, { command: 'dungeon', label: 'Dungeon', hint: 'Persistent run' }];
-    return [{ command: 'inventory', label: 'Inventory', hint: 'Open Equipment' }, { command: 'quest', label: 'Quest', hint: 'See objectives' }];
+    if (dashboard?.simpleLoop?.huntAvailable) return [{ command: 'hunt', label: 'Hunt', hint: 'Quick battle' }, { command: 'dungeon', label: 'Dungeon', hint: 'Risk your team' }];
+    return [{ command: 'inventory', label: 'Inventory', hint: 'Gear and potions' }, { command: 'quest', label: 'Quest', hint: 'What to do next' }];
   }, [dashboard]);
 
   if (!dashboard) {
-    return <main className="game-shell-loading"><span className="loading-orbit" /><span>Loading the Adventure Stream…</span>{error ? <p data-testid="stream-error">{error}</p> : null}</main>;
+    return <main className="game-shell-loading"><span className="loading-orbit" /><span>Loading Threadbound</span>{error ? <p data-testid="stream-error">{error}</p> : null}</main>;
   }
 
   const terminalReplay = terminalDungeonReplay(entries);
@@ -562,21 +564,24 @@ export function GameShellApp() {
     : null;
   const presentedAreas = areaProjectionBeforeReplay(areas, replayUnlock?.areaNumber);
   const ephemeralCard = renderGameplayPanel({ panel, blackjack, dashboard: presentedDashboard, assets, areas: presentedAreas, quests, shop, onRequest: requestFromView, onCommand: handleCommand, onPlay: (command) => handleCommand(command, { keepPanel: true }), onClose: () => setPanel(null), dungeonChooserDisabled: terminalReplayPending || dungeonReplayPending, busy });
+  const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests, shop, busy, error, clearError: () => setError(''), request, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}) };
   return (
+    <PlayFrame shell={shell}>
     <div className="game-shell">
       <GameTopBar dashboard={presentedDashboard} areas={presentedAreas} connected={connected} onOpen={handleCommand} />
       <div className="game-shell-layout">
         <QuickRail dashboard={presentedDashboard} onCommand={handleCommand} />
         <main className="game-shell-center">
           <AdventureStream entries={entries} ephemeralCard={ephemeralCard} panel={panel} onLoadMore={loadEarlier} hasMore={false} connected={connected} viewerId={viewerId} assets={assets} areas={presentedAreas} onRequest={request} onCommand={handleCommand} onDungeonReplayComplete={markDungeonReplayComplete} busy={busy} dashboard={presentedDashboard} />
-          <ResumeBar items={resumeItems} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : handleCommand('dungeon')} busy={busy} />
+          <ResumeBar items={resumeItems} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : item.kind === 'dungeon-run' ? openDungeonRun() : handleCommand('dungeon')} busy={busy} />
           <CommandComposer onSubmit={handleCommand} busy={busy} contextualActions={contextualActions} />
-          {busy ? <span className="game-shell-busy" role="status" data-testid="stream-busy">Syncing authoritative state…</span> : null}
+          {busy ? <span className="game-shell-busy" role="status" data-testid="stream-busy">Working</span> : null}
         </main>
         <LiveContextRail dashboard={presentedDashboard} areas={presentedAreas} quests={quests} connected={connected} onCommand={handleCommand} />
       </div>
       {error ? <div className="game-shell-error" role="alert" data-testid="stream-error"><span>!</span>{error}<button type="button" onClick={() => setError('')} aria-label="Dismiss error">×</button></div> : null}
     </div>
+    </PlayFrame>
   );
 }
 
