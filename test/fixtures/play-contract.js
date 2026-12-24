@@ -103,7 +103,8 @@ export function createPlayServer({ playerId = 'player-1', heroName = 'Local Weav
   const fail = (status, error, message) => ({ status, body: { error, message } });
   const ok = (body) => ({ status: 200, body: copy(body) });
   const teamView = () => ({ fighters: state.team, maxTeammates: 3, traits: traitView(state.team), gold: state.gold, locked: state.run?.status === 'active' ? 'dungeon-run' : null, roster: { refreshesAt: new Date(Date.now() + 5 * 3600e3).toISOString(), offers: state.offers } });
-  const risk = () => ({ carriedGold: state.gold, lootGold: state.run?.loot.gold || 0, lootItems: state.run?.loot.items.length || 0, teammates: (state.run?.team || state.team).filter((member) => member.kind === 'teammate' && member.hp > 0).length });
+  const over = () => state.run && state.run.status !== 'active';
+  const risk = () => ({ carriedGold: over() ? 0 : state.gold, lootGold: state.run?.loot.gold || 0, lootItems: state.run?.loot.items.length || 0, teammates: (state.run?.team || state.team).filter((member) => member.kind === 'teammate' && member.hp > 0).length });
   const reply = () => { state.run.version += 1; state.run.risk = risk(); state.run.traits = traitView(state.run.team); return ok(state.run); };
 
   const openNext = (current) => {
@@ -132,11 +133,12 @@ export function createPlayServer({ playerId = 'player-1', heroName = 'Local Weav
     active.fallen.push(...active.team.filter((member) => deaths.includes(member.id)));
     active.team = active.team.filter((member) => !deaths.includes(member.id)).map((member) => (member.hp <= 0 ? { ...member, hp: Math.ceil(member.maxHp * 0.2) } : member));
     const item = gear(`loot-${current.id}`, 'Hollow Charm', 'accessory', 'item.gold-ring.v1', { maxHpBonus: 4 });
-    const rewards = won ? { gold: 14, xp: 20, items: current.type === 'elite' ? [item] : [] } : null;
+    const rewards = { gold: won ? 14 : 0, experience: won ? 20 : 0, items: won && current.type === 'elite' ? [item] : [] };
+    for (const id of deaths) for (const worn of Object.values(active.fallen.find((member) => member.id === id).equipment)) if (worn) active.loot.items.push({ ...worn, ownerPlayerId: playerId, recovered: true });
     active.lastBattle = { id: `battle-${current.id}-${active.version}`, outcome: replay.outcome, arenaReplay: replay, deaths, rewards };
     active.enemies = [];
     if (!won) { active.status = 'lost'; active.phase = 'finished'; active.risk = risk(); active.version += 1; state.gold = 0; return ok(active); }
-    active.loot.gold += rewards.gold; active.loot.items.push(...rewards.items);
+    active.loot.gold += rewards.gold; active.loot.items.push(...rewards.items.map((found) => ({ ...found, ownerPlayerId: playerId, recovered: false })));
     if (current.type === 'boss') { active.status = 'won'; active.phase = 'finished'; } else if (current.type === 'elite') { active.phase = 'card'; active.cardChoices = copy(CARD_CHOICES); } else { active.phase = 'map'; openNext(current); }
     return reply();
   }
@@ -149,22 +151,22 @@ export function createPlayServer({ playerId = 'player-1', heroName = 'Local Weav
     const settle = () => { active.phase = 'map'; openNext(current); return reply(); };
     if (action === 'move') {
       const target = active.map.nodes.find((entry) => entry.id === body.nodeId);
-      if (target?.state !== 'open') return fail(422, 'node_unreachable', 'You cannot reach that room from here.');
+      if (target?.state !== 'open') return fail(422, 'node_not_open', 'You cannot reach that room from here.');
       if (current) current.state = 'done';
       for (const entry of active.map.nodes) if (entry.state === 'open') entry.state = 'locked';
       target.state = 'current'; active.currentNodeId = target.id;
       active.phase = ['shop', 'rest'].includes(target.type) ? target.type : 'prepare';
       active.enemies = active.phase === 'prepare' ? spawn(target.threat) : [];
       active.players.forEach((player) => { player.ready = false; });
-      active.shop = target.type === 'shop' ? { offers: [{ sku: 'potion', name: 'Minor Health Potion', price: 9, kind: 'potion', sold: false, visualAssetId: 'item.minor-healing-flask.v1' }, { sku: 'helm', name: 'Ridge Helm', price: 30, kind: 'equipment', sold: false, visualAssetId: 'item.iron-helmet.v1' }, { sku: 'card', name: 'Card: Iron Oath', price: 45, kind: 'card', sold: false, visualAssetId: null }] } : null;
+      active.shop = target.type === 'shop' ? { offers: [{ sku: 'card-iron-oath', name: 'Iron Oath', price: 12, kind: 'card', sold: false, visualAssetId: 'item.honey-rune-tome.v1', description: CARD_CHOICES[0].description }, { sku: 'team-meal', name: 'Team Meal · +30% HP', price: 9, kind: 'heal', sold: false, visualAssetId: 'item.ember-stew.v1' }, { sku: `item-${target.id}`, name: 'Ridge Helm', price: 60, kind: 'item', sold: false, visualAssetId: 'item.iron-helmet.v1', item: gear('shop-helm', 'Ridge Helm', 'helmet', 'item.iron-helmet.v1', { defenseBonus: 1, maxHpBonus: 3 }) }] } : null;
       return reply();
     }
-    if (action === 'formation') { active.team = active.team.map((member) => body.placements[member.id] ? { ...member, position: body.placements[member.id] } : member); return reply(); }
+    if (action === 'formation') { if (active.players.length > 1) active.players.forEach((player) => { player.ready = false; }); active.team = active.team.map((member) => body.placements[member.id] ? { ...member, position: body.placements[member.id] } : member); return reply(); }
     if (action === 'ready') { active.players.find((player) => player.playerId === actorId).ready = body.ready; return reply(); }
     if (action === 'fight') return active.phase === 'prepare' ? fight() : fail(422, 'wrong_phase', 'There is nothing to fight here.');
     if (action === 'card') { const card = active.cardChoices.find((entry) => entry.id === body.cardId); if (card) active.cards.push(card); active.cardChoices = []; return settle(); }
-    if (action === 'buy') { const offer = active.shop.offers.find((entry) => entry.sku === body.sku); if (offer.price > state.gold) return fail(422, 'insufficient_gold', `You need ${offer.price - state.gold} more Gold.`); offer.sold = true; state.gold -= offer.price; if (offer.kind === 'potion') active.potions[0].quantity += 1; return reply(); }
-    if (action === 'rest') { if (body.choice === 'heal') active.team = active.team.map((member) => ({ ...member, hp: Math.min(member.maxHp, member.hp + Math.ceil(member.maxHp * 0.4)) })); return settle(); }
+    if (action === 'buy') { const offer = active.shop.offers.find((entry) => entry.sku === body.sku); if (offer.price > active.loot.gold) return fail(409, 'insufficient_gold', `You need ${offer.price} Gold found in this run. You have ${active.loot.gold}.`); offer.sold = true; active.loot.gold -= offer.price; if (offer.kind === 'heal') active.team = active.team.map((member) => ({ ...member, hp: Math.min(member.maxHp, member.hp + Math.ceil(member.maxHp * 0.3)) })); if (offer.kind === 'card') active.cards.push(CARD_CHOICES[0]); return reply(); }
+    if (action === 'rest') { if (body.choice === 'heal') active.team = active.team.map((member) => ({ ...member, hp: Math.min(member.maxHp, member.hp + Math.ceil(member.maxHp * 0.5)) })); return settle(); }
     if (action === 'potion') { const potion = active.potions.find((entry) => entry.id === body.potionId); potion.quantity -= 1; active.team = active.team.map((member) => (member.id === body.fighterId ? { ...member, hp: Math.min(member.maxHp, member.hp + potion.heal) } : member)); return reply(); }
     if (action === 'continue') return settle();
     if (action === 'leave') { active.status = 'left'; active.phase = 'finished'; return reply(); }
@@ -183,7 +185,8 @@ export function createPlayServer({ playerId = 'player-1', heroName = 'Local Weav
         if (path === '/api/resume') return ok({ items: [] });
         if (path === '/api/auto-hunt') return ok({ autoHunt: null });
         if (path === '/api/dungeon-runs/active') return ok({ run: state.run?.status === 'active' ? state.run : null });
-        if (path.startsWith('/api/dungeon-runs/preview/')) { const down = state.team.find((member) => member.hp <= 0); return ok({ dungeon: { id: 'frayed-hollow', name: 'Frayed Hollow' }, risk: risk(), canEnter: !down, reason: down ? `${down.name} has 0 HP. Heal them first.` : null }); }
+        if (state.run && path === `/api/dungeon-runs/${state.run.id}`) return ok({ run: state.run });
+        if (path.startsWith('/api/dungeon-runs/preview/')) { const down = state.team.find((member) => member.hp <= 0); return ok({ dungeon: { id: 'frayed-hollow', name: 'Frayed Hollow', description: 'A branching run to The First Needle.', recommendedLevel: 3, boss: { id: NEEDLE.id, name: NEEDLE.name, visualAssetId: NEEDLE.visualAssetId } }, risk: risk(), players: [{ playerId, name: heroName }, ...(partner ? [{ playerId: partner.playerId, name: partner.name }] : [])], canEnter: !down, reason: down ? `${down.name} has 0 HP. Heal them first.` : null }); }
       }
       if (path === '/api/team/hire') {
         const offer = state.offers.find((entry) => entry.id === body.offerId);

@@ -280,9 +280,9 @@
 .run-node.is-picked { outline: 4px solid var(--bone); outline-offset: 5px; }
 .run-choice { position: static; margin: 0; padding-bottom: 14px; }
 .run-choice__head p { color: var(--soft); }
-.run-threat { display: flex; gap: 14px; margin-block: 4px 10px !important; overflow-x: auto; }
+.run-threat { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 12px; margin-block: 4px 10px !important; }
 .run-threat li { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.run-threat b, .run-threat small { display: block; white-space: nowrap; }
+.run-threat b, .run-threat small { display: block; line-height: 1.25; }
 .run-title { margin-block: 6px 10px !important; font-size: 23px !important; text-wrap: balance; }
 .is-prepare .play-formation__grid { background: #37313c; }
 .is-prepare .play-tile { background: #6f6673; }
@@ -362,3 +362,9 @@
 .play-screen .shell-rich-card.shell-rich-card { background: none; border: 0; border-radius: 0; overflow: visible; }
 .play-screen .shell-rich-card .shell-rich-card__header { display: none; }
 .play-screen .shell-rich-card .shell-rich-card__body { padding: 0; }
+
+.run-door { position: relative; }
+.run-door > :nth-child(2) { position: absolute; bottom: 10px; }
+.run-lead { font-size: 18px; font-weight: 700; text-align: center; }
+.run-short { color: var(--gold) !important; }
+.run-head__loot { align-items: center; }

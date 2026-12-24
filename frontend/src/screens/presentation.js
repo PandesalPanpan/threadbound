@@ -151,19 +151,49 @@ export function joinNames(names = []) {
   return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
-/** How a run finished, in the player's terms. */
-export function runEnding(run = {}) {
+/** Bound and bought Equipment is never destroyed, even when the whole team falls. */
+export function survivesDeath(item) {
+  return [item, item?.effect].some((entry) => entry?.bound === true || entry?.protected === true)
+    || ['bound', 'protected'].includes(String(item?.effect?.lossProtection || '').toLowerCase())
+    || String(item?.source || '').toLowerCase() === 'honey-purchase';
+}
+
+/** One player's part of the Gold found: an even split, with the odd coin to the leader. */
+export function goldShare(run, playerId) {
+  const gold = count(run?.loot?.gold); const players = run?.players || [];
+  if (players.length < 2) return gold;
+  const even = Math.floor(gold / players.length);
+  const leader = players.find((player) => player.leader) || players[0];
+  return leader.playerId === playerId ? gold - even * (players.length - 1) : even;
+}
+
+/**
+ * How a run finished, in the player's terms. A finished run no longer says how
+ * much Gold was carried in, so the screen passes the last amount it saw.
+ */
+export function runEnding(run = {}, { viewerId = null, carriedGold = null } = {}) {
   const loot = run.loot || {};
-  const items = loot.items || [];
+  const items = (loot.items || []).filter((item) => !viewerId || !item.ownerPlayerId || item.ownerPlayerId === viewerId);
   const kept = run.status !== 'lost';
+  const gold = goldShare(run, viewerId);
+  const outOfTime = !kept && run.lastBattle?.outcome === 'draw';
+  const fallen = run.fallen || [];
   return {
-    title: run.status === 'won' ? `${run.name} cleared` : run.status === 'left' ? 'You got out' : 'Everyone fell',
-    copy: run.status === 'won' ? 'You beat the boss and carried everything out.' : run.status === 'left' ? 'You walked away with what you found.' : 'Your Hero crawled home. Nobody else did.',
-    kept, gold: Number(loot.gold || 0), items,
-    lostGold: kept ? 0 : count(run.risk?.carriedGold) + count(run.risk?.lootGold || loot.gold),
-    lostItems: kept ? 0 : count(run.risk?.lootItems) || items.length,
-    fallen: run.fallen || [],
+    title: run.status === 'won' ? `${run.name} cleared` : run.status === 'left' ? 'You got out' : outOfTime ? 'Time ran out' : 'Everyone fell',
+    copy: run.status === 'won' ? 'You beat the boss and carried everything out.' : run.status === 'left' ? 'You walked away with what you found.' : outOfTime ? 'A fight that reaches 60 seconds is lost, and the run with it.' : fallen.length ? 'Your Hero crawled home. Nobody else did.' : 'Your Hero crawled home with nothing.',
+    kept, gold, items, fallen,
+    shared: (run.players || []).length > 1,
+    lostGold: kept ? 0 : gold + count(carriedGold),
+    carriedUnknown: !kept && carriedGold === null,
+    lostItems: kept ? [] : items.filter((item) => !survivesDeath(item)),
+    savedItems: kept ? [] : items.filter(survivesDeath),
   };
+}
+
+/** True while two versions of a run show the same room with everyone on the same tiles. */
+export function sameRoom(before, after) {
+  const spots = (run) => (run?.team || []).map((fighter) => `${fighter.id}:${fighter.position?.x},${fighter.position?.y}`).sort().join('|');
+  return Boolean(after) && before.phase === 'prepare' && after.phase === 'prepare' && before.currentNodeId === after.currentNodeId && spots(before) === spots(after);
 }
 
 /** Which part of the Dungeon to show, holding results back until the fight has played. */

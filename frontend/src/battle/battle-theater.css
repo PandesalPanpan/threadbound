@@ -123,6 +123,10 @@
 /* The way on takes the place of the caption, so the board never jumps at the end. */
 .theater.is-full:has(.fight-next > *) .theater-caption { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 
+@media (max-width: 384px) {
+  .theater-strip[data-count='4'] .theater-chip { grid-template-columns: minmax(0, 1fr); }
+  .theater-strip[data-count='4'] .theater-chip__face { display: none; }
+}
 @media (min-width: 900px) {
   .theater-stage { height: 420px; }
   .theater.is-full .theater-strip { padding-inline: max(0px, calc(50% - 480px)); }

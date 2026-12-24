@@ -43,6 +43,10 @@ test('a run: honest risk, fight, elite card, shop, rest, and out with the loot',
   await expect(page.getByTestId('run-choice')).toContainText('The First Needle');
   await expect(page.getByTestId('run-go')).toBeDisabled();
 
+  await page.getByTestId('nav-town').click();
+  await expect(page.getByTestId('run-notice')).toContainText('Your team is in Frayed Hollow');
+  await page.getByRole('button', { name: 'Back to the Dungeon' }).click();
+
   await goTo(page, 'a2');
   await expect(page.getByTestId('run-prepare')).toContainText('Hollow Stalker22 HP, 7 Attack');
   await expect(page.getByTestId('run-risk')).toContainText('Orla Fen and Tomas Reed die for good');
@@ -65,15 +69,17 @@ test('a run: honest risk, fight, elite card, shop, rest, and out with the loot',
   await expect(page.getByText('1 card in play')).toBeVisible();
 
   await goTo(page, 'c1');
-  await page.getByRole('button', { name: 'Buy Minor Health Potion for 9 Gold' }).click();
-  await expect(page.getByTestId('run-offer-potion')).toContainText('Sold');
+  // The shop takes only Gold found in the run: 28 here, whatever the Hero carries.
+  await expect(page.getByTestId('run-offer-item-c1')).toContainText('32 Gold short');
+  await page.getByRole('button', { name: 'Buy Iron Oath for 12 Gold' }).click();
+  await expect(page.getByTestId('run-offer-card-iron-oath')).toContainText('Sold');
   await page.getByTestId('run-continue').click();
   await goTo(page, 'd1');
   await page.getByTestId('run-rest-heal').click();
   await page.getByTestId('run-leave').click();
   await page.getByTestId('leave-confirm').getByRole('button', { name: 'Leave with loot' }).click();
   await expect(page.getByTestId('run-end')).toContainText('You got out');
-  await expect(page.getByTestId('run-kept')).toContainText('28 Gold');
+  await expect(page.getByTestId('run-kept')).toContainText('16 Gold');
   await page.getByTestId('run-done').click();
   await expect(page.getByTestId('screen-town')).toBeVisible();
   const versions = server.state.requests.filter((request) => /dungeon-runs\/run-1\//.test(request.path));
@@ -81,7 +87,7 @@ test('a run: honest risk, fight, elite card, shop, rest, and out with the loot',
 });
 
 test('losing names the dead and what is gone, only after the fight has played', async ({ page }) => {
-  await enter(page, { team: (fighters) => fighters.map((fighter) => ({ ...fighter, hp: 3 })) });
+  await enter(page, { team: (fighters) => fighters.map((fighter) => ({ ...fighter, hp: 3, attack: 1 })) });
   await page.getByTestId('enter-dungeon').click();
   await goTo(page, 'a2');
   await page.getByTestId('run-fight').click();
@@ -90,6 +96,10 @@ test('losing names the dead and what is gone, only after the fight has played', 
   await page.getByRole('button', { name: 'Skip to battle result' }).click();
   await expect(page.getByTestId('shared-battle-result')).toContainText('Defeat');
   await page.getByTestId('run-after-fight').click();
+  await expect(page.getByTestId('run-end')).toContainText('Everyone fell');
+  await expect(page.getByTestId('run-lost')).toContainText('64 Gold');
+  // The server no longer calls this run active, so a reload has to ask for it by id.
+  await page.reload();
   await expect(page.getByTestId('run-end')).toContainText('Everyone fell');
   await expect(page.getByTestId('run-fallen')).toContainText('Orla Fen');
   await expect(page.getByTestId('run-fallen')).toContainText('Tomas Reed');
@@ -129,6 +139,14 @@ test('two players: the leader waits for the partner, who can place only their ow
   await leaderPage.getByTestId('run-ready').click();
   await expect(leaderPage.getByTestId(`ready-${partner.id}`)).toHaveClass(/is-ready/);
   await expect(leaderPage.getByTestId('run-fight')).toBeEnabled();
+
+  // Either player may end the run, and both then see how it ended.
+  await partnerPage.getByTestId('run-leave').click();
+  await expect(partnerPage.getByTestId('leave-confirm')).toContainText('The run ends here for');
+  await partnerPage.getByTestId('leave-confirm').getByRole('button', { name: 'Leave with loot' }).click();
+  await expect(partnerPage.getByTestId('run-end')).toContainText('You got out');
+  await leaderPage.reload();
+  await expect(leaderPage.getByTestId('run-end')).toContainText('You got out');
   await leaderPage.context().close();
   await partnerPage.context().close();
 });

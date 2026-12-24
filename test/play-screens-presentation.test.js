@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bagForSlot, canFight, compareItems, groupThreat, itemSummary, layoutMap, placeFighter, placementsFor, questStory, riskLines, runEnding, runStage, timeUntil, traitProgress } from '../frontend/src/screens/presentation.js';
+import { bagForSlot, canFight, compareItems, groupThreat, itemSummary, layoutMap, placeFighter, placementsFor, questStory, riskLines, runEnding, runStage, sameRoom, survivesDeath, timeUntil, traitProgress } from '../frontend/src/screens/presentation.js';
 import { parseRoute, routeSearch } from '../frontend/src/screens/playRoute.js';
 import { explainFailure, runCommand, runFrom, teamFrom } from '../frontend/src/api/play.js';
 import { createPlayServer, sampleTeam } from './fixtures/play-contract.js';
@@ -83,8 +83,27 @@ test('only a leader with a ready partner starts a two-player fight', () => {
 test('run endings say what was kept or lost', () => {
   const loot = { gold: 28, items: [{ id: 'ring' }] };
   assert.equal(runEnding({ status: 'left', loot }).kept, true);
-  const lost = runEnding({ status: 'lost', loot, risk: { carriedGold: 64, lootGold: 28, lootItems: 1 } });
-  assert.deepEqual([lost.kept, lost.lostGold, lost.lostItems], [false, 92, 1]);
+  const bound = { id: 'staff', recovered: true, bound: true };
+  const lost = runEnding({ status: 'lost', loot: { ...loot, items: [...loot.items, bound] }, fallen: [{ id: 'orla' }] }, { carriedGold: 64 });
+  assert.deepEqual([lost.kept, lost.lostGold, lost.lostItems, lost.savedItems, lost.carriedUnknown], [false, 92, [{ id: 'ring' }], [bound], false]);
+  assert.equal(runEnding({ status: 'lost', loot }).carriedUnknown, true);
+  assert.equal(runEnding({ status: 'lost', loot, lastBattle: { outcome: 'draw' } }).title, 'Time ran out');
+  assert.equal(survivesDeath({ source: 'honey-purchase' }), true);
+  assert.equal(survivesDeath({ source: 'frayed-hollow' }), false);
+});
+
+test('a late Ready counts only while the room looks the same', () => {
+  const run = { phase: 'prepare', currentNodeId: 'a2', team: [{ id: 'orla', position: { x: 1, y: 7 } }] };
+  assert.equal(sameRoom(run, { ...run, version: 9 }), true);
+  assert.equal(sameRoom(run, { ...run, team: [{ id: 'orla', position: { x: 2, y: 7 } }] }), false);
+  assert.equal(sameRoom(run, { ...run, currentNodeId: 'b1' }), false);
+  assert.equal(sameRoom(run, null), false);
+});
+
+test('two players each see their own share', () => {
+  const run = { status: 'won', players: [{ playerId: 'a', leader: true }, { playerId: 'b' }], loot: { gold: 29, items: [{ id: 'ring', ownerPlayerId: 'a' }, { id: 'bow', ownerPlayerId: 'b' }] } };
+  assert.deepEqual([runEnding(run, { viewerId: 'a' }).gold, runEnding(run, { viewerId: 'b' }).gold], [15, 14]);
+  assert.deepEqual(runEnding(run, { viewerId: 'b' }).items.map((item) => item.id), ['bow']);
 });
 
 test('failures become plain directions, never raw server pages', () => {

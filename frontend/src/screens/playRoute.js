@@ -18,6 +18,15 @@ export function routeSearch({ view = 'home', place = null, id = null } = {}) {
   return query ? `?${query}` : '';
 }
 
+/** Opens a screen from code outside the play frame, such as the Resume bar. */
+export function openPlayView(target) {
+  window.history.pushState({ play: true, from: window.location.search }, '', `${window.location.pathname}${routeSearch(target)}`);
+  window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
+}
+
+/** The one way into the current Dungeon run, or the Dungeon list when there is none. */
+export const openDungeonRun = () => openPlayView({ view: 'dungeon' });
+
 /** Screens live in the address, so Back, refresh, and shared links all work. */
 export function usePlayRoute() {
   const [route, setRoute] = useState(() => parseRoute(window.location.search));

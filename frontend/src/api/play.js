@@ -1,7 +1,7 @@
 import { api, commandKey } from './client.js';
 
 /**
- * Client for the Team, Dungeon-run, Resume, and Auto-hunt contract in
+ * Client for the Team, Dungeon-run, and Auto-hunt contract in
  * `docs/AUTOBATTLER_RUNS.md`. Nothing here invents a response: a failed or
  * missing endpoint reaches the screen as an error with a plain message.
  */
@@ -19,8 +19,6 @@ async function mutate(path, body = {}) {
   }
 }
 
-export const getResume = () => api('/api/resume');
-
 export const getTeam = () => api('/api/team');
 export const hireFighter = (offerId) => mutate('/api/team/hire', { offerId });
 export const dismissFighter = (fighterId) => mutate('/api/team/dismiss', { fighterId });
@@ -29,6 +27,8 @@ export const unequipFighter = (fighterId, slot) => mutate('/api/team/unequip', {
 export const saveFormation = (placements) => mutate('/api/team/formation', { placements });
 
 export const getActiveRun = () => api('/api/dungeon-runs/active');
+/** Also answers for a finished run, which `active` no longer knows about. */
+export const getRun = (runId) => api(`/api/dungeon-runs/${segment(runId)}`);
 export const getRunPreview = (dungeonId) => api(`/api/dungeon-runs/preview/${segment(dungeonId)}`);
 export const startRun = (dungeonId) => mutate('/api/dungeon-runs', { dungeonId });
 

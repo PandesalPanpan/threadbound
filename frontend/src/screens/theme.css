@@ -112,3 +112,4 @@
 .play-home .shell-rich-card__body :is(span, small, strong, label):not(.theater *) { letter-spacing: 0; text-transform: none; }
 .play-home .shell-dungeon-choice.is-selected { background: var(--panel-2); border-color: var(--gold); }
 :is(.play-home, .play-screen) .shell-leaderboard-actions .shell-button { min-height: 44px; padding-inline: 16px; font-size: 15px; }
+:is(.play-home, .play-screen) .rarity-chip { text-transform: capitalize !important; }

@@ -492,7 +492,7 @@ export function sampleBattle(plan, time, { reduced = false } = {}) {
 
   const numbers = plan.numbers.filter((entry) => time >= entry.at && time < entry.at + NUMBER_MS)
     .map((entry) => ({ ...entry, progress: span(time, entry.at, entry.at + NUMBER_MS) }));
-  const fallen = [...plan.tracks.values()].filter((track) => track.mortal && track.deathAt !== null && time >= track.deathAt && time < track.deathAt + TEAR_MS + 500)
+  const fallen = [...plan.tracks.values()].filter((track) => track.mortal && track.deathAt !== null && time >= track.deathAt && time < Math.min(plan.totalMs, track.deathAt + TEAR_MS + 500))
     .sort((left, right) => right.deathAt - left.deathAt)[0];
   return {
     poses, effects, numbers, announce, complete,
