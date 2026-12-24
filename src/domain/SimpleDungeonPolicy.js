@@ -222,7 +222,7 @@ export function dungeonReadiness({ attackPower, maxHealth, currentHealth = maxHe
     canEnter: health > 0,
     ready: Number(attackPower || 0) >= recommendedAttack && health > 0,
     attackShortfall: Math.max(0, recommendedAttack - Number(attackPower || 0)),
-    healthError: health > 0 ? null : 'Too wounded to enter. Recover or use a potion first.',
+    healthError: health > 0 ? null : 'Too wounded to enter at 0 HP. Heal first.',
   };
 }
 

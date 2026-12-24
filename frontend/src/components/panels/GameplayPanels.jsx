@@ -3,6 +3,8 @@ import { commandKey } from '../../api/client.js';
 import { compactText, findDungeon, resolveShellAsset } from '../../shell/presentation.js';
 import { PanelButton, RichCard, StateMessage } from '../common/RichCard.jsx';
 import { ShopSurface } from '../chat/ShopSurface.jsx';
+import { GamblingPanel } from '../games/GamblingPanel.jsx';
+import { RecoveryPanel } from './RecoveryPanel.jsx';
 
 function AssetThumb({ entity, assets, kinds, alt = '', className = '' }) {
   const asset = resolveShellAsset(entity, assets, kinds);
@@ -17,16 +19,6 @@ function ProgressBar({ value, max, label = 'Progress', tone = 'purple' }) {
   const safeMax = Math.max(1, Number(max) || 1);
   const safeValue = Math.max(0, Math.min(safeMax, Number(value) || 0));
   return <div className="shell-progress"><div className="shell-progress__label"><span>{label}</span><strong>{safeValue}/{safeMax}</strong></div><div className="shell-progress__track"><span className={`shell-progress__fill shell-progress__fill--${tone}`} style={{ width: `${Math.round((safeValue / safeMax) * 100)}%` }} /></div></div>;
-}
-
-function gamblingDelta(record = {}) {
-  return Number(record.payoutGold || 0) - Number(record.wager || 0);
-}
-
-function GamblingOutcomeBanner({ outcome = 'resolved', delta = 0, active = false, detail = '' }) {
-  const tone = active ? 'is-neutral' : delta > 0 ? 'is-win' : delta < 0 ? 'is-loss' : 'is-push';
-  const deltaText = delta > 0 ? `+${delta} GOLD` : delta < 0 ? `−${Math.abs(delta)} GOLD` : '±0 GOLD';
-  return <div className={`stream-outcome-banner shell-gambling-outcome ${tone}`}><span>{active ? 'LIVE' : String(outcome || 'resolved').toUpperCase()}</span><strong>{active ? 'Hand in progress' : delta > 0 ? 'YOU WON' : delta < 0 ? 'YOU LOST' : 'PUSH'}</strong><b>{active ? detail : deltaText}</b></div>;
 }
 
 export function HelpPanel({ onCommand }) {
@@ -50,14 +42,14 @@ export function HelpPanel({ onCommand }) {
     ['codex', 'cx', 'Open the Living Codex.'],
     ['world', null, 'Read shared Arc progress and your milestones.'],
   ];
-  return <RichCard kind="help" kicker="THREAD GUIDE · /help" title="Choose your next thread" subtitle="Common words, short aliases, and slash commands work the same way."><div className="shell-command-list">{commands.map(([command, alias, description]) => <button type="button" key={command} onClick={() => onCommand(command)}><strong>/{command}</strong><span>{alias ? `alias: ${alias} · ${description}` : description}</span><b>›</b></button>)}</div><p className="shell-muted-copy">Battle details remain available in the focused Battle view when you want turn-by-turn animation.</p></RichCard>;
+  return <RichCard kind="help" kicker="THREAD GUIDE · /help" title="Choose your next thread" subtitle="Common words, short aliases, and slash commands work the same way."><div className="shell-command-list">{commands.map(([command, alias, description]) => <button type="button" key={command} onClick={() => onCommand(command)}><strong>/{command}</strong><span>{alias ? `alias: ${alias} · ${description}` : description}</span><b>›</b></button>)}</div></RichCard>;
 }
 
 export function ShopPanel({ shop, assets, onRequest, onCommand, busy = false, bankOnly = false }) {
   if (!shop) return <RichCard kind="shop" kicker="SHOP"><StateMessage title="Shop unavailable" copy="The vendor could not be reached yet." /></RichCard>;
   if (!bankOnly) return <ShopSurface shop={shop} assets={assets} owner onRequest={onRequest} onCommand={onCommand} busy={busy} kicker="YOUR VIEW · /shop" className="shop-panel" testId="shop-rich-card" />;
   const bank = shop.bank || {};
-  return <RichCard kind="bank" kicker="BANK · /bank" title="Bank" subtitle="Gold transport stays server-authoritative." testId="bank-rich-card">
+  return <RichCard kind="bank" kicker="BANK · /bank" title="Bank" subtitle="Banked Gold is never wagered." testId="bank-rich-card">
     <div className="shell-bank-balance"><div><span>Carried</span><strong>{bank.carriedGold ?? shop.currency?.balance ?? 0} Gold</strong></div><div><span>Banked</span><strong>{bank.bankedGold ?? 0} Gold</strong></div></div>
     <BankActions bank={bank} onRequest={onRequest} busy={busy} />
   </RichCard>;
@@ -115,14 +107,16 @@ export function DungeonPanel({ dashboard, onRequest, onCommand, onClose, dungeon
   const dungeons = dashboard?.dungeons || [];
   const selected = findDungeon(dungeons, selectedDungeonId);
   const readiness = (dashboard?.simpleLoop?.dungeonReadiness || []).find((entry) => entry.dungeonId === (selected?.id || dungeons[0]?.id));
+  const woundedMembers = (readiness?.members || []).filter((member) => member.canEnter === false);
+  const blockedReason = woundedMembers.length ? `${woundedMembers.map((member) => member.playerId === dashboard?.character?.id ? 'You have' : `${member.displayName} has`).join(' and ')} 0 HP. Heal before entering.` : null;
   if (run) {
     if (run.simpleCombat) return null;
     const viewer = run.viewer || run.participants?.[0];
     const enemy = run.enemy;
-    return <RichCard kind="dungeon" kicker="PERSISTENT RUN · /dungeon" title={run.dungeonDefinition?.name || 'Dungeon'} subtitle="This run has tactical details in Battle view." testId="shell-dungeon-card"><div className="shell-run-state"><div><span className="shell-kicker">ROOM {Number(run.encounterIndex || 0) + 1}</span><strong>{enemy?.name || (run.phase === 'complete' ? 'Run complete' : 'Run state')}</strong><small>{run.phase} · HP persists between actions</small></div>{enemy ? <div className="shell-run-enemy"><span>ENEMY</span><strong>{enemy.hp}/{enemy.maxHp} HP</strong></div> : null}</div>{viewer ? <ProgressBar value={viewer.hp} max={viewer.maxHp} label={`${dashboard.character?.displayName || 'You'} HP`} tone="green" /> : null}{enemy ? <ProgressBar value={enemy.hp} max={enemy.maxHp} label={enemy.name} tone="red" /> : null}<div className="shell-card-actions"><PanelButton primary onClick={() => { window.location.href = '/game?view=battle'; }}>Open Battle Details</PanelButton><PanelButton onClick={() => onCommand('status')}>View HP</PanelButton></div></RichCard>;
+    return <RichCard kind="dungeon" kicker="PERSISTENT RUN · /dungeon" title={run.dungeonDefinition?.name || 'Dungeon'}  testId="shell-dungeon-card"><div className="shell-run-state"><div><span className="shell-kicker">ROOM {Number(run.encounterIndex || 0) + 1}</span><strong>{enemy?.name || (run.phase === 'complete' ? 'Run complete' : 'Run state')}</strong><small>{run.phase} · HP persists between actions</small></div>{enemy ? <div className="shell-run-enemy"><span>ENEMY</span><strong>{enemy.hp}/{enemy.maxHp} HP</strong></div> : null}</div>{viewer ? <ProgressBar value={viewer.hp} max={viewer.maxHp} label={`${dashboard.character?.displayName || 'You'} HP`} tone="green" /> : null}{enemy ? <ProgressBar value={enemy.hp} max={enemy.maxHp} label={enemy.name} tone="red" /> : null}<div className="shell-card-actions"><PanelButton primary onClick={() => onCommand('status')}>View HP</PanelButton></div></RichCard>;
   }
   if (dungeonChooserDisabled) return <RichCard kind="dungeon" kicker="DUNGEON REPLAY" title="Dungeon" subtitle="The committed battle is still playing in the Adventure Stream." testId="shell-dungeon-card"><StateMessage title="Replay in progress" copy="The result and next Dungeon action appear when playback ends." /></RichCard>;
-  return <RichCard kind="dungeon" kicker="DUNGEON ENTRY · /dungeon" title="Choose a Dungeon" subtitle="Persistent HP, a shared server replay, and owner-only room decisions." testId="shell-dungeon-card"><div className="shell-dungeon-list">{dungeons.map((dungeon) => <button type="button" key={dungeon.id} className={`shell-dungeon-choice${selected?.id === dungeon.id ? ' is-selected' : ''}`} onClick={() => setSelectedDungeonId(dungeon.id)}><span><strong>{dungeon.name}</strong><small>{dungeon.recommendedPlayers || 1} recommended Weaver{dungeon.recommendedPlayers === 1 ? '' : 's'} · recommended Attack {readiness?.recommendedAttack || 9}+</small></span><b>{selected?.id === dungeon.id ? 'SELECTED' : '›'}</b></button>)}</div>{selected ? <div className="shell-dungeon-ready"><span className={`shell-ready-dot${readiness?.ready ? ' is-ready' : ''}`} /><div><strong>{readiness?.ready ? 'Ready to enter' : 'Ready with risk'}</strong><small>{readiness?.members?.map((member) => `${member.displayName}: ${member.currentHealth}/${member.maxHealth} HP · ${member.canEnter === false ? 'too wounded' : member.ready ? 'ready' : 'below recommendation'}`).join(' · ') || 'Readiness is a server projection; entering remains your choice.'}</small></div></div> : <StateMessage title="Pick a Dungeon" copy="The server will return the authoritative readiness check." />}{selected ? <PanelButton primary disabled={busy} onClick={async () => { const result = await onRequest(`start dungeon ${selected.name}`, `/api/dungeons/${encodeURIComponent(selected.id)}/start-shared`, { method: 'POST' }); if (result) onClose?.(); }} testId={`dungeon-start-${selected.id}`}>Enter Dungeon</PanelButton> : null}</RichCard>;
+  return <RichCard kind="dungeon" kicker="DUNGEON ENTRY · /dungeon" title="Choose a Dungeon" subtitle="Your HP carries from room to room." testId="shell-dungeon-card"><div className="shell-dungeon-list">{dungeons.map((dungeon) => <button type="button" key={dungeon.id} className={`shell-dungeon-choice${selected?.id === dungeon.id ? ' is-selected' : ''}`} onClick={() => setSelectedDungeonId(dungeon.id)}><span><strong>{dungeon.name}</strong><small>{dungeon.recommendedPlayers || 1} recommended Weaver{dungeon.recommendedPlayers === 1 ? '' : 's'} · recommended Attack {readiness?.recommendedAttack || 9}+</small></span><b>{selected?.id === dungeon.id ? 'SELECTED' : '›'}</b></button>)}</div>{selected ? <div className="shell-dungeon-ready"><span className={`shell-ready-dot${readiness?.ready ? ' is-ready' : ''}`} /><div><strong data-testid="dungeon-readiness">{blockedReason || (readiness?.ready ? 'Ready to enter' : 'You can enter, but it will be hard')}</strong><small>{readiness?.members?.map((member) => `${member.displayName}: ${member.currentHealth}/${member.maxHealth} HP · ${member.canEnter === false ? 'too wounded' : member.ready ? 'ready' : 'below recommendation'}`).join(' · ') || ''}</small></div></div> : <StateMessage title="Pick a Dungeon" copy="See if your party is ready." />}{selected && woundedMembers.some((member) => member.playerId === dashboard?.character?.id) ? <PanelButton disabled={busy} onClick={() => onCommand('recovery')} testId="dungeon-recover">Heal</PanelButton> : null}{selected ? <PanelButton primary disabled={busy || Boolean(blockedReason)} title={blockedReason || undefined} onClick={async () => { const result = await onRequest(`start dungeon ${selected.name}`, `/api/dungeons/${encodeURIComponent(selected.id)}/start-shared`, { method: 'POST' }); if (result) onClose?.(); }} testId={`dungeon-start-${selected.id}`}>Enter Dungeon</PanelButton> : null}</RichCard>;
 }
 
 export function WorldPanel({ dashboard, onCommand }) {
@@ -137,32 +131,6 @@ export function HoneyPanel({ dashboard, onRequest, busy = false }) {
   const local = dashboard?.authSource === 'local' || dashboard?.wallet?.unavailable;
   const balance = dashboard?.wallet?.balance ?? '—';
   return <RichCard kind="honey" kicker="YOUR VIEW · /honey" title="Honey Wallet" subtitle={local ? 'Owned by Threaded; unavailable in standalone local mode.' : 'Threaded-authoritative premium wallet.'} testId="honey-rich-card"><div className="shell-honey-balance"><span>BALANCE</span><strong data-testid="stream-honey-balance">{local ? '—' : balance}</strong><small>Honey stays outside local game economy rules.</small></div>{local ? <StateMessage title="Connect through Threaded" copy="Threadbound will not mint Honey locally. The wallet remains authoritative in Threaded." /> : <div className="shell-card-actions"><PanelButton primary disabled={busy} onClick={() => onRequest('buy training cache', '/api/honey/purchases/training-cache', { method: 'POST', headers: { 'Idempotency-Key': commandKey('shell-honey') } })} testId="stream-buy-training-cache">Buy Training Cache · 25 Honey</PanelButton></div>}</RichCard>;
-}
-
-function GamblingResult({ data, type, onCommand, busy }) {
-  const result = data?.[type];
-  const outcome = result?.[type === 'coinflip' ? 'flip' : 'spin'];
-  if (!outcome) return <StateMessage title={`${type === 'coinflip' ? 'Coinflip' : 'Slots'} is ready`} copy={`Type ${type} <wager>${type === 'coinflip' ? ' heads or tails' : ''} to play with carried Gold.`} />;
-  const isCoinflip = type === 'coinflip';
-  const reels = outcome.reels || [];
-  const delta = gamblingDelta(outcome);
-  return <section className={`shell-gambling-surface shell-${type}-surface`} data-testid={`shell-${type}-result`}>
-    <div className="shell-gambling-balance"><span>{isCoinflip ? 'COINFLIP' : 'SLOTS'} · RESULT</span><strong>{result.carriedGold ?? 0} Gold carried</strong></div>
-    <GamblingOutcomeBanner outcome={outcome.outcome} delta={delta} />
-    {isCoinflip ? <div className="shell-game-result"><span className="shell-game-result__symbol">{outcome.result === 'heads' ? '◐' : '◑'}</span><div><strong>{compactText(outcome.outcome, 'resolved')}</strong><p>Called {outcome.choice} · landed {outcome.result}</p></div></div> : <div className="shell-slot-reels">{reels.map((reel, index) => <span key={`${reel}-${index}`}>{reel}</span>)}</div>}
-    <div className="shell-gambling-meta"><span>Wager <strong>{outcome.wager} Gold</strong></span><span>Outcome <strong>{compactText(outcome.outcome, 'resolved')}</strong> · payout <strong>{outcome.payoutGold ?? 0} Gold</strong></span></div>
-    <div className="shell-card-actions"><PanelButton primary disabled={busy} onClick={() => onCommand(type)} testId={`shell-${type}-again`}>Play again</PanelButton><PanelButton disabled={busy} onClick={() => onCommand('gambling')}>All games</PanelButton></div>
-  </section>;
-}
-
-export function GamblingPanel({ data, onCommand, busy = false }) {
-  const game = data?.game || 'games';
-  return <RichCard kind="gambling" kicker="YOUR VIEW · /gambling" title="Gold Games" subtitle="Every wager and result is resolved by the server; this card only renders the returned state." testId="gambling-rich-card">
-    {game === 'blackjack' ? <StateMessage title="Blackjack lives in the shared thread" copy="The public table is rendered from the latest Blackjack receipt above. Only the hand owner receives Hit and Stand controls." /> : null}
-    {game === 'coinflip' ? <GamblingResult data={data} type="coinflip" onCommand={onCommand} busy={busy} /> : null}
-    {game === 'slots' ? <GamblingResult data={data} type="slots" onCommand={onCommand} busy={busy} /> : null}
-    {game === 'games' ? <><div className="shell-gambling-intro"><span className="shell-gambling-mark">✦</span><div><strong>Choose a Gold game</strong><p>Blackjack, Coinflip, and Slots use only carried Gold. No separate game screen is required.</p></div></div><div className="shell-game-list"><button type="button" onClick={() => onCommand('blackjack')} disabled={busy}><strong>Blackjack</strong><span>Deal a hand · hit or stand</span><b>›</b></button><button type="button" onClick={() => onCommand('coinflip')} disabled={busy}><strong>Coinflip</strong><span>Call heads or tails</span><b>›</b></button><button type="button" onClick={() => onCommand('slots')} disabled={busy}><strong>Slots</strong><span>Spin three reels</span><b>›</b></button></div></> : null}
-  </RichCard>;
 }
 
 function guildHallFromAreas(areas) {
@@ -232,7 +200,7 @@ export function CodexPanel() {
   return <RichCard kind="codex" kicker="LIVING CODEX · /codex" title="Codex" subtitle="The full reference remains available without leaving the product shell."><StateMessage title="Open the Living Codex" copy="Rules, Areas, NPCs, Monsters, and Equipment stay in their focused reference view." action={<a className="shell-button shell-button--primary" href="/codex">Open Codex ↗</a>} /></RichCard>;
 }
 
-export function renderGameplayPanel({ panel, dashboard, assets, areas, quests, shop, onRequest, onCommand, onClose, dungeonChooserDisabled, busy }) {
+export function renderGameplayPanel({ panel, blackjack, dashboard, assets, areas, quests, shop, onRequest, onCommand, onPlay, onClose, dungeonChooserDisabled, busy }) {
   const props = { dashboard, assets, areas, quests, shop, onRequest, onCommand, onClose, dungeonChooserDisabled, busy };
   switch (panel?.kind) {
     case 'help': return <HelpPanel {...props} />;
@@ -246,7 +214,8 @@ export function renderGameplayPanel({ panel, dashboard, assets, areas, quests, s
     case 'adventure': return null;
     case 'world': return <WorldPanel {...props} />;
     case 'honey': return <HoneyPanel {...props} />;
-    case 'gambling': return <GamblingPanel {...props} data={panel.data} />;
+    case 'gambling': return <GamblingPanel key={panel.data?.key} {...props} data={panel.data} blackjack={blackjack} onPlay={onPlay} />;
+    case 'recovery': return <RecoveryPanel {...props} data={panel.data} />;
     case 'leaderboard': return <LeaderboardPanel {...props} profileQuery={panel.data?.profileQuery} />;
     case 'quest': return <QuestPanel {...props} />;
     case 'area': return <AreaPanel {...props} areas={areas} />;

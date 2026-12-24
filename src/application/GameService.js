@@ -475,7 +475,7 @@ export class GameService {
 
     const wounded = participantPlayers.find((participant) => Number(participant.currentHealth || 0) <= 0);
     if (wounded) {
-      const error = new Error(`${wounded.displayName || 'A Weaver'} is too wounded to enter a Dungeon. Recover or use a potion first.`);
+      const error = new Error(`${wounded.displayName || 'A party member'} has 0 HP. Heal before entering a Dungeon.`);
       error.code = 'too_wounded_to_enter_dungeon';
       error.playerId = wounded.id;
       throw error;

@@ -15,6 +15,7 @@ export async function api(path, options = {}) {
     const error = new Error(message || `Request failed (${response.status})`);
     error.status = response.status;
     error.code = typeof payload === 'object' ? payload.error : null;
+    error.payload = payload;
     throw error;
   }
   return payload;
@@ -69,6 +70,10 @@ export function getShop() {
 
 export function getGambling() {
   return api('/api/gambling');
+}
+
+export function getResume() {
+  return api('/api/resume');
 }
 
 export function getCodex({ category = 'all', query = '' } = {}) {
