@@ -5,7 +5,7 @@ const portOffset = Number(process.env.THREADBOUND_E2E_PORT_OFFSET || 0);
 
 export default defineConfig({
   testDir: './test/e2e',
-  testMatch: ['**/react-*.local.spec.js', '**/active-timing-prototype.spec.js', '**/arena-combat-prototype.spec.js'],
+  testMatch: ['**/react-*.local.spec.js', '**/arena-combat-prototype.spec.js'],
   fullyParallel: false,
   workers: 1,
   retries: 0,

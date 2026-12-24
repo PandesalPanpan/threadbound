@@ -126,7 +126,7 @@ export function ArenaCombatPrototypeApp() {
   const resultLabel = replay?.outcome === 'victory' ? 'Your team wins' : replay?.outcome === 'defeat' ? 'Rival team wins' : 'Time limit · draw';
 
   return <div ref={root} className="arena-page">
-    <header className="arena-topbar"><a href="/" className="arena-brand"><span>T</span> Threadbound</a><nav aria-label="Combat prototypes"><a href="/active-timing">Timing lab</a><span aria-current="page">Arena lab</span></nav><span className="arena-local">Local prototype</span></header>
+    <header className="arena-topbar"><a href="/" className="arena-brand"><span>T</span> Threadbound</a><nav aria-label="Combat prototypes"><span aria-current="page">Arena lab</span></nav><span className="arena-local">Local prototype</span></header>
     <main className="arena-layout">
       <div className="arena-heading"><div><p>Combat experiment 02</p><h1>Place. Watch. Adapt.</h1></div><span className="arena-mode">3 vs 3 · Automatic combat</span></div>
       <section className="arena-battle" aria-label="Arena combat">
