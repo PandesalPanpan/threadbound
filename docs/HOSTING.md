@@ -23,4 +23,10 @@ docker cp <container>:/data/backup.sqlite ./threadbound-$(date +%F).sqlite
 
 ## Update or roll back
 
-Change the image tag to the wanted commit and redeploy. Back up first: new versions may change the database.
+On the server, with `deploy/docker-compose.yml`, `deploy/update.sh`, and `.env` in one folder:
+
+```bash
+./update.sh sha-<commit>
+```
+
+It backs up the save file to `backups/`, switches version, and goes back to the old one if the new one is unhealthy. To roll back by hand, run it with the older commit. Going back keeps the save file as it is; if a new version changed it in a way the old one cannot read, restore the backup too.
