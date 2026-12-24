@@ -74,10 +74,10 @@ function Standee({ unit, asset, mortal, registerNode }) {
 
 function Plate({ unit, assets, registerNode }) {
   const statuses = statusTypes(unit);
-  return <div className={`theater-plate is-${unit.team}${unit.hp <= 0 ? ' is-out' : ''}`} ref={(node) => registerNode(unit.id, 'plate', node)}>
+  return <div className={`theater-plate is-${unit.team}${unit.hp <= 0 ? ' is-out' : ''}`} data-plate-for={unit.id} ref={(node) => registerNode(unit.id, 'plate', node)}>
     {statuses.length || unit.shield > 0 ? <span className="theater-plate__statuses">{unit.shield > 0 ? <img src={assets.find((asset) => asset.id === 'icon.defense-shield.v1')?.src} alt="" /> : null}{statuses.slice(0, 3).map((type) => { const icon = assets.find((asset) => asset.id === STATUS_ICONS[type]); return icon ? <img key={type} src={icon.src} alt="" /> : null; })}</span> : null}
-    <span className="theater-plate__hp"><i className="ghost" style={{ transform: `scaleX(${percent(unit.hp, unit.maxHp)})` }} /><i style={{ transform: `scaleX(${percent(unit.hp, unit.maxHp)})` }} /></span>
-    {unit.maxMana > 0 ? <span className="theater-plate__mana"><i style={{ transform: `scaleX(${percent(unit.mana, unit.maxMana)})` }} /></span> : null}
+    <span className="theater-plate__hp"><i className="ghost" style={{ width: `${percent(unit.hp, unit.maxHp) * 100}%` }} /><i style={{ width: `${percent(unit.hp, unit.maxHp) * 100}%` }} /></span>
+    {unit.maxMana > 0 ? <span className="theater-plate__mana"><i style={{ width: `${percent(unit.mana, unit.maxMana) * 100}%` }} /></span> : null}
   </div>;
 }
 
@@ -91,8 +91,8 @@ function Chip({ unit, assets, showGear }) {
     <span className="theater-chip__face">{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} /> : null}</span>
     <div className="theater-chip__copy" data-testid={`arena-replay-roster-${unit.id}`}>
       <strong>{unitName(unit)}</strong>
-      <span className="theater-chip__hp" data-testid={`shared-battle-hp-${unit.id}`}><span className="theater-meter"><i style={{ transform: `scaleX(${percent(unit.hp, unit.maxHp)})` }} /></span><b>{Number(unit.hp || 0)}/{unit.maxHp}<span className="sr-only"> HP</span></b></span>
-      <span className="theater-chip__mana" data-testid={`shared-battle-mana-${unit.id}`} data-mana={Number(unit.mana || 0)} aria-label={`${unitName(unit)} Mana ${Number(unit.mana || 0)}/${unit.maxMana}`}><span className="theater-meter is-mana"><i style={{ transform: `scaleX(${percent(unit.mana, unit.maxMana)})` }} /></span></span>
+      <span className="theater-chip__hp" data-testid={`shared-battle-hp-${unit.id}`}><span className="theater-meter"><i style={{ width: `${percent(unit.hp, unit.maxHp) * 100}%` }} /></span><b>{Number(unit.hp || 0)}/{unit.maxHp}<span className="sr-only"> HP</span></b></span>
+      <span className="theater-chip__mana" data-testid={`shared-battle-mana-${unit.id}`} data-mana={Number(unit.mana || 0)} aria-label={`${unitName(unit)} Mana ${Number(unit.mana || 0)}/${unit.maxMana}`}><span className="theater-meter is-mana"><i style={{ width: `${percent(unit.mana, unit.maxMana) * 100}%` }} /></span></span>
       <small className="shared-battle-signature">{skill || 'Basic attacks'}</small>
       <span className="sr-only" data-testid={`shared-battle-effects-${unit.id}`}>{statuses.map((type) => type.replace('-', ' ')).join(', ')}</span>
       {gear.length ? <span className="theater-chip__gear" data-testid={`duel-loadout-${unit.id}`} aria-label={`${unitName(unit)} equipment`}>{gear.map(([slot, label, item]) => {
@@ -240,6 +240,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
       const node = pool(numbersRef.current, entry.id, () => {
         const element = document.createElement('b');
         element.className = `theater-number is-${entry.type}${entry.critical ? ' is-critical' : ''}${entry.tick ? ' is-tick' : ''}`;
+        element.dataset.targetId = entry.targetId;
         element.textContent = `${entry.type === 'heal' ? '+' : '−'}${entry.amount}${entry.critical ? '!' : ''}`;
         return element;
       });
@@ -249,7 +250,9 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
       const scale = Math.max(0.72, Math.min(1, view.tile / 92));
       const pop = reduced ? 1 : entry.progress < 0.1 ? 0.5 + entry.progress * 9 : Math.max(1, 1.4 - (entry.progress - 0.1) * 3);
       const lane = [0, -0.52, 0.52][entry.lane];
-      node.style.transform = `translate3d(${x + lane * view.tile}px,${y - figure * ART * (0.62 + (reduced ? 0.1 : 0.42 * entry.progress))}px,0) translate(-50%,-50%) scale(${pop * scale})`;
+      // Numbers rise over the body and stop short of the plate, so they never hide the health bar.
+      const ceiling = figure * ART * (rises.get(entry.targetId) || 0.78) - 20;
+      node.style.transform = `translate3d(${x + lane * view.tile}px,${y - ceiling * (reduced ? 0.8 : 0.5 + 0.5 * entry.progress)}px,0) translate(-50%,-50%) scale(${pop * scale})`;
       node.style.opacity = 1 - Math.max(0, (entry.progress - 0.7) / 0.3);
     }
     for (const [key, node] of pooled.current) if (!node.dataset.live) { node.remove(); pooled.current.delete(key); }
