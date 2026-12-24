@@ -18,6 +18,7 @@ export class PartyService {
   }
 
   createParty(playerId) {
+    this.repository.activityLocks?.assertAllowed(playerId, 'party');
     if (this.repository.getActiveRun(playerId)) throw new Error('Finish the active dungeon before creating a party.');
     if (this.repository.getPartyForPlayer(playerId)) throw new Error('Player is already in a party.');
     const party = new Party({
@@ -32,6 +33,7 @@ export class PartyService {
   }
 
   joinParty(playerId, joinCode) {
+    this.repository.activityLocks?.assertAllowed(playerId, 'party');
     if (this.repository.getActiveRun(playerId)) throw new Error('Finish the active dungeon before joining a party.');
     if (this.repository.getPartyForPlayer(playerId)) throw new Error('Player is already in a party.');
     const stored = this.repository.getPartyByJoinCode(String(joinCode || '').trim().toUpperCase());
@@ -44,6 +46,7 @@ export class PartyService {
   }
 
   setReady(playerId, ready) {
+    this.repository.activityLocks?.assertAllowed(playerId, 'party');
     const stored = this.repository.getPartyForPlayer(playerId);
     if (!stored) throw new Error('Player is not in a party.');
     const party = new Party(stored);
@@ -54,6 +57,7 @@ export class PartyService {
   }
 
   leaveParty(playerId) {
+    this.repository.activityLocks?.assertAllowed(playerId, 'party');
     const stored = this.repository.getPartyForPlayer(playerId);
     if (!stored) return null;
     const party = new Party(stored);

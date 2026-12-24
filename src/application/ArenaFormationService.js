@@ -22,6 +22,7 @@ export class ArenaFormationService {
   }
 
   set(playerId, position, expectedVersion) {
+    this.repository.activityLocks?.assertAllowed(playerId, 'team');
     const activeRun = this.repository.getActiveRun(playerId);
     if (activeRun) {
       const error = new Error(activeRun.simpleCombat && activeRun.phase === 'between_encounter'

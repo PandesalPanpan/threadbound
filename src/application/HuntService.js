@@ -1,7 +1,8 @@
 import { Character } from '../domain/Character.js';
 import { projectAutomaticBattleResult } from './AutomaticBattleReadModel.js';
+import { TeamReader } from './TeamReader.js';
 import { itemRewardProfileForArea, pickAreaHuntEncounter } from '../content/AreaContentCatalog.js';
-import { BATTLE_FIGMA_VISUAL_ASSET_IDS } from '../content/VisualAssetCatalog.js';
+import { heroVisualAssetId } from '../content/HeroVisualCatalog.js';
 import { selectPotionForUse } from '../content/PotionCatalog.js';
 import { resolveActivityCooldown } from '../domain/ActivityCooldownPolicy.js';
 import { resolveNormalDeathPenalty } from '../domain/DeathPenaltyPolicy.js';
@@ -10,34 +11,16 @@ import { resolveHealAction } from '../domain/HealingPolicy.js';
 import { HUNT_COOLDOWN_SECONDS } from '../domain/HuntCooldownPolicy.js';
 import { capAdventureLoot } from '../domain/AdventureRewardPolicy.js';
 import { ItemGenerator } from '../domain/ItemGenerator.js';
+import { fighterCombatant } from '../domain/FighterPolicy.js';
 import { resolveAutomaticHunt } from '../domain/HuntEncounter.js';
 import { progressionForExperience } from '../domain/LevelProgressionPolicy.js';
+import { applyTeamTraits } from '../domain/TraitPolicy.js';
 import { SQLiteBankRepository } from '../infrastructure/SQLiteBankRepository.js';
 import { SQLiteAreaRepository } from '../infrastructure/SQLiteAreaRepository.js';
 import { SQLiteEquipmentRepository } from '../infrastructure/SQLiteEquipmentRepository.js';
 import { SQLiteFightBuffRepository } from '../infrastructure/SQLiteFightBuffRepository.js';
 import { SQLiteHuntCooldownRepository } from '../infrastructure/SQLiteHuntCooldownRepository.js';
 import { SQLitePlayerProgressionRepository } from '../infrastructure/SQLitePlayerProgressionRepository.js';
-
-const HUNT_WEAVER_VISUALS = Object.freeze([
-  BATTLE_FIGMA_VISUAL_ASSET_IDS['bramble-druid'],
-  BATTLE_FIGMA_VISUAL_ASSET_IDS['rune-bard'],
-  BATTLE_FIGMA_VISUAL_ASSET_IDS['iron-vanguard'],
-]);
-
-function stableVisualIndex(value, length) {
-  if (!length) return 0;
-  let hash = 2166136261;
-  for (const character of String(value || 'threadbound')) {
-    hash ^= character.codePointAt(0);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0) % length;
-}
-
-function playerBattleVisualAssetId(playerId) {
-  return HUNT_WEAVER_VISUALS[stableVisualIndex(playerId, HUNT_WEAVER_VISUALS.length)] || null;
-}
 
 function battleLoadoutSnapshot(equipment = {}) {
   return Object.fromEntries(Object.entries(equipment).map(([slot, item]) => [slot, item ? {
@@ -92,6 +75,7 @@ export class HuntService {
     this.bankRepository = bankRepository || new SQLiteBankRepository({ database: repository.db });
     this.areaRepository = new SQLiteAreaRepository({ database: repository.db });
     this.fightBuffRepository = fightBuffRepository || new SQLiteFightBuffRepository({ database: repository.db });
+    this.teamReader = new TeamReader({ repository, equipmentRepository: this.equipmentRepository, progressionRepository: this.progressionRepository });
     this.itemGenerator = itemGenerator;
     this.rng = rng;
     this.now = now;
@@ -100,6 +84,7 @@ export class HuntService {
   }
 
   hunt(playerId) {
+    this.repository.activityLocks?.assertAllowed(playerId, 'hunt');
     if (this.repository.getActiveRun(playerId)) {
       const error = new Error('Finish the active dungeon before hunting again.');
       error.code = 'hunt_during_dungeon';
@@ -141,20 +126,36 @@ export class HuntService {
 
     const stats = fightBuffs.stats;
     const encounter = pickAreaHuntEncounter(area.currentAreaNumber, this.rng());
+    // Teammates at 0 HP sit out until they recover.
+    const team = this.teamReader.team(playerId, now).filter((fighter) => fighter.kind === 'hero' || fighter.hp > 0);
+    const [heroFighter, ...teammates] = team;
+    let heroCombatant = {
+      id: player.id,
+      name: character.displayName,
+      displayName: character.displayName,
+      attack: stats.attack,
+      defense: stats.defense,
+      maxHp: stats.maxHp,
+      speed: stats.speed,
+      critChance: stats.critChance,
+      visualAssetId: heroVisualAssetId(player.id),
+      equipment,
+      equippedItem: equipped,
+    };
+    let teammateCombatants = [];
+    if (teammates.length > 0) {
+      [heroCombatant, ...teammateCombatants] = applyTeamTraits([
+        { ...fighterCombatant(heroFighter), attack: stats.attack, defense: stats.defense, maxHp: stats.maxHp, speed: stats.speed, critChance: stats.critChance },
+        ...teammates.map(fighterCombatant),
+      ], team);
+    }
+    const heroPosition = this.repository.getArenaFormation?.(playerId)?.position;
+    const placements = teammates.length > 0
+      ? Object.fromEntries(team.map((fighter) => [fighter.id, fighter.position]))
+      : heroPosition ? { [String(playerId)]: heroPosition } : {};
     const result = resolveAutomaticHunt({
-      player: {
-        id: player.id,
-        name: character.displayName,
-        displayName: character.displayName,
-        attack: stats.attack,
-        defense: stats.defense,
-        maxHp: stats.maxHp,
-        speed: stats.speed,
-        critChance: stats.critChance,
-        visualAssetId: playerBattleVisualAssetId(player.id),
-        equipment,
-        equippedItem: equipped,
-      },
+      player: heroCombatant,
+      teammates: teammateCombatants,
       currentHealth: player.currentHealth,
       encounter,
       context: {
@@ -162,9 +163,7 @@ export class HuntService {
         areaId: area.currentArea?.id || null,
         areaNumber: area.currentAreaNumber,
       },
-      placements: this.repository.getArenaFormation?.(playerId)?.position ? {
-        [String(playerId)]: this.repository.getArenaFormation(playerId).position,
-      } : {},
+      placements,
       random: this.rng,
     });
     const battleReplay = projectAutomaticBattleResult(result.battle, { viewerId: player.id });
@@ -216,6 +215,11 @@ export class HuntService {
         });
       }
       if (!growth) this.repository.setPlayerHealth(playerId, result.remainingHp, player.healthRecoveredAt);
+      const teamRecoveredAt = this.teamReader.recoveredAt(playerId, now);
+      for (const teammate of result.team) {
+        this.teamReader.teamRepository.setHealth(teammate.id, teammate.hp, teamRecoveredAt.get(teammate.id));
+        if (result.victory) this.teamReader.teamRepository.addExperience(teammate.id, result.experience);
+      }
       const fightBuffsConsumed = this.fightBuffRepository.consumeFightInTransaction(playerId);
       const progression = progressionForExperience(this.progressionRepository.get(playerId).experience);
       const levelsGained = growth?.levelsGained || 0;
@@ -294,11 +298,12 @@ export class HuntService {
       type: 'HuntResolved',
       playerId,
       enemyId: result.enemy.id,
-      enemyName: result.enemy.name,
+      enemyName: result.enemyCount > 1 ? `${result.enemy.name} ×${result.enemyCount}` : result.enemy.name,
       enemyHp: result.enemy.hp,
       attackPower: result.attackPower,
       attacksRequired: result.attacksRequired,
       damageTaken: result.damageTaken,
+      team: result.team,
       remainingHp,
       maxHp,
       currentHealth: remainingHp,
@@ -324,7 +329,7 @@ export class HuntService {
       battle: result.battle,
       battleReplay,
       battleLoadout,
-      playerVisualAssetId: playerBattleVisualAssetId(player.id),
+      playerVisualAssetId: heroVisualAssetId(player.id),
       enemyVisualAssetId: result.enemy.visualAssetId || null,
       huntCooldownSeconds: cooldownPolicy.effectiveCooldownSeconds,
       huntBaseCooldownSeconds: cooldownPolicy.baseCooldownSeconds,
@@ -353,6 +358,7 @@ export class HuntService {
   }
 
   heal(playerId, potionSelection = null) {
+    this.repository.activityLocks?.assertAllowed(playerId, 'heal');
     const player = this.repository.getPlayer(playerId);
     if (!player) throw new Error('Player not found.');
     const area = this.areaRepository.get(playerId);

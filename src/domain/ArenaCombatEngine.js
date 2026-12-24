@@ -152,6 +152,9 @@ function normalizeUnit(source, team, index) {
     weaponFamily: loadout.weaponFamily || prepared.weaponFamily,
     ...(loadout.signatureSkillId ? { skillCode: loadout.signatureSkillId } : {}),
   }, { defaultSkill: null });
+  // Team traits and run cards add to the bonuses that Equipment provides.
+  const healingPower = loadout.bonuses.healingPower + Number(source.combatBonuses?.healingPower || 0);
+  const movementSpeed = Math.min(2, loadout.bonuses.movementSpeed + Number(source.combatBonuses?.movementSpeed || 0));
   const role = loadout.role || arenaCombatRole(combatantWithLoadout);
   const ranges = arenaRanges(combatantWithLoadout, role);
   return {
@@ -162,9 +165,9 @@ function normalizeUnit(source, team, index) {
     combatProfileCode: loadout.profileCode,
     basicActionCode: loadout.basicActionCode,
     basicActionLabel: loadout.basicActionLabel,
-    healingPower: integerStat(loadout.bonuses.healingPower, `${id} Healing Power`),
+    healingPower: integerStat(healingPower, `${id} Healing Power`),
     attackSpeedBonus: loadout.bonuses.attackSpeed,
-    movementSpeedBonus: loadout.bonuses.movementSpeed,
+    movementSpeedBonus: movementSpeed,
     attackRange: ranges.attack,
     supportRange: ranges.support,
     x: 0,
@@ -206,6 +209,7 @@ function validateBattleInput({ players, enemies, durationMs, placements }) {
     const position = positions[unit.id];
     unit.x = position.x;
     unit.y = position.y;
+    unit.homeRow = position.y;
     unit.renderX = position.x;
     unit.renderY = position.y;
   }
@@ -442,7 +446,25 @@ function basicHealingTarget(unit, friends) {
       || left.id.localeCompare(right.id))[0] || null;
 }
 
+/** Position-based enemy targeting. Enemies stay on a target until it falls, so formation decides who takes the hits. */
+const POSITION_TARGETING = Object.freeze({
+  nearest: () => 0,
+  backline: (opponent) => -opponent.homeRow,
+});
+
 function selectTarget(unit, friends, opponents, { context, seed, actionIndex, recentAttackerId }) {
+  const rowPriority = unit.team === 'enemies' && POSITION_TARGETING[unit.targetingProfile];
+  if (rowPriority) {
+    const current = opponents.find((opponent) => (opponent.playerId || opponent.id) === unit.lastTargetPlayerId);
+    return {
+      target: current || [...opponents].sort((left, right) => (
+        rowPriority(left) - rowPriority(right)
+        || distance(unit, left) - distance(unit, right)
+        || left.id.localeCompare(right.id)
+      ))[0] || null,
+      policy: { profile: unit.targetingProfile, weights: [], roll: null },
+    };
+  }
   if (unit.team === 'enemies') {
     const selection = selectEnemyTarget({
       enemy: unit,
@@ -521,6 +543,23 @@ function unitStats(units) {
   }));
 }
 
+/** Opt-in `healingFatigue`: each heal a unit gives in one battle restores less than the last. */
+function healingFatigueLoss({ actor, turns }) {
+  const fatigue = Number(actor.healingFatigue || 0);
+  if (fatigue <= 0) return 0;
+  return Math.floor(fatigue * turns.filter((turn) => turn.actorId === actor.id && turn.metadata?.healingEvents?.length > 0).length);
+}
+
+function withHealingFatigue(action, loss) {
+  if (loss <= 0) return action;
+  const tired = (healing) => (Number(healing || 0) > 0 ? Math.max(1, Number(healing) - loss) : healing);
+  return {
+    ...action,
+    selfHealing: tired(action.selfHealing),
+    ...(action.allyHealing ? { allyHealing: action.allyHealing.map((entry) => ({ ...entry, healing: tired(entry.healing) })) } : {}),
+  };
+}
+
 function createBattleStepper({ units, turns, context, seed, random, actionIndexRef, recentAttackerRef }) {
   const resolveBasicAttack = createEquipmentAwareAutomaticBasicAttackResolver({ random });
   return (unit, target, atMs, supportCast, basicHealTarget = null) => {
@@ -533,7 +572,7 @@ function createBattleStepper({ units, turns, context, seed, random, actionIndexR
         if (args.actor.basicActionCode === 'heal-or-strike' && basicHealTarget?.hp > 0) {
           const healing = Math.min(
             Math.max(0, Number(basicHealTarget.maxHp || 0) - Number(basicHealTarget.hp || 0)),
-            Math.max(1, 4 + Math.floor(Number(args.actor.attack || 1) / 2) + Number(args.actor.healingPower || 0)),
+            Math.max(1, Math.floor(4 + Math.floor(Number(args.actor.attack || 1) / 2) + Number(args.actor.healingPower || 0) - healingFatigueLoss(args))),
           );
           return {
             targetDamage: 0,
@@ -555,7 +594,7 @@ function createBattleStepper({ units, turns, context, seed, random, actionIndexR
         };
       },
       resolveSkill: (args) => {
-        const action = resolveAutomaticBattleSkill(args);
+        const action = withHealingFatigue(resolveAutomaticBattleSkill(args), healingFatigueLoss(args));
         const bonus = Math.max(0, Math.floor(Number(args.actor.firstActionDamageBonus || 0)));
         if (!bonus || !Number(action.targetDamage || 0)
           || args.turns.some((turn) => turn.actorId === args.actor.id && turn.targetId !== null && Number(turn.targetDamage || 0) > 0)) return action;

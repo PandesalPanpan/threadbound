@@ -115,7 +115,9 @@ export function projectHuntReceipt(event, { actorName = 'Adventurer', fallbackEn
   const resultText = victory
     ? `Victory — ${actorName} defeated ${enemyName}.`
     : `Defeat — ${actorName} fell to ${enemyName}.`;
-  const hpText = ` −${damageTaken} HP · ${remainingHp}/${maxHp} HP.`;
+  const teamDamage = (Array.isArray(event.team) ? event.team : [])
+    .reduce((sum, teammate) => sum + Math.max(0, nonNegativeNumber(teammate.startingHp) - nonNegativeNumber(teammate.hp)), 0);
+  const hpText = ` −${damageTaken} HP · ${remainingHp}/${maxHp} HP.${teamDamage > 0 ? ` Team −${teamDamage} HP.` : ''}`;
   const rewardText = victory
     ? ` +${gold} Gold · +${xp} XP.`
     : goldLost > 0

@@ -12,6 +12,7 @@ export class InventoryService {
   }
 
   sell(playerId, itemId) {
+    this.gameRepository.activityLocks?.assertAllowed(playerId, 'sell');
     if (this.gameRepository.getActiveRun(playerId)) {
       const error = new Error('Finish the active dungeon before selling equipment.');
       error.code = 'item_sell_during_run';
@@ -46,6 +47,7 @@ export class InventoryService {
   }
 
   upgrade(playerId, itemId, attunementCode = null) {
+    this.gameRepository.activityLocks?.assertAllowed(playerId, 'upgrade');
     if (this.gameRepository.getActiveRun(playerId)) {
       const error = new Error('Finish the active dungeon before upgrading equipment.');
       error.code = 'relic_upgrade_during_run';

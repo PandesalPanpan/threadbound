@@ -66,7 +66,8 @@ POST /api/team/equip                  { fighterId, itemId }
 POST /api/team/unequip                { fighterId, slot }
 POST /api/team/formation              { placements: { [fighterId]: { x, y } } }
 
-GET  /api/dungeon-runs/active         { run: RunView|null }
+GET  /api/dungeon-runs/active         { run: RunView|null }     active runs only
+GET  /api/dungeon-runs/:id            { run: RunView }          also finished runs, players in it only
 GET  /api/dungeon-runs/preview/:dungeonId   { dungeon, risk, canEnter, reason|null }
 POST /api/dungeon-runs                { dungeonId }
 POST /api/dungeon-runs/:id/move       { version, nodeId }
@@ -75,9 +76,9 @@ POST /api/dungeon-runs/:id/ready      { version, ready }          two-player onl
 POST /api/dungeon-runs/:id/fight      { version }
 POST /api/dungeon-runs/:id/card       { version, cardId|null }    null skips
 POST /api/dungeon-runs/:id/buy        { version, sku }
-POST /api/dungeon-runs/:id/rest       { version, choice: "heal"|"train" }
+POST /api/dungeon-runs/:id/rest       { version, choice: "heal"|"train" }   returns to the map
 POST /api/dungeon-runs/:id/potion     { version, fighterId, potionId }
-POST /api/dungeon-runs/:id/continue   { version }                 leaves shop or rest
+POST /api/dungeon-runs/:id/continue   { version }                 leaves shop, or skips a rest
 POST /api/dungeon-runs/:id/leave      { version }
 
 GET  /api/auto-hunt                   { autoHunt: AutoHuntView|null }
@@ -100,18 +101,91 @@ RunView     { id, version, dungeonId, name, status: "active"|"won"|"left"|"lost"
               currentNodeId, players: [{ playerId, name, ready, leader }],
               team: [Fighter], fallen: [Fighter], traits: [Trait],
               cards: [Card], cardChoices: [Card],
-              shop: { offers: [{ sku, name, price, kind, sold, visualAssetId }] }|null,
+              shop: { offers: [{ sku, name, price, kind: "card"|"heal"|"item", sold, visualAssetId,
+                                 description?, item?: Item }] }|null,
               enemies: [EnemySummary & { position }], potions: [{ id, name, heal, quantity }],
-              loot: { gold, items: [Item] }, risk: { carriedGold, lootGold, lootItems, teammates },
+              loot: { gold, items: [Item & { ownerPlayerId, recovered }] }, risk: { carriedGold, lootGold, lootItems, teammates },
               lastBattle: { id, outcome, arenaReplay, deaths: [fighterId], rewards }|null }
 Card        { id, name, description, rarity }
-EnemySummary{ id, name, visualAssetId, role, maxHp, attack, count }
+EnemySummary{ id, name, visualAssetId, role, maxHp, attack, count, behavior }
 AutoHuntView{ id, status: "hunting"|"resting"|"finished", startedAt, endsAt, settings,
               totals: { fights, wins, gold, xp, items: [Item] }, team: [Fighter], stopReason|null }
 ```
 
 `arenaReplay` is the existing versioned `arena-combat-replay`. The leader chooses
 the route, cards, and shop purchases; each player places only their own fighters.
+
+### Details settled while building the server
+
+- Additions to the first contract, all optional for the UI: `GET /api/dungeon-runs/:id`
+  (a partner or a reload can still watch the final fight after `active` is null),
+  `behavior` on enemies ("Attacks your back row"), `description`/`item` on shop
+  offers, `ownerPlayerId`/`recovered` on loot, and `players` on the preview.
+- A repeated `Idempotency-Key` changes nothing and returns the current view. The key
+  is saved inside the command's transaction, so a failed or crashed command can be
+  retried with the same key. Keys are 8-128 visible characters.
+- Error status: 401 signed out, 404 not found, 422 `invalid_*`, 409 for any other
+  rule, with `stale_run` and `activity_locked` among them.
+- Equipping an item moves it from whoever wears it. Worn items cannot be sold or cooked.
+- Two players use the existing party: both ready, the leader starts. Each brings their
+  highest level teammate, or the earliest hired when levels tie.
+- Moving a fighter asks both players to get ready again.
+- Either player can leave, and that ends the run for both with all loot kept. A
+  missing partner can never lock someone inside a run.
+- Players may also leave from `prepare`, before the fight starts.
+- Found Gold is split evenly (the leader gets an odd coin) and found items alternate.
+  Recovered Equipment returns to its owner.
+- The shop takes only Gold found in this run. Carried Gold cannot be spent there and
+  depositing is blocked during a run, so it stays at risk.
+- Each player can use 3 potions per run. Resting heals 50%, or trains +2 Attack for the
+  rest of the run. A Team Meal heals 30%.
+- A fight that reaches 60 seconds counts as lost.
+- Experience is paid when the run ends, also after a loss, to the Hero and survivors.
+- After a full loss the Hero has 0 HP and recovers normally. Purchased and bound
+  Equipment is never destroyed, matching the older death rules.
+- The older Frayed Hollow start routes still work until the UI switches over. Old and
+  new Dungeons block each other.
+- `ActivityLockPolicy` is the one place that decides what a run or Auto-Hunt blocks.
+
+### Balance evidence
+
+Measured 2026-12-24 with `npm run simulate:dungeon-runs -- 100`: 100 seeded Frayed Hollow
+runs per lineup through the real rules and combat engine. A simple fixed player picks
+the route, takes the first card, drinks potions under 45% HP, and never leaves early.
+"Prepared" means a level 4 Hero and three level 3 paid teammates in basic Equipment.
+
+| Lineup | Wins | Wins that lost a teammate | Seconds per fight |
+| --- | --- | --- | --- |
+| New Hero alone | 0% (dies in the first fight) | - | 3.3 |
+| New Hero + 3 free recruits | 0% (about 3 fights) | - | 7.0 |
+| Prepared: tank, archer, healer | 51% | 45% | 8.9 |
+| Same team, bad formation | 10% | 80% | 10.1 |
+| Same team, traits removed | 5% | 80% | 9.9 |
+| Same team, avoids elites | 46% | 57% | 8.9 |
+| 4 frontline | 42% | 57% | 8.3 |
+| 3 ranged | 55% | 45% | 6.0 |
+| 2 healers | 59% | 69% | 13.4 |
+| Wild strikers | 73% | 22% | 6.7 |
+| Spellbound | 36% | 58% | 7.2 |
+| Over-levelled (level 9-10, better gear) | 98% | 7% | 6.9 |
+
+- No fight reached the 60 second limit.
+- One card held from the first fight moves the prepared team by -9 to +48 points
+  (60 runs per card). This is an upper limit: real cards arrive later. Strongest:
+  Shoulder to Shoulder, Hold the Line, Long Reach. Weakest: Challenge.
+- Hunts (`npm run simulate:hunts -- 100`): every lineup wins. New Hero alone 5.1s and
+  -35% HP; with 3 free recruits 6.9s and -29%; with 3 paid teammates 6.7s and -8%.
+
+Known limits:
+
+- With 100 runs, a result can be off by about 10 points either way.
+- Wild strikers are above the half to two thirds target, spellbound and 4 frontline
+  are below it.
+- 98% of the prepared team's losses are at the boss, so earlier fights wear the team
+  down more than they end runs.
+- Two-player runs were tested for correctness but not measured for balance.
+- The simulation cannot say whether runs are fun or whether losses feel fair. Real
+  playtests decide the next tuning.
 
 ## Boundaries
 

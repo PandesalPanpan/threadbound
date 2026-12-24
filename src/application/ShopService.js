@@ -1,3 +1,4 @@
+import { activityBlocked } from '../domain/ActivityLockPolicy.js';
 import { randomUUID } from 'node:crypto';
 import { SHOP_OFFERS, SHOP_VENDOR } from '../content/ShopCatalog.js';
 import { arcTownShopOffers } from '../content/ArcTownShopCatalog.js';
@@ -37,7 +38,7 @@ export class ShopService {
   browse(playerId) {
     const player = this.repository.getPlayer(playerId);
     if (!player) throw new Error('Player not found.');
-    const available = !this.repository.getActiveRun(playerId);
+    const available = !this.repository.getActiveRun(playerId) && !activityBlocked(this.repository.activityLocks?.kindFor(playerId), 'shop');
     const gold = goldBalance(player);
     const offers = this.#offersFor(playerId);
     return {
@@ -99,6 +100,7 @@ export class ShopService {
         : this.bankService.withdraw(playerId, bankCommand.amount);
     }
 
+    this.repository.activityLocks?.assertAllowed(playerId, 'shop');
     if (this.repository.getActiveRun(playerId)) {
       const error = new Error('The shop is unavailable during a dungeon.');
       error.code = 'shop_during_dungeon';
