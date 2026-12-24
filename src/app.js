@@ -54,6 +54,7 @@ const LOCAL_PROFILES = Object.freeze({
     n: Object.freeze({ id: 'local:n', name: 'Local Weaver N', username: 'local-n', capabilities: Object.freeze({ arcWorkshop: false }) }),
     o: Object.freeze({ id: 'local:o', name: 'Local Weaver O', username: 'local-o', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     p: Object.freeze({ id: 'local:p', name: 'Local Weaver P', username: 'local-p', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    q: Object.freeze({ id: 'local:q', name: 'Local Weaver Q', username: 'local-q', capabilities: Object.freeze({ arcWorkshop: false }) }),
   } : {}),
 });
 const INITIAL_STREAM_LIMIT = 30;
