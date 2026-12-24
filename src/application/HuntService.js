@@ -83,8 +83,13 @@ export class HuntService {
     this.activityBuffCodes = activityBuffCodes || ((playerId) => this.fightBuffRepository.activeCodes(playerId));
   }
 
-  hunt(playerId) {
-    this.repository.activityLocks?.assertAllowed(playerId, 'hunt');
+  /**
+   * `rewardShare` marks a fight Auto-Hunt runs for a team it already holds: it pays
+   * that share, has its own pace, and leaves the public receipt to the summary.
+   */
+  hunt(playerId, { rewardShare = null } = {}) {
+    const auto = rewardShare !== null;
+    if (!auto) this.repository.activityLocks?.assertAllowed(playerId, 'hunt');
     if (this.repository.getActiveRun(playerId)) {
       const error = new Error('Finish the active dungeon before hunting again.');
       error.code = 'hunt_during_dungeon';
@@ -114,7 +119,7 @@ export class HuntService {
     const rawNow = this.now();
     const now = rawNow instanceof Date ? new Date(rawNow.getTime()) : new Date(rawNow);
     if (Number.isNaN(now.getTime())) throw new Error('Hunt time must be a valid date.');
-    const storedCooldown = this.cooldownRepository.get(playerId, { now });
+    const storedCooldown = auto ? { ready: true } : this.cooldownRepository.get(playerId, { now });
     if (!storedCooldown.ready) {
       const error = new Error(`Hunt is recharging. Ready in ${storedCooldown.remainingSeconds}s (${storedCooldown.nextReadyAt}).`);
       error.code = 'hunt_cooldown';
@@ -153,7 +158,7 @@ export class HuntService {
     const placements = teammates.length > 0
       ? Object.fromEntries(team.map((fighter) => [fighter.id, fighter.position]))
       : heroPosition ? { [String(playerId)]: heroPosition } : {};
-    const result = resolveAutomaticHunt({
+    const fight = resolveAutomaticHunt({
       player: heroCombatant,
       teammates: teammateCombatants,
       currentHealth: player.currentHealth,
@@ -166,6 +171,9 @@ export class HuntService {
       placements,
       random: this.rng,
     });
+    // Rounding by chance keeps the average exact when a Hunt pays only 1 or 2.
+    const share = (amount) => Math.floor(amount * rewardShare + this.rng());
+    const result = auto ? { ...fight, gold: share(fight.gold), experience: share(fight.experience), dropChance: fight.dropChance * rewardShare } : fight;
     const battleReplay = projectAutomaticBattleResult(result.battle, { viewerId: player.id });
     const battleLoadout = battleLoadoutSnapshot(equipment);
     let item = null;
@@ -178,12 +186,12 @@ export class HuntService {
         ...itemRewardProfileForArea(area.currentAreaNumber),
       }));
     }
-    if (result.victory && this.rng() < 0.2) healthPotionsFound = 1;
+    if (result.victory && this.rng() < 0.2 * (auto ? rewardShare : 1)) healthPotionsFound = 1;
 
     let committed;
     try {
       committed = this.repository.withTransaction(() => {
-      cooldown = this.cooldownRepository.claimInTransaction(playerId, {
+      cooldown = auto ? { claimed: true, nextReadyAt: null } : this.cooldownRepository.claimInTransaction(playerId, {
         now,
         cooldownSeconds: cooldownPolicy.effectiveCooldownSeconds,
       });
@@ -259,6 +267,7 @@ export class HuntService {
           modifiers: cooldownPolicy.modifiers,
         },
         item: itemSnapshot,
+        healthPotionsFound,
         character: {
           attackPower: stats.attack,
           maxHealth: maxHp,
@@ -274,7 +283,7 @@ export class HuntService {
         },
         replayed: false,
       };
-      this.repository.recordCombatResultInTransaction({
+      if (!auto) this.repository.recordCombatResultInTransaction({
         battleId: `hunt:${playerId}:${cooldown.nextReadyAt}`,
         activity: 'hunt',
         playerId,
@@ -296,6 +305,7 @@ export class HuntService {
     const { fightBuffsConsumed, progression, levelsGained, remainingHp, maxHp, itemStats } = committed;
     this.eventBus.publish({
       type: 'HuntResolved',
+      ...(auto ? { silentStream: true } : {}),
       playerId,
       enemyId: result.enemy.id,
       enemyName: result.enemyCount > 1 ? `${result.enemy.name} ×${result.enemyCount}` : result.enemy.name,

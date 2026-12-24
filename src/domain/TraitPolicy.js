@@ -24,7 +24,7 @@ export const TRAITS = Object.freeze([
   Object.freeze({
     id: 'spellbound', name: 'Spellbound', summary: 'The team starts each fight with Mana and builds more with each attack',
     tiers: Object.freeze([
-      tier(2, '60 and +10', everyone({ mana: 60, manaGain: 10 })),
+      tier(2, '90 and +20', everyone({ mana: 90, manaGain: 20 })),
       tier(4, '100 and +20', everyone({ mana: 100, manaGain: 20 })),
     ]),
   }),

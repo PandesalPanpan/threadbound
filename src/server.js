@@ -3,6 +3,7 @@ import { createApp } from './app.js';
 import { installGamblingRoutes } from './gambling-routes.js';
 import { installTeamRoutes } from './team-routes.js';
 import { installDungeonRunRoutes } from './dungeon-run-routes.js';
+import { installAutoHuntRoutes } from './auto-hunt-routes.js';
 import { SQLiteGameRepository } from './infrastructure/SQLiteGameRepository.js';
 import { SQLiteCodexRepository } from './infrastructure/SQLiteCodexRepository.js';
 import { SQLiteArcManifestRepository } from './infrastructure/SQLiteArcManifestRepository.js';
@@ -16,6 +17,7 @@ const app = createApp({ config, threadedGateway, repository, codexRepository, ma
 const gambling = installGamblingRoutes(app, { repository });
 installTeamRoutes(app, { repository });
 installDungeonRunRoutes(app, { repository });
+const autoHunt = installAutoHuntRoutes(app, { repository });
 
 // Finishes idle Blackjack hands for players who never come back.
 function sweepIdleHands() {
@@ -24,6 +26,12 @@ function sweepIdleHands() {
 sweepIdleHands();
 const idleHandSweep = setInterval(sweepIdleHands, 15_000);
 
+// Auto-Hunting teams fight here, also while their players are away.
+function sweepAutoHunts() {
+  try { autoHunt.advance(); } catch (error) { console.error('Auto-Hunt sweep failed:', error); }
+}
+const autoHuntSweep = setInterval(sweepAutoHunts, 5_000);
+
 const server = app.listen(config.port, config.host, () => {
   console.log(`Threadbound listening on http://${config.host}:${config.port} (${config.authMode} auth)`);
 });
@@ -31,6 +39,7 @@ app.locals.realtimeHub.attachWebSocketServer(server);
 
 function shutdown() {
   clearInterval(idleHandSweep);
+  clearInterval(autoHuntSweep);
   app.locals.realtimeHub.close();
   server.close(() => {
     repository.close();

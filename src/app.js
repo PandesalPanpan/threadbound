@@ -153,6 +153,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   });
   const gameService = new GameService({ repository, eventBus, arcManifestService, progressionRepository });
   const huntService = new HuntService({ repository, eventBus, progressionRepository });
+  app.locals.huntService = huntService;
   const adventureService = new AdventureService({ repository, eventBus, progressionRepository });
   const duelService = new DuelService({ repository, eventBus });
   const shopService = new ShopService({ repository, eventBus });
