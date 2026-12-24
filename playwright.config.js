@@ -45,6 +45,7 @@ export default defineConfig({
         THREADBOUND_HUNT_COOLDOWN_SECONDS: '0',
         THREADED_BASE_URL: `http://127.0.0.1:${threadedPort}`,
         THREADED_CLIENT_ID: 'threadbound-e2e',
+        THREADBOUND_HONEY: '1',
         THREADED_REDIRECT_URI: `${baseURL}/oauth/callback`,
       },
     },
