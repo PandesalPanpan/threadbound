@@ -4,7 +4,7 @@ export function QuickRail({ onCommand, dashboard }) {
   const party = dashboard?.party;
   return (
     <aside className="game-shell-quick-rail" aria-label="Quick commands">
-      <div className="quick-rail__intro"><span className="shell-kicker">QUICK COMMANDS</span><p>Stay in the thread.</p></div>
+      <div className="quick-rail__intro"><strong>Do something</strong></div>
       <nav className="quick-rail__nav">
         {QUICK_COMMANDS.map((item) => (
           <button key={item.command} type="button" className="quick-rail__button" onClick={() => onCommand(item.command)} data-testid={`quick-${item.command}`}>
@@ -13,8 +13,8 @@ export function QuickRail({ onCommand, dashboard }) {
         ))}
       </nav>
       <div className="quick-rail__party">
-        <span className="shell-kicker">PARTY</span>
-        <strong>{party ? `${party.members?.length || 1} Weaver${party.members?.length === 1 ? '' : 's'}` : 'Solo thread'}</strong>
+        <span className="shell-kicker">Party</span>
+        <strong>{party ? `${party.members?.length || 1} player${party.members?.length === 1 ? '' : 's'}` : 'Playing alone'}</strong>
         <button type="button" onClick={() => onCommand('party')}>{party ? 'Open party' : 'Create a party'} <span>↗</span></button>
       </div>
     </aside>

@@ -54,6 +54,7 @@ const LOCAL_PROFILES = Object.freeze({
     n: Object.freeze({ id: 'local:n', name: 'Local Weaver N', username: 'local-n', capabilities: Object.freeze({ arcWorkshop: false }) }),
     o: Object.freeze({ id: 'local:o', name: 'Local Weaver O', username: 'local-o', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     p: Object.freeze({ id: 'local:p', name: 'Local Weaver P', username: 'local-p', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    q: Object.freeze({ id: 'local:q', name: 'Local Weaver Q', username: 'local-q', capabilities: Object.freeze({ arcWorkshop: false }) }),
   } : {}),
 });
 const INITIAL_STREAM_LIMIT = 30;
@@ -103,6 +104,7 @@ const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 export function createApp({ config, threadedGateway, repository, codexRepository, manifestRepository }) {
   const app = express();
   const eventBus = new EventBus();
+  app.locals.eventBus = eventBus;
   const realtimeHub = new RealtimeHub();
   app.locals.realtimeHub = realtimeHub;
   const resumeService = new ResumeService();
@@ -596,6 +598,8 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     const knownMessage = error instanceof Error ? error.message : 'Unknown error';
     const conflictCodes = new Set([
       'stale_run_version',
+      'activity_locked',
+      'worn_by_teammate',
       'stale_formation_version',
       'invalid_formation_version',
       'invalid_arena_formation',

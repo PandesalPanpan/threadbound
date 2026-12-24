@@ -92,7 +92,7 @@ test('React Adventure Stream exposes authoritative command cards on mobile and d
   await expectRecentReceiptVisible(page);
   await composer.fill('party');
   await composer.press('Enter');
-  await expect(page.getByTestId('stream-command-card').getByText('Solo thread')).toBeVisible();
+  await expect(page.getByTestId('stream-command-card').getByText('Playing alone')).toBeVisible();
   await composer.fill('hunt');
   await composer.press('Enter');
   await expect(page.getByTestId('stream-hunt-rich-card').last()).toBeVisible();

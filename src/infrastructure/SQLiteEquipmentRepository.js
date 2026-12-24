@@ -1,6 +1,8 @@
 import { emptyEquipmentLoadout, normalizeEquipmentSlot } from '../domain/EquipmentSlotPolicy.js';
+import { SQLiteActivityLockRepository } from './SQLiteActivityLockRepository.js';
 import { mapSQLiteItemRow } from './SQLiteItemMapper.js';
 import { settleSQLitePassiveHealth } from './SQLitePassiveHealth.js';
+import { ensureTeammateEquipmentTable } from './teammateEquipmentTable.js';
 
 export function isItemLossProtected(item) {
   if (!item || typeof item !== 'object') return true;
@@ -13,6 +15,7 @@ export function isItemLossProtected(item) {
 export class SQLiteEquipmentRepository {
   constructor({ database }) {
     this.db = database;
+    this.activityLocks = new SQLiteActivityLockRepository({ database });
     this.#migrate();
   }
 
@@ -34,6 +37,7 @@ export class SQLiteEquipmentRepository {
       const item = this.db.prepare('SELECT * FROM items WHERE id = ? AND player_id = ?').get(itemId, playerId);
       if (!item) throw new Error('Item not found.');
       const slot = normalizeEquipmentSlot(item.slot);
+      this.activityLocks.assertAllowed(playerId, 'equip');
       const activeRun = this.db.prepare("SELECT 1 FROM dungeon_runs dr JOIN dungeon_run_participants rp ON rp.run_id = dr.id WHERE rp.player_id = ? AND dr.phase IN ('combat', 'event', 'upgrade', 'boss', 'between_encounter') LIMIT 1").get(playerId);
       if (activeRun) {
         const error = new Error('Finish the active dungeon before changing equipped equipment.');
@@ -41,6 +45,8 @@ export class SQLiteEquipmentRepository {
         throw error;
       }
       settleSQLitePassiveHealth(this.db, playerId);
+      // One wearer per item: giving it to the Hero takes it off a teammate.
+      this.db.prepare('DELETE FROM teammate_equipment WHERE item_id = ?').run(itemId);
       this.db.prepare(`
         INSERT INTO player_equipment (player_id, slot, item_id)
         VALUES (?, ?, ?)
@@ -101,6 +107,7 @@ export class SQLiteEquipmentRepository {
   }
 
   #migrate() {
+    ensureTeammateEquipmentTable(this.db);
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS player_equipment (
         player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,

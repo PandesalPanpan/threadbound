@@ -30,6 +30,7 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npx playwright install --with-deps chromium
+        timeout-minutes: 6 # It once hung here with no end.
       - run: npm run test:e2e:${{ matrix.suite }}
       - uses: actions/upload-artifact@v4
         if: always()

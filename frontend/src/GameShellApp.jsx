@@ -8,6 +8,8 @@ import { LiveContextRail } from './components/shell/LiveContextRail.jsx';
 import { ResumeBar } from './components/shell/ResumeBar.jsx';
 import { QuickRail } from './components/shell/QuickRail.jsx';
 import { syncServerClock } from './shell/countdown.js';
+import { PlayFrame } from './screens/PlayFrame.jsx';
+import { openDungeonRun } from './screens/playRoute.js';
 import { commandLabel, normalizeCommand } from './shell/presentation.js';
 
 function sortEntries(entries) {
@@ -36,6 +38,10 @@ function latestDungeonReplay(entries = []) {
     return { id: replay.battleId || replay.runId || entry.id || null, replay };
   }
   return null;
+}
+
+function newestHuntId(entries, playerId) {
+  return entries.findLast((entry) => entry.eventType === 'HuntResolved' && entry.actorPlayerId === playerId)?.id || null;
 }
 
 function dashboardBeforeDungeonReplay(dashboard, replayReference, completedIds) {
@@ -114,6 +120,10 @@ export function GameShellApp() {
   const [shop, setShop] = useState(null);
   const [panel, setPanel] = useState(null);
   const [resumeItems, setResumeItems] = useState([]);
+  // Your HP and Gold from before a Hunt, shown until its fight has played.
+  const [beforeHunt, setBeforeHunt] = useState(null);
+  const [shownFightIds, setShownFightIds] = useState(() => new Set());
+  const markFightShown = useCallback((id) => setShownFightIds((current) => current.has(id) ? current : new Set([...current, id])), []);
   const [blackjack, setBlackjack] = useState(null);
   const [completedDungeonReplayIds, setCompletedDungeonReplayIds] = useState(() => new Set());
   const [presentationReplay, setPresentationReplay] = useState(null);
@@ -293,6 +303,7 @@ export function GameShellApp() {
     busyRef.current = true;
     setBusy(true);
     setError('');
+    if (path !== '/api/hunt') setBeforeHunt(null);
     try {
       const payload = await api(path, options);
       applyPayload(payload);
@@ -478,8 +489,10 @@ export function GameShellApp() {
         await openResource('quest', parsed.raw, getQuests, setQuests);
         break;
       case 'hunt': {
+        setBeforeHunt({ character: dashboard?.character, huntId: newestHuntId(entries, dashboard?.character?.id) });
         const payload = await request(parsed.raw, '/api/hunt', { method: 'POST', onError: offerRecovery('hunt') });
         if (payload) setPanel(null);
+        else setBeforeHunt(null);
         break;
       }
       case 'adventure': {
@@ -535,14 +548,15 @@ export function GameShellApp() {
   }, [entries]);
 
   const contextualActions = useMemo(() => {
-    if (dashboard?.activeRun) return [{ command: 'status', label: 'Status', hint: 'Read the shared receipt' }];
+    if (dashboard?.activeRun) return [{ command: 'status', label: 'Status', hint: 'Your HP and gear' }];
+    if (resumeItems.some((item) => item.kind === 'dungeon-run')) return [{ command: 'dungeon', label: 'Dungeon', hint: 'Your team is waiting', onOpen: openDungeonRun }, { command: 'gambling', label: 'Games', hint: 'Play for Gold' }];
     if (Number(dashboard?.character?.currentHealth) === 0) return [{ command: 'recovery', label: 'Heal', hint: 'You have 0 HP' }, { command: 'gambling', label: 'Games', hint: 'Play while you heal' }];
-    if (dashboard?.simpleLoop?.huntAvailable) return [{ command: 'hunt', label: 'Hunt', hint: 'Quick battle' }, { command: 'dungeon', label: 'Dungeon', hint: 'Persistent run' }];
-    return [{ command: 'inventory', label: 'Inventory', hint: 'Open Equipment' }, { command: 'quest', label: 'Quest', hint: 'See objectives' }];
-  }, [dashboard]);
+    if (dashboard?.simpleLoop?.huntAvailable) return [{ command: 'hunt', label: 'Hunt', hint: 'Quick battle' }, { command: 'dungeon', label: 'Dungeon', hint: 'Risk your team', onOpen: openDungeonRun }];
+    return [{ command: 'inventory', label: 'Inventory', hint: 'Gear and potions' }, { command: 'quest', label: 'Quest', hint: 'What to do next' }];
+  }, [dashboard, resumeItems]);
 
   if (!dashboard) {
-    return <main className="game-shell-loading"><span className="loading-orbit" /><span>Loading the Adventure Stream…</span>{error ? <p data-testid="stream-error">{error}</p> : null}</main>;
+    return <main className="game-shell-loading"><span className="loading-orbit" /><span>Loading Threadbound</span>{error ? <p data-testid="stream-error">{error}</p> : null}</main>;
   }
 
   const terminalReplay = terminalDungeonReplay(entries);
@@ -555,6 +569,9 @@ export function GameShellApp() {
     : latestReplayFromStream;
   const dungeonReplayPending = Boolean(activePresentationReplay?.id && !completedDungeonReplayIds.has(activePresentationReplay.id));
   const presentedDashboard = dashboardBeforeDungeonReplay(dashboard, activePresentationReplay, completedDungeonReplayIds);
+  const huntId = newestHuntId(entries, viewerId);
+  const huntPlaying = Boolean(beforeHunt?.character) && (huntId === beforeHunt.huntId || !shownFightIds.has(huntId));
+  const chatDashboard = huntPlaying ? { ...presentedDashboard, character: beforeHunt.character } : presentedDashboard;
   const replayUnlock = terminalReplayPending
     ? (pendingReplayAreaUnlock?.replayId === terminalReplayId
       ? pendingReplayAreaUnlock
@@ -562,21 +579,24 @@ export function GameShellApp() {
     : null;
   const presentedAreas = areaProjectionBeforeReplay(areas, replayUnlock?.areaNumber);
   const ephemeralCard = renderGameplayPanel({ panel, blackjack, dashboard: presentedDashboard, assets, areas: presentedAreas, quests, shop, onRequest: requestFromView, onCommand: handleCommand, onPlay: (command) => handleCommand(command, { keepPanel: true }), onClose: () => setPanel(null), dungeonChooserDisabled: terminalReplayPending || dungeonReplayPending, busy });
+  const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests, shop, busy, error, clearError: () => setError(''), request, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}) };
   return (
+    <PlayFrame shell={shell}>
     <div className="game-shell">
-      <GameTopBar dashboard={presentedDashboard} areas={presentedAreas} connected={connected} onOpen={handleCommand} />
+      <GameTopBar dashboard={chatDashboard} areas={presentedAreas} connected={connected} onOpen={handleCommand} />
       <div className="game-shell-layout">
         <QuickRail dashboard={presentedDashboard} onCommand={handleCommand} />
         <main className="game-shell-center">
-          <AdventureStream entries={entries} ephemeralCard={ephemeralCard} panel={panel} onLoadMore={loadEarlier} hasMore={false} connected={connected} viewerId={viewerId} assets={assets} areas={presentedAreas} onRequest={request} onCommand={handleCommand} onDungeonReplayComplete={markDungeonReplayComplete} busy={busy} dashboard={presentedDashboard} />
-          <ResumeBar items={resumeItems} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : handleCommand('dungeon')} busy={busy} />
+          <AdventureStream entries={entries} ephemeralCard={ephemeralCard} panel={panel} onLoadMore={loadEarlier} hasMore={false} connected={connected} viewerId={viewerId} assets={assets} areas={presentedAreas} onRequest={request} onCommand={handleCommand} onDungeonReplayComplete={markDungeonReplayComplete} onFightShown={markFightShown} busy={busy} dashboard={presentedDashboard} />
+          <ResumeBar items={resumeItems} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : item.kind === 'dungeon-run' ? openDungeonRun() : handleCommand('dungeon')} busy={busy} />
           <CommandComposer onSubmit={handleCommand} busy={busy} contextualActions={contextualActions} />
-          {busy ? <span className="game-shell-busy" role="status" data-testid="stream-busy">Syncing authoritative state…</span> : null}
+          {busy ? <span className="game-shell-busy" role="status" data-testid="stream-busy">Working</span> : null}
         </main>
-        <LiveContextRail dashboard={presentedDashboard} areas={presentedAreas} quests={quests} connected={connected} onCommand={handleCommand} />
+        <LiveContextRail dashboard={chatDashboard} areas={presentedAreas} quests={quests} connected={connected} onCommand={handleCommand} />
       </div>
       {error ? <div className="game-shell-error" role="alert" data-testid="stream-error"><span>!</span>{error}<button type="button" onClick={() => setError('')} aria-label="Dismiss error">×</button></div> : null}
     </div>
+    </PlayFrame>
   );
 }
 

@@ -62,15 +62,16 @@ function actorLabel(entry) {
     || metadata.character?.displayName
     || battleActor?.displayName
     || battleActor?.name
-    || (entry?.actorName && entry.actorName !== 'THREADBOUND' ? entry.actorName : 'A Weaver');
+    || (entry?.actorName && entry.actorName !== 'THREADBOUND' ? entry.actorName : 'Someone');
 }
 
 function isOwner(entry, viewerId) {
   return Boolean(viewerId && entry?.actorPlayerId === viewerId);
 }
 
-function sharedKicker(entry, viewerId, command) {
-  return `${isOwner(entry, viewerId) ? 'YOUR SHARED ACTION' : `${actorLabel(entry)} · SHARED ACTION`} · /${command}`;
+/** The card's own header names the player, so shared cards carry no second label. */
+function sharedKicker() {
+  return '';
 }
 
 function sharedBattleReplay(entry) {
@@ -103,7 +104,7 @@ function finalBattleDetail(metadata, victory) {
   return loss > 0 ? `−${loss} Gold · Bank safe` : 'No reward · Recover before the next Hunt';
 }
 
-function HuntSharedCard({ entry, viewerId, assets }) {
+function HuntSharedCard({ entry, viewerId, assets, onFightShown }) {
   const metadata = entry.metadata || {};
   const victory = Boolean(metadata.victory);
   const draw = metadata.battleOutcome === 'draw';
@@ -115,22 +116,21 @@ function HuntSharedCard({ entry, viewerId, assets }) {
   const itemAsset = metadata.itemName ? resolveShellAsset({ id: metadata.itemId, name: metadata.itemName, visualAssetId: metadata.itemVisualAssetId }, assets, ['item', 'icon']) : null;
   const [replayComplete, setReplayComplete] = useState(!replay);
   const revealFinal = !replay || replayComplete;
+  useEffect(() => { if (revealFinal) onFightShown?.(entry.id); }, [revealFinal, entry.id, onFightShown]);
   return (
     <RichCard
       kind="hunt"
-      kicker={sharedKicker(entry, viewerId, 'hunt')}
       title="Hunt"
-      subtitle="The server committed the result; the shared thread is replaying the same public beats for everyone."
       className={`stream-shared-card ${isOwner(entry, viewerId) ? 'is-owner' : 'is-observer'}`}
       testId="stream-hunt-rich-card"
     >
-      {replay ? <SharedBattleSurface replay={replay} createdAt={entry.createdAt} metadata={metadata} assets={assets} onComplete={() => setReplayComplete(true)} finalTitle={draw ? 'The battle timed out' : victory ? `Defeated ${metadata.enemyName || 'the encounter'}` : `Fell to ${metadata.enemyName || 'the encounter'}`} finalDetail={draw ? 'Both sides remain standing · No reward' : finalBattleDetail(metadata, victory)} /> : <div className={`stream-outcome-banner ${draw ? 'is-push' : victory ? 'is-win' : 'is-loss'}`}><span>{draw ? 'DRAW' : victory ? 'VICTORY' : 'DEFEAT'}</span><strong>{draw ? 'The battle timed out' : victory ? `Defeated ${metadata.enemyName || 'the encounter'}` : `Fell to ${metadata.enemyName || 'the encounter'}`}</strong><b>{draw ? 'NO REWARD · TRY AGAIN' : victory ? `+${gold} GOLD · +${xp} XP` : goldLost > 0 ? `−${goldLost} GOLD` : 'NO REWARD'}</b></div>}
+      {replay ? <SharedBattleSurface replay={replay} createdAt={entry.createdAt} metadata={metadata} assets={assets} own={isOwner(entry, viewerId)} onComplete={() => setReplayComplete(true)} finalTitle={draw ? 'Time ran out' : victory ? `Defeated ${metadata.enemyName || 'the encounter'}` : `Fell to ${metadata.enemyName || 'the encounter'}`} finalDetail={draw ? 'Both sides are still standing. No reward.' : finalBattleDetail(metadata, victory)} /> : <div className={`stream-outcome-banner ${draw ? 'is-push' : victory ? 'is-win' : 'is-loss'}`}><span>{draw ? 'DRAW' : victory ? 'VICTORY' : 'DEFEAT'}</span><strong>{draw ? 'Time ran out' : victory ? `Defeated ${metadata.enemyName || 'the encounter'}` : `Fell to ${metadata.enemyName || 'the encounter'}`}</strong><b>{draw ? 'NO REWARD · TRY AGAIN' : victory ? `+${gold} GOLD · +${xp} XP` : goldLost > 0 ? `−${goldLost} GOLD` : 'NO REWARD'}</b></div>}
       {revealFinal ? <>
         <div className="stream-card-facts" data-testid="hunt-final-facts"><span>HP <strong>{metadata.remainingHp ?? 0}/{metadata.maxHp ?? 0}</strong></span><span>Turns <strong>{metadata.battleTurnCount ?? metadata.battle?.turns?.length ?? 0}</strong></span><span>Enemy <strong>{metadata.enemyName || 'Unknown'}</strong></span></div>
         {metadata.leveledUp ? <div className="stream-card-facts" data-testid="hunt-level-up"><span>Level <strong>+{metadata.levelsGained || 1} · {metadata.level}</strong></span>{Number(metadata.maxHealthIncrease) > 0 ? <span>Max HP <strong>+{metadata.maxHealthIncrease} · {metadata.maxHp}</strong></span> : null}</div> : null}
-        {loadout.length ? <div className="stream-loadout"><span className="shell-kicker">LOADOUT USED</span><div>{loadout.map((item) => { const asset = resolveShellAsset(item, assets, ['item', 'icon']); return <span key={item.id || item.name}>{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} /> : null}<strong>{item.name}</strong><small>{EQUIPMENT_SLOT_LABELS[item.slot] || item.slot || 'Equipment'}</small></span>; })}</div></div> : null}
-        {metadata.itemName ? <div className="stream-loot-line" data-testid="hunt-loot"><span>LOOT</span>{itemAsset ? <img src={itemAsset.src} alt="" data-visual-asset-id={itemAsset.id} /> : null}<strong>{metadata.itemName}</strong><small>{metadata.itemRarity || 'equipment'}{metadata.itemSlot ? ` · ${EQUIPMENT_SLOT_LABELS[metadata.itemSlot] || metadata.itemSlot}` : ''}{itemStatSummary({ itemStats: metadata.itemStats }) ? ` · ${itemStatSummary({ itemStats: metadata.itemStats })}` : ''}</small></div> : null}
-      </> : <p className="stream-card-detail" data-testid="hunt-replay-pending">Rewards and final HP appear when the shared replay completes.</p>}
+        {loadout.length ? <div className="stream-loadout"><span className="shell-kicker">Equipment used</span><div>{loadout.map((item) => { const asset = resolveShellAsset(item, assets, ['item', 'icon']); return <span key={item.id || item.name}>{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} /> : null}<strong>{item.name}</strong><small>{EQUIPMENT_SLOT_LABELS[item.slot] || item.slot || 'Equipment'}</small></span>; })}</div></div> : null}
+        {metadata.itemName ? <div className="stream-loot-line" data-testid="hunt-loot"><span>Found</span>{itemAsset ? <img src={itemAsset.src} alt="" data-visual-asset-id={itemAsset.id} /> : null}<strong>{metadata.itemName}</strong><small>{metadata.itemRarity || 'equipment'}{metadata.itemSlot ? ` · ${EQUIPMENT_SLOT_LABELS[metadata.itemSlot] || metadata.itemSlot}` : ''}{itemStatSummary({ itemStats: metadata.itemStats }) ? ` · ${itemStatSummary({ itemStats: metadata.itemStats })}` : ''}</small></div> : null}
+      </> : <p className="stream-card-detail" data-testid="hunt-replay-pending">Rewards appear when the fight ends.</p>}
     </RichCard>
   );
 }
@@ -203,7 +203,7 @@ function InventorySharedCard({ entry, viewerId, assets, onRequest, busy }) {
   const potions = Array.isArray(character.potions) ? character.potions : [];
   const availablePotions = potions.filter((potion) => potion.unlocked !== false && Number(potion.quantity || 0) > 0);
   const owner = isOwner(entry, viewerId);
-  return <RichCard kind="inventory" kicker={sharedKicker(entry, viewerId, 'inventory')} title="Inventory" subtitle={`${items.length} item${items.length === 1 ? '' : 's'} · ${Number(character.gold || 0)} Gold · shared snapshot`} className={`stream-shared-card ${owner ? 'is-owner' : 'is-observer'}`} testId="stream-inventory-rich-card"><div className="stream-equipment-grid">{EQUIPMENT_SLOTS.map((slot) => <EquipmentSlot key={slot} slot={slot} item={equipment[slot] || null} assets={assets} />)}</div><div className="stream-card-facts"><span>HP <strong>{character.currentHealth ?? 0}/{character.maxHealth ?? 1}</strong></span><span>Potions <strong>{potions.reduce((sum, potion) => sum + Number(potion.quantity || 0), 0) || character.healthPotions || 0}</strong></span><span>Gold <strong>{character.gold ?? 0}</strong></span></div>{potions.length ? <div className="stream-potion-list" aria-label="Healing supplies">{potions.map((potion) => <div className={`stream-potion-row${potion.unlocked === false ? ' is-locked' : ''}`} key={potion.id}><span>{potion.name}</span><strong>×{potion.quantity || 0}</strong><small>{potion.unlocked === false ? `Area ${potion.requiredArea}+` : `+${potion.heal} HP`}</small></div>)}</div> : null}{items.length ? <div className="stream-item-grid">{items.map((item) => {
+  return <RichCard kind="inventory" title="Inventory" subtitle={`${items.length} item${items.length === 1 ? '' : 's'} · ${Number(character.gold || 0)} Gold`} className={`stream-shared-card ${owner ? 'is-owner' : 'is-observer'}`} testId="stream-inventory-rich-card"><div className="stream-equipment-grid">{EQUIPMENT_SLOTS.map((slot) => <EquipmentSlot key={slot} slot={slot} item={equipment[slot] || null} assets={assets} />)}</div><div className="stream-card-facts"><span>HP <strong>{character.currentHealth ?? 0}/{character.maxHealth ?? 1}</strong></span><span>Potions <strong>{potions.reduce((sum, potion) => sum + Number(potion.quantity || 0), 0) || character.healthPotions || 0}</strong></span><span>Gold <strong>{character.gold ?? 0}</strong></span></div>{potions.length ? <div className="stream-potion-list" aria-label="Healing supplies">{potions.map((potion) => <div className={`stream-potion-row${potion.unlocked === false ? ' is-locked' : ''}`} key={potion.id}><span>{potion.name}</span><strong>×{potion.quantity || 0}</strong><small>{potion.unlocked === false ? `Area ${potion.requiredArea}+` : `+${potion.heal} HP`}</small></div>)}</div> : null}{items.length ? <div className="stream-item-grid">{items.map((item) => {
     const equipped = Object.values(equipment).some((candidate) => candidate?.id === item.id);
     const equippedItem = item.slot ? equipment[item.slot] : null;
     const comparison = equippedItem && !equipped ? ITEM_STAT_FIELDS.map(([key, label, format]) => {
@@ -212,7 +212,7 @@ function InventorySharedCard({ entry, viewerId, assets, onRequest, busy }) {
       return delta ? `${delta} ${label}` : null;
     }).filter(Boolean).join(' · ') || 'Same listed stats' : null;
     return <ItemTile key={item.id} item={item} equipped={equipped} comparison={comparison} assets={assets} owner={owner} onRequest={onRequest} busy={busy} tooltipPrefix={entry.id || 'inventory'} />;
-  })}</div> : <p className="shell-muted-copy">No Equipment in this snapshot.</p>}{owner ? <div className="stream-shared-actions"><PanelButton primary disabled={busy || !availablePotions.length || Number(character.currentHealth) >= Number(character.maxHealth)} onClick={() => onRequest('heal', '/api/recovery/potion', { method: 'POST' })}>Heal · {availablePotions[0]?.shortName || 'Potion'}</PanelButton></div> : <p className="stream-card-detail">{actorLabel(entry)} controls this inventory. Other Weavers can inspect the same snapshot.</p>}</RichCard>;
+  })}</div> : <p className="shell-muted-copy">No Equipment yet.</p>}{owner ? <div className="stream-shared-actions"><PanelButton primary disabled={busy || !availablePotions.length || Number(character.currentHealth) >= Number(character.maxHealth)} onClick={() => onRequest('heal', '/api/recovery/potion', { method: 'POST' })}>Heal · {availablePotions[0]?.shortName || 'Potion'}</PanelButton></div> : <p className="stream-card-detail">This is {actorLabel(entry)}’s bag.</p>}</RichCard>;
 }
 
 function StatusSharedCard({ entry, viewerId, assets }) {
@@ -223,7 +223,7 @@ function StatusSharedCard({ entry, viewerId, assets }) {
   const signatureSkill = character.signatureSkill || null;
   const combatLoadout = character.combatLoadout || null;
   const owner = isOwner(entry, viewerId);
-  return <RichCard kind="profile" kicker={sharedKicker(entry, viewerId, 'status')} title={`${character.displayName || actorLabel(entry)} · Status`} subtitle="A public snapshot from the same authoritative character state." className={`stream-shared-card ${owner ? 'is-owner' : 'is-observer'}`} testId="stream-player-status">
+  return <RichCard kind="profile" title={`${character.displayName || actorLabel(entry)} · Status`} className={`stream-shared-card ${owner ? 'is-owner' : 'is-observer'}`} testId="stream-player-status">
     <div className="stream-status-hero"><span className="shell-profile-avatar">{String(character.displayName || actorLabel(entry) || 'W').slice(0, 1)}</span><div><span className="shell-kicker">LEVEL {character.level || 1}</span><strong>{character.currentHealth ?? 0}/{character.maxHealth ?? 1} HP</strong><small>{character.experience ?? 0} XP · {character.gold ?? 0} Gold</small></div></div>
     <div className="shell-stat-grid shell-stat-grid--five"><div className="shell-stat"><span>Attack</span><strong>{stats.attack ?? 0}</strong></div><div className="shell-stat"><span>Defense</span><strong>{stats.defense ?? 0}</strong></div><div className="shell-stat"><span>Max HP</span><strong>{character.maxHealth ?? 1}</strong></div><div className="shell-stat"><span>Speed</span><strong>{stats.speed ?? 0}</strong></div><div className="shell-stat"><span>Crit</span><strong>{stats.critChancePercent ?? 0}%</strong></div></div>
     {combatLoadout ? <div className="stream-card-detail" data-testid="status-combat-loadout"><strong>{combatLoadout.role}</strong><span> · Basic action: {combatLoadout.basicAction}</span></div> : null}
@@ -236,7 +236,7 @@ function StatusSharedCard({ entry, viewerId, assets }) {
 function ShopSharedCard({ entry, viewerId, assets, onRequest, onCommand, busy }) {
   const metadata = entry.metadata || {};
   const owner = isOwner(entry, viewerId);
-  return <ShopSurface shop={{ vendor: metadata.vendor, currency: metadata.currency, available: metadata.available, unavailableReason: metadata.unavailableReason, offers: metadata.offers }} assets={assets} owner={owner} actorName={actorLabel(entry)} onRequest={onRequest} onCommand={onCommand} kicker={sharedKicker(entry, viewerId, 'shop')} className={`stream-shared-card ${owner ? 'is-owner' : 'is-observer'}`} testId="stream-shop-rich-card" />;
+  return <ShopSurface shop={{ vendor: metadata.vendor, currency: metadata.currency, available: metadata.available, unavailableReason: metadata.unavailableReason, offers: metadata.offers }} assets={assets} owner={owner} actorName={actorLabel(entry)} onRequest={onRequest} onCommand={onCommand} className={`stream-shared-card ${owner ? 'is-owner' : 'is-observer'}`} testId="stream-shop-rich-card" />;
 }
 
 function DungeonSharedCard({ entry, viewerId, assets, onRequest, busy, dashboard, interactive = true, onReplayComplete }) {
@@ -290,7 +290,7 @@ function DungeonSharedCard({ entry, viewerId, assets, onRequest, busy, dashboard
     const victoryDetail = unlockedArea ? `Clear reward secured · Area ${unlockedArea} unlocked.` : 'Clear reward secured.';
     const enemyLabel = (replay.enemies || [replay.enemy]).filter(Boolean).map((enemy) => enemy.name || 'Enemy').join(' + ') || 'Room';
     const stateClasses = [replayComplete && 'is-replay-complete', roomClear && 'is-room-clear', betweenEncounters && 'is-intermission', interactive && 'is-interactive'].filter(Boolean).join(' ');
-    return <RichCard kind="dungeon" kicker={sharedKicker(entry, viewerId, 'dungeon')} title="Dungeon" subtitle="The room resolved on the server. The same battle surface is visible to every Weaver." className={`stream-shared-card ${owner ? 'is-owner' : 'is-observer'} ${stateClasses}`} testId="stream-dungeon-rich-card"><SharedBattleSurface replay={replay} createdAt={entry.createdAt} metadata={metadata} assets={assets} onComplete={() => { setCompletedReplayIds((current) => current.has(replayIdentity) ? current : new Set([...current, replayIdentity])); onReplayComplete?.(replayIdentity); }} finalTitle={replay.status === 'victory' ? 'Dungeon cleared' : replay.status === 'defeat' ? 'The party fell' : replay.status === 'draw' ? 'The room battle timed out' : `${enemyLabel} cleared`} finalDetail={replay.status === 'victory' ? victoryDetail : replay.status === 'defeat' ? 'Carried Gold is handled by the server.' : replay.status === 'draw' ? 'Both sides remain standing · Resolve the room again.' : 'Choose the next room action.'} />{roomClear && replayComplete ? <>{intermissionActions}</> : null}</RichCard>;
+    return <RichCard kind="dungeon" title="Dungeon" className={`stream-shared-card ${owner ? 'is-owner' : 'is-observer'} ${stateClasses}`} testId="stream-dungeon-rich-card"><SharedBattleSurface replay={replay} createdAt={entry.createdAt} metadata={metadata} assets={assets} onComplete={() => { setCompletedReplayIds((current) => current.has(replayIdentity) ? current : new Set([...current, replayIdentity])); onReplayComplete?.(replayIdentity); }} finalTitle={replay.status === 'victory' ? 'Dungeon cleared' : replay.status === 'defeat' ? 'The party fell' : replay.status === 'draw' ? 'Time ran out' : `${enemyLabel} cleared`} finalDetail={replay.status === 'victory' ? victoryDetail : replay.status === 'defeat' ? 'You lost the Gold you were carrying.' : replay.status === 'draw' ? 'Both sides are still standing. Fight the room again.' : 'Rest, or go deeper.'} />{roomClear && replayComplete ? <>{intermissionActions}</> : null}</RichCard>;
   }
 
   const defeated = metadata.defeatedEnemyName || metadata.defeatedEnemyId || null;
@@ -307,7 +307,7 @@ function DungeonSharedCard({ entry, viewerId, assets, onRequest, busy, dashboard
   const detail = isPotionReceipt
     ? `+${Number(metadata.healed || 0)} HP · ${metadata.actorHp}/${metadata.actorMaxHp} HP · Intermission heal used.`
     : eventType === 'DungeonRetreated' ? 'Carried Gold is safe. The clear reward was not secured.' : eventType === 'DungeonFailed' ? (metadata.goldLost > 0 ? `−${metadata.goldLost} carried Gold · Bank safe.` : 'Carried Gold loss: 0 · Bank safe.') : nextName ? `${nextName} · ${nextHp}/${nextMaxHp} HP` : 'The shared Dungeon state was updated.';
-  return <RichCard kind="dungeon" kicker={sharedKicker(entry, viewerId, 'dungeon')} title="Dungeon" subtitle="A shared receipt from the authoritative Dungeon state." className={`stream-shared-card ${owner ? 'is-owner' : 'is-observer'}`} testId="stream-dungeon-rich-card"><div className={`stream-outcome-banner ${tone}`} data-testid={isPotionReceipt ? 'dungeon-potion-receipt' : undefined}><span>{label}</span><strong>{title}</strong><b>{detail}</b></div><div className="stream-card-facts">{actorHp ? <span>Player HP <strong>{actorHp}</strong></span> : null}{nextName ? <span>Enemy <strong>{nextName}{nextHp !== null ? ` · ${nextHp}/${nextMaxHp}` : ''}</strong></span> : null}{metadata.phase ? <span>Phase <strong>{String(metadata.phase).replaceAll('_', ' ')}</strong></span> : null}</div>{intermissionActions}</RichCard>;
+  return <RichCard kind="dungeon" title="Dungeon" className={`stream-shared-card ${owner ? 'is-owner' : 'is-observer'}`} testId="stream-dungeon-rich-card"><div className={`stream-outcome-banner ${tone}`} data-testid={isPotionReceipt ? 'dungeon-potion-receipt' : undefined}><span>{label}</span><strong>{title}</strong><b>{detail}</b></div><div className="stream-card-facts">{actorHp ? <span>Player HP <strong>{actorHp}</strong></span> : null}{nextName ? <span>Enemy <strong>{nextName}{nextHp !== null ? ` · ${nextHp}/${nextMaxHp}` : ''}</strong></span> : null}{metadata.phase ? <span>Phase <strong>{String(metadata.phase).replaceAll('_', ' ')}</strong></span> : null}</div>{intermissionActions}</RichCard>;
 }
 
 function AdventureSharedCard({ entry, viewerId, assets }) {
@@ -318,7 +318,7 @@ function AdventureSharedCard({ entry, viewerId, assets }) {
   const loss = Number(metadata.goldLost || 0);
   const loot = metadata.itemName ? { id: metadata.itemId, name: metadata.itemName, visualAssetId: metadata.itemVisualAssetId, itemSlot: metadata.itemSlot, itemStats: metadata.itemStats } : null;
   const lootAsset = loot ? resolveShellAsset(loot, assets, ['item', 'icon']) : null;
-  return <RichCard kind="adventure" kicker={sharedKicker(entry, viewerId, 'adventure')} title="Adventure" subtitle="An Area encounter resolved by the server and shared with the thread." className={`stream-shared-card ${isOwner(entry, viewerId) ? 'is-owner' : 'is-observer'}`} testId="stream-adventure-rich-card">
+  return <RichCard kind="adventure" title="Adventure" className={`stream-shared-card ${isOwner(entry, viewerId) ? 'is-owner' : 'is-observer'}`} testId="stream-adventure-rich-card">
     <div className={`stream-outcome-banner ${victory ? 'is-win' : 'is-loss'}`}><span>{victory ? 'VICTORY' : 'DEFEAT'}</span><strong>{victory ? `${actorLabel(entry)} defeated ${metadata.enemyName || 'the encounter'}` : `${actorLabel(entry)} fell to ${metadata.enemyName || 'the encounter'}`}</strong><b>{victory ? `+${gold} GOLD · +${xp} XP` : loss > 0 ? `−${loss} GOLD · BANK SAFE` : 'NO REWARD'}</b></div>
     <div className="stream-card-facts"><span>HP <strong>{metadata.remainingHp ?? 0}/{metadata.maxHp ?? 0}</strong></span><span>Area <strong>{metadata.areaName || `Area ${metadata.areaNumber || 1}`}</strong></span>{metadata.itemName ? <span>Loot <strong>{metadata.itemName}</strong></span> : null}</div>
     {metadata.leveledUp ? <div className="stream-card-facts" data-testid="adventure-level-up"><span>Level <strong>+{metadata.levelsGained || 1} · {metadata.level}</strong></span>{Number(metadata.maxHealthIncrease) > 0 ? <span>Max HP <strong>+{metadata.maxHealthIncrease}</strong></span> : null}</div> : null}
@@ -334,7 +334,7 @@ function DuelSharedCard({ entry, viewerId, assets }) {
   const receipt = replay.receipt || {};
   const outcome = replay.details?.outcome || receipt.outcome || metadata.outcome;
   const status = outcome === 'victory' ? 'victory' : outcome === 'defeat' ? 'defeat' : outcome === 'draw' ? 'draw' : 'resolved';
-  return <RichCard kind="duel" kicker={`${actorLabel(entry)} · GUILD HALL DUEL`} title="Duel" subtitle="The committed Guild Hall battle replay is shared in this thread." className="stream-shared-card" testId="stream-duel-rich-card"><SharedBattleSurface replay={replay} createdAt={entry.createdAt} metadata={metadata} assets={assets} battleLabel="Duel" finalTitle={receipt.headline || `Duel ${status}`} finalDetail={receipt.text || `${Number(replay.details?.turnCount || metadata.turnCount || 0)} committed turns`} /></RichCard>;
+  return <RichCard kind="duel" kicker="" title="Duel" className="stream-shared-card" testId="stream-duel-rich-card"><SharedBattleSurface replay={replay} createdAt={entry.createdAt} metadata={metadata} assets={assets} battleLabel="Duel" finalTitle={receipt.headline || `Duel ${status}`} finalDetail={receipt.text || `${Number(replay.details?.turnCount || metadata.turnCount || 0)} turns`} /></RichCard>;
 }
 
 function NpcSharedCard({ entry, viewerId, assets, areas }) {
@@ -348,7 +348,7 @@ function NpcSharedCard({ entry, viewerId, assets, areas }) {
     visualAssetId: metadata.npcVisualAssetId || null,
   };
   const asset = resolveShellAsset(npc, assets, ['npc', 'character']);
-  return <RichCard kind="town" kicker={`${metadata.townName || town?.name || 'Town'} · NPC DIALOGUE`} title={npc.name || entry.actorName || 'Town NPC'} subtitle={[npc.role, npc.service].filter(Boolean).join(' · ') || 'Town resident'} className={`stream-shared-card ${isOwner(entry, viewerId) ? 'is-owner' : 'is-observer'}`} testId="stream-npc-rich-card"><div className="stream-npc-dialogue">{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} /> : null}<blockquote>{metadata.dialogue || entryBody(entry)}</blockquote></div></RichCard>;
+  return <RichCard kind="town" kicker={metadata.townName || town?.name || 'Town'} title={npc.name || entry.actorName || 'Town NPC'} subtitle={[npc.role, npc.service].filter(Boolean).join(', ') || 'Lives here'} className={`stream-shared-card ${isOwner(entry, viewerId) ? 'is-owner' : 'is-observer'}`} testId="stream-npc-rich-card"><div className="stream-npc-dialogue">{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} /> : null}<blockquote>{metadata.dialogue || entryBody(entry)}</blockquote></div></RichCard>;
 }
 
 function QuestRewardSharedCard({ entry, viewerId }) {
@@ -357,13 +357,13 @@ function QuestRewardSharedCard({ entry, viewerId }) {
   const xp = Math.max(0, Number(metadata.experienceAwarded || 0));
   const levels = Math.max(0, Number(metadata.levelsGained || 0));
   const level = metadata.progression?.level || metadata.level || null;
-  return <RichCard kind="quest" kicker={sharedKicker(entry, viewerId, 'quest')} title="Quest Reward" subtitle={metadata.questTitle || 'Quest completed'} className={`stream-shared-card ${isOwner(entry, viewerId) ? 'is-owner' : 'is-observer'}`} testId="stream-quest-reward"><div className="stream-outcome-banner is-win"><span>CLAIMED</span><strong>{metadata.questTitle || 'Quest reward'}</strong><b>+{gold} GOLD · +{xp} XP</b></div>{levels > 0 ? <div className="stream-card-facts"><span>Level <strong>{level || 'Up'} · +{levels}</strong></span>{Number(metadata.maxHealthIncrease) > 0 ? <span>Max HP <strong>+{metadata.maxHealthIncrease}</strong></span> : null}</div> : null}</RichCard>;
+  return <RichCard kind="quest" title="Quest Reward" subtitle={metadata.questTitle || 'Quest completed'} className={`stream-shared-card ${isOwner(entry, viewerId) ? 'is-owner' : 'is-observer'}`} testId="stream-quest-reward"><div className="stream-outcome-banner is-win"><span>CLAIMED</span><strong>{metadata.questTitle || 'Quest reward'}</strong><b>+{gold} GOLD · +{xp} XP</b></div>{levels > 0 ? <div className="stream-card-facts"><span>Level <strong>{level || 'Up'} · +{levels}</strong></span>{Number(metadata.maxHealthIncrease) > 0 ? <span>Max HP <strong>+{metadata.maxHealthIncrease}</strong></span> : null}</div> : null}</RichCard>;
 }
 
 const SHARED_RICH_EVENT_TYPES = new Set(['HuntResolved', 'AdventureResolved', 'DuelResolved', 'NpcInteracted', 'QuestClaimed', 'BlackjackPlayed', 'CoinflipPlayed', 'SlotsPlayed', 'InventoryViewed', 'StatusViewed', 'ShopViewed', 'DungeonStarted', 'CombatActionResolved', 'DungeonEncounterContinued', 'DungeonPotionUsed', 'DungeonRetreated', 'DungeonFailed']);
 
-function SharedEntryCard({ entry, viewerId, assets, areas, onRequest, onCommand, onDungeonReplayComplete, busy, latestBlackjack, dashboard, interactiveDungeon = true }) {
-  if (entry.eventType === 'HuntResolved') return <HuntSharedCard entry={entry} viewerId={viewerId} assets={assets} />;
+function SharedEntryCard({ entry, viewerId, assets, areas, onRequest, onCommand, onDungeonReplayComplete, onFightShown, busy, latestBlackjack, dashboard, interactiveDungeon = true }) {
+  if (entry.eventType === 'HuntResolved') return <HuntSharedCard entry={entry} viewerId={viewerId} assets={assets} onFightShown={onFightShown} />;
   if (entry.eventType === 'AdventureResolved') return <AdventureSharedCard entry={entry} viewerId={viewerId} assets={assets} />;
   if (entry.eventType === 'DuelResolved') return <DuelSharedCard entry={entry} viewerId={viewerId} assets={assets} />;
   if (entry.eventType === 'NpcInteracted') return <NpcSharedCard entry={entry} viewerId={viewerId} assets={assets} areas={areas} />;
@@ -376,7 +376,7 @@ function SharedEntryCard({ entry, viewerId, assets, areas, onRequest, onCommand,
   return null;
 }
 
-export function AdventureStream({ entries = [], ephemeralCard = null, panel = null, onLoadMore = null, hasMore = false, connected = false, viewerId = null, assets = [], areas = null, onRequest = () => {}, onCommand = () => {}, onDungeonReplayComplete = null, busy = false, dashboard = null }) {
+export function AdventureStream({ entries = [], ephemeralCard = null, panel = null, onLoadMore = null, hasMore = false, connected = false, viewerId = null, assets = [], areas = null, onRequest = () => {}, onCommand = () => {}, onDungeonReplayComplete = null, onFightShown = null, busy = false, dashboard = null }) {
   const logRef = useRef(null);
   const nearBottomRef = useRef(true);
   const lastTopRef = useRef(0);
@@ -425,13 +425,13 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
     return () => observer.disconnect();
   }, [entries.length, ephemeralCard]);
 
-  return <section className="game-shell-stream" aria-labelledby="adventure-stream-title"><header className="game-shell-stream__header"><div><span className="shell-kicker">ADVENTURE STREAM</span><h1 id="adventure-stream-title">The shared thread</h1></div><span className={`stream-live-pill${connected ? ' is-live' : ''}`} data-testid="stream-connection"><i /> {connected ? 'LIVE' : 'SYNC'}</span></header><div ref={logRef} className="game-shell-stream__log" data-testid="adventure-stream-log" role="log" aria-live="polite" onScroll={onScroll}>{hasMore && onLoadMore ? <button className="stream-load-more" type="button" onClick={onLoadMore}>Load earlier receipts</button> : null}{entries.length ? entries.map((entry) => {
+  return <section className="game-shell-stream" aria-labelledby="adventure-stream-title"><header className="game-shell-stream__header"><div><h1 id="adventure-stream-title">Adventure Stream</h1></div><span className={`stream-live-pill${connected ? ' is-live' : ''}`} data-testid="stream-connection"><i /> {connected ? 'LIVE' : 'SYNC'}</span></header><div ref={logRef} className="game-shell-stream__log" data-testid="adventure-stream-log" role="log" aria-live="polite" onScroll={onScroll}>{hasMore && onLoadMore ? <button className="stream-load-more" type="button" onClick={onLoadMore}>Load earlier</button> : null}{entries.length ? entries.map((entry) => {
     const kind = entryKind(entry);
     const roundId = entry.eventType === 'BlackjackPlayed' ? entry.metadata?.round?.id : null;
     const isLatestBlackjack = !roundId || latestBlackjack.get(roundId) === entry.id;
     const sharedCard = kind === 'system' && SHARED_RICH_EVENT_TYPES.has(entry.eventType) && (entry.eventType !== 'BlackjackPlayed' || isLatestBlackjack)
-       ? <SharedEntryCard entry={entry} viewerId={viewerId} assets={assets} areas={areas} onRequest={onRequest} onCommand={onCommand} onDungeonReplayComplete={onDungeonReplayComplete} busy={busy} latestBlackjack={roundId ? latestBlackjack.get(roundId) : null} dashboard={dashboard} interactiveDungeon={entry.id === latestDungeonEntryId} />
+       ? <SharedEntryCard entry={entry} viewerId={viewerId} assets={assets} areas={areas} onRequest={onRequest} onCommand={onCommand} onDungeonReplayComplete={onDungeonReplayComplete} onFightShown={onFightShown} busy={busy} latestBlackjack={roundId ? latestBlackjack.get(roundId) : null} dashboard={dashboard} interactiveDungeon={entry.id === latestDungeonEntryId} />
       : null;
-    return <article className={`stream-entry stream-${kind}-entry${sharedCard ? ' stream-entry--rich' : ''}`} key={entryKey(entry)} data-entry-id={entry.id || undefined} data-testid={`stream-${kind}-entry`}><span className={`stream-entry__avatar stream-entry__avatar--${kind}`} aria-hidden="true">{String(sharedCard ? actorLabel(entry) : entry.actorName || (kind === 'chat' ? 'W' : '✦')).slice(0, 1)}</span><div className="stream-entry__content"><div className="stream-entry__meta"><strong>{sharedCard ? actorLabel(entry) : entry.actorName || 'THREADBOUND'}</strong><time dateTime={entry.createdAt || undefined}>{formatEntryTime(entry.createdAt)}</time></div>{sharedCard || <p>{entryBody(entry)}</p>}</div></article>;
-  }) : <div className="stream-empty"><span aria-hidden="true">✦</span><p>Your first result will land here.</p></div>}{ephemeralCard ? <div className="stream-active-card">{ephemeralCard}</div> : null}</div></section>;
+    return <article className={`stream-entry stream-${kind}-entry${sharedCard ? ' stream-entry--rich' : ''}`} key={entryKey(entry)} data-entry-id={entry.id || undefined} data-testid={`stream-${kind}-entry`}><span className={`stream-entry__avatar stream-entry__avatar--${kind}`} aria-hidden="true">{String(sharedCard ? actorLabel(entry) : entry.actorName || (kind === 'chat' ? 'W' : '✦')).slice(0, 1)}</span><div className="stream-entry__content"><div className="stream-entry__meta"><strong>{sharedCard ? actorLabel(entry) : (entry.actorName === 'THREADBOUND' ? 'Threadbound' : entry.actorName) || 'Threadbound'}</strong><time dateTime={entry.createdAt || undefined}>{formatEntryTime(entry.createdAt)}</time></div>{sharedCard || <p>{entryBody(entry)}</p>}</div></article>;
+  }) : <div className="stream-empty"><h2>Start with a Hunt</h2><p>One quick fight for Gold, XP, and maybe gear. Then hire a team before you try a Dungeon.</p></div>}{ephemeralCard ? <div className="stream-active-card">{ephemeralCard}</div> : null}</div></section>;
 }

@@ -1,0 +1,105 @@
+import { useEffect, useRef } from 'react';
+import { resolveShellAsset } from '../shell/presentation.js';
+import { Glyph } from '../components/common/Glyph.jsx';
+import { usePlay } from './playContext.js';
+import { explainFailure } from '../api/play.js';
+
+export function Icon({ id, size = 28, className = '' }) {
+  const { shell } = usePlay();
+  const asset = shell?.assets?.find((candidate) => candidate.id === id);
+  return asset ? <img className={`play-icon ${className}`} src={asset.src} alt="" width={size} height={size} data-visual-asset-id={asset.id} /> : <span className={`play-icon ${className}`} style={{ width: size, height: size }} aria-hidden="true" />;
+}
+
+export function ItemArt({ item, size = 48 }) {
+  const { shell } = usePlay();
+  const asset = resolveShellAsset(item, shell?.assets || [], ['item', 'icon']);
+  return <span className={`play-item-art is-${item?.rarity || 'common'}`} style={{ width: size, height: size }}>{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} /> : null}</span>;
+}
+
+export function characterAsset(entity, assets, side = 'ally') {
+  const kinds = side === 'foe' ? (entity?.isBoss || String(entity?.visualAssetId || '').startsWith('boss.') ? ['boss', 'mob'] : ['mob', 'boss', 'character']) : ['character', 'npc'];
+  return resolveShellAsset(entity, assets, kinds);
+}
+
+/** A cut-out figure on its team base, the same piece used in battle. */
+export function Figure({ entity, side = 'ally', size = 96, base = true, flip = false }) {
+  const { shell } = usePlay();
+  const asset = characterAsset(entity, shell?.assets || [], side);
+  const tall = !asset || asset.width >= 200;
+  return <span className={`play-figure is-${side}${tall ? '' : ' is-pixel'}${flip ? ' is-flipped' : ''}`} style={{ '--figure': `${size}px` }}>
+    {base ? <i /> : null}{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} draggable="false" /> : null}
+  </span>;
+}
+
+export function Meter({ value, max, tone = 'hp', label }) {
+  const ratio = Math.max(0, Math.min(1, Number(value || 0) / Math.max(1, Number(max || 1))));
+  return <span className={`play-meter is-${tone}${tone === 'hp' && ratio < 0.35 ? ' is-low' : ''}`} role="img" aria-label={label || `${value} of ${max}`}><i style={{ transform: `scaleX(${ratio})` }} /></span>;
+}
+
+export function Button({ tone = 'plain', wide = false, children, testId, ...props }) {
+  return <button type="button" className={`play-button is-${tone}${wide ? ' is-wide' : ''}`} data-testid={testId} {...props}>{children}</button>;
+}
+
+export function ScreenHead({ title, copy, onBack, backLabel = 'Back', children }) {
+  return <header className="play-head">
+    {onBack ? <button type="button" className="play-back" onClick={onBack} aria-label={backLabel}><Glyph name="back" /></button> : null}
+    <div><h1>{title}</h1>{copy ? <p>{copy}</p> : null}</div>
+    {children ? <div className="play-head__aside">{children}</div> : null}
+  </header>;
+}
+
+export function Gold({ amount, label = 'Gold' }) {
+  return <span className="play-gold"><Icon id="icon.gold.v1" size={22} /><b>{Number(amount || 0)}</b><span className="sr-only"> {label}</span></span>;
+}
+
+export function Notice({ tone = 'info', children, onClose, testId }) {
+  return <div className={`play-notice is-${tone}`} role={tone === 'bad' ? 'alert' : 'status'} data-testid={testId}><p>{children}</p>{onClose ? <button type="button" onClick={onClose} aria-label="Dismiss"><Glyph name="close" /></button> : null}</div>;
+}
+
+export function Loading({ label }) {
+  return <div className="play-loading" role="status">{label}</div>;
+}
+
+export function Failure({ error, subject, onRetry, children }) {
+  const { title, copy, retry } = explainFailure(error, subject);
+  return <section className="play-failure" data-testid="play-failure"><h2>{title}</h2><p>{copy}</p><div className="play-actions">{retry && onRetry ? <Button tone="primary" onClick={onRetry}>Try again</Button> : null}{children}</div></section>;
+}
+
+/** An in-app sheet. The native dialog element gives focus trapping and Escape. */
+export function Sheet({ open, title, onClose, children, testId }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+  if (!open) return null;
+  return <dialog ref={ref} className="play-sheet" aria-label={title} data-testid={testId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === ref.current) onClose(); }}>
+    <div className="play-sheet__body"><header><h2>{title}</h2><button type="button" className="play-back" onClick={onClose} aria-label="Close"><Glyph name="close" /></button></header>{children}</div>
+  </dialog>;
+}
+
+export function Confirm({ open, title, children, confirmLabel, cancelLabel = 'Keep things as they are', tone = 'danger', busy, onConfirm, onClose, testId }) {
+  return <Sheet open={open} title={title} onClose={onClose} testId={testId}><div className="play-prose">{children}</div><div className="play-actions is-stacked"><Button tone={tone} wide disabled={busy} onClick={onConfirm}>{confirmLabel}</Button><Button wide onClick={onClose}>{cancelLabel}</Button></div></Sheet>;
+}
+
+/** One candle for each fighter. It goes out when they die. */
+export function Candle({ lit = true, low = false, size = 40 }) {
+  return <svg className={`play-candle${lit ? ' is-lit' : ''}${low ? ' is-low' : ''}`} viewBox="0 0 40 64" width={size * 0.625} height={size} aria-hidden="true" focusable="false">
+    <path d="M8 60h24l-3-6H11z" fill="#6b5a4e" stroke="#120c0e" strokeWidth="3" strokeLinejoin="round" />
+    <path d={low ? 'M13 54V42c3 2 5-2 7 1s5-2 7 0v11z' : 'M13 54V30c3 3 5-2 7 1s5-3 7 0v23z'} fill="#e9dcc0" stroke="#120c0e" strokeWidth="3" strokeLinejoin="round" />
+    <path d={low ? 'M20 42v-6' : 'M20 30v-6'} stroke="#120c0e" strokeWidth="3" strokeLinecap="round" />
+    {lit ? <path className="flame" d={low ? 'M20 18c6 7 6 15 0 18-6-3-6-11 0-18z' : 'M20 4c7 8 7 17 0 21-7-4-7-13 0-21z'} fill="#f0a441" stroke="#120c0e" strokeWidth="2.5" strokeLinejoin="round" />
+      : <path className="smoke" d="M20 21c-7-5 6-8 0-16" fill="none" stroke="#8d8390" strokeWidth="2.5" strokeLinecap="round" />}
+  </svg>;
+}
+
+export function StatList({ stats }) {
+  return <dl className="play-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+}
+
+export function Comparison({ rows }) {
+  if (!rows.length) return <p className="play-muted">No stat bonuses.</p>;
+  return <ul className="play-compare">{rows.map((row) => <li key={row.label} className={`is-${row.tone}`}><span>{row.label}</span><b>{row.text}<span className="sr-only">{row.tone === 'up' ? ' better' : row.tone === 'down' ? ' worse' : ''}</span></b></li>)}</ul>;
+}

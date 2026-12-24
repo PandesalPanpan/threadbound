@@ -15,6 +15,7 @@ export class BankService {
 
   deposit(playerId, amount) {
     const before = this.bankRepository.getBalance(playerId);
+    this.repository.activityLocks?.assertAllowed(playerId, 'deposit');
     const balance = this.bankRepository.deposit(playerId, amount);
     const moved = before.carriedGold - balance.carriedGold;
     this.eventBus.publish({ type: 'GoldDeposited', playerId, amount: moved, ...balance });

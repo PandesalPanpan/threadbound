@@ -1,4 +1,5 @@
 import { simulateArenaCombat } from './ArenaCombatEngine.js';
+import { hpAfterHunt, huntGroupForTeam } from './HuntTeamPolicy.js';
 
 export const HUNT_ENEMIES = Object.freeze([
   Object.freeze({ id: 'frayed-mite', name: 'Frayed Mite', hp: 8, attack: 4, defense: 0, speed: 10, critChance: 0, retaliation: 2, gold: 1, experience: 10, dropChance: 0.24, visualAssetId: 'mob.mold-mite.v1' }),
@@ -27,7 +28,7 @@ function positiveInteger(value, label) {
  * Hunt owns encounter selection/reward projection while AutomaticBattleSimulator
  * owns HP mutation, initiative, Crit, effects, resistances, and turn history.
  */
-export function resolveAutomaticHunt({ player, currentHealth, enemyRoll = 0, encounter = null, context = {}, placements = {}, random = Math.random } = {}) {
+export function resolveAutomaticHunt({ player, currentHealth, teammates = [], enemyRoll = 0, encounter = null, context = {}, placements = {}, random = Math.random } = {}) {
   if (!player || typeof player !== 'object') throw new Error('Hunt requires a player combatant.');
   const playerId = String(player.id || '').trim();
   if (!playerId) throw new Error('Hunt requires a player id.');
@@ -62,24 +63,42 @@ export function resolveAutomaticHunt({ player, currentHealth, enemyRoll = 0, enc
     tags: ['hunt-enemy'],
     ...(!enemy.skillCode && signatureSkillsEnabled ? { skillCode: 'threadsong' } : {}),
   };
+  const group = huntGroupForTeam(1 + teammates.length);
+  const enemies = Array.from({ length: group.count }, (_, index) => {
+    if (teammates.length === 0) return enemyCombatant;
+    const id = index === 0 ? enemyId : `${enemyId}:${index + 1}`;
+    const hp = Math.round(enemyCombatant.maxHp * group.hp);
+    const name = `${enemy.name} ${index + 1}`;
+    return { ...enemyCombatant, id, name, displayName: name, hp, maxHp: hp, attack: enemyCombatant.attack + group.attack };
+  });
   const battle = simulateArenaCombat({
-    players: [playerCombatant],
-    enemies: [enemyCombatant],
+    players: [playerCombatant, ...teammates],
+    enemies,
     placements,
     context: { ...context, activity: 'hunt', playerId, enemyId: enemy.id, formationSnapshot: placements },
   });
 
   const playerAfter = battle.combatants.find((combatant) => combatant.id === playerId);
-  const remainingHp = Math.max(0, Number(playerAfter?.hp || 0));
-  const victory = battle.outcome === 'victory' && battle.winnerId === playerId;
-  const attacksRequired = battle.turns.filter((turn) => turn.actorId === playerId && turn.targetId === enemyId).length;
+  const victory = battle.outcome === 'victory';
+  const remainingHp = hpAfterHunt(Number(playerAfter?.hp || 0), victory);
+  const enemyIds = new Set(enemies.map((candidate) => candidate.id));
+  const attacksRequired = battle.turns.filter((turn) => turn.actorId === playerId && enemyIds.has(turn.targetId)).length;
+  const team = teammates.map((teammate) => ({
+    id: teammate.id,
+    name: teammate.name,
+    startingHp: teammate.hp,
+    hp: hpAfterHunt(battle.combatants.find((combatant) => combatant.id === teammate.id).hp, victory),
+    maxHp: teammate.maxHp,
+  }));
   const damageTaken = Math.max(0, currentHealth - remainingHp);
   const attackPower = Math.max(1, Math.floor(Number(player.attack || 1)));
-  const gold = victory ? enemy.gold : 0;
-  const experience = victory ? enemy.experience : 0;
+  const gold = victory ? Math.round(enemy.gold * group.reward) : 0;
+  const experience = victory ? Math.round(enemy.experience * group.reward) : 0;
 
   return {
     enemy: { ...enemy },
+    enemyCount: group.count,
+    team,
     attackPower,
     maxHealth: maxHp,
     startingHp: currentHealth,

@@ -85,6 +85,7 @@ export class DuelService {
       }
     }
 
+    this.repository.activityLocks?.assertAllowed(playerId, 'duel');
     if (this.repository.getActiveRun(playerId)) {
       const error = new Error('Finish the active dungeon before starting a Duel.');
       error.code = 'duel_during_dungeon';

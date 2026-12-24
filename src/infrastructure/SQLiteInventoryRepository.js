@@ -2,6 +2,7 @@ import { assertEquipmentSellable, equipmentSellValue } from '../domain/Equipment
 import { arcEquipmentBudgetLimit, arcEquipmentBudgetUsed } from '../domain/ArcEquipmentTemplatePolicy.js';
 import { equipmentSlotUpgrade } from '../domain/RelicProgressionPolicy.js';
 import { settleSQLitePassiveHealth } from './SQLitePassiveHealth.js';
+import { assertNotWornByTeammate, ensureTeammateEquipmentTable } from './teammateEquipmentTable.js';
 
 function finiteNonNegative(value) {
   const number = Number(value ?? 0);
@@ -11,6 +12,7 @@ function finiteNonNegative(value) {
 export class SQLiteInventoryRepository {
   constructor({ database }) {
     this.db = database;
+    ensureTeammateEquipmentTable(database);
   }
 
   sellItem({ playerId, itemId }) {
@@ -34,6 +36,8 @@ export class SQLiteInventoryRepository {
         error.code = 'equipped_item_cannot_be_sold';
         throw error;
       }
+
+      assertNotWornByTeammate(this.db, itemId);
 
       const persistedItem = {
         rarity: item.rarity,

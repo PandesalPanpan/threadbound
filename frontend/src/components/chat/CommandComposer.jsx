@@ -38,7 +38,7 @@ export function CommandComposer({ onSubmit, busy = false, contextualActions = []
       {contextualActions.length ? (
         <div className="shell-context-actions" aria-label="Suggested actions">
           {contextualActions.slice(0, 2).map((action) => (
-            <button key={action.command} type="button" className="shell-suggestion-button" onClick={() => onSubmit(action.command)} disabled={busy} data-testid={`stream-context-${action.command}`}>
+            <button key={action.command} type="button" className="shell-suggestion-button" onClick={() => (action.onOpen ? action.onOpen() : onSubmit(action.command))} disabled={busy} data-testid={`stream-context-${action.command}`}>
               <span>{action.label}</span><small>{action.hint}</small>
             </button>
           ))}
@@ -50,7 +50,7 @@ export function CommandComposer({ onSubmit, busy = false, contextualActions = []
           ref={inputRef}
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          placeholder="Message party or type /command…"
+          placeholder="Chat, or type a command"
           aria-label="Adventure Stream command"
           autoComplete="off"
           data-testid="stream-message"
@@ -62,7 +62,7 @@ export function CommandComposer({ onSubmit, busy = false, contextualActions = []
           {suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => { setValue(suggestion); }}>/ {suggestion}</button>)}
         </div>
       ) : null}
-      <p className="shell-composer__hint"><kbd>Enter</kbd> send · try <button type="button" onClick={() => onSubmit('help')}>help</button> for the full thread.</p>
+      <p className="shell-composer__hint"><button type="button" onClick={() => onSubmit('help')}>What can I do here?</button></p>
     </section>
   );
 }

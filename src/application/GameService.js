@@ -403,7 +403,7 @@ export class GameService {
         healthPotions: row.healthPotions,
         potions,
         consumables: potions,
-        healthRecovery: activeRun
+        healthRecovery: activeRun || this.repository.activityLocks?.kindFor(playerId) === 'dungeon-run'
           ? { nextHealthInSeconds: 0, fullHealthInSeconds: 0 }
           : passiveRecoveryProjection({ currentHealth, maxHealth: row.maxHealth, healthUpdatedAt: row.healthRecoveredAt }),
         gold: character.gold,
@@ -445,6 +445,7 @@ export class GameService {
   }
 
   startDungeon(playerId, dungeonId) {
+    this.repository.activityLocks?.assertAllowed(playerId, 'dungeon');
     if (this.repository.getActiveRun(playerId)) throw new Error('Finish or fail the active run before starting another.');
     const player = this.repository.getPlayer(playerId);
     if (!player) throw new Error('Player not found.');
@@ -460,6 +461,7 @@ export class GameService {
       const party = new Party(storedParty);
       if (!party.canStart(playerId)) throw new Error('Only the ready party leader can start a dungeon.');
       participantPlayers = party.participantIds().map((participantId) => {
+        this.repository.activityLocks?.assertAllowed(participantId, 'dungeon');
         if (this.repository.getActiveRun(participantId)) throw new Error('A party member is already in an active dungeon.');
         const participant = this.repository.getPlayer(participantId);
         if (!participant) throw new Error('Party member was not found.');
