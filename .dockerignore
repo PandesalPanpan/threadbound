@@ -1,0 +1,10 @@
+.git
+.agents
+.env
+data
+node_modules
+test
+test-results
+ux-review
+playwright*
+docs

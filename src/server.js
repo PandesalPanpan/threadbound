@@ -20,8 +20,8 @@ function sweepIdleHands() {
 sweepIdleHands();
 const idleHandSweep = setInterval(sweepIdleHands, 15_000);
 
-const server = app.listen(config.port, '127.0.0.1', () => {
-  console.log(`Threadbound listening on http://127.0.0.1:${config.port} (${config.authMode} auth)`);
+const server = app.listen(config.port, config.host, () => {
+  console.log(`Threadbound listening on http://${config.host}:${config.port} (${config.authMode} auth)`);
 });
 app.locals.realtimeHub.attachWebSocketServer(server);
 

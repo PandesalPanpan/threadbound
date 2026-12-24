@@ -23,8 +23,13 @@ if (legacyCodexRoute && process.env.NODE_ENV === 'production') {
   throw new Error('The legacy Codex route is disabled in production.');
 }
 
+// Hosted behind an HTTPS proxy, cookies must be HTTPS-only and the proxy trusted.
+const production = process.env.NODE_ENV === 'production';
+
 export const config = {
   port,
+  host: process.env.THREADBOUND_HOST?.trim() || '127.0.0.1',
+  secureCookies: production,
   authMode,
   legacyGameRoute,
   legacyCodexRoute,
@@ -34,5 +39,7 @@ export const config = {
     baseUrl: required('THREADED_BASE_URL').replace(/\/+$/, ''),
     clientId: required('THREADED_CLIENT_ID'),
     redirectUri: process.env.THREADED_REDIRECT_URI?.trim() || `http://127.0.0.1:${port}/oauth/callback`,
+    // Live Threaded shares only the profile. Turn on once it offers Honey to other apps.
+    honeyEnabled: process.env.THREADBOUND_HONEY?.trim() === '1',
   } : null,
 };

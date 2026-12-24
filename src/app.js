@@ -98,6 +98,8 @@ function homePage({ connected, authMode, capabilities = {} }) {
   return `<!doctype html><html lang="en"><head>${sharedHead('Threadbound')}</head><body><main class="threadbound-page home-shell"><header class="page-hero"><div><span class="eyebrow">PERSISTENT CO-OP ROGUELITE</span><h1>Threadbound</h1><p>Enter an evolving world tied to your Threaded identity and Honey wallet.</p></div></header><section class="panel">${connected ? `<p>Connected successfully. <a data-testid="enter-game" href="/game">Enter Threadbound</a> · <a href="/codex">Open Codex</a>${workshop}</p>` : login}</section></main></body></html>`;
 }
 
+const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
 export function createApp({ config, threadedGateway, repository, codexRepository, manifestRepository }) {
   const app = express();
   const eventBus = new EventBus();
@@ -166,6 +168,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   const runCommandIdempotency = new RunCommandIdempotencyService({ repository: runCommandRepository });
 
   app.disable('x-powered-by');
+  if (config.secureCookies) app.set('trust proxy', 1);
   app.use(express.urlencoded({ extended: false, limit: '4kb' }));
   app.use(express.json({ limit: '512kb' }));
   app.use('/assets/runtime', express.static('public/assets/runtime', {
@@ -173,7 +176,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     maxAge: '1y',
   }));
   app.use(express.static('public'));
-  app.use(session({ store: sessionStore, name: 'threadbound.sid', secret: config.sessionSecret, resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: 'lax', secure: false, maxAge: 60 * 60 * 1000 } }));
+  app.use(session({ store: sessionStore, name: 'threadbound.sid', secret: config.sessionSecret, resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: 'lax', secure: Boolean(config.secureCookies), maxAge: SESSION_MAX_AGE_MS }, rolling: true }));
 
   const requireConnection = (request, response, next) => {
     if (!request.session.threaded?.playerId) return response.status(401).json({ error: 'identity_not_connected', message: 'Sign in to Threadbound first.' });
@@ -263,7 +266,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     const codeChallenge = createCodeChallenge(codeVerifier);
     const state = createOAuthState();
     request.session.oauth = { codeVerifier, state };
-    response.redirect(threadedGateway.getAuthorizationUrl({ state, codeChallenge, scopes: ['profile:read', 'wallet:read', 'wallet:spend'] }));
+    response.redirect(threadedGateway.getAuthorizationUrl({ state, codeChallenge, scopes: ['profile:read', ...(config.threaded?.honeyEnabled ? ['wallet:read', 'wallet:spend'] : [])] }));
   });
 
   app.get('/oauth/callback', async (request, response) => {
@@ -275,7 +278,8 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     if (!code) { delete request.session.oauth; return response.status(400).json({ error: 'missing_authorization_code', message: 'Threaded did not return an authorization code.' }); }
     try {
       const token = await threadedGateway.exchangeAuthorizationCode({ code: String(code), codeVerifier: pending.codeVerifier });
-      const [profile, wallet] = await Promise.all([threadedGateway.getCurrentUser(token.access_token), threadedGateway.getWallet(token.access_token)]);
+      const profile = await threadedGateway.getCurrentUser(token.access_token);
+      const wallet = config.threaded?.honeyEnabled ? await threadedGateway.getWallet(token.access_token) : { balance: null, lifetime_earned: null, unavailable: true };
       const player = gameService.ensurePlayer(profile);
       request.session.threaded = { source: 'threaded', accessToken: token.access_token, profile, wallet, playerId: player.id, connectedAt: new Date().toISOString() };
       delete request.session.oauth;
@@ -568,7 +572,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
 
   const purchaseHandler = async (request, response) => {
     const connection = request.session.threaded;
-    if (connection.source === 'local' || !purchaseService) return response.status(409).json({ error: 'threaded_wallet_unavailable', message: 'Honey purchases require Threaded auth because Threaded owns the authoritative Honey wallet.' });
+    if (connection.source === 'local' || connection.wallet?.unavailable || !purchaseService) return response.status(409).json({ error: 'threaded_wallet_unavailable', message: 'Honey purchases require Threaded auth because Threaded owns the authoritative Honey wallet.' });
     const idempotencyKey = String(request.get('Idempotency-Key') || '').trim();
     if (idempotencyKey.length < 8 || idempotencyKey.length > 128) return response.status(422).json({ error: 'invalid_idempotency_key', message: 'Idempotency-Key must be between 8 and 128 characters.' });
     try {
