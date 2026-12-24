@@ -22,15 +22,53 @@ The operations and data a functional module exposes for another module to use wi
 
 ## Arena combat
 
-Automatic spatial combat where units choose targets, move, attack, and use role-specific abilities on an overhead battlefield. In cooperative encounters, the participating party members form the player team.
+The live combat system: automatic spatial combat where units choose targets, move, attack, and use role-specific abilities on an overhead battlefield. In cooperative encounters, the participating party members form the player team.
 
-## Arena combat prototype
+## Arena Lab
 
-An experimental battle where the player arranges a team before combat, then units automatically choose targets, move, attack, and use skills on an arena battlefield.
+An isolated sandbox for trying arena combat with a fixed test team. It never affects a player's progress and is not live arena combat.
+_Avoid_: Arena combat prototype
+
+## Timing Lab
+
+An isolated experiment in manual combat where the player's tap and hold timing decides how well attacks, skills, and guards land. It is not part of live combat.
+
+## Battle view
+
+A preview of an older turn-by-turn battle presentation using a fixed roster. It does not show a player's real fights.
 
 ## Arena formation
 
 The player-chosen starting positions of participating characters on their team's deployment tiles.
+
+## Hero
+
+A player's own permanent character. A hero can be defeated but never permanently dies.
+
+## Hired teammate
+
+A recruited fighter with their own role and equipment who fights beside a hero. A hired teammate can die permanently in a Dungeon run.
+_Avoid_: Mercenary, bot, simulated adventurer
+
+## Dungeon run
+
+One attempt at a branching Dungeon map of fights, elites, shops, rest stops, and a boss. Damage carries between stops, and the player chooses whether to continue or leave with the loot.
+
+## Elite
+
+An optional harder Dungeon fight that rewards a choice of run cards.
+
+## Run card
+
+An upgrade chosen from a small selection during a Dungeon run. It lasts only until that run ends and is never played by hand during a fight.
+
+## Trait
+
+A quality shared by fighters that grants a team bonus when enough fighters with it are on the same team.
+
+## Auto-Hunt
+
+A timed series of Hunts a player leaves running, even while away. It stops at limits the player chose and earns less than hunting by hand.
 
 ## Combat loadout
 

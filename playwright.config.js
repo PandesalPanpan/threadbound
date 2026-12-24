@@ -1,6 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
-const port = Number(process.env.THREADBOUND_E2E_PORT || 3101);
+// Lets separate worktrees run browser tests without sharing a port.
+const portOffset = Number(process.env.THREADBOUND_E2E_PORT_OFFSET || 0);
+const port = Number(process.env.THREADBOUND_E2E_PORT || 3101 + portOffset);
+const threadedPort = 4100 + portOffset;
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
@@ -20,9 +23,9 @@ export default defineConfig({
   webServer: [
     {
       command: 'node test/e2e/fake-threaded.js',
-      url: 'http://127.0.0.1:4100/health',
+      url: `http://127.0.0.1:${threadedPort}/health`,
       reuseExistingServer: false,
-      env: { ...process.env, FAKE_THREADED_PORT: '4100' },
+      env: { ...process.env, FAKE_THREADED_PORT: String(threadedPort) },
     },
     {
       command: 'node src/server.js',
@@ -40,8 +43,9 @@ export default defineConfig({
         // Rich-card fixtures intentionally grind setup Gold; the dedicated local
         // cooldown Playwright test runs against the real canonical duration.
         THREADBOUND_HUNT_COOLDOWN_SECONDS: '0',
-        THREADED_BASE_URL: 'http://127.0.0.1:4100',
+        THREADED_BASE_URL: `http://127.0.0.1:${threadedPort}`,
         THREADED_CLIENT_ID: 'threadbound-e2e',
+        THREADBOUND_HONEY: '1',
         THREADED_REDIRECT_URI: `${baseURL}/oauth/callback`,
       },
     },
