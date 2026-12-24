@@ -150,10 +150,12 @@ test('Two-player shared Dungeon keeps its multi-enemy replay across mobile and d
     const potionPurchase = await partnerContext.request.post('/api/shop/purchases/satchel');
     expect(potionPurchase.ok()).toBe(true);
 
-    for (let attempt = 0; attempt < 8; attempt += 1) {
+    // A light early Hunt can cost only 3 HP, which passive recovery or the party's
+    // Healer restores before the intermission, so enter clearly wounded.
+    for (let attempt = 0; attempt < 16; attempt += 1) {
       const partnerState = await dashboard(partnerContext);
       if (partnerState.character.currentHealth > 0
-        && partnerState.character.currentHealth < partnerState.character.maxHealth
+        && partnerState.character.currentHealth <= partnerState.character.maxHealth - 14
         && partnerState.character.healthPotions > 0) break;
       if (partnerState.character.currentHealth <= 0 && partnerState.character.healthPotions > 0) {
         const recovered = await partnerContext.request.post('/api/recovery/potion');
