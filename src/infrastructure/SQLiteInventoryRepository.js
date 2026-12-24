@@ -1,6 +1,7 @@
 import { assertEquipmentSellable, equipmentSellValue } from '../domain/EquipmentSellPolicy.js';
 import { arcEquipmentBudgetLimit, arcEquipmentBudgetUsed } from '../domain/ArcEquipmentTemplatePolicy.js';
 import { equipmentSlotUpgrade } from '../domain/RelicProgressionPolicy.js';
+import { settleSQLitePassiveHealth } from './SQLitePassiveHealth.js';
 
 function finiteNonNegative(value) {
   const number = Number(value ?? 0);
@@ -157,6 +158,7 @@ export class SQLiteInventoryRepository {
         stats,
         budget,
       };
+      settleSQLitePassiveHealth(this.db, playerId);
       const nextAttackBonus = stats.attackBonus;
       const attackDelta = statUpgrade.statKey === 'attackBonus' ? statUpgrade.statIncrease : 0;
       const updated = this.db.prepare('UPDATE items SET attack_bonus = ?, effect_json = ? WHERE id = ? AND player_id = ?').run(

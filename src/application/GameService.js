@@ -4,7 +4,7 @@ import { combatSkill, publicCombatSkills } from '../domain/CombatSkillCatalog.js
 import { AdventureRun as DungeonRun, DUNGEONS, RUN_UPGRADES } from '../domain/AdventureRun.js';
 import { resolveNormalDeathPenalty } from '../domain/DeathPenaltyPolicy.js';
 import { DUNGEON_REWARD_RULES, projectDungeonRisk } from '../domain/DungeonRiskPolicy.js';
-import { resolveDungeonPotionAction } from '../domain/HealingPolicy.js';
+import { passiveRecoveryProjection, resolveDungeonPotionAction } from '../domain/HealingPolicy.js';
 import { ItemGenerator } from '../domain/ItemGenerator.js';
 import { automaticBattleSkillForCombatant } from '../domain/AutomaticBattleSkillCatalog.js';
 import { projectCombatLoadout } from '../domain/CombatLoadoutPolicy.js';
@@ -21,16 +21,6 @@ import { SQLiteAreaRepository } from '../infrastructure/SQLiteAreaRepository.js'
 import { SQLiteEquipmentRepository } from '../infrastructure/SQLiteEquipmentRepository.js';
 import { SQLiteFightBuffRepository } from '../infrastructure/SQLiteFightBuffRepository.js';
 import { SQLitePlayerProgressionRepository } from '../infrastructure/SQLitePlayerProgressionRepository.js';
-
-function healthRecovery(row, now = Date.now(), paused = false) {
-  if (paused) return { nextHealthInSeconds: 0, fullHealthInSeconds: 0 };
-  if (row.currentHealth >= row.maxHealth) return { nextHealthInSeconds: 0, fullHealthInSeconds: 0 };
-  const value = String(row.healthUpdatedAt || '');
-  const timestamp = new Date(value.includes('T') ? value : `${value.replace(' ', 'T')}Z`).getTime();
-  const elapsedSeconds = Number.isFinite(timestamp) ? Math.max(0, Math.floor((now - timestamp) / 1000)) : 0;
-  const nextHealthInSeconds = Math.max(1, 60 - (elapsedSeconds % 60));
-  return { nextHealthInSeconds, fullHealthInSeconds: nextHealthInSeconds + Math.max(0, row.maxHealth - row.currentHealth - 1) * 60 };
-}
 
 const SIMPLE_AUTO_TURN_CAP = 120;
 const SIMPLE_PLAYER_VISUALS = Object.freeze([
@@ -413,7 +403,9 @@ export class GameService {
         healthPotions: row.healthPotions,
         potions,
         consumables: potions,
-        healthRecovery: healthRecovery({ ...row, currentHealth }, Date.now(), Boolean(activeRun)),
+        healthRecovery: activeRun
+          ? { nextHealthInSeconds: 0, fullHealthInSeconds: 0 }
+          : passiveRecoveryProjection({ currentHealth, maxHealth: row.maxHealth, healthUpdatedAt: row.healthRecoveredAt }),
         gold: character.gold,
         experience: progression.experience,
         xp: progression.experience,

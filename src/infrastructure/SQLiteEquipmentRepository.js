@@ -1,5 +1,6 @@
 import { emptyEquipmentLoadout, normalizeEquipmentSlot } from '../domain/EquipmentSlotPolicy.js';
 import { mapSQLiteItemRow } from './SQLiteItemMapper.js';
+import { settleSQLitePassiveHealth } from './SQLitePassiveHealth.js';
 
 export function isItemLossProtected(item) {
   if (!item || typeof item !== 'object') return true;
@@ -39,6 +40,7 @@ export class SQLiteEquipmentRepository {
         error.code = 'item_equip_during_run';
         throw error;
       }
+      settleSQLitePassiveHealth(this.db, playerId);
       this.db.prepare(`
         INSERT INTO player_equipment (player_id, slot, item_id)
         VALUES (?, ?, ?)

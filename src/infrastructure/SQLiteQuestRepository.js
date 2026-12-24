@@ -81,7 +81,7 @@ export class SQLiteQuestRepository {
   }
 
   /** Atomically claims a completed Quest and awards carried Gold plus XP. */
-  claimWithRewards(playerId, questId, claimedAt, { gold = 0, experience = 0, currentHealthAfterCombat = null, progressionRepository } = {}) {
+  claimWithRewards(playerId, questId, claimedAt, { gold = 0, experience = 0, currentHealthAfterCombat = null, healthUpdatedAt = null, progressionRepository } = {}) {
     this.#requirePlayer(playerId);
     const goldReward = Math.max(0, Math.floor(Number(gold) || 0));
     const experienceReward = Math.max(0, Math.floor(Number(experience) || 0));
@@ -122,6 +122,7 @@ export class SQLiteQuestRepository {
       }
       const progression = progressionRepository?.grantExperienceInTransaction(playerId, experienceReward, {
         currentHealthAfterCombat,
+        ...(healthUpdatedAt ? { healthUpdatedAt } : {}),
       }) || null;
       if (experienceReward > 0 && !progression) {
         throw new Error('Quest XP rewards require a transaction-aware progression repository.');

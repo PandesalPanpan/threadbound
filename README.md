@@ -42,7 +42,8 @@ Typed commands remain available even when they are not one of the two surfaced a
 `hunt` resolves a short encounter from the player's current Area. Area-authored
 enemies, rewards, and loot improve along the four-Area progression ladder.
 Hunt damage persists instead of resetting after every command. Outside active
-dungeons, Hunt HP regenerates lazily at one HP per minute.
+dungeons, HP regenerates lazily at 1% of Max HP every 6 seconds (10 minutes from
+empty to full).
 
 Minor Health Potions restore up to 8 Hunt HP. New characters begin with one potion, Hunts may find more, and Mara's in-thread field shop provides a recovery sink for Gold. Higher potion tiers unlock with later Areas.
 

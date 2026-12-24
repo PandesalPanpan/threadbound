@@ -16,7 +16,9 @@ const SUPPORTED_AREAS = [
     itemFamilies: AREA_ITEM_FAMILIES[1],
     rarityWeights: { common: 0.62, uncommon: 0.30, rare: 0.08, epic: 0, legendary: 0, mythic: 0 },
     huntEncounters: [
-      { id: 'bouncebud-slime', name: 'Bouncebud Slime', hp: 13, attack: 3, defense: 0, speed: 10, critChance: 0, gold: 2, experience: 12, dropChance: 0.18, visualAssetId: 'mob.green-slime.v1', skillCode: 'thornwake' },
+      // A melee starter: a ranged poison skill here cost a new Level 1 player 17 of
+      // 40 HP per Hunt and commonly beat them by their third or fourth.
+      { id: 'bouncebud-slime', name: 'Bouncebud Slime', hp: 13, attack: 3, defense: 0, speed: 10, critChance: 0, gold: 2, experience: 12, dropChance: 0.18, visualAssetId: 'mob.green-slime.v1', skillCode: 'shield-break' },
       { id: 'bellcap-mushroom', name: 'Bellcap Mushroom', hp: 15, attack: 4, defense: 1, speed: 9, critChance: 0.02, gold: 3, experience: 15, dropChance: 0.22, visualAssetId: 'mob.red-mushroom.v1', skillCode: 'mire-song' },
       { id: 'ribbon-boar', name: 'Ribbon Boar', hp: 18, attack: 5, defense: 1, speed: 12, critChance: 0.04, gold: 4, experience: 18, dropChance: 0.26, visualAssetId: 'mob.brown-boar.v1', skillCode: 'shield-break' },
     ],

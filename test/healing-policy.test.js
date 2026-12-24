@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HEALING_RULES, passiveRecoveryProjection, resolveHealAction } from '../src/domain/HealingPolicy.js';
+import { HEALING_RULES, passiveRecoveryProjection, resolveHealAction, resolvePassiveRecovery } from '../src/domain/HealingPolicy.js';
 import { HuntService } from '../src/application/HuntService.js';
 import { SQLiteGameRepository } from '../src/infrastructure/SQLiteGameRepository.js';
 
@@ -70,8 +70,8 @@ test('routine Heal remains outside active dungeons while legacy potion route kee
   );
 });
 
-test('passive out-of-combat recovery projects one HP per minute', () => {
-  const now = Date.parse('2026-09-12T12:05:30.000Z');
+test('passive out-of-combat recovery projects 1% of Max HP every 6 seconds', () => {
+  const now = Date.parse('2026-09-12T12:05:05.000Z');
   const projection = passiveRecoveryProjection({
     currentHealth: 37,
     maxHealth: 40,
@@ -79,8 +79,46 @@ test('passive out-of-combat recovery projects one HP per minute', () => {
     now,
   });
 
-  assert.equal(HEALING_RULES.passiveRecoverySecondsPerHp, 60);
-  assert.deepEqual(projection, { nextHealthInSeconds: 30, fullHealthInSeconds: 150 });
+  assert.equal(HEALING_RULES.passiveRecoveryPercent, 1);
+  assert.equal(HEALING_RULES.passiveRecoveryPercentSeconds, 6);
+  // 40 Max HP heals one HP every 15 seconds.
+  assert.deepEqual(projection, { nextHealthInSeconds: 10, fullHealthInSeconds: 40 });
+});
+
+test('passive recovery takes ten minutes from empty at any Max HP', () => {
+  const start = Date.parse('2026-09-12T12:00:00.000Z');
+  const at = (maxHealth, seconds) => resolvePassiveRecovery({ storedHealth: 0, maxHealth, healthUpdatedAt: new Date(start).toISOString(), now: start + seconds * 1000 }).currentHealth;
+  for (const maxHealth of [1, 7, 40, 43, 100, 333, 1000]) {
+    assert.equal(at(maxHealth, 0), 0);
+    for (const percent of [1, 25, 50, 99]) assert.equal(at(maxHealth, percent * 6), Math.floor((maxHealth * percent) / 100), `${percent}% of ${maxHealth}`);
+    assert.ok(at(maxHealth, 599) < maxHealth);
+    assert.equal(at(maxHealth, 600), maxHealth);
+    assert.equal(at(maxHealth, 86_400), maxHealth);
+  }
+});
+
+test('saving recovered HP at any polling rate neither loses nor double counts progress', () => {
+  const start = Date.parse('2026-09-12T12:00:00.000Z');
+  for (const maxHealth of [7, 40, 43, 333]) {
+    for (const stepMs of [250, 1000, 7100]) {
+      let state = { currentHealth: 0, recoveredAt: new Date(start).toISOString() };
+      for (let elapsed = stepMs; elapsed <= 540_000; elapsed += stepMs) {
+        state = resolvePassiveRecovery({ storedHealth: state.currentHealth, maxHealth, healthUpdatedAt: state.recoveredAt, now: start + elapsed });
+        const direct = resolvePassiveRecovery({ storedHealth: 0, maxHealth, healthUpdatedAt: new Date(start).toISOString(), now: start + elapsed });
+        // Millisecond rounding may delay a whole HP by one poll, never add one.
+        assert.ok(direct.currentHealth - state.currentHealth >= 0 && direct.currentHealth - state.currentHealth <= 1, `${maxHealth} HP, ${stepMs} ms`);
+      }
+      const last = resolvePassiveRecovery({ storedHealth: state.currentHealth, maxHealth, healthUpdatedAt: state.recoveredAt, now: start + 600_400 });
+      assert.equal(last.currentHealth, maxHealth);
+    }
+  }
+});
+
+test('passive recovery survives missing, future, and SQLite-format timestamps', () => {
+  const now = Date.parse('2026-09-12T12:01:00.000Z');
+  assert.equal(resolvePassiveRecovery({ storedHealth: 5, maxHealth: 40, healthUpdatedAt: null, now }).currentHealth, 5);
+  assert.equal(resolvePassiveRecovery({ storedHealth: 5, maxHealth: 40, healthUpdatedAt: '2026-09-12T13:00:00.000Z', now }).currentHealth, 5);
+  assert.equal(resolvePassiveRecovery({ storedHealth: 5, maxHealth: 40, healthUpdatedAt: '2026-09-12 12:00:00', now }).currentHealth, 9);
 });
 
 test('passive recovery reports zero timers at full health', () => {
