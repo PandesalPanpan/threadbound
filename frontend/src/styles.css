@@ -136,7 +136,7 @@ kbd { margin-left: 8px; padding: 2px 5px; color: rgba(23, 19, 31, .75); backgrou
 .game-shell-stream__header h1 { margin: 6px 0 0; color: var(--tb-text); font-size: 17px; letter-spacing: -.025em; }
 .stream-live-pill { display: inline-flex; align-items: center; gap: 6px; color: var(--tb-green); font-family: var(--tb-mono); font-size: 8px; font-weight: 800; letter-spacing: .13em; }
 .stream-live-pill:not(.is-live) { color: var(--tb-muted); }
-.game-shell-stream__log { min-height: 0; flex: 1; overflow-y: auto; padding: 24px 28px 34px; scroll-behavior: smooth; }
+.game-shell-stream__log { min-height: 0; flex: 1; overflow-y: auto; padding: 24px 28px 34px; }
 .stream-load-more { display: block; margin: 0 auto 18px; padding: 8px 11px; color: var(--tb-purple-bright); background: rgba(158, 120, 255, .08); border: 1px solid rgba(158, 120, 255, .25); border-radius: 99px; cursor: pointer; font-size: 10px; }
 .stream-entry { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; max-width: 620px; margin: 0 auto 18px; }
 .stream-entry__avatar { display: grid; width: 32px; height: 32px; place-items: center; color: var(--tb-bg-deep); background: var(--tb-blue); border-radius: 50%; font-size: 11px; font-weight: 800; }
