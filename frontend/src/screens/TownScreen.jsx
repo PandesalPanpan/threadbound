@@ -74,9 +74,20 @@ function Travel({ shell }) {
     {next ? <li className="is-locked"><span><strong>{next.name}</strong><small>{next.lockReason}</small></span><Icon id="icon.locked.v1" size={36} /></li> : null}</ul>;
 }
 
+function Rankings({ shell }) {
+  const { navigate } = usePlay();
+  // The Duel plays in chat, so go and watch it.
+  const send = async (command, path, options) => {
+    const payload = await shell.request(command, path, options);
+    if (payload && path.startsWith('/api/duels/')) navigate('home');
+    return payload;
+  };
+  return <div className="town-legacy"><LeaderboardPanel areas={shell.areas} assets={shell.assets} busy={shell.busy} onRequest={send} /></div>;
+}
+
 const PLACES = Object.freeze({
   shop: { title: 'Shop', View: Shop }, bank: { title: 'Bank', View: Bank }, quests: { title: 'Quests', View: Quests }, heal: { title: 'Healer', View: Healer }, travel: { title: 'Travel', View: Travel },
-  leaderboard: { title: 'Leaderboard', View: ({ shell }) => <div className="town-legacy"><LeaderboardPanel areas={shell.areas} assets={shell.assets} busy={shell.busy} onRequest={shell.request} /></div> },
+  leaderboard: { title: 'Leaderboard', View: Rankings },
 });
 
 export function TownScreen() {

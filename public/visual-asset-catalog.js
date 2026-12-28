@@ -8576,7 +8576,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-ember-edge.761b2d172dbc.webp",
+    "src": "/assets/runtime/figma-item-ember-edge.8e045bb3b299.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -8606,7 +8606,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-moonlit-saber.b350f0b12243.webp",
+    "src": "/assets/runtime/figma-item-moonlit-saber.5a32c0e1cbc8.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -8816,7 +8816,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-hollow-fang.3a1f75a444e2.webp",
+    "src": "/assets/runtime/figma-item-hollow-fang.79bd69e6aad6.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -8876,7 +8876,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-bronze-wardblade.cb8d9419ecfb.webp",
+    "src": "/assets/runtime/figma-item-bronze-wardblade.64b76ffc7519.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -8936,7 +8936,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-sunspoke-sword.736f6ff146df.webp",
+    "src": "/assets/runtime/figma-item-sunspoke-sword.db20f273c90e.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -8996,7 +8996,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-warden-shortsword.58bcae74bf7a.webp",
+    "src": "/assets/runtime/figma-item-warden-shortsword.8328ca4ca7e7.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -9116,7 +9116,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-ashen-broadsword.071069ee2c72.webp",
+    "src": "/assets/runtime/figma-item-ashen-broadsword.1b80754ffcc5.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -9146,7 +9146,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "dagger"
     ],
-    "src": "/assets/runtime/figma-item-lantern-knife.f8b87b6e0068.webp",
+    "src": "/assets/runtime/figma-item-lantern-knife.0c68d8c03eb2.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -9176,7 +9176,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-crownless-sword.74d90a16aa48.webp",
+    "src": "/assets/runtime/figma-item-crownless-sword.98531f3763c6.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -9206,7 +9206,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-mirefang.8e2f359c66a3.webp",
+    "src": "/assets/runtime/figma-item-mirefang.a1b69267ed4c.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -9236,7 +9236,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-riftglass-saber.6b91254308ed.webp",
+    "src": "/assets/runtime/figma-item-riftglass-saber.f591b559cf97.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -9506,7 +9506,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "dagger"
     ],
-    "src": "/assets/runtime/figma-item-bonewhite-dagger.487d6e0166ae.webp",
+    "src": "/assets/runtime/figma-item-bonewhite-dagger.eb49625d3a68.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -9626,7 +9626,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-prism-edge.e63cbd143bdf.webp",
+    "src": "/assets/runtime/figma-item-prism-edge.d11f0af19052.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -9716,7 +9716,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-ashwood-axe.4d2824dbfdbf.webp",
+    "src": "/assets/runtime/figma-item-ashwood-axe.f3c76df5cb16.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -9776,7 +9776,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-ember-maul.02c0b892220f.webp",
+    "src": "/assets/runtime/figma-item-ember-maul.59e894eb8ae2.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -9806,7 +9806,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-violet-warhammer.e91b796e3db8.webp",
+    "src": "/assets/runtime/figma-item-violet-warhammer.3d2e177df254.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -9866,7 +9866,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-ironroot-hammer.5009076bb527.webp",
+    "src": "/assets/runtime/figma-item-ironroot-hammer.e8df9123e6bd.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -10226,7 +10226,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-frostbranch-axe.d69a1f71e68c.webp",
+    "src": "/assets/runtime/figma-item-frostbranch-axe.c6dae583249a.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -10376,7 +10376,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-sunforge-hammer.e2bde0f2467f.webp",
+    "src": "/assets/runtime/figma-item-sunforge-hammer.5bea27bba097.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -10466,7 +10466,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-prism-maul.cda59463afeb.webp",
+    "src": "/assets/runtime/figma-item-prism-maul.e51cd5e47f37.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -10676,7 +10676,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-bronzebloom-hammer.916a4f37bc4b.webp",
+    "src": "/assets/runtime/figma-item-bronzebloom-hammer.7f939151a6fa.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -10856,7 +10856,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-guildstone-maul.852a96e4b4b8.webp",
+    "src": "/assets/runtime/figma-item-guildstone-maul.27bffa3a6995.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -11246,7 +11246,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-hearth-wand.4ce1bcaf07a5.webp",
+    "src": "/assets/runtime/figma-item-hearth-wand.677d18e7a891.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -11366,7 +11366,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-starfall-staff.0bdf105f57e4.webp",
+    "src": "/assets/runtime/figma-item-starfall-staff.0f83c036041b.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -11666,7 +11666,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-prism-staff.764f983c9a6c.webp",
+    "src": "/assets/runtime/figma-item-prism-staff.b3c2f3467ea6.webp",
     "width": 256,
     "height": 256,
     "provenance": {
@@ -11906,7 +11906,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-gloam-staff.e4c29e2b73c6.webp",
+    "src": "/assets/runtime/figma-item-gloam-staff.4590d1506d04.webp",
     "width": 256,
     "height": 256,
     "provenance": {

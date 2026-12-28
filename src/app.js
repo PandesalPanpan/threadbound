@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import compression from 'compression';
 import express from 'express';
 import session from 'express-session';
 import { createCodeChallenge, createCodeVerifier, createOAuthState } from './oauth/pkce.js';
@@ -173,12 +174,15 @@ export function createApp({ config, threadedGateway, repository, codexRepository
 
   app.disable('x-powered-by');
   if (config.secureCookies) app.set('trust proxy', 1);
+  app.use(compression());
   app.use(express.urlencoded({ extended: false, limit: '4kb' }));
   app.use(express.json({ limit: '512kb' }));
   app.use('/assets/runtime', express.static('public/assets/runtime', {
     immutable: true,
     maxAge: '1y',
   }));
+  // Vite puts a content hash in these file names, so a new build is a new URL.
+  app.use('/react-battle/assets', express.static('public/react-battle/assets', { immutable: true, maxAge: '1y' }));
   app.use(express.static('public'));
   app.use(session({ store: sessionStore, name: 'threadbound.sid', secret: config.sessionSecret, resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: 'lax', secure: Boolean(config.secureCookies), maxAge: SESSION_MAX_AGE_MS }, rolling: true }));
 
@@ -645,6 +649,10 @@ export function createApp({ config, threadedGateway, repository, codexRepository
       'potion_locked',
       'shop_during_dungeon',
       'shop_offer_not_found',
+      'insufficient_gold',
+      'insufficient_carried_gold',
+      'insufficient_banked_gold',
+      'invalid_bank_amount',
       'unsupported_shop_offer',
       'simple_combat_attack_only',
       'area_locked',

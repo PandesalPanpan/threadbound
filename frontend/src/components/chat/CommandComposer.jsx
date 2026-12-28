@@ -1,5 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
+import { usePending } from '../common/usePending.js';
 import { COMMAND_SUGGESTIONS } from '../../shell/presentation.js';
+
+function QuickAction({ action, onSubmit, busy }) {
+  const [pending, run] = usePending(() => (action.onOpen ? action.onOpen() : onSubmit(action.command)));
+  return <button type="button" className={`shell-suggestion-button${pending ? ' is-pending' : ''}`} onClick={run} disabled={busy} aria-busy={pending || undefined} data-testid={`stream-context-${action.command}`}>
+    <span>{action.label}</span><small>{action.hint}</small>
+  </button>;
+}
 
 export function CommandComposer({ onSubmit, busy = false, contextualActions = [] }) {
   const [value, setValue] = useState('');
@@ -20,7 +28,8 @@ export function CommandComposer({ onSubmit, busy = false, contextualActions = []
     const startedWithSendFocus = document.activeElement === submitter;
     setValue('');
     try {
-      await onSubmit(next);
+      // A message that did not send goes back in the box.
+      if (await onSubmit(next) === false) setValue((current) => current || next);
     } finally {
       if (!canRestoreDesktopFocus) {
         inputRef.current?.blur();
@@ -37,11 +46,7 @@ export function CommandComposer({ onSubmit, busy = false, contextualActions = []
     <section className="shell-composer-wrap" aria-label="Adventure command composer">
       {contextualActions.length ? (
         <div className="shell-context-actions" aria-label="Suggested actions">
-          {contextualActions.slice(0, 3).map((action) => (
-            <button key={action.command} type="button" className="shell-suggestion-button" onClick={() => (action.onOpen ? action.onOpen() : onSubmit(action.command))} disabled={busy} data-testid={`stream-context-${action.command}`}>
-              <span>{action.label}</span><small>{action.hint}</small>
-            </button>
-          ))}
+          {contextualActions.slice(0, 3).map((action) => <QuickAction key={action.command} action={action} onSubmit={onSubmit} busy={busy} />)}
         </div>
       ) : null}
       <form className="shell-composer" onSubmit={submit} data-testid="stream-composer">

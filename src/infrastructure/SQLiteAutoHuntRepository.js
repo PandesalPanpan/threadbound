@@ -41,9 +41,9 @@ export class SQLiteAutoHuntRepository {
     return this.db.prepare("SELECT * FROM auto_hunts WHERE status <> 'finished' AND next_step_at <= ? ORDER BY next_step_at").all(now).map(row);
   }
 
-  create({ id, playerId, startedAt, endsAt, settings, totals }) {
+  create({ id, playerId, startedAt, endsAt, nextStepAt = startedAt, settings, totals }) {
     this.db.prepare(`INSERT INTO auto_hunts (id, player_id, status, started_at, ends_at, next_step_at, settings_json, totals_json)
-      VALUES (?, ?, 'hunting', ?, ?, ?, ?, ?)`).run(id, playerId, startedAt, endsAt, startedAt, JSON.stringify(settings), JSON.stringify(totals));
+      VALUES (?, ?, 'hunting', ?, ?, ?, ?, ?)`).run(id, playerId, startedAt, endsAt, nextStepAt, JSON.stringify(settings), JSON.stringify(totals));
   }
 
   save({ id, status, nextStepAt, totals, stopReason = null }) {

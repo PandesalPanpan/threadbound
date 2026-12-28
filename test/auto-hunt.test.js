@@ -91,6 +91,26 @@ test('it fights on the server at its own pace and pays half of a manual Hunt', (
   f.close();
 });
 
+test('a late sweep never slows the pace, and restarting never beats it', () => {
+  const f = fixture();
+  f.strong();
+  f.begin();
+  // The server sweeps every 5 seconds and always arrives a moment after a fight is due.
+  for (let second = 0; second <= 60; second += 5) { f.auto.advance(); f.advance(5.05); }
+  assert.equal(f.view().totals.fights, 5, 'one fight at the start, then one each 15 seconds');
+
+  let fights = 0;
+  for (let second = 0; second < 45; second += 5) {
+    if (f.view().status !== 'finished') f.auto.stop(f.playerId, {}, key());
+    f.begin();
+    f.auto.advance();
+    fights += f.view().totals.fights;
+    f.advance(5);
+  }
+  assert.ok(fights <= 3, `${fights} fights in 45 seconds`);
+  f.close();
+});
+
 test('totals match what the player really received, and one receipt ends it', () => {
   const f = fixture({ seed: 'totals' });
   f.strong();

@@ -149,7 +149,7 @@ export function ArenaCombatPrototypeApp() {
         </div>
         <div className="arena-playback">
           {phase === 'placement' ? <button className="arena-primary" onClick={start}>Start battle <span>▶</span></button> : <button className="arena-primary" onClick={phase === 'finished' ? start : () => setPhase(paused ? 'running' : 'paused')}>{phase === 'finished' ? 'Replay battle' : paused ? 'Resume' : 'Pause'} <span>{phase === 'running' ? 'Ⅱ' : '▶'}</span></button>}
-          <div className="arena-speed" aria-label="Playback speed">{[1, 2, 4].map((value) => <button key={value} aria-pressed={speed === value} onClick={() => setSpeed(value)}>{value}×</button>)}</div>
+          <div className="arena-speed" aria-label="Playback speed">{[0.5, 1, 2, 4].map((value) => <button key={value} aria-pressed={speed === value} onClick={() => setSpeed(value)}>{value}×</button>)}</div>
           <button className="arena-reset" onClick={reset} disabled={phase === 'placement'}>Reposition</button>
         </div>
         <p className="arena-instruction" role="status">{phase === 'placement' ? message : phase === 'finished' ? 'Replay the same formation, or reposition to try a different approach.' : paused ? 'Paused. Resume when you’re ready.' : 'Your team is fighting automatically. Watch their targets and positioning.'}</p>

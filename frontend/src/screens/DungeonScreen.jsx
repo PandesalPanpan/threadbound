@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { BattleTheater } from '../battle/BattleTheater.jsx';
 import { getActiveRun, getRun, getRunPreview, runCommand, runFrom, startRun } from '../api/play.js';
@@ -164,12 +164,12 @@ function Prepare({ run, viewerId, busy, act }) {
     <ul className="run-threat" aria-label="Enemies here">{groupThreat(run.enemies).map((enemy) => <li key={enemy.name}><Figure entity={enemy} side="foe" size={56} base={false} /><span><b>{enemy.count > 1 ? `${enemy.count} × ` : ''}{enemy.name}</b><small>{enemy.maxHp} HP, {enemy.attack} Attack</small>{enemy.behavior ? <small>{enemy.behavior}</small> : null}</span></li>)}</ul>
     <Traits traits={run.traits} />
     <ul className="run-hp">{run.team.filter((fighter) => fighter.hp > 0).map((fighter) => <li key={fighter.id}><b>{fighter.id === ownHero?.id ? 'You' : fighter.name}</b><Meter value={fighter.hp} max={fighter.maxHp} label={`${fighter.hp} of ${fighter.maxHp} HP`} /><span>{fighter.hp}/{fighter.maxHp}</span></li>)}</ul>
-    {potions.length ? <Button wide disabled={busy || !hurt.length} onClick={() => setHealing(true)} testId="run-potions">{hurt.length ? 'Use a potion' : 'Everyone is at full HP'}</Button> : <p className="play-muted">No potions you can use. Each player gets 3 in one run.</p>}
+    {potions.length ? null : <p className="play-muted">No potions you can use. Each player gets 3 in one run.</p>}
     <RiskList risk={run.risk} team={run.team} />
     <div className="play-dock">
       {party ? <ul className="run-ready" aria-label="Ready check">{run.players.map((player) => <li key={player.playerId} className={player.ready ? 'is-ready' : ''} data-testid={`ready-${player.playerId}`}><b>{player.playerId === viewerId ? 'You' : player.name}</b> {player.ready ? 'ready' : 'not ready'}</li>)}</ul> : null}
       {party && !start.ok ? <p className="play-dock__note">{start.reason}</p> : null}
-      <div className="play-actions">{party ? <Button tone={me?.ready ? 'plain' : 'primary'} disabled={busy} onClick={() => act('ready', { ready: !me?.ready })} testId="run-ready">{me?.ready ? 'Not ready' : "I'm ready"}</Button> : null}{!party || me?.leader ? <Button tone="danger" disabled={busy || !start.ok} onClick={() => act('fight')} testId="run-fight">Fight</Button> : null}</div>
+      <div className="play-actions">{potions.length && hurt.length ? <Button disabled={busy} onClick={() => setHealing(true)} testId="run-potions">Use a potion</Button> : null}{party ? <Button tone={me?.ready ? 'plain' : 'primary'} disabled={busy} onClick={() => act('ready', { ready: !me?.ready })} testId="run-ready">{me?.ready ? 'Not ready' : "I'm ready"}</Button> : null}{!party || me?.leader ? <Button tone="danger" disabled={busy || !start.ok} onClick={() => act('fight')} testId="run-fight">Fight</Button> : null}</div>
     </div>
     <Sheet open={healing} title="Use a potion" onClose={() => setHealing(false)} testId="potion-sheet"><p className="play-muted">Each player can use 3 potions in one run.</p>{potions.map((potion) => <section key={potion.id} className="run-potion"><h3>{potion.name} <small>+{potion.heal} HP, {potion.quantity} to use</small></h3><ul className="play-list">{hurt.map((fighter) => <li key={fighter.id}><Figure entity={fighter} size={52} base={false} /><div><strong>{fighter.name}</strong><Meter value={fighter.hp} max={fighter.maxHp} /><small>{fighter.hp}/{fighter.maxHp} HP</small></div><Button tone="primary" disabled={busy} onClick={async () => { await act('potion', { fighterId: fighter.id, potionId: potion.id }); setHealing(false); }} aria-label={`Give ${potion.name} to ${fighter.name}`}>Heal</Button></li>)}</ul></section>)}</Sheet>
   </div>;
@@ -256,6 +256,8 @@ export function DungeonScreen() {
   }, [run]);
 
   useEffect(() => { setWatched(false); }, [run?.lastBattle?.id]);
+  // Every refresh brings an equal but new replay object, which would restart the player's paused fight.
+  const battleReplay = useMemo(() => run?.lastBattle?.arenaReplay, [run?.lastBattle?.id]);
 
   if (view.status === 'loading') return <><ScreenHead title="Dungeons" /><Loading label="Holding a light up" /></>;
   if (view.status === 'failed') return <><ScreenHead title="Dungeons" /><Failure error={view.error} subject="The Dungeon" onRetry={() => view.reload()}><Button onClick={() => { navigate('home'); shell.run('dungeon'); }}>Dungeons in chat</Button></Failure></>;
@@ -275,7 +277,7 @@ export function DungeonScreen() {
     const mortalIds = battle.deaths || [];
     const finish = () => { try { window.localStorage.setItem(SEEN_KEY, battle.id); } catch { /* It will just play again next time. */ } setSeen(battle.id); };
     return <div className="fight-screen" data-testid="run-battle"><header className="fight-head"><h1>{run.name}</h1></header>
-      <BattleTheater key={battle.id} replay={battle.arenaReplay} assets={shell.assets} variant="full" mortalIds={mortalIds} playheadKey={battle.id} onComplete={() => setWatched(true)} finalTitle={battle.outcome === 'victory' ? '' : battle.outcome === 'draw' ? 'Time ran out. The run is lost.' : 'Your team has fallen'}>
+      <BattleTheater key={battle.id} replay={battleReplay} assets={shell.assets} variant="full" mortalIds={mortalIds} playheadKey={battle.id} onComplete={() => setWatched(true)} finalTitle={battle.outcome === 'victory' ? '' : battle.outcome === 'draw' ? 'Time ran out. The run is lost.' : 'Your team has fallen'}>
         <div className="fight-next">{watched ? <Button tone="primary" wide onClick={finish} testId="run-after-fight">{battle.outcome === 'victory' ? 'See what it cost' : 'See what is left'}</Button> : null}</div>
       </BattleTheater></div>;
   }

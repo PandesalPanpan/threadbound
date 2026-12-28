@@ -93,8 +93,8 @@ readiness, and neither placement nor an ordinary Heal restores HP or Mana.
 Arena replay version 1 stores the battle seed, initial combatants, ordered
 movement/action events, and committed final combatants. The browser advances
 that event stream at the selected simulation-time rate. The 1× setting follows
-the server's `durationMs`; 2× and 4× are user choices remembered in
-`localStorage`. Pause, Replay, and Skip control presentation only. Movement,
+the server's `durationMs`; 0.5×, 2×, and 4× are user choices remembered in
+`localStorage` and shared by every fight on the page, in chat and full screen. Pause, Replay, and Skip control presentation only. Movement,
 attacks, skills, healing, status effects, defeat, HP, and Mana use event time;
 the roster follows the replay state instead of leaking final values. Reduced
 motion removes decorative movement while retaining the readable combat

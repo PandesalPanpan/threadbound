@@ -4,9 +4,9 @@ import { resolveShellAsset } from '../shell/presentation.js';
 import { Glyph } from '../components/common/Glyph.jsx';
 import { TEAR_MS, describeMoment, planBattle, projectCamera, sampleBattle, skillLabel, stateIndexAt, unitsAt } from './arenaChoreography.js';
 import { GRAVE_MARKUP, GROUND, effectMarkup, groundMarkup, sceneColor, toneColor } from './battleArt.js';
+import { REPLAY_SPEEDS, setReplaySpeed, useReplaySpeed } from './replaySpeed.js';
 import './battle-theater.css';
 
-const SPEED_KEY = 'threadbound:arena-replay-speed';
 const ART = 200;
 const RESULT_ROOM = 112;
 const FINISHED_AFTER_MS = 45 * 1000;
@@ -19,13 +19,6 @@ const STATUS_ICONS = Object.freeze({
 
 /** Where each fight was left, so opening it full screen carries on from the same beat. */
 const playheads = new Map();
-
-function storedSpeed() {
-  try {
-    const value = Number(window.localStorage.getItem(SPEED_KEY));
-    return [1, 2, 4].includes(value) ? value : 1;
-  } catch { return 1; }
-}
 
 function useReducedMotion() {
   const query = '(prefers-reduced-motion: reduce)';
@@ -116,7 +109,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
   const headKey = playheadKey || String(replayId);
   const rises = useMemo(() => new Map([...plan.tracks.values()].map((track) => [track.id, (unitAsset(track.base, assets)?.width >= 200 ? 0.78 : 0.68) * (track.base.isBoss ? 1.32 : 1)])), [plan, assets]);
   const [playing, setPlaying] = useState(true);
-  const [speed, setSpeed] = useState(storedSpeed);
+  const speed = useReplaySpeed();
   const [cursor, setCursor] = useState(0);
   const [complete, setComplete] = useState(false);
 
@@ -341,7 +334,6 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
 
   useEffect(() => {
     timelineRef.current?.timeScale(speed);
-    try { window.localStorage.setItem(SPEED_KEY, String(speed)); } catch { /* Speed still applies to this visit. */ }
   }, [speed, plan, headKey]);
 
   useLayoutEffect(() => {
@@ -384,7 +376,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
     draw(); readClock(); setPlaying(false);
   };
 
-  return <section ref={rootRef} className={`theater arena-replay-surface is-${variant} is-${plan.environment} ${complete ? 'is-complete' : 'is-playing'} ${className}`.trim()} style={{ '--replay-speed': speed, '--scene': sceneColor(plan.environment) }} data-testid="shared-battle-surface" data-arena-replay-surface="true" data-replay-state={complete ? 'complete' : 'playing'} data-replay-battle-id={replayId} data-replay-duration-ms={plan.durationMs} data-replay-speed={speed}>
+  return <section ref={rootRef} className={`theater arena-replay-surface is-${variant} is-${plan.environment} ${complete ? 'is-complete' : 'is-playing'} ${className}`.trim()} style={{ '--replay-speed': speed, '--scene': sceneColor(plan.environment) }} data-testid="shared-battle-surface" data-arena-replay-surface="true" data-replay-state={complete ? 'complete' : 'playing'} data-replay-battle-id={replayId} data-replay-duration-ms={plan.durationMs} data-replay-speed={speed} data-running={playing && !complete ? 'true' : undefined}>
     <ul className="theater-strip is-enemies" data-count={enemies.length} aria-label="Enemies">{enemies.map((unit) => <Chip key={unit.id} unit={unit} assets={assets} showGear={showGear} />)}</ul>
     <div className="theater-stage" ref={stageRef}>
       <div className="theater-board arena-replay-board" role="img" aria-label={`8 by 8 battle arena. ${players.length} on your side and ${enemies.length} against.`}>
@@ -410,7 +402,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
     <div className="theater-controls" aria-label="Battle replay controls" role="group">
       <button type="button" onClick={toggle} aria-label={playing ? 'Pause battle replay' : 'Play battle replay'}><Glyph name={playing ? 'pause' : 'play'} /></button>
       <button type="button" onClick={restart} aria-label="Restart battle replay"><Glyph name="replay" /></button>
-      <div role="group" aria-label="Replay speed">{[1, 2, 4].map((value) => <button type="button" key={value} onClick={() => setSpeed(value)} aria-pressed={speed === value}>{value}×</button>)}</div>
+      <div role="group" aria-label="Replay speed">{REPLAY_SPEEDS.map((value) => <button type="button" key={value} onClick={() => setReplaySpeed(value)} aria-pressed={speed === value}>{value}×</button>)}</div>
       <button type="button" onClick={skip} disabled={complete} aria-label="Skip to battle result"><Glyph name="skip" /></button>
     </div>
   </section>;

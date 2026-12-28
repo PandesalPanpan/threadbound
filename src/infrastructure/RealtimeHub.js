@@ -70,6 +70,15 @@ export class RealtimeHub {
     socketServer.on('connection', (webSocket) => {
       this.webSocketClients.add(webSocket);
       webSocket.send(JSON.stringify({ type: 'connected', transport: 'websocket' }));
+      // Same heartbeat as SSE: keeps quiet phone connections open and drops dead ones.
+      let alive = true;
+      webSocket.on('pong', () => { alive = true; });
+      const heartbeat = setInterval(() => {
+        if (!alive) return webSocket.terminate();
+        alive = false;
+        webSocket.ping();
+      }, this.heartbeatMs);
+      webSocket.on('close', () => clearInterval(heartbeat));
       webSocket.on('close', () => this.webSocketClients.delete(webSocket));
       webSocket.on('error', () => this.webSocketClients.delete(webSocket));
     });

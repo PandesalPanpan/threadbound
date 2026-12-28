@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { resolveShellAsset } from '../shell/presentation.js';
 import { Glyph } from '../components/common/Glyph.jsx';
+import { usePending } from '../components/common/usePending.js';
 import { usePlay } from './playContext.js';
 import { explainFailure } from '../api/play.js';
 
@@ -36,8 +37,9 @@ export function Meter({ value, max, tone = 'hp', label }) {
   return <span className={`play-meter is-${tone}${tone === 'hp' && ratio < 0.35 ? ' is-low' : ''}`} role="img" aria-label={label || `${value} of ${max}`}><i style={{ transform: `scaleX(${ratio})` }} /></span>;
 }
 
-export function Button({ tone = 'plain', wide = false, children, testId, ...props }) {
-  return <button type="button" className={`play-button is-${tone}${wide ? ' is-wide' : ''}`} data-testid={testId} {...props}>{children}</button>;
+export function Button({ tone = 'plain', wide = false, children, testId, onClick, ...props }) {
+  const [pending, run] = usePending(onClick);
+  return <button type="button" className={`play-button is-${tone}${wide ? ' is-wide' : ''}${pending ? ' is-pending' : ''}`} data-testid={testId} aria-busy={pending || undefined} onClick={run} {...props}>{children}</button>;
 }
 
 export function ScreenHead({ title, copy, onBack, backLabel = 'Back', children }) {
@@ -57,7 +59,7 @@ export function Notice({ tone = 'info', children, onClose, testId }) {
 }
 
 export function Loading({ label }) {
-  return <div className="play-loading" role="status">{label}</div>;
+  return <div className="play-loading" role="status"><span className="tb-spinner" aria-hidden="true" /><span>{label}…</span></div>;
 }
 
 export function Failure({ error, subject, onRetry, children }) {
@@ -65,8 +67,10 @@ export function Failure({ error, subject, onRetry, children }) {
   return <section className="play-failure" data-testid="play-failure"><h2>{title}</h2><p>{copy}</p><div className="play-actions">{retry && onRetry ? <Button tone="primary" onClick={onRetry}>Try again</Button> : null}{children}</div></section>;
 }
 
-/** An in-app sheet. The native dialog element gives focus trapping and Escape. */
-export function Sheet({ open, title, onClose, children, testId }) {
+/** An in-app sheet. The native dialog element gives focus trapping and Escape. It covers the screen, so what went wrong is said inside it. */
+export function Sheet({ open, title, onClose, children, testId, error = null, onClearError = null }) {
+  const { shell } = usePlay();
+  const problem = error || shell?.error;
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -76,7 +80,7 @@ export function Sheet({ open, title, onClose, children, testId }) {
   }, [open]);
   if (!open) return null;
   return <dialog ref={ref} className="play-sheet" aria-label={title} data-testid={testId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === ref.current) onClose(); }}>
-    <div className="play-sheet__body"><header><h2>{title}</h2><button type="button" className="play-back" onClick={onClose} aria-label="Close"><Glyph name="close" /></button></header>{children}</div>
+    <div className="play-sheet__body"><header><h2>{title}</h2><button type="button" className="play-back" onClick={onClose} aria-label="Close"><Glyph name="close" /></button></header>{problem ? <Notice tone="bad" onClose={error ? onClearError : shell.clearError} testId="sheet-error">{problem}</Notice> : null}{children}</div>
   </dialog>;
 }
 

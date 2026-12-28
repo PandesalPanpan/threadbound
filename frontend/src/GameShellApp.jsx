@@ -10,7 +10,10 @@ import { QuickRail } from './components/shell/QuickRail.jsx';
 import { syncServerClock } from './shell/countdown.js';
 import { PlayFrame } from './screens/PlayFrame.jsx';
 import { openAutoHunt, openDungeonRun } from './screens/playRoute.js';
-import { commandLabel, normalizeCommand } from './shell/presentation.js';
+import { commandLabel, isPlainChat, normalizeCommand, pendingCopy } from './shell/presentation.js';
+
+const CHAT_LENGTH = 30;
+const RETRY_LOAD_MS = 3000;
 
 function sortEntries(entries) {
   return [...entries].sort((left, right) => {
@@ -130,6 +133,7 @@ export function GameShellApp() {
   const [pendingReplayAreaUnlock, setPendingReplayAreaUnlock] = useState(null);
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [pendingCommand, setPendingCommand] = useState('');
   const [error, setError] = useState('');
   const busyRef = useRef(false);
   const panelRef = useRef(null);
@@ -139,6 +143,9 @@ export function GameShellApp() {
   const pendingReplayAreaUnlockRef = useRef(null);
   const deferredWorldRefreshRef = useRef(false);
   const refreshWorldRef = useRef(null);
+  // Reads and commands take a number. A slower, older read never replaces a newer answer.
+  const turnRef = useRef(0);
+  const shownTurnRef = useRef(0);
 
   useEffect(() => { busyRef.current = busy; }, [busy]);
   useEffect(() => { panelRef.current = panel; }, [panel]);
@@ -154,7 +161,8 @@ export function GameShellApp() {
     setEntries((current) => {
       const byId = new Map(current.map((candidate) => [candidate.id || `${candidate.createdAt}-${candidate.body}`, candidate]));
       byId.set(entry.id || `${entry.createdAt}-${entry.body}`, entry);
-      return sortEntries([...byId.values()]).slice(-50);
+      // Older messages the player asked for stay.
+      return sortEntries([...byId.values()]).slice(-Math.max(CHAT_LENGTH, current.length));
     });
   }, []);
 
@@ -183,8 +191,10 @@ export function GameShellApp() {
     }
     const nextDashboard = payload.dashboard || (payload.character && payload.inventory ? payload : null);
     if (nextDashboard) {
-      dashboardRef.current = nextDashboard;
-      setDashboard(nextDashboard);
+      shownTurnRef.current = ++turnRef.current;
+      // Some commands answer with only part of the dashboard. Keep the rest.
+      dashboardRef.current = { ...dashboardRef.current, ...nextDashboard };
+      setDashboard((current) => ({ ...current, ...nextDashboard }));
     }
     if (payload.shop) setShop(payload.shop);
     if (payload.quests) setQuests(payload.quests);
@@ -202,23 +212,33 @@ export function GameShellApp() {
     if (gambling) setBlackjack(gambling.blackjack);
   }, []);
 
+  // `includeStream: 'latest'` tops the chat up. The socket already delivered the rest.
   const refresh = useCallback(async ({ includeStream = true } = {}) => {
+    const turn = ++turnRef.current;
+    const latestOnly = includeStream === 'latest' && connectedRef.current;
     const [nextDashboard, nextStream] = await Promise.all([
       getDashboard(),
-      includeStream ? getStream({ limit: 30 }) : Promise.resolve(null),
+      includeStream ? getStream({ limit: latestOnly ? 5 : CHAT_LENGTH }) : Promise.resolve(null),
       refreshResume().catch(() => {}),
     ]);
-    dashboardRef.current = nextDashboard;
-    setDashboard(nextDashboard);
-    if (nextStream?.entries) {
+    if (turn > shownTurnRef.current) {
+      shownTurnRef.current = turn;
+      dashboardRef.current = nextDashboard;
+      setDashboard(nextDashboard);
+    }
+    if (latestOnly) nextStream?.entries?.forEach(mergeEntry);
+    else if (nextStream?.entries) {
       const sortedEntries = sortEntries(nextStream.entries);
       const unlockGate = pendingAreaUnlockReplay(sortedEntries, nextDashboard?.character?.id, completedDungeonReplayIdsRef.current);
       pendingReplayAreaUnlockRef.current = unlockGate;
       setPendingReplayAreaUnlock(unlockGate);
-      setEntries(sortedEntries);
+      // Keep anything the socket delivered while this page was on its way.
+      const known = new Set(sortedEntries.map((entry) => entry.id));
+      const newest = sortedEntries.at(-1)?.createdAt || '';
+      setEntries((current) => sortEntries([...sortedEntries, ...current.filter((entry) => !known.has(entry.id) && entry.createdAt >= newest)]).slice(-CHAT_LENGTH));
     }
     return { dashboard: nextDashboard, stream: nextStream };
-  }, [refreshResume]);
+  }, [mergeEntry, refreshResume]);
 
   const refreshWorld = useCallback(async () => {
     if (pendingReplayAreaUnlockRef.current) {
@@ -254,10 +274,12 @@ export function GameShellApp() {
 
   useEffect(() => {
     let cancelled = false;
+    let retry = null;
     refreshResume().catch(() => {});
-    Promise.all([getDashboard(), getVisualAssets(), getStream({ limit: 30 }), getAreas(), getQuests(), getShop()])
+    const load = () => Promise.all([getDashboard(), getVisualAssets(), getStream({ limit: CHAT_LENGTH }), getAreas(), getQuests(), getShop()])
       .then(([nextDashboard, assetPayload, streamPayload, areaPayload, questPayload, shopPayload]) => {
         if (cancelled) return;
+        if (retry !== null) setError('');
         dashboardRef.current = nextDashboard;
         const initialEntries = sortEntries(streamPayload?.entries || []);
         const unlockGate = pendingAreaUnlockReplay(initialEntries, nextDashboard?.character?.id, completedDungeonReplayIdsRef.current);
@@ -270,8 +292,13 @@ export function GameShellApp() {
         setQuests(questPayload || null);
         setShop(shopPayload || null);
       })
-      .catch((caught) => { if (!cancelled) setError(caught.message); });
-    return () => { cancelled = true; };
+      .catch(() => {
+        if (cancelled) return;
+        setError('The game did not answer. Trying again…');
+        retry = window.setTimeout(load, RETRY_LOAD_MS);
+      });
+    load();
+    return () => { cancelled = true; window.clearTimeout(retry); };
   }, [refreshResume]);
 
   useEffect(() => {
@@ -282,7 +309,7 @@ export function GameShellApp() {
       if (message.type === 'stream_entry') mergeEntry(message.entry);
       if (message.type === 'state_changed' && !busyRef.current) {
         const needsWorldRefresh = ['AreaUnlocked', 'AreaTraveled', 'QuestAccepted', 'QuestProgressed', 'QuestCompleted', 'QuestClaimed', 'DungeonCompleted', 'NpcInteracted'].includes(message.eventType);
-        refresh({ includeStream: true })
+        refresh({ includeStream: 'latest' })
           .then(() => needsWorldRefresh ? refreshWorld() : null)
           .catch(() => {});
       }
@@ -297,17 +324,30 @@ export function GameShellApp() {
     return () => { closed = true; closeSocket(); window.clearInterval(fallback); };
   }, [mergeEntry, refresh, refreshWorld]);
 
+  /** A message, or a command that only posts a card. It shows the same waiting state as any other, and a double tap posts once. */
+  const postCommand = useCallback(async (command, waiting = command) => {
+    if (busyRef.current) return null;
+    busyRef.current = true;
+    setBusy(true);
+    setPendingCommand(waiting);
+    try { return await recordCommand(command); } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }, [recordCommand]);
+
   // `onError` may turn a refusal into something the player can act on by returning true.
   const request = useCallback(async (command, path, { onError, ...options } = {}) => {
     if (busyRef.current) return null;
     busyRef.current = true;
     setBusy(true);
+    setPendingCommand(command);
     setError('');
     if (path !== '/api/hunt') setBeforeHunt(null);
     try {
       const payload = await api(path, options);
       applyPayload(payload);
-      await refresh({ includeStream: true });
+      await refresh({ includeStream: 'latest' });
       if (/^\/api\/(?:hunt|adventure|runs\/|dungeons\/|areas\/|quests\/|towns\/)/.test(path)) {
         await refreshWorld();
       }
@@ -352,6 +392,7 @@ export function GameShellApp() {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
+    setPendingCommand(command);
     setError('');
     try {
       await recordCommand(command);
@@ -371,10 +412,11 @@ export function GameShellApp() {
     const parsed = normalizeCommand(input);
     if (!parsed.name || busyRef.current) return;
     setError('');
+    if (isPlainChat(parsed)) return Boolean(await postCommand(parsed.raw, 'say'));
     switch (parsed.name) {
       case 'status':
       case 'inventory':
-        await recordCommand(parsed.raw);
+        await postCommand(parsed.raw);
         setPanel(null);
         break;
       case 'help':
@@ -383,7 +425,7 @@ export function GameShellApp() {
       case 'world':
       case 'honey':
       case 'codex':
-        await recordCommand(parsed.raw);
+        await postCommand(parsed.raw);
         setPanel({ kind: parsed.name });
         break;
       case 'gambling':
@@ -521,7 +563,7 @@ export function GameShellApp() {
       case 'revive': {
         const run = dashboard?.activeRun;
         if (!run?.id) {
-          await recordCommand(parsed.raw);
+          await postCommand(parsed.raw);
           setPanel({ kind: 'dungeon' });
           setError('Open a Dungeon and start a run before taking that action.');
           break;
@@ -531,18 +573,18 @@ export function GameShellApp() {
         break;
       }
       default:
-        await recordCommand(parsed.raw);
+        await postCommand(parsed.raw);
         setPanel({ kind: 'help' });
         setError(`Unknown command “${parsed.name}”. Try help.`);
         break;
     }
-  }, [areas, dashboard, offerRecovery, openGambling, openResource, recordCommand, refresh, request]);
+  }, [areas, dashboard, offerRecovery, openGambling, openResource, postCommand, refresh, request]);
 
   const loadEarlier = useCallback(async () => {
     const before = entries[0]?.id;
     if (!before || busyRef.current) return;
     try {
-      const payload = await getStream({ limit: 30, before });
+      const payload = await getStream({ limit: CHAT_LENGTH, before });
       setEntries((current) => sortEntries([...(payload.entries || []), ...current]));
     } catch (caught) { setError(caught.message); }
   }, [entries]);
@@ -589,9 +631,9 @@ export function GameShellApp() {
         <QuickRail dashboard={presentedDashboard} onCommand={handleCommand} />
         <main className="game-shell-center">
           <AdventureStream entries={entries} ephemeralCard={ephemeralCard} panel={panel} onLoadMore={loadEarlier} hasMore={false} connected={connected} viewerId={viewerId} assets={assets} areas={presentedAreas} onRequest={request} onCommand={handleCommand} onDungeonReplayComplete={markDungeonReplayComplete} onFightShown={markFightShown} busy={busy} dashboard={presentedDashboard} />
+          <div className="game-shell-busy-slot">{busy ? <span className="game-shell-busy" role="status" data-testid="stream-busy"><span className="tb-spinner" aria-hidden="true" />{pendingCopy(pendingCommand)}</span> : null}</div>
           <ResumeBar items={resumeItems} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : item.kind === 'dungeon-run' ? openDungeonRun() : item.kind === 'auto-hunt' ? openAutoHunt() : handleCommand('dungeon')} busy={busy} />
           <CommandComposer onSubmit={handleCommand} busy={busy} contextualActions={contextualActions} />
-          {busy ? <span className="game-shell-busy" role="status" data-testid="stream-busy">Working</span> : null}
         </main>
         <LiveContextRail dashboard={chatDashboard} areas={presentedAreas} quests={quests} connected={connected} onCommand={handleCommand} />
       </div>

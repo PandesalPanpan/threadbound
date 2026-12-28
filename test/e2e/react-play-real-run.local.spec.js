@@ -41,7 +41,7 @@ test('a new player is warned, hires a team, fights once, and leaves the Dungeon'
   await expect(end.or(leave)).toBeVisible();
   if (await leave.isVisible()) {
     await leave.click();
-    await page.getByTestId('leave-confirm').click();
+    await page.getByTestId('leave-confirm').getByRole('button', { name: 'Leave with loot' }).click();
   }
   await expect(end).toBeVisible();
   expect((await read('/api/resume')).items).toEqual([]);

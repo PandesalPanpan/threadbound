@@ -1,3 +1,5 @@
+import { usePending } from './usePending.js';
+
 export function RichCard({ kind, kicker = '', title, subtitle, children, actions = null, testId, className = '' }) {
   return (
     <article className={`shell-rich-card shell-rich-card--${kind || 'default'} ${className}`.trim()} data-rich-card-kind={kind || 'default'} data-testid={testId || 'stream-command-card'}>
@@ -15,12 +17,14 @@ export function RichCard({ kind, kicker = '', title, subtitle, children, actions
 }
 
 export function PanelButton({ children, onClick, disabled = false, primary = false, danger = false, testId, type = 'button', title }) {
+  const [pending, run] = usePending(onClick);
   return (
     <button
-      className={`shell-button${primary ? ' shell-button--primary' : ''}${danger ? ' shell-button--danger' : ''}`}
+      className={`shell-button${primary ? ' shell-button--primary' : ''}${danger ? ' shell-button--danger' : ''}${pending ? ' is-pending' : ''}`}
       type={type}
-      onClick={onClick}
+      onClick={run}
       disabled={disabled}
+      aria-busy={pending || undefined}
       data-testid={testId}
       title={title}
     >

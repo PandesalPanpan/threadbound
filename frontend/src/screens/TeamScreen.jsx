@@ -18,11 +18,11 @@ export function Traits({ traits = [] }) {
   </section>;
 }
 
-function GearSheet({ fighter, slot, bag, wearers, busy, locked, onClose, onEquip, onUnequip }) {
+function GearSheet({ fighter, slot, bag, wearers, busy, locked, error, onClearError, onClose, onEquip, onUnequip }) {
   if (!fighter || !slot) return null;
   const worn = fighter.equipment?.[slot] || null;
   const choices = bagForSlot(bag, slot, worn);
-  return <Sheet open title={`${fighter.name}'s ${SLOT_LABELS[slot].toLowerCase()}`} onClose={onClose} testId="team-gear-sheet">
+  return <Sheet open title={`${fighter.name}'s ${SLOT_LABELS[slot].toLowerCase()}`} onClose={onClose} error={error} onClearError={onClearError} testId="team-gear-sheet">
     <div className="play-worn">{worn ? <><ItemArt item={worn} size={56} /><div><strong>{worn.name}</strong><p>{itemStats(worn).map((stat) => `${stat.text} ${stat.label}`).join(', ') || 'No stat bonuses'}</p></div><Button disabled={busy || locked} onClick={() => onUnequip(slot)}>Take off</Button></> : <p className="play-muted">Nothing worn here.</p>}</div>
     <h3>In your Bag</h3>
     {choices.length ? <ul className="play-list">{choices.map((item) => <li key={item.id} className="play-swap"><ItemArt item={item} size={52} /><div><strong>{item.name}</strong>{wearers.get(item.id) ? <small>{wearers.get(item.id)} is wearing this</small> : null}<Comparison rows={compareItems(item, worn)} /></div><Button tone="primary" disabled={busy || locked} onClick={() => onEquip(item.id)}>Equip</Button></li>)}</ul> : <p className="play-muted">No {SLOT_LABELS[slot].toLowerCase()} in your Bag. Hunt, or visit the Shop.</p>}
@@ -75,10 +75,16 @@ export function TeamScreen() {
   };
   const act = async (send) => { const result = await view.act(send); if (result) shell.refresh(); return result; };
 
+  // Alone, hiring is the thing to do, so it comes first.
+  const hire = <section className="play-section" aria-labelledby="hire-title"><header><h2 id="hire-title">For hire today</h2><p>New faces {timeUntil(team.roster?.refreshesAt)}</p></header>
+      {offers.length ? <ul className="play-offers">{offers.map((offer) => <Offer key={offer.id} offer={offer} gold={team.gold} full={mates.length >= team.maxTeammates} locked={locked} busy={view.busy} traitNames={traitNames} onHire={(id) => act(() => hireFighter(id))} />)}</ul> : <p className="play-muted">Nobody is looking for work right now.</p>}
+    </section>;
+
   return <>
     <ScreenHead title="Team" copy={mates.length ? `${mates.length} of ${team.maxTeammates} teammates` : 'Just you, for now'}><Gold amount={team.gold} /></ScreenHead>
     {locked ? <Notice testId="team-locked">{team.locked === 'auto-hunt' ? 'Your team is out Auto-hunting. Changes open when they are back.' : 'Your team is in a Dungeon. Changes open when the run ends.'}</Notice> : null}
     {view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="team-error">{view.notice}</Notice> : null}
+    {mates.length ? null : hire}
     <FormationBoard fighters={fighters} selectedId={selectedId} onSelect={setSelectedId} onPlace={place} disabled={locked || view.busy} label="Your formation. Enemies come from the top." />
     <Traits traits={team.traits} />
     <div className="play-tabs" role="tablist" aria-label="Fighters">{fighters.map((fighter) => <button type="button" role="tab" key={fighter.id} aria-selected={chosen?.id === fighter.id} data-testid={`fighter-tab-${fighter.id}`} onClick={() => setSelectedId(fighter.id)}><Figure entity={fighter} size={64} base={false} /><span>{fighter.kind === 'hero' ? 'You' : fighter.name}</span></button>)}</div>
@@ -90,11 +96,9 @@ export function TeamScreen() {
       <p className="play-tags">{(chosen.traits || []).map((id) => <span key={id}>{traitName(traitNames, id)}</span>)}</p>
       <ul className="play-gear">{SLOTS.map((name) => { const item = chosen.equipment?.[name]; return <li key={name}><button type="button" onClick={() => { setSelectedId(chosen.id); setSlot(name); }} data-testid={`gear-${name}`} aria-label={`${SLOT_LABELS[name]}: ${item?.name || 'empty'}`}>{item ? <ItemArt item={item} size={46} /> : <span className="play-item-art is-empty" style={{ width: 46, height: 46 }}><Icon id={SLOT_ICONS[name]} size={28} /></span>}<small>{SLOT_LABELS[name]}</small></button></li>; })}</ul>
     </section> : null}
-    <section className="play-section" aria-labelledby="hire-title"><header><h2 id="hire-title">For hire today</h2><p>New faces {timeUntil(team.roster?.refreshesAt)}</p></header>
-      {offers.length ? <ul className="play-offers">{offers.map((offer) => <Offer key={offer.id} offer={offer} gold={team.gold} full={mates.length >= team.maxTeammates} locked={locked} busy={view.busy} traitNames={traitNames} onHire={(id) => act(() => hireFighter(id))} />)}</ul> : <p className="play-muted">Nobody is looking for work right now.</p>}
-    </section>
+    {mates.length ? hire : null}
     <section className="play-section"><header><h2>Play with a friend</h2></header><p className="play-muted">In a Dungeon for two, you each bring your Hero and one teammate.</p><Button onClick={() => { navigate('home'); shell.run('party'); }}>Open Party in chat</Button></section>
-    <GearSheet fighter={slot ? chosen : null} slot={slot} bag={shell.dashboard?.inventory || []} wearers={wearers} busy={view.busy} locked={locked} onClose={() => setSlot(null)}
+    <GearSheet fighter={slot ? chosen : null} slot={slot} bag={shell.dashboard?.inventory || []} wearers={wearers} busy={view.busy} locked={locked} error={view.notice} onClearError={view.clearNotice} onClose={() => setSlot(null)}
       onEquip={async (itemId) => { if (await act(() => equipFighter(chosen.id, itemId))) setSlot(null); }} onUnequip={async (name) => { if (await act(() => unequipFighter(chosen.id, name))) setSlot(null); }} />
     <Confirm open={Boolean(leaving)} title={`Dismiss ${leaving?.name}?`} confirmLabel={`Dismiss ${leaving?.name}`} cancelLabel={`Keep ${leaving?.name}`} busy={view.busy} onClose={() => setLeaving(null)} testId="dismiss-confirm"
       onConfirm={async () => { const result = await act(() => dismissFighter(leaving.id)); setLeaving(null); if (result) setSelectedId(null); }}>

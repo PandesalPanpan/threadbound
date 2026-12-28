@@ -67,6 +67,7 @@
 .play-home .game-shell-stream__header h1 { margin: 0; }
 :is(.play-home, .play-screen) .shell-rich-card__body:has(> .theater) { padding: 0 0 16px; }
 :is(.play-home, .play-screen) .shell-rich-card__body:has(> .theater) > :not(.theater) { margin-inline: 14px; }
+:is(.play-home, .play-screen) .shell-rich-card__body:has(> .theater) > p.stream-card-detail { margin: 12px 14px 0 !important; }
 :is(.play-home, .play-screen) .shell-rich-card__body > .theater { border-width: 2px 0; border-radius: 0; }
 .play-home .stream-shared-card:is(.is-owner, .is-observer) { border-color: var(--ink); box-shadow: none; }
 .play-home .stream-shared-card .shell-rich-card__header { background: none; }

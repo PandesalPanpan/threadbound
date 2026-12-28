@@ -57,6 +57,7 @@ export const COMMAND_ALIASES = Object.freeze({
   sl: 'slots',
   leaderboard: 'leaderboard',
   lb: 'leaderboard',
+  duel: 'leaderboard',
   world: 'world',
   achievements: 'world',
   honey: 'honey',
@@ -102,6 +103,18 @@ export function normalizeCommand(value) {
   return { raw, name: canonical, args: tokens, token };
 }
 
+const COMMAND_NAMES = new Set([...Object.values(COMMAND_ALIASES), 'profile', 'recovery']);
+const COMMANDS_WITH_WORDS = new Set(['profile', 'talk', 'speak', 'heal']);
+const COMMANDS_WITH_WAGER = new Set(['blackjack', 'coinflip', 'slots']);
+
+/** Only an exact command plays. "hunt with me?" is something to say, not a Hunt. A leading / always means a command. */
+export function isPlainChat({ raw, name, args }) {
+  if (raw.startsWith('/')) return false;
+  if (!COMMAND_NAMES.has(name)) return true;
+  if (!args.length || COMMANDS_WITH_WORDS.has(name)) return false;
+  return !(COMMANDS_WITH_WAGER.has(name) && Number.isFinite(Number(args[0])));
+}
+
 export function commandLabel(command) {
   return String(command || '')
     .replace(/^\//, '')
@@ -109,6 +122,18 @@ export function commandLabel(command) {
     .filter(Boolean)
     .map((part) => `${part.slice(0, 1).toUpperCase()}${part.slice(1)}`)
     .join(' ') || 'Command';
+}
+
+const PENDING_COPY = Object.freeze({
+  hunt: 'Finding a fight', adventure: 'Setting out', dungeon: 'Finding a Dungeon', shop: 'Opening the Shop', bank: 'Opening the Bank',
+  inventory: 'Opening Inventory', status: 'Opening Profile', profile: 'Opening Profile', leaderboard: 'Opening the Leaderboard', quest: 'Reading the board', area: 'Opening the map',
+  heal: 'Healing', talk: 'Finding them', speak: 'Finding them', blackjack: 'Dealing', hit: 'Dealing', stand: 'Dealing', coinflip: 'Flipping', slots: 'Spinning',
+  continue: 'Going deeper', retreat: 'Leaving', say: 'Sending',
+});
+
+/** What the game is doing while the player waits for a command. */
+export function pendingCopy(command) {
+  return `${PENDING_COPY[normalizeCommand(command).name] || 'One moment'}…`;
 }
 
 export function entryBody(entry) {
