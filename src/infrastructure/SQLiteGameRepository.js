@@ -684,6 +684,8 @@ export class SQLiteGameRepository {
       );
       CREATE INDEX IF NOT EXISTS idx_combat_results_player_created
         ON combat_results(player_id, created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_items_player
+        ON items(player_id, created_at DESC, id DESC);
     `);
   }
 

@@ -81,3 +81,27 @@ test('websocket realtime tokens are authenticated, one-use, and broadcasts can t
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test('websocket connections are kept alive, and one that stops answering is dropped', async () => {
+  const hub = new RealtimeHub({ tokenTtlMs: 5000, heartbeatMs: 40 });
+  const server = createServer((_request, response) => response.end('ok'));
+  hub.attachWebSocketServer(server);
+  const port = await listen(server);
+  const healthy = await connect(hub, port, 'player-a');
+  const gone = await connect(hub, port, 'player-b');
+  try {
+    let pings = 0;
+    healthy.client.on('ping', () => { pings += 1; });
+    gone.client.pong = () => {};
+    gone.client._socket.pause();
+    for (let waited = 0; hub.webSocketConnectionCount > 1 && waited < 2000; waited += 20) await new Promise((resolve) => { setTimeout(resolve, 20); });
+    assert.equal(hub.webSocketConnectionCount, 1);
+    assert.equal(healthy.client.readyState, WebSocket.OPEN);
+    assert.ok(pings > 0);
+  } finally {
+    healthy.client.terminate();
+    gone.client.terminate();
+    hub.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

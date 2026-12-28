@@ -317,6 +317,8 @@ export class ActivityStreamService {
       ...event,
       ...(projected.metadata || {}),
     };
+    // battleReplay already carries the fight; cards only read these two lists from the raw battle.
+    if (metadata.battle) metadata.battle = { combatants: metadata.battle.combatants, players: metadata.battle.players };
     if (event.playerId) metadata.playerName = this.#playerName(event.playerId);
     return this.streamRepository.append({
       kind: 'system',

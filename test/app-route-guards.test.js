@@ -78,3 +78,25 @@ test('Resume requires a signed-in player and starts empty', async () => {
     await f.close();
   }
 });
+
+test('spending Gold the player does not have is a refusal, not a server error', async () => {
+  const f = await start();
+  try {
+    const response = await f.request('/api/shop/purchases/bank-deposit-999999', { method: 'POST' });
+    assert.equal(response.status, 409);
+    assert.match((await response.json()).message, /Gold/);
+  } finally { await f.close(); }
+});
+
+test('a Hunt keeps the chat light: one copy of the fight, sent compressed', async () => {
+  const f = await start();
+  try {
+    assert.equal((await f.request('/api/hunt', { method: 'POST' })).status, 200);
+    const response = await f.request('/api/stream?limit=30');
+    assert.match(response.headers.get('content-encoding') || '', /gzip|br/);
+    const hunt = (await response.json()).entries.find((entry) => entry.eventType === 'HuntResolved');
+    assert.ok(hunt.metadata.battleReplay);
+    assert.ok(hunt.metadata.battle.combatants.length >= 2);
+    assert.equal(hunt.metadata.battle.turns, undefined);
+  } finally { await f.close(); }
+});

@@ -48,10 +48,13 @@ export class AutoHuntService {
       if (this.repository.getPlayer(playerId).currentHealth <= 0) throw Object.assign(new Error('You have 0 HP. Heal first.'), { code: 'too_wounded_to_hunt' });
       const id = this.idFactory();
       const startedAt = this.now();
+      // Stopping and starting again must not skip the wait after the last fight.
+      const readyAt = this.hunts.latest(playerId)?.nextStepAt || '';
       this.repository.activityLocks.acquireInTransaction(playerId, { kind: 'auto-hunt', referenceId: id, activity: 'hunt' });
       this.hunts.create({
         id, playerId, settings, totals: emptyTotals(),
         startedAt: startedAt.toISOString(),
+        nextStepAt: readyAt > startedAt.toISOString() ? readyAt : startedAt.toISOString(),
         endsAt: new Date(startedAt.getTime() + settings.maxMinutes * 60_000).toISOString(),
       });
     });
@@ -113,11 +116,17 @@ export class AutoHuntService {
   }
 
   #save(state) {
-    this.hunts.save({ ...state, nextStepAt: new Date(this.now().getTime() + AUTO_HUNT_RULES.secondsPerFight * 1000).toISOString() });
+    // Paced from when this step was due, so waiting for the sweep never adds up. A step a
+    // full interval late (the server was down) restarts from now instead of catching up.
+    const pace = AUTO_HUNT_RULES.secondsPerFight * 1000;
+    const now = this.now().getTime();
+    const due = Date.parse(state.nextStepAt);
+    const next = due > now ? due : (now - due < pace ? due : now) + pace;
+    this.hunts.save({ ...state, nextStepAt: new Date(next).toISOString() });
   }
 
   #finishInTransaction(saved, reason) {
-    this.hunts.save({ ...saved, status: 'finished', nextStepAt: this.now().toISOString(), stopReason: reason });
+    this.hunts.save({ ...saved, status: 'finished', nextStepAt: new Date(this.now().getTime() + AUTO_HUNT_RULES.secondsPerFight * 1000).toISOString(), stopReason: reason });
     this.repository.activityLocks.releaseInTransaction(saved.id);
     const { fights, wins, gold, goldLost, xp, itemIds } = saved.totals;
     const name = this.repository.getPlayer(saved.playerId).displayName;
