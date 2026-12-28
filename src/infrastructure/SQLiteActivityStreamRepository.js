@@ -33,11 +33,11 @@ export class SQLiteActivityStreamRepository {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(id, kind, eventType, actorPlayerId, actorName, body, runId, dungeonId, JSON.stringify(metadata || {}), createdAt);
 
+    // Entries are only ever added at the end, so the cut-off is counted back from the newest
+    // one. Comparing against a list of kept rows would read the whole chat on every action.
     this.db.prepare(`
       DELETE FROM activity_stream_entries
-      WHERE rowid NOT IN (
-        SELECT rowid FROM activity_stream_entries ORDER BY rowid DESC LIMIT ?
-      )
+      WHERE rowid <= (SELECT MAX(rowid) FROM activity_stream_entries) - ?
     `).run(this.retention);
 
     return this.get(id);

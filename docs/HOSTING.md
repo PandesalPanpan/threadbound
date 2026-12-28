@@ -3,7 +3,7 @@
 Players open Threadbound from the menu in Threaded and arrive signed in.
 
 - **Image:** CI publishes `ghcr.io/pandesalpanpan/threadbound:sha-<commit>` after every check passes on `main`.
-- **Data:** one SQLite file at `/data/threadbound.sqlite`. Keep `/data` on a volume and run one container only.
+- **Data:** one SQLite file at `/data/threadbound.sqlite`. Keep `/data` on a volume and run one container only. Saves do not wait for the disk one by one (SQLite WAL with `synchronous = NORMAL`): a crash or restart loses nothing, but a power cut can undo the last moments of play.
 - **Sign-in:** Threaded shares the player's id, name, and picture. Honey purchases stay off until Threaded offers them (`THREADBOUND_HONEY=1`).
 - **HTTPS:** production cookies are HTTPS-only, so the container must sit behind a proxy that sets `X-Forwarded-Proto`.
 

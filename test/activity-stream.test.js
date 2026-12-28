@@ -405,6 +405,19 @@ test('duplicate participant completion notifications are ignored while the aggre
   assert.equal(service.recent().length, 1);
 });
 
+test('adding a stream entry never reads the whole chat', () => {
+  const { gameRepository, streamRepository, a } = setup();
+  const { db } = gameRepository;
+  const prepare = db.prepare.bind(db);
+  const statements = new Set();
+  db.prepare = (sql) => { statements.add(sql); return prepare(sql); };
+  streamRepository.append({ kind: 'chat', actorPlayerId: a.id, actorName: 'A', body: 'hello' });
+
+  const plans = [...statements].flatMap((sql) => prepare(`EXPLAIN QUERY PLAN ${sql}`).all().map((step) => step.detail));
+  assert.ok(plans.length > 0);
+  assert.deepEqual(plans.filter((detail) => detail.startsWith('SCAN activity_stream_entries')), []);
+});
+
 test('stream repository retains only the configured newest entries', () => {
   const { service, a } = setup({ retention: 3 });
   for (let index = 0; index < 5; index += 1) service.postChat({ playerId: a.id, body: `message ${index}` });
