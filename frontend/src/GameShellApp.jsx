@@ -184,8 +184,9 @@ export function GameShellApp() {
     }
     const nextDashboard = payload.dashboard || (payload.character && payload.inventory ? payload : null);
     if (nextDashboard) {
-      dashboardRef.current = nextDashboard;
-      setDashboard(nextDashboard);
+      // Some commands answer with only part of the dashboard. Keep the rest.
+      dashboardRef.current = { ...dashboardRef.current, ...nextDashboard };
+      setDashboard((current) => ({ ...current, ...nextDashboard }));
     }
     if (payload.shop) setShop(payload.shop);
     if (payload.quests) setQuests(payload.quests);
@@ -547,6 +548,8 @@ export function GameShellApp() {
       }
       default:
         await postCommand(parsed.raw);
+        // Plain words are chat. Only a slash says "this was meant as a command".
+        if (!parsed.token.startsWith('/')) break;
         setPanel({ kind: 'help' });
         setError(`Unknown command “${parsed.name}”. Try help.`);
         break;

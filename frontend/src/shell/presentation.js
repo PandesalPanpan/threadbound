@@ -57,6 +57,7 @@ export const COMMAND_ALIASES = Object.freeze({
   sl: 'slots',
   leaderboard: 'leaderboard',
   lb: 'leaderboard',
+  duel: 'leaderboard',
   world: 'world',
   achievements: 'world',
   honey: 'honey',

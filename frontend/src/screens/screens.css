@@ -381,3 +381,20 @@
 .run-survivors.is-resting { opacity: .6; }
 
 .play-loading .tb-spinner { width: 36px; height: 36px; color: var(--gold); border-width: 4px; }
+
+/* Short phone screens: the choices matter more than the picture. */
+@media (max-height: 720px) and (max-width: 760px) {
+  .run-fire { display: none; }
+  .run-rest .run-title { margin-top: 0 !important; }
+  .run-rest .run-options { gap: 10px; margin-block: 10px !important; }
+  .run-rest .run-options button { min-height: 76px; padding-block: 8px; }
+  .run-rest > .play-dock { position: static; margin-bottom: 0; }
+  .run-prepare .run-ready { margin-bottom: 6px !important; }
+  .run-prepare .run-ready li { padding: 4px 10px; font-size: 14px; }
+  .run-prepare .play-dock { padding-block: 8px 10px; }
+  /* Room for the player's own back row above the buttons. */
+  .run.is-prepare .run-candles .play-candle { display: none; }
+}
+:is(.play-home, .play-screen) .stream-item-tile__actions .shell-button { min-height: 40px; flex: 1 1 auto; }
+:is(.play-home, .play-screen) .shell-leaderboard-row > .shell-leaderboard-profile { grid-column: 1 / -1; }
+.town-places strong { overflow-wrap: anywhere; }
