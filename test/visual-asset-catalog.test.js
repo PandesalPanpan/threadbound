@@ -53,6 +53,18 @@ test('Figma item library imports 240 official sources and preserves legacy IDs',
   assert.equal(visualAsset('item.quest-scroll.v2')?.provenance?.sourceCollection, 'figma-item-library-v1');
 });
 
+test('every melee weapon, staff and wand is drawn with its blade, head or tip, not only its grip', async () => {
+  const grips = new Set(['#8E542D', '#7D4525', '#5E331D', '#9C6538', '#4F2A18', '#6A3A20']);
+  const unfinished = [];
+  for (const source of FIGMA_ITEM_LIBRARY) {
+    if (source.category !== 'Weapon' || (source.section === 'RangedArcane' && !/staff|wand/i.test(source.sourceName))) continue;
+    const svg = await readFile(path.join(ROOT, 'public', 'assets', 'generated', 'figma-item-library', 'v1', source.sourceFilename), 'utf8');
+    const outlined = (svg.match(/<path[^>]*>/g) || []).filter((shape) => /stroke-width="[4-9]"/.test(shape));
+    if (!outlined.some((shape) => !grips.has(shape.match(/fill="(#\w+)"/)?.[1]))) unfinished.push(source.sourceName);
+  }
+  assert.deepEqual(unfinished, []);
+});
+
 test('Figma character library imports exactly 100 source masters with deterministic semantic aliases', async () => {
   const sourceDirectory = path.join(ROOT, 'public', 'assets', 'generated', 'figma-character-library', 'v1');
   const sourceFiles = (await readdir(sourceDirectory)).filter((name) => name.endsWith('.svg'));
