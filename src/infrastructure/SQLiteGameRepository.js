@@ -6,6 +6,9 @@ import { resolvePassiveRecovery } from '../domain/HealingPolicy.js';
 import { SQLiteActivityLockRepository } from './SQLiteActivityLockRepository.js';
 import { mapSQLiteItemRow, sqliteEquipmentMaxHpBonus } from './SQLiteItemMapper.js';
 
+/** One saved fight is about 80 KB. The chat keeps its own copy, so only recent ones are worth the space. */
+export const SAVED_FIGHTS_PER_PLAYER = 50;
+
 export class SQLiteGameRepository {
   constructor({ filename = './data/threadbound.sqlite', idFactory = randomUUID } = {}) {
     if (filename !== ':memory:') mkdirSync(dirname(filename), { recursive: true });
@@ -54,6 +57,11 @@ export class SQLiteGameRepository {
       INSERT INTO combat_results (battle_id, activity, player_id, result_json, created_at)
       VALUES (?, ?, ?, ?, ?)
     `).run(id, type, String(playerId), resultJson, String(createdAt));
+    this.db.prepare(`
+      DELETE FROM combat_results WHERE rowid IN (
+        SELECT rowid FROM combat_results WHERE player_id = ? ORDER BY created_at DESC, rowid DESC LIMIT -1 OFFSET ?
+      )
+    `).run(String(playerId), SAVED_FIGHTS_PER_PLAYER);
     return Object.freeze({ replayed: false, result: structuredClone(result) });
   }
 
@@ -687,6 +695,14 @@ export class SQLiteGameRepository {
       CREATE INDEX IF NOT EXISTS idx_items_player
         ON items(player_id, created_at DESC, id DESC);
     `);
+    // Saves from before the limit are trimmed once. SQLite reuses the freed space.
+    this.db.prepare(`
+      DELETE FROM combat_results WHERE rowid IN (
+        SELECT rowid FROM (
+          SELECT rowid, ROW_NUMBER() OVER (PARTITION BY player_id ORDER BY created_at DESC, rowid DESC) AS age FROM combat_results
+        ) WHERE age > ?
+      )
+    `).run(SAVED_FIGHTS_PER_PLAYER);
   }
 
   #migrate() {

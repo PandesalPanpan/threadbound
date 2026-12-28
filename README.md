@@ -139,7 +139,7 @@ Threadbound does **not** maintain a second writable Honey wallet. In Threaded mo
 
 ## Persistence and sessions
 
-Node 22's built-in SQLite adapter stores players (including persistent Hunt health and potions), parties/readiness, items/equipment, dungeon participant snapshots, run state/version, achievements, world progress, idempotent purchase grants, Arc/Codex content, world history, and activity-stream state.
+Node 22's built-in SQLite adapter stores players (including persistent Hunt health and potions), parties/readiness, items/equipment, dungeon participant snapshots, run state/version, achievements, world progress, idempotent purchase grants, Arc/Codex content, world history, and activity-stream state. Only the latest 50 saved Hunt/Adventure results per player are kept; older ones are deleted when a new one is saved and when the server starts.
 
 Authenticated HTTP sessions use the SQLite-backed `SQLiteSessionStore`, so a signed `threadbound.sid` can resolve after application/database restart and multiple Node processes sharing the same authoritative SQLite file can read the same session state.
 
