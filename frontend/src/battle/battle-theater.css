@@ -112,7 +112,7 @@
 .theater-controls { display: flex; justify-content: space-between; gap: 6px; min-width: 0; margin-top: -2px; padding: 0 8px 8px; background: var(--panel); }
 .theater-controls > div { display: flex; }
 .theater-controls button { display: grid; flex: 0 1 46px; min-width: 40px; height: 44px; padding: 0 8px; place-items: center; color: var(--bone); background: var(--panel-2); border: 2px solid var(--ink); border-radius: 5px; font-size: 15px; font-weight: 700; cursor: pointer; }
-.theater-controls > div button { border-radius: 0; margin-left: -2px; }
+.theater-controls > div button { border-radius: 0; margin-left: -2px; padding: 0 3px; font-variant-numeric: tabular-nums; }
 .theater-controls > div button:first-child { border-radius: 5px 0 0 5px; margin-left: 0; }
 .theater-controls > div button:last-child { border-radius: 0 5px 5px 0; }
 .theater-controls button[aria-pressed='true'] { color: var(--ink); background: var(--bone); }
@@ -140,4 +140,27 @@
 @media (prefers-reduced-motion: reduce) {
   .theater-result { animation-duration: .01s; }
   .theater-plate i, .theater-meter i { transition: none !important; }
+}
+
+/* In chat the whole fight fits the window: both sides, the board, and the controls, with nothing to scroll for. */
+.game-shell-stream__log { position: relative; container: stream / size; }
+@container stream (max-height: 640px) {
+  .theater.is-inline .theater-caption { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .theater.is-inline .theater-controls { margin-top: 0; padding: 4px 8px; }
+  .theater.is-inline .theater-stage { height: clamp(150px, calc(100cqh - 226px), 340px); }
+}
+@container stream (max-height: 520px) {
+  .theater.is-inline .theater-stage { height: clamp(130px, calc(100cqh - 140px), 340px); }
+  .theater.is-inline .theater-strip .theater-chip { grid-template-columns: 34px minmax(0, 1fr); gap: 6px; align-items: center; padding: 4px 7px; }
+  .theater.is-inline .theater-strip .theater-chip__face { width: 34px; height: 34px; }
+  .theater.is-inline .theater-strip .theater-chip__copy { display: grid; gap: 2px; }
+  .theater.is-inline .theater-strip .theater-chip__copy > strong { min-height: 0; overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+  .theater.is-inline .theater-strip .theater-chip__hp { grid-template-columns: minmax(0, 1fr) auto; font-size: 13px; line-height: 1.1; }
+  .theater.is-inline .theater-strip:is([data-count='3'], [data-count='4'], [data-count='5']) .theater-chip { grid-template-columns: minmax(0, 1fr); padding-inline: 5px; }
+  .theater.is-inline .theater-strip:is([data-count='3'], [data-count='4'], [data-count='5']) .theater-chip__face { display: none; }
+  .theater.is-inline .theater-chip :is(.shared-battle-signature, .theater-chip__gear) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 340px) {
+  .theater-controls { gap: 4px; padding-inline: 4px; }
+  .theater-controls button { min-width: 36px; padding: 0 4px; }
 }

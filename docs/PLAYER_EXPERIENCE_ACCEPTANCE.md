@@ -92,9 +92,11 @@ Automated proxies: `player-experience.spec.js`, `run-command-idempotency.spec.js
 - [x] **PX-62 GREEN:** Debug/version/scaling metrics do not dominate the player-facing hierarchy.
 - [x] **PX-63 GREEN:** Reduced-motion preference preserves understandable state without requiring animation.
 - [x] **PX-64 GREEN:** Loading/error/status feedback is exposed through live status semantics.
+- [x] **PX-66 GREEN:** Waiting is obvious: the pressed control spins, a readable label names what is happening, and nothing on screen moves.
+- [x] **PX-67 GREEN:** A fight that starts in chat shows both sides, the battlefield, and the replay controls without scrolling at 390×660 and 360×600, the space a phone browser leaves under its own bars.
 - [ ] **PX-65 HUMAN:** Text size, contrast, terminology, and density remain comfortable across a wider device/access-needs matrix.
 
-Automated proxies: `mobile.spec.js`, `first-run-feel.spec.js` plus screenshot review artifacts.
+Automated proxies: `mobile.spec.js`, `first-run-feel.spec.js`, `react-short-phone.local.spec.js` plus screenshot review artifacts.
 
 ## G. Progression, economy, and generated-content integrity
 

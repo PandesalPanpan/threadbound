@@ -30,7 +30,7 @@
 .play-actions.is-stacked > .play-actions { margin-top: 0; }
 .play-link { padding: 0; min-height: 44px; background: none; border: 0; font-weight: 750 !important; text-decoration: underline; text-underline-offset: 3px; }
 .play-muted { color: var(--soft); }
-.play-loading { display: grid; min-height: 40vh; place-items: center; color: var(--soft); font-size: 17px; }
+.play-loading { display: grid; min-height: 40vh; place-content: center; justify-items: center; gap: 14px; color: var(--soft); font-size: 17px; }
 .play-notice { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 10px 14px; background: var(--panel-2); border-left: 6px solid var(--slate); border-radius: 0 6px 6px 0; }
 .play-notice.is-bad { border-color: var(--brick); }
 .play-notice p { flex: 1; line-height: 1.4; }
@@ -379,3 +379,5 @@
 .auto-loot li { display: grid; justify-items: center; gap: 4px; text-align: center; }
 .auto-loot small { font-size: 13px; line-height: 1.2; }
 .run-survivors.is-resting { opacity: .6; }
+
+.play-loading .tb-spinner { width: 36px; height: 36px; color: var(--gold); border-width: 4px; }

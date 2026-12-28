@@ -376,6 +376,25 @@ function SharedEntryCard({ entry, viewerId, assets, areas, onRequest, onCommand,
   return null;
 }
 
+/**
+ * Where the chat rests while it follows the newest card. Usually that is the
+ * end. A fight that is playing rests with its battlefield in view, and one that
+ * just ended with its result in view, unless the card has a decision below it.
+ * The reader's own running fight also holds still when other players write.
+ */
+function restingTop(element) {
+  const end = element.scrollHeight - element.clientHeight;
+  const own = [...element.querySelectorAll('.stream-entry[data-own]')].at(-1);
+  const watching = element.querySelector('.stream-active-card') ? null : own?.querySelector('.theater.is-playing[data-running]');
+  const last = watching ? own : element.lastElementChild;
+  const anchor = last?.querySelector('.theater.is-playing') || (last?.querySelector('.stream-shared-actions') ? null : last?.querySelector('.theater-result'));
+  if (!anchor) return end;
+  // Layout offsets: the result is still being animated in when this is read.
+  let top = -6;
+  for (let node = anchor; node && node !== element; node = node.offsetParent) top += node.offsetTop;
+  return Math.max(0, Math.min(end, top));
+}
+
 export function AdventureStream({ entries = [], ephemeralCard = null, panel = null, onLoadMore = null, hasMore = false, connected = false, viewerId = null, assets = [], areas = null, onRequest = () => {}, onCommand = () => {}, onDungeonReplayComplete = null, onFightShown = null, busy = false, dashboard = null }) {
   const logRef = useRef(null);
   const nearBottomRef = useRef(true);
@@ -403,6 +422,13 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
     lastTopRef.current = element.scrollTop;
   }, []);
 
+  // Jump, never glide: the end of a glide can undo a later scroll and hide a card that just grew.
+  const follow = useCallback((element) => {
+    const top = restingTop(element);
+    lastTopRef.current = top;
+    element.scrollTo({ top, behavior: 'instant' });
+  }, []);
+
   useEffect(() => {
     const element = logRef.current;
     const dismissedEphemeralCard = hadEphemeralCardRef.current && !ephemeralCard;
@@ -412,18 +438,18 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
     shownPanelRef.current = panel;
     if (!element || (!nearBottomRef.current && !dismissedEphemeralCard && !openedPanel)) return;
     nearBottomRef.current = true;
-    // Jump, never glide: the end of a glide can undo a later scroll and hide a card that just grew.
-    element.scrollTo({ top: element.scrollHeight, behavior: 'instant' });
-  }, [entries.length, ephemeralCard, panel]);
+    follow(element);
+  }, [entries.length, ephemeralCard, panel, follow]);
 
-  // The newest card grows when a game opens or a fight ends. Keep its end in view.
+  // The newest card grows when a game opens or a fight ends, and the chat shrinks when a keyboard opens.
   useEffect(() => {
     const element = logRef.current;
     if (!element?.lastElementChild || typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(() => { if (nearBottomRef.current) element.scrollTop = element.scrollHeight; });
+    const observer = new ResizeObserver(() => { if (nearBottomRef.current) follow(element); });
     observer.observe(element.lastElementChild);
+    observer.observe(element);
     return () => observer.disconnect();
-  }, [entries.length, ephemeralCard]);
+  }, [entries.length, ephemeralCard, follow]);
 
   return <section className="game-shell-stream" aria-labelledby="adventure-stream-title"><header className="game-shell-stream__header"><div><h1 id="adventure-stream-title">Adventure Stream</h1></div><span className={`stream-live-pill${connected ? ' is-live' : ''}`} data-testid="stream-connection"><i /> {connected ? 'LIVE' : 'SYNC'}</span></header><div ref={logRef} className="game-shell-stream__log" data-testid="adventure-stream-log" role="log" aria-live="polite" onScroll={onScroll}>{hasMore && onLoadMore ? <button className="stream-load-more" type="button" onClick={onLoadMore}>Load earlier</button> : null}{entries.length ? entries.map((entry) => {
     const kind = entryKind(entry);
@@ -432,6 +458,6 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
     const sharedCard = kind === 'system' && SHARED_RICH_EVENT_TYPES.has(entry.eventType) && (entry.eventType !== 'BlackjackPlayed' || isLatestBlackjack)
        ? <SharedEntryCard entry={entry} viewerId={viewerId} assets={assets} areas={areas} onRequest={onRequest} onCommand={onCommand} onDungeonReplayComplete={onDungeonReplayComplete} onFightShown={onFightShown} busy={busy} latestBlackjack={roundId ? latestBlackjack.get(roundId) : null} dashboard={dashboard} interactiveDungeon={entry.id === latestDungeonEntryId} />
       : null;
-    return <article className={`stream-entry stream-${kind}-entry${sharedCard ? ' stream-entry--rich' : ''}`} key={entryKey(entry)} data-entry-id={entry.id || undefined} data-testid={`stream-${kind}-entry`}><span className={`stream-entry__avatar stream-entry__avatar--${kind}`} aria-hidden="true">{String(sharedCard ? actorLabel(entry) : entry.actorName || (kind === 'chat' ? 'W' : '✦')).slice(0, 1)}</span><div className="stream-entry__content"><div className="stream-entry__meta"><strong>{sharedCard ? actorLabel(entry) : (entry.actorName === 'THREADBOUND' ? 'Threadbound' : entry.actorName) || 'Threadbound'}</strong><time dateTime={entry.createdAt || undefined}>{formatEntryTime(entry.createdAt)}</time></div>{sharedCard || <p>{entryBody(entry)}</p>}</div></article>;
+    return <article className={`stream-entry stream-${kind}-entry${sharedCard ? ' stream-entry--rich' : ''}`} key={entryKey(entry)} data-entry-id={entry.id || undefined} data-own={(viewerId && entry.actorPlayerId === viewerId) || undefined} data-testid={`stream-${kind}-entry`}><span className={`stream-entry__avatar stream-entry__avatar--${kind}`} aria-hidden="true">{String(sharedCard ? actorLabel(entry) : entry.actorName || (kind === 'chat' ? 'W' : '✦')).slice(0, 1)}</span><div className="stream-entry__content"><div className="stream-entry__meta"><strong>{sharedCard ? actorLabel(entry) : (entry.actorName === 'THREADBOUND' ? 'Threadbound' : entry.actorName) || 'Threadbound'}</strong><time dateTime={entry.createdAt || undefined}>{formatEntryTime(entry.createdAt)}</time></div>{sharedCard || <p>{entryBody(entry)}</p>}</div></article>;
   }) : <div className="stream-empty"><h2>Start with a Hunt</h2><p>One quick fight for Gold, XP, and maybe gear. Then hire a team before you try a Dungeon.</p></div>}{ephemeralCard ? <div className="stream-active-card">{ephemeralCard}</div> : null}</div></section>;
 }

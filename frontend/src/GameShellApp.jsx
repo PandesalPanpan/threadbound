@@ -10,7 +10,7 @@ import { QuickRail } from './components/shell/QuickRail.jsx';
 import { syncServerClock } from './shell/countdown.js';
 import { PlayFrame } from './screens/PlayFrame.jsx';
 import { openAutoHunt, openDungeonRun } from './screens/playRoute.js';
-import { commandLabel, normalizeCommand } from './shell/presentation.js';
+import { commandLabel, normalizeCommand, pendingCopy } from './shell/presentation.js';
 
 function sortEntries(entries) {
   return [...entries].sort((left, right) => {
@@ -130,6 +130,7 @@ export function GameShellApp() {
   const [pendingReplayAreaUnlock, setPendingReplayAreaUnlock] = useState(null);
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [pendingCommand, setPendingCommand] = useState('');
   const [error, setError] = useState('');
   const busyRef = useRef(false);
   const panelRef = useRef(null);
@@ -297,11 +298,24 @@ export function GameShellApp() {
     return () => { closed = true; closeSocket(); window.clearInterval(fallback); };
   }, [mergeEntry, refresh, refreshWorld]);
 
+  /** A command that only posts a card to the chat. It shows the same waiting state as any other. */
+  const postCommand = useCallback(async (command) => {
+    if (busyRef.current) return null;
+    busyRef.current = true;
+    setBusy(true);
+    setPendingCommand(command);
+    try { return await recordCommand(command); } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }, [recordCommand]);
+
   // `onError` may turn a refusal into something the player can act on by returning true.
   const request = useCallback(async (command, path, { onError, ...options } = {}) => {
     if (busyRef.current) return null;
     busyRef.current = true;
     setBusy(true);
+    setPendingCommand(command);
     setError('');
     if (path !== '/api/hunt') setBeforeHunt(null);
     try {
@@ -352,6 +366,7 @@ export function GameShellApp() {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
+    setPendingCommand(command);
     setError('');
     try {
       await recordCommand(command);
@@ -374,7 +389,7 @@ export function GameShellApp() {
     switch (parsed.name) {
       case 'status':
       case 'inventory':
-        await recordCommand(parsed.raw);
+        await postCommand(parsed.raw);
         setPanel(null);
         break;
       case 'help':
@@ -383,7 +398,7 @@ export function GameShellApp() {
       case 'world':
       case 'honey':
       case 'codex':
-        await recordCommand(parsed.raw);
+        await postCommand(parsed.raw);
         setPanel({ kind: parsed.name });
         break;
       case 'gambling':
@@ -521,7 +536,7 @@ export function GameShellApp() {
       case 'revive': {
         const run = dashboard?.activeRun;
         if (!run?.id) {
-          await recordCommand(parsed.raw);
+          await postCommand(parsed.raw);
           setPanel({ kind: 'dungeon' });
           setError('Open a Dungeon and start a run before taking that action.');
           break;
@@ -531,12 +546,12 @@ export function GameShellApp() {
         break;
       }
       default:
-        await recordCommand(parsed.raw);
+        await postCommand(parsed.raw);
         setPanel({ kind: 'help' });
         setError(`Unknown command “${parsed.name}”. Try help.`);
         break;
     }
-  }, [areas, dashboard, offerRecovery, openGambling, openResource, recordCommand, refresh, request]);
+  }, [areas, dashboard, offerRecovery, openGambling, openResource, postCommand, refresh, request]);
 
   const loadEarlier = useCallback(async () => {
     const before = entries[0]?.id;
@@ -589,9 +604,9 @@ export function GameShellApp() {
         <QuickRail dashboard={presentedDashboard} onCommand={handleCommand} />
         <main className="game-shell-center">
           <AdventureStream entries={entries} ephemeralCard={ephemeralCard} panel={panel} onLoadMore={loadEarlier} hasMore={false} connected={connected} viewerId={viewerId} assets={assets} areas={presentedAreas} onRequest={request} onCommand={handleCommand} onDungeonReplayComplete={markDungeonReplayComplete} onFightShown={markFightShown} busy={busy} dashboard={presentedDashboard} />
+          <div className="game-shell-busy-slot">{busy ? <span className="game-shell-busy" role="status" data-testid="stream-busy"><span className="tb-spinner" aria-hidden="true" />{pendingCopy(pendingCommand)}</span> : null}</div>
           <ResumeBar items={resumeItems} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : item.kind === 'dungeon-run' ? openDungeonRun() : item.kind === 'auto-hunt' ? openAutoHunt() : handleCommand('dungeon')} busy={busy} />
           <CommandComposer onSubmit={handleCommand} busy={busy} contextualActions={contextualActions} />
-          {busy ? <span className="game-shell-busy" role="status" data-testid="stream-busy">Working</span> : null}
         </main>
         <LiveContextRail dashboard={chatDashboard} areas={presentedAreas} quests={quests} connected={connected} onCommand={handleCommand} />
       </div>

@@ -111,6 +111,18 @@ export function commandLabel(command) {
     .join(' ') || 'Command';
 }
 
+const PENDING_COPY = Object.freeze({
+  hunt: 'Finding a fight', adventure: 'Setting out', dungeon: 'Finding a Dungeon', shop: 'Opening the Shop', bank: 'Opening the Bank',
+  inventory: 'Opening Inventory', status: 'Opening Profile', profile: 'Opening Profile', leaderboard: 'Opening the Leaderboard', quest: 'Reading the board', area: 'Opening the map',
+  heal: 'Healing', talk: 'Finding them', speak: 'Finding them', blackjack: 'Dealing', hit: 'Dealing', stand: 'Dealing', coinflip: 'Flipping', slots: 'Spinning',
+  continue: 'Going deeper', retreat: 'Leaving',
+});
+
+/** What the game is doing while the player waits for a command. */
+export function pendingCopy(command) {
+  return `${PENDING_COPY[normalizeCommand(command).name] || 'One moment'}…`;
+}
+
 export function entryBody(entry) {
   return String(entry?.body || entry?.message || entry?.text || 'Something happened.');
 }
