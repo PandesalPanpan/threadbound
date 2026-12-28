@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { AutoHuntScreen } from './AutoHuntScreen.jsx';
 import { BagScreen } from './BagScreen.jsx';
 import { DungeonScreen } from './DungeonScreen.jsx';
@@ -31,6 +31,8 @@ export function PlayFrame({ shell, children }) {
   const { route, navigate, back } = usePlayRoute();
   const home = route.view === 'home';
   const Screen = SCREENS[route.view] || null;
+  // An error belongs to the screen it happened on.
+  useEffect(() => { shell.clearError(); }, [route.view, route.place]);
   const value = useMemo(() => ({ route, navigate, back, shell, homeActive: home }), [route, navigate, back, shell, home]);
   return <PlayContext.Provider value={value}>
     <div className="play-frame" data-view={route.view} data-mood={route.view === 'dungeon' ? 'dread' : 'camp'}>

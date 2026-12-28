@@ -94,6 +94,8 @@ Automated proxies: `player-experience.spec.js`, `run-command-idempotency.spec.js
 - [x] **PX-64 GREEN:** Loading/error/status feedback is exposed through live status semantics.
 - [x] **PX-66 GREEN:** Waiting is obvious: the pressed control spins, a readable label names what is happening, and nothing on screen moves.
 - [x] **PX-67 GREEN:** A fight that starts in chat shows both sides, the battlefield, and the replay controls without scrolling at 390×660 and 360×600, the space a phone browser leaves under its own bars.
+- [x] **PX-68 GREEN:** A weak connection costs nothing typed or seen: an unsent message returns to the box, a slow old answer never replaces a newer one, a first load retries, and a paused fight stays paused.
+- [x] **PX-69 GREEN:** Only an exact command plays. A sentence that starts with one, such as “hunt with me?”, is chat. A refusal is said on the open sheet.
 - [ ] **PX-65 HUMAN:** Text size, contrast, terminology, and density remain comfortable across a wider device/access-needs matrix.
 
 Automated proxies: `mobile.spec.js`, `first-run-feel.spec.js`, `react-short-phone.local.spec.js` plus screenshot review artifacts.

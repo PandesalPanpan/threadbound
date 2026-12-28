@@ -10,14 +10,17 @@ export function useRemoteView({ load, read, pulse = null }) {
   const [notice, setNotice] = useState('');
   const busyRef = useRef(false);
   const aliveRef = useRef(true);
+  const actsRef = useRef(0);
   const statusRef = useRef('loading');
   statusRef.current = state.status;
 
   const reload = useCallback(async ({ quiet = false } = {}) => {
     if (!quiet) setState((current) => ({ ...current, status: current.data ? 'ready' : 'loading', error: null }));
+    const acts = actsRef.current;
     try {
       const data = read(await load());
-      if (aliveRef.current && !(quiet && busyRef.current)) setState({ status: 'ready', data, error: null });
+      // A command answered while this was loading knows better.
+      if (aliveRef.current && !(quiet && (busyRef.current || acts !== actsRef.current))) setState({ status: 'ready', data, error: null });
       return data;
     } catch (error) {
       // A failed background refresh leaves the last good view on screen.
@@ -46,6 +49,7 @@ export function useRemoteView({ load, read, pulse = null }) {
     setNotice('');
     try {
       const data = read(await send());
+      actsRef.current += 1;
       if (aliveRef.current && data !== null) setState({ status: 'ready', data, error: null });
       return data;
     } catch (error) {

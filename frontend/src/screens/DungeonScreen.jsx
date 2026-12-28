@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { BattleTheater } from '../battle/BattleTheater.jsx';
 import { getActiveRun, getRun, getRunPreview, runCommand, runFrom, startRun } from '../api/play.js';
@@ -256,6 +256,8 @@ export function DungeonScreen() {
   }, [run]);
 
   useEffect(() => { setWatched(false); }, [run?.lastBattle?.id]);
+  // Every refresh brings an equal but new replay object, which would restart the player's paused fight.
+  const battleReplay = useMemo(() => run?.lastBattle?.arenaReplay, [run?.lastBattle?.id]);
 
   if (view.status === 'loading') return <><ScreenHead title="Dungeons" /><Loading label="Holding a light up" /></>;
   if (view.status === 'failed') return <><ScreenHead title="Dungeons" /><Failure error={view.error} subject="The Dungeon" onRetry={() => view.reload()}><Button onClick={() => { navigate('home'); shell.run('dungeon'); }}>Dungeons in chat</Button></Failure></>;
@@ -275,7 +277,7 @@ export function DungeonScreen() {
     const mortalIds = battle.deaths || [];
     const finish = () => { try { window.localStorage.setItem(SEEN_KEY, battle.id); } catch { /* It will just play again next time. */ } setSeen(battle.id); };
     return <div className="fight-screen" data-testid="run-battle"><header className="fight-head"><h1>{run.name}</h1></header>
-      <BattleTheater key={battle.id} replay={battle.arenaReplay} assets={shell.assets} variant="full" mortalIds={mortalIds} playheadKey={battle.id} onComplete={() => setWatched(true)} finalTitle={battle.outcome === 'victory' ? '' : battle.outcome === 'draw' ? 'Time ran out. The run is lost.' : 'Your team has fallen'}>
+      <BattleTheater key={battle.id} replay={battleReplay} assets={shell.assets} variant="full" mortalIds={mortalIds} playheadKey={battle.id} onComplete={() => setWatched(true)} finalTitle={battle.outcome === 'victory' ? '' : battle.outcome === 'draw' ? 'Time ran out. The run is lost.' : 'Your team has fallen'}>
         <div className="fight-next">{watched ? <Button tone="primary" wide onClick={finish} testId="run-after-fight">{battle.outcome === 'victory' ? 'See what it cost' : 'See what is left'}</Button> : null}</div>
       </BattleTheater></div>;
   }

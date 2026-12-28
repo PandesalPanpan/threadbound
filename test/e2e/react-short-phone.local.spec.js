@@ -104,6 +104,7 @@ test('a Hunt comes into view from far up the chat, and long cards open at their 
   await page.getByTestId('stream-context-hunt').click();
   await expect(ownFight(page)).toHaveAttribute('data-replay-state', 'playing');
   await expectFightInView(page);
+  await expect(page.getByTestId('stream-busy')).toHaveCount(0);
 
   await page.getByTestId('stream-message').fill('help');
   await page.getByTestId('stream-message').press('Enter');

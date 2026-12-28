@@ -18,11 +18,11 @@ export function Traits({ traits = [] }) {
   </section>;
 }
 
-function GearSheet({ fighter, slot, bag, wearers, busy, locked, onClose, onEquip, onUnequip }) {
+function GearSheet({ fighter, slot, bag, wearers, busy, locked, error, onClearError, onClose, onEquip, onUnequip }) {
   if (!fighter || !slot) return null;
   const worn = fighter.equipment?.[slot] || null;
   const choices = bagForSlot(bag, slot, worn);
-  return <Sheet open title={`${fighter.name}'s ${SLOT_LABELS[slot].toLowerCase()}`} onClose={onClose} testId="team-gear-sheet">
+  return <Sheet open title={`${fighter.name}'s ${SLOT_LABELS[slot].toLowerCase()}`} onClose={onClose} error={error} onClearError={onClearError} testId="team-gear-sheet">
     <div className="play-worn">{worn ? <><ItemArt item={worn} size={56} /><div><strong>{worn.name}</strong><p>{itemStats(worn).map((stat) => `${stat.text} ${stat.label}`).join(', ') || 'No stat bonuses'}</p></div><Button disabled={busy || locked} onClick={() => onUnequip(slot)}>Take off</Button></> : <p className="play-muted">Nothing worn here.</p>}</div>
     <h3>In your Bag</h3>
     {choices.length ? <ul className="play-list">{choices.map((item) => <li key={item.id} className="play-swap"><ItemArt item={item} size={52} /><div><strong>{item.name}</strong>{wearers.get(item.id) ? <small>{wearers.get(item.id)} is wearing this</small> : null}<Comparison rows={compareItems(item, worn)} /></div><Button tone="primary" disabled={busy || locked} onClick={() => onEquip(item.id)}>Equip</Button></li>)}</ul> : <p className="play-muted">No {SLOT_LABELS[slot].toLowerCase()} in your Bag. Hunt, or visit the Shop.</p>}
@@ -98,7 +98,7 @@ export function TeamScreen() {
     </section> : null}
     {mates.length ? hire : null}
     <section className="play-section"><header><h2>Play with a friend</h2></header><p className="play-muted">In a Dungeon for two, you each bring your Hero and one teammate.</p><Button onClick={() => { navigate('home'); shell.run('party'); }}>Open Party in chat</Button></section>
-    <GearSheet fighter={slot ? chosen : null} slot={slot} bag={shell.dashboard?.inventory || []} wearers={wearers} busy={view.busy} locked={locked} onClose={() => setSlot(null)}
+    <GearSheet fighter={slot ? chosen : null} slot={slot} bag={shell.dashboard?.inventory || []} wearers={wearers} busy={view.busy} locked={locked} error={view.notice} onClearError={view.clearNotice} onClose={() => setSlot(null)}
       onEquip={async (itemId) => { if (await act(() => equipFighter(chosen.id, itemId))) setSlot(null); }} onUnequip={async (name) => { if (await act(() => unequipFighter(chosen.id, name))) setSlot(null); }} />
     <Confirm open={Boolean(leaving)} title={`Dismiss ${leaving?.name}?`} confirmLabel={`Dismiss ${leaving?.name}`} cancelLabel={`Keep ${leaving?.name}`} busy={view.busy} onClose={() => setLeaving(null)} testId="dismiss-confirm"
       onConfirm={async () => { const result = await act(() => dismissFighter(leaving.id)); setLeaving(null); if (result) setSelectedId(null); }}>

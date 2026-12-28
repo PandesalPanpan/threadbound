@@ -28,7 +28,8 @@ export function CommandComposer({ onSubmit, busy = false, contextualActions = []
     const startedWithSendFocus = document.activeElement === submitter;
     setValue('');
     try {
-      await onSubmit(next);
+      // A message that did not send goes back in the box.
+      if (await onSubmit(next) === false) setValue((current) => current || next);
     } finally {
       if (!canRestoreDesktopFocus) {
         inputRef.current?.blur();

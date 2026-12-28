@@ -67,8 +67,10 @@ export function Failure({ error, subject, onRetry, children }) {
   return <section className="play-failure" data-testid="play-failure"><h2>{title}</h2><p>{copy}</p><div className="play-actions">{retry && onRetry ? <Button tone="primary" onClick={onRetry}>Try again</Button> : null}{children}</div></section>;
 }
 
-/** An in-app sheet. The native dialog element gives focus trapping and Escape. */
-export function Sheet({ open, title, onClose, children, testId }) {
+/** An in-app sheet. The native dialog element gives focus trapping and Escape. It covers the screen, so what went wrong is said inside it. */
+export function Sheet({ open, title, onClose, children, testId, error = null, onClearError = null }) {
+  const { shell } = usePlay();
+  const problem = error || shell?.error;
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -78,7 +80,7 @@ export function Sheet({ open, title, onClose, children, testId }) {
   }, [open]);
   if (!open) return null;
   return <dialog ref={ref} className="play-sheet" aria-label={title} data-testid={testId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === ref.current) onClose(); }}>
-    <div className="play-sheet__body"><header><h2>{title}</h2><button type="button" className="play-back" onClick={onClose} aria-label="Close"><Glyph name="close" /></button></header>{children}</div>
+    <div className="play-sheet__body"><header><h2>{title}</h2><button type="button" className="play-back" onClick={onClose} aria-label="Close"><Glyph name="close" /></button></header>{problem ? <Notice tone="bad" onClose={error ? onClearError : shell.clearError} testId="sheet-error">{problem}</Notice> : null}{children}</div>
   </dialog>;
 }
 

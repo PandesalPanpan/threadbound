@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { commandKey } from '../../api/client.js';
 import { entryBody, entryKey, entryKind, formatEntryTime, resolveShellAsset } from '../../shell/presentation.js';
 import { PanelButton, RichCard } from '../common/RichCard.jsx';
@@ -439,7 +439,7 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
     element.scrollTo({ top, behavior: 'instant' });
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = logRef.current;
     const dismissedEphemeralCard = hadEphemeralCardRef.current && !ephemeralCard;
     hadEphemeralCardRef.current = Boolean(ephemeralCard);
