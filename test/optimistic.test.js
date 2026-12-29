@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sameContent } from '../frontend/src/shell/sameContent.js';
-import { guessBank, guessEquip, guessPotion, guessPurchase, guessQuestAccepted, guessRunCommand, withGuesses } from '../frontend/src/shell/optimistic.js';
+import { guessBank, guessEquip, guessLock, guessPotion, guessPurchase, guessQuestAccepted, guessRunCommand, guessSell, guessUpgrade, guessWearBest, withGuesses } from '../frontend/src/shell/optimistic.js';
 import { battleCost, nextRooms } from '../frontend/src/screens/presentation.js';
 import { createPlayServer } from './fixtures/play-contract.js';
 
@@ -90,6 +90,48 @@ test('equipping shows an owned item in its slot, and a Quest only leaves the boa
   assert.equal(guessEquip(seen, { id: 'someone-elses', slot: 'helmet' }), null);
   const board = { quests: [{ id: 'a', state: 'available' }, { id: 'b', state: 'completed' }] };
   assert.deepEqual(withGuesses(board, [guessQuestAccepted('a'), guessQuestAccepted('b')], 'quests').quests.map((quest) => quest.state), ['active', 'completed']);
+});
+
+const packed = () => {
+  const next = { cost: 8, statKey: 'defenseBonus', statIncrease: 1, statText: '+1 Defense' };
+  const item = (id, extra = {}) => ({ id, slot: 'helmet', defenseBonus: 1, sellValue: 5, nextUpgrade: next, progression: { level: 0, maxLevel: 1 }, ...extra });
+  const worn = item('worn');
+  return { dashboard: { character: { gold: 10, equipment: { helmet: worn } }, inventory: [worn, item('a'), item('b', { sellValue: 7 }), item('locked', { locked: true }), item('mates', { wornBy: 'Orla' }), item('bound', { sellValue: null })] } };
+};
+
+test('a sale takes the items and pays the shown prices at once, and is never promised for an item that must stay', () => {
+  const seen = packed();
+  const guess = guessSell(seen, [{ id: 'a' }, { id: 'b' }]);
+  const shown = withGuesses(seen.dashboard, [guess]);
+  assert.equal(shown.character.gold, 22);
+  assert.deepEqual(shown.inventory.map((item) => item.id), ['worn', 'locked', 'mates', 'bound']);
+  // Laid over an answer that already lacks one of them, only the other is still paid for.
+  assert.equal(withGuesses({ ...seen.dashboard, inventory: seen.dashboard.inventory.slice(0, 2) }, [guess]).character.gold, 15);
+  for (const id of ['worn', 'locked', 'mates', 'bound', 'gone']) assert.equal(guessSell(seen, [{ id: 'a' }, { id }]), null, id);
+  assert.equal(guessSell({ dashboard: { ...seen.dashboard, activeRun: { id: 'run' } } }, [{ id: 'a' }]), null);
+});
+
+test('an Upgrade shows its known gain and price wherever the item is, and waits for the reply before the next', () => {
+  const seen = packed();
+  const shown = withGuesses(seen.dashboard, [guessUpgrade(seen, { id: 'worn' })]);
+  for (const item of [shown.inventory[0], shown.character.equipment.helmet]) assert.deepEqual([item.defenseBonus, item.progression.level, item.nextUpgrade], [2, 1, null]);
+  assert.equal(shown.character.gold, 2);
+  assert.equal(guessUpgrade({ dashboard: shown }, { id: 'worn' }), null);
+  assert.equal(guessUpgrade({ dashboard: shown }, { id: 'a' }), null);
+  assert.equal(guessSell({ dashboard: withGuesses(seen.dashboard, [guessUpgrade(seen, { id: 'a' })]) }, [{ id: 'a' }]), null);
+});
+
+test('a lock, the best gear and several potions show at once', () => {
+  const seen = packed();
+  assert.equal(withGuesses(seen.dashboard, [guessLock({ id: 'worn' }, true)]).character.equipment.helmet.locked, true);
+  const [, better] = seen.dashboard.inventory;
+  assert.equal(withGuesses(seen.dashboard, [guessWearBest(seen, [{ slot: 'helmet', item: better }])]).character.equipment.helmet.id, 'a');
+  assert.equal(guessWearBest(seen, []), null);
+  const shopper = { dashboard: { character: { gold: 20, potions: [{ id: 'minor', quantity: 1 }] } } };
+  const offer = { cost: 5, quantity: 1, potionId: 'minor' };
+  const { gold, potions } = withGuesses(shopper.dashboard, [guessPurchase(shopper, offer, 4)]).character;
+  assert.deepEqual([gold, potions[0].quantity], [0, 5]);
+  assert.equal(guessPurchase(shopper, offer, 5), null);
 });
 
 test('an unchanged chat entry is recognised, and any difference is not', () => {

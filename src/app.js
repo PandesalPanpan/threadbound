@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import compression from 'compression';
 import express from 'express';
 import session from 'express-session';
+import { commandRoutes } from './command-routes.js';
 import { createCommandReceipts } from './command-receipts.js';
 import { createSignInPage } from './threaded/signInPage.js';
 import { createCodeChallenge, createCodeVerifier, createOAuthState } from './oauth/pkce.js';
@@ -69,6 +70,7 @@ const LOCAL_PROFILES = Object.freeze({
     x: Object.freeze({ id: 'local:x', name: 'Local Weaver X', username: 'local-x', capabilities: Object.freeze({ arcWorkshop: false }) }),
     y: Object.freeze({ id: 'local:y', name: 'Local Weaver Y', username: 'local-y', capabilities: Object.freeze({ arcWorkshop: false }) }),
     z: Object.freeze({ id: 'local:z', name: 'Local Weaver Z', username: 'local-z', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    bag: Object.freeze({ id: 'local:bag', name: 'Local Weaver Bag', username: 'local-bag', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
   } : {}),
 });
 const INITIAL_STREAM_LIMIT = 30;
@@ -565,7 +567,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   });
   app.post('/api/shop/purchases/:sku', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;
-    const purchase = shopService.purchase(playerId, request.params.sku);
+    const purchase = shopService.purchase(playerId, request.params.sku, { count: request.body?.count });
     return response.json({ purchase, shop: shopService.browse(playerId), dashboard: gameService.dashboard(playerId) });
   });
   // Compatibility route for older clients during the chat-first migration.
@@ -618,6 +620,23 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     const result = inventoryService.salvage(playerId, request.params.itemId);
     return response.json({ ...result, dashboard: gameService.dashboard(playerId) });
   });
+  // Selling and wearing the best carry a request key: a repeat changes nothing and says how things stand.
+  const bagCommand = (path, eventType, run) => commandRoutes(app).command(path, eventType, (playerId, body, key) => {
+    const outcome = run(playerId, body, key);
+    return { ...outcome, view: { ...outcome.view, dashboard: gameService.dashboard(playerId) } };
+  });
+  bagCommand('/api/items/sell', 'ItemSold', (playerId, body, key) => inventoryService.sellMany(playerId, body, key));
+  bagCommand('/api/items/wear-best', 'ItemEquipped', (playerId, _body, key) => inventoryService.wearBest(playerId, key));
+  // Private notes on the player's own Bag, so nothing is said in the chat.
+  app.post('/api/items/seen', requireConnection, (request, response) => {
+    inventoryService.markSeen(request.session.threaded.playerId, request.body?.itemIds);
+    return response.json({ ok: true });
+  });
+  app.post('/api/items/:itemId/lock', requireConnection, (request, response) => {
+    const playerId = request.session.threaded.playerId;
+    inventoryService.setLocked(playerId, request.params.itemId, request.body?.locked === true);
+    return response.json({ dashboard: gameService.dashboard(playerId) });
+  });
   app.post('/api/items/:itemId/upgrade', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;
     const result = inventoryService.upgrade(playerId, request.params.itemId, request.body?.attunementCode || null);
@@ -664,6 +683,10 @@ export function createApp({ config, threadedGateway, repository, codexRepository
       'item_sell_during_run',
       'honey_item_cannot_be_sold',
       'protected_item_cannot_be_sold',
+      'locked_item_cannot_be_sold',
+      'item_not_found',
+      'invalid_items',
+      'invalid_potion_count',
       'stale_relic_upgrade',
       'insufficient_thread_dust',
       'relic_upgrade_during_run',

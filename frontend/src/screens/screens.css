@@ -202,9 +202,32 @@
 
 .bag-worn { padding: 4px 8px 10px; background: var(--panel); border-radius: 6px; }
 .bag-worn .play-gear { margin-top: 4px !important; }
-.bag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); gap: 14px 8px; }
-.bag-grid button { display: grid; width: 100%; justify-items: center; align-content: start; gap: 4px; padding: 4px 0; text-align: center; background: none; border: 0; }
-.bag-grid strong { font-size: 15px; line-height: 1.2; }
+.bag-worn .play-button { min-height: 48px; margin-top: 8px; }
+.bag-worn > p { padding: 4px 6px 0; }
+.bag-none { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; }
+.bag-slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
+.bag-slots button { display: grid; min-height: 54px; padding: 4px 0; align-content: center; justify-items: center; background: none; border: 0; border-radius: 4px; }
+.bag-slots b { display: grid; height: 28px; align-items: center; font-size: 16px; }
+.bag-slots small { font-size: 13px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bag-slots button[aria-pressed='true'] { color: var(--paper-ink); background: var(--bone); }
+.bag-slots button[aria-pressed='true'] small { color: #5b4c43; }
+.bag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); gap: 10px 8px; }
+.bag-grid > li { content-visibility: auto; contain-intrinsic-size: auto 146px; }
+.bag-grid button { display: grid; width: 100%; height: 100%; justify-items: center; align-content: start; gap: 4px; padding: 6px 2px; text-align: center; background: none; border: 0; border-radius: 6px; }
+.bag-grid strong { display: -webkit-box; overflow: hidden; font-size: 15px; line-height: 1.2; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.bag-grid .is-up { color: #b2e07c; }
+.bag-grid .is-down { color: #ff9a88; }
+.bag-grid button.is-picked { background: var(--panel-2); box-shadow: inset 0 0 0 3px var(--gold); }
+.bag-art { position: relative; display: block; }
+.bag-art em { position: absolute; top: -5px; left: -12px; padding: 1px 6px; color: var(--paper-ink); background: var(--gold); border: 2px solid var(--ink); border-radius: 4px; font-size: 13px; font-style: normal; font-weight: 800; line-height: 1.2; }
+.bag-art .play-icon { position: absolute; right: -8px; bottom: -4px; }
+.bag-art i { position: absolute; top: -5px; right: -10px; display: grid; width: 26px; height: 26px; place-items: center; color: var(--paper-ink); background: var(--gold); border: 2px solid var(--ink); border-radius: 50%; font-size: 16px; font-style: normal; font-weight: 800; }
+.bag-why { margin-block: 8px 12px !important; color: var(--soft); font-size: 15px; line-height: 1.4; }
+.bag-bill { max-height: 38dvh; overflow: auto; }
+.bag-bill li { display: flex; justify-content: space-between; gap: 12px; padding-block: 5px; font-size: 16px; }
+.bag-bill b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.town-amount { display: grid; grid-template-columns: 56px 56px 56px minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 12px; }
+.town-amount output { font-size: 24px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
 .profile-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; }
 .profile-hero .play-figure { margin-left: -22px; }
 .profile-hero > div { display: grid; gap: 6px; }

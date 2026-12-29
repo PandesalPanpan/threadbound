@@ -55,6 +55,20 @@ export function isEquipped(item, equipment = {}) {
   return Object.values(equipment || {}).some((worn) => worn && worn.id === item?.id);
 }
 
+/** The Bag arrives newest first. Gear a teammate wears goes last, because it is in use. */
+export function sortBag(items = [], order = 'new') {
+  return [...items].sort((left, right) => Number(Boolean(left.wornBy)) - Number(Boolean(right.wornBy))
+    || (order === 'strong' ? Number(right.strength || 0) - Number(left.strength || 0) : 0));
+}
+
+/** The line under an item in the Bag: who has it, how the Hero would fight with it, or how it compares. */
+export function bagStatus(item, worn, role) {
+  if (item.wornBy) return { note: `On ${item.wornBy}`, tone: '' };
+  if (item.slot === 'weapon' && item.combatLoadout && item.combatLoadout.profileCode !== role) return { note: item.combatLoadout.role, tone: '' };
+  const change = Math.round((Number(item.strength || 0) - Number(worn?.strength || 0)) * 10) / 10;
+  return change > 0 ? { note: `Better +${change}`, tone: 'is-up' } : change < 0 ? { note: `Worse −${-change}`, tone: 'is-down' } : { note: 'Equal', tone: '' };
+}
+
 /** Sorts the bag so better gear for the slot comes first. */
 export function bagForSlot(items = [], slot, worn) {
   const weight = (item) => STATS.reduce((sum, [key, , format]) => sum + (itemStat(item, key) - itemStat(worn, key)) * (format === 'percent' ? 20 : 1), 0);

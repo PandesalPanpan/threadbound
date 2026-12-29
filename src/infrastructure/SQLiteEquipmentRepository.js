@@ -44,7 +44,19 @@ export class SQLiteEquipmentRepository {
         error.code = 'item_equip_during_run';
         throw error;
       }
-      settleSQLitePassiveHealth(this.db, playerId);
+      this.wearInTransaction(playerId, [{ slot, itemId }]);
+      this.db.exec('COMMIT');
+      return { slot, item: mapSQLiteItemRow(item) };
+    } catch (error) {
+      try { this.db.exec('ROLLBACK'); } catch {}
+      throw error;
+    }
+  }
+
+  /** Puts owned items on the Hero. The caller has checked ownership and activity, and owns the transaction. */
+  wearInTransaction(playerId, choices) {
+    settleSQLitePassiveHealth(this.db, playerId);
+    for (const { slot, itemId } of choices) {
       // One wearer per item: giving it to the Hero takes it off a teammate.
       this.db.prepare('DELETE FROM teammate_equipment WHERE item_id = ?').run(itemId);
       this.db.prepare(`
@@ -55,11 +67,6 @@ export class SQLiteEquipmentRepository {
       // Migration compatibility: current combat/read paths still consume this single pointer.
       // Keep it synchronized only for Weapon until those callers move to the loadout model.
       if (slot === 'weapon') this.db.prepare('UPDATE players SET equipped_item_id = ? WHERE id = ?').run(itemId, playerId);
-      this.db.exec('COMMIT');
-      return { slot, item: mapSQLiteItemRow(item) };
-    } catch (error) {
-      try { this.db.exec('ROLLBACK'); } catch {}
-      throw error;
     }
   }
 

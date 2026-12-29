@@ -8,6 +8,8 @@ import { SQLiteAreaRepository } from '../infrastructure/SQLiteAreaRepository.js'
 import { BankService } from './BankService.js';
 import { projectCombatLoadout } from '../domain/CombatLoadoutPolicy.js';
 
+export const MAX_POTION_COUNT = 20;
+
 function goldBalance(player) {
   return Math.max(0, Math.floor(Number(player?.gold ?? player?.threadDust ?? 0)) || 0);
 }
@@ -92,7 +94,8 @@ export class ShopService {
     };
   }
 
-  purchase(playerId, sku) {
+  /** Potions can be bought several at a time, as one purchase with one receipt. */
+  purchase(playerId, sku, { count = 1 } = {}) {
     const bankCommand = bankTransportCommand(sku);
     if (bankCommand) {
       return bankCommand.action === 'deposit'
@@ -121,18 +124,25 @@ export class ShopService {
       throw error;
     }
 
+    const times = Number(count ?? 1);
+    if (!Number.isInteger(times) || times < 1 || times > MAX_POTION_COUNT) {
+      const error = new Error(`Buy between 1 and ${MAX_POTION_COUNT} at a time.`);
+      error.code = 'invalid_potion_count';
+      throw error;
+    }
+    const cost = offer.cost * times;
     let result;
     try {
       // The repository still persists Gold in the legacy thread_dust column,
       // while the consumable quantity is keyed by the canonical potion id.
       result = this.repository.buyConsumable(playerId, {
         consumableId: offer.potionId || 'minor-health-potion',
-        cost: offer.cost,
-        quantity: offer.quantity,
+        cost,
+        quantity: offer.quantity * times,
       });
     } catch (error) {
       if (error?.code !== 'insufficient_thread_dust') throw error;
-      const translated = new Error(`You need ${offer.cost} Gold to buy ${offer.name.toLowerCase()}.`);
+      const translated = new Error(`You need ${cost} Gold to buy ${times > 1 ? `${times} × ` : ''}${offer.name.toLowerCase()}.`);
       translated.code = 'insufficient_gold';
       translated.legacyCode = error.code;
       throw translated;

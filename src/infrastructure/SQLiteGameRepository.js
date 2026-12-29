@@ -745,7 +745,9 @@ export class SQLiteGameRepository {
         effect_json TEXT NOT NULL,
         visual_asset_id TEXT NULL,
         source TEXT NOT NULL,
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        locked INTEGER NOT NULL DEFAULT 0,
+        seen INTEGER NOT NULL DEFAULT 0
       );
       CREATE TABLE IF NOT EXISTS parties (
         id TEXT PRIMARY KEY,
@@ -826,6 +828,12 @@ export class SQLiteGameRepository {
     if (!playerColumns.some((column) => column.name === 'growth_level_applied')) this.db.exec('ALTER TABLE players ADD COLUMN growth_level_applied INTEGER NOT NULL DEFAULT 1');
     const itemColumns = this.db.prepare('PRAGMA table_info(items)').all();
     if (!itemColumns.some((column) => column.name === 'visual_asset_id')) this.db.exec('ALTER TABLE items ADD COLUMN visual_asset_id TEXT NULL');
+    if (!itemColumns.some((column) => column.name === 'locked')) this.db.exec('ALTER TABLE items ADD COLUMN locked INTEGER NOT NULL DEFAULT 0');
+    if (!itemColumns.some((column) => column.name === 'seen')) {
+      this.db.exec('ALTER TABLE items ADD COLUMN seen INTEGER NOT NULL DEFAULT 0');
+      // Only what arrives from now on is new.
+      this.db.exec('UPDATE items SET seen = 1');
+    }
     this.db.exec(`
       INSERT OR IGNORE INTO player_consumables (player_id, consumable_id, quantity)
       SELECT id, 'minor-health-potion', MAX(0, COALESCE(health_potions, 0))

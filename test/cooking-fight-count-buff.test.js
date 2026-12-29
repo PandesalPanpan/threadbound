@@ -7,6 +7,7 @@ import { resolveActivityCooldown } from '../src/domain/ActivityCooldownPolicy.js
 import { normalizeCookingRecipe } from '../src/domain/CookingRecipePolicy.js';
 import { applyFightBuffs } from '../src/domain/FightBuffPolicy.js';
 import { SQLiteFightBuffRepository } from '../src/infrastructure/SQLiteFightBuffRepository.js';
+import { SQLiteInventoryRepository } from '../src/infrastructure/SQLiteInventoryRepository.js';
 import { SQLiteGameRepository } from '../src/infrastructure/SQLiteGameRepository.js';
 
 function recipe(overrides = {}) {
@@ -118,6 +119,17 @@ test('cooking never consumes Honey-owned items when satisfying ingredient requir
     return true;
   });
   assert.ok(repository.getItem('premium-meat'));
+  repository.close();
+});
+
+test('cooking leaves an item the player locked', () => {
+  const repository = new SQLiteGameRepository({ filename: ':memory:', idFactory: () => 'locked-cook-player' });
+  const player = repository.getOrCreatePlayer({ threadedUserId: 'locked-cook-user', displayName: 'Cook' });
+  seedIngredients(repository, player.id);
+  new SQLiteInventoryRepository({ database: repository.db }).setLocked({ playerId: player.id, itemId: 'meat-1', locked: true });
+  const service = new CookingService({ repository, eventBus: { publish() {} }, recipes: [recipe()] });
+  assert.throws(() => service.cook(player.id, 'spicy-wyvern-stew'), (error) => error.code === 'cooking_ingredients_missing');
+  assert.equal(repository.listItems(player.id).length, 3);
   repository.close();
 });
 

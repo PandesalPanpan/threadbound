@@ -11,7 +11,7 @@ import { QuickRail } from './components/shell/QuickRail.jsx';
 import { syncServerClock } from './shell/countdown.js';
 import { addressAfterSignOut, forgetEntry, rememberEntry } from './shell/quickEntry.js';
 import { clearSnapshot, readSnapshot, writeSnapshot } from './shell/snapshot.js';
-import { guessBank, guessEquip, guessPotion, guessPurchase, guessQuestAccepted, withGuesses } from './shell/optimistic.js';
+import { guessBank, guessEquip, guessLock, guessPotion, guessPurchase, guessQuestAccepted, guessSell, guessUpgrade, guessWearBest, withGuesses } from './shell/optimistic.js';
 import { PlayFrame } from './screens/PlayFrame.jsx';
 import { openAutoHunt, openDungeonRun } from './screens/playRoute.js';
 import { sameContent } from './shell/sameContent.js';
@@ -519,15 +519,19 @@ export function GameShellApp() {
   const shopRef = useRef(null);
   shopRef.current = shop;
   /** Shows a sure result on the tap, or falls back to an ordinary command when only the server can answer. */
-  const quickCommand = useCallback((command, path, guessFrom) => {
+  const quickCommand = useCallback((command, path, guessFrom, options = {}) => {
     if (busyRef.current) return null;
     const seen = { dashboard: withGuesses(dashboardRef.current, guessesRef.current), shop: withGuesses(shopRef.current, guessesRef.current, 'shop') };
     const guess = activityRef.current ? null : guessFrom(seen);
-    return guess ? quickRequest(path, { method: 'POST' }, guess) : request(command, path, { method: 'POST' });
+    return guess ? quickRequest(path, { method: 'POST', ...options }, guess) : request(command, path, { method: 'POST', ...options });
   }, [quickRequest, request]);
   const quick = useMemo(() => ({
     bank: (kind, amount) => quickCommand(`bank ${kind} ${amount}`, `/api/shop/purchases/bank-${kind}-${amount}`, (seen) => guessBank(seen, kind, amount)),
-    buy: (offer) => quickCommand(`buy ${offer.name}`, `/api/shop/purchases/${encodeURIComponent(offer.sku)}`, (seen) => guessPurchase(seen, offer)),
+    buy: (offer, count = 1) => quickCommand(`buy ${offer.name}`, `/api/shop/purchases/${encodeURIComponent(offer.sku)}`, (seen) => guessPurchase(seen, offer, count), count > 1 ? { body: JSON.stringify({ count }) } : {}),
+    sell: (items) => quickCommand(`sell ${items.length === 1 ? items[0].name : `${items.length} items`}`, '/api/items/sell', (seen) => guessSell(seen, items), { headers: { 'Idempotency-Key': commandKey('sell') }, body: JSON.stringify({ itemIds: items.map((item) => item.id), gold: items.reduce((sum, item) => sum + item.sellValue, 0) }) }),
+    wearBest: (changes) => quickCommand('equip your best', '/api/items/wear-best', (seen) => guessWearBest(seen, changes), { headers: { 'Idempotency-Key': commandKey('best') } }),
+    upgrade: (item) => quickCommand(`upgrade ${item.name}`, `/api/items/${encodeURIComponent(item.id)}/upgrade`, (seen) => guessUpgrade(seen, item)),
+    lock: (item, locked) => quickCommand(`${locked ? 'lock' : 'unlock'} ${item.name}`, `/api/items/${encodeURIComponent(item.id)}/lock`, () => guessLock(item, locked), { body: JSON.stringify({ locked }) }),
     equip: (item) => quickCommand(`equip ${item.name}`, `/api/items/${encodeURIComponent(item.id)}/equip`, (seen) => guessEquip(seen, item)),
     acceptQuest: (quest) => quickCommand(`accept quest ${quest.title}`, `/api/quests/${encodeURIComponent(quest.id)}/accept`, () => guessQuestAccepted(quest.id)),
   }), [quickCommand]);
