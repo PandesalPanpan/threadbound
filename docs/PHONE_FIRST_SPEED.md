@@ -15,7 +15,7 @@ Owner-approved on 2026-12-28. The server is far from many players, so the game m
 
 ## Tapping
 
-`frontend/src/shell/optimistic.js` draws safe results on the tap: potions (in the Bag, in chat and in a Dungeon), moving fighters, Ready, buying, the Bank, equipping, and taking a Quest. Each has one possible outcome, already written on the screen.
+`frontend/src/shell/optimistic.js` draws safe results on the tap: potions (in the Bag, in chat and in a Dungeon), moving fighters, Ready, buying, the Bank, equipping, wearing the best, selling, upgrading, locking, and taking a Quest. Each has one possible outcome, already written on the screen.
 
 - It is an overlay on server state, never a second source of truth. The server's answer replaces it; a refusal removes it and says why.
 - Fights, loot and games of chance are never guessed, and a result is never sent to the phone before the tap that asks for it: anyone could read it and Hunt only when they win.

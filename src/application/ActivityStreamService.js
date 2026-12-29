@@ -1,3 +1,4 @@
+import { potionById } from '../content/PotionCatalog.js';
 import { projectHuntReceipt } from './HuntReceiptReadModel.js';
 import { projectCombatLoadout } from '../domain/CombatLoadoutPolicy.js';
 
@@ -450,7 +451,7 @@ export class ActivityStreamService {
       case 'HealthPotionUsed':
         return { actorName: 'THREADBOUND', body: `${actorName} used ${event.potionName || 'a Health Potion'}. +${event.healed} HP · ${event.currentHealth}/${event.maxHealth} HP · ${event.healthPotions} Minor left.` };
       case 'HealthPotionPurchased':
-        return { actorName: 'THREADBOUND', body: `${actorName} bought ${event.quantity} ${event.offerName || 'Health Potion'} · −${event.cost} Gold · ${event.healthPotions} Minor left.` };
+        return { actorPlayerId: event.playerId, actorName: 'THREADBOUND', body: `${actorName} bought ${event.quantity} ${potionById(event.potionId)?.name || event.offerName || 'Health Potion'}${event.quantity > 1 ? 's' : ''} · −${event.cost} Gold · ${event.quantityOwned ?? event.healthPotions} left.` };
       case 'DungeonStarted': {
         if (event.simpleCombat && event.sharedSurface) return null;
         const foe = event.enemyName || enemyName || 'an enemy';

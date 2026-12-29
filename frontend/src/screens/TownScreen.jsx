@@ -6,9 +6,17 @@ import { usePlay } from './playContext.js';
 import { SLOT_LABELS, compareItems, itemSummary, questStory, roleCopy, serviceCopy } from './presentation.js';
 import { Button, Comparison, Figure, Gold, Icon, ItemArt, Loading, Meter, ScreenHead, Sheet } from './ui.jsx';
 
+const MOST_POTIONS = 20;
+
+/** How many to buy, with the whole price on the button below. */
+function Amount({ value, max, onChange }) {
+  return <div className="town-amount" role="group" aria-label="How many"><Button disabled={value <= 1} onClick={() => onChange(value - 1)} aria-label="One less">−</Button><output data-testid="shop-amount">{value}</output><Button disabled={value >= max} onClick={() => onChange(value + 1)} aria-label="One more">+</Button><Button disabled={value >= max} onClick={() => onChange(max)}>Max {max}</Button></div>;
+}
+
 function Shop({ shell }) {
   const { shop, dashboard, busy } = shell;
   const [picked, setPicked] = useState(null);
+  const [count, setCount] = useState(1);
   if (!shop) return <Loading label="Finding the shopkeeper" />;
   const gold = goldValue(dashboard.character);
   const offers = shop.offers || [];
@@ -16,15 +24,20 @@ function Shop({ shell }) {
   const groups = [['Equipment', offers.filter((offer) => offer.kind === 'equipment')], ['Potions', offers.filter((offer) => offer.kind !== 'equipment')]];
   const wornFor = (offer) => dashboard.character.equipment?.[offer.item?.slot] || null;
   // The sheet closes on the tap, and comes back with the reason if the server says no.
-  const buy = async (offer) => { setPicked(null); if (!await shell.quick.buy(offer)) setPicked((open) => open ?? offer.sku); };
+  const buy = async (offer, times) => { setPicked(null); if (!await shell.quick.buy(offer, times)) setPicked((open) => open ?? offer.sku); };
+  const potion = chosen?.potionId ? (dashboard.character.potions || []).find((entry) => entry.id === chosen.potionId) : null;
+  const most = potion ? Math.max(1, Math.min(MOST_POTIONS, Math.floor(gold / chosen.cost))) : 1;
+  const times = Math.min(count, most);
+  const price = chosen ? chosen.cost * times : 0;
   return <div data-testid="town-shop">
     <div className="town-keeper"><Figure entity={shop.vendor || {}} size={120} /><p>{shop.vendor?.tagline || 'Have a look around.'}</p></div>
     {shop.available === false ? <p className="play-dock__note" role="status">{shop.unavailableReason || 'The Shop is closed right now.'}</p> : null}
-    {groups.map(([name, list]) => list.length ? <section className="play-section" key={name}><header><h2>{name}</h2></header><ul className="play-list">{list.map((offer) => <li key={offer.sku} data-testid={`shop-offer-${offer.sku}`}><button type="button" className="play-row" onClick={() => setPicked(offer.sku)} aria-label={`Look at ${offer.name}, ${offer.cost} Gold`}><ItemArt item={{ ...offer, ...offer.item }} size={54} /><span><strong>{offer.name}</strong><small>{offer.kind === 'equipment' ? itemSummary(offer.item) : offer.description}</small></span><b className={offer.cost > gold ? 'is-short' : ''}>{offer.cost}<span className="sr-only"> Gold</span></b></button></li>)}</ul></section> : null)}
+    {groups.map(([name, list]) => list.length ? <section className="play-section" key={name}><header><h2>{name}</h2></header><ul className="play-list">{list.map((offer) => <li key={offer.sku} data-testid={`shop-offer-${offer.sku}`}><button type="button" className="play-row" onClick={() => { setCount(1); setPicked(offer.sku); }} aria-label={`Look at ${offer.name}, ${offer.cost} Gold`}><ItemArt item={{ ...offer, ...offer.item }} size={54} /><span><strong>{offer.name}</strong><small>{offer.kind === 'equipment' ? itemSummary(offer.item) : offer.description}</small></span><b className={offer.cost > gold ? 'is-short' : ''}>{offer.cost}<span className="sr-only"> Gold</span></b></button></li>)}</ul></section> : null)}
     <Sheet open={Boolean(chosen)} title={chosen?.name || ''} onClose={() => setPicked(null)} testId="shop-sheet">{chosen ? <>
       <div className="play-worn"><ItemArt item={{ ...chosen, ...chosen.item }} size={72} /><div>{chosen.item?.combatLoadout ? <p><strong>{chosen.item.combatLoadout.role}</strong> {roleCopy(chosen.item.combatLoadout.role)}</p> : <p>{chosen.kind === 'equipment' ? SLOT_LABELS[chosen.item?.slot] : chosen.description}</p>}{chosen.item?.effect?.code && chosen.item.effect.code !== 'none' ? <p>{chosen.item.effect.description}</p> : null}</div></div>
       {chosen.kind === 'equipment' ? <><h3>{wornFor(chosen) ? `Instead of ${wornFor(chosen).name}` : 'You wear nothing here'}</h3><Comparison rows={compareItems(chosen.item, wornFor(chosen))} /></> : null}
-      <div className="play-actions is-stacked"><Button tone="primary" wide disabled={busy || chosen.available === false || chosen.cost > gold} onClick={() => buy(chosen)}>{chosen.available === false ? 'Not for sale right now' : chosen.cost > gold ? `${chosen.cost - gold} Gold short` : `Buy for ${chosen.cost} Gold`}</Button></div></> : null}</Sheet>
+      {potion ? <><p className="play-muted">You have {potion.quantity || 0}.{chosen.quantity * times > 1 ? ` This adds ${chosen.quantity * times}.` : ''}</p>{most > 1 ? <Amount value={times} max={most} onChange={setCount} /> : null}</> : null}
+      <div className="play-actions is-stacked"><Button tone="primary" wide disabled={busy || chosen.available === false || chosen.cost > gold} onClick={() => buy(chosen, times)}>{chosen.available === false ? 'Not for sale right now' : chosen.cost > gold ? `${chosen.cost - gold} Gold short` : `Buy ${times > 1 ? `${times} ` : ''}for ${price} Gold`}</Button></div></> : null}</Sheet>
   </div>;
 }
 
@@ -64,8 +77,10 @@ function Healer({ shell }) {
   const health = healthValue(character);
   const recovery = Number(character.healthRecovery?.fullHealthInSeconds || 0);
   const potions = (character.potions || []).filter((potion) => potion.unlocked !== false);
+  const gold = goldValue(character);
+  const offerFor = (potion) => (shell.shop?.offers || []).find((offer) => offer.potionId === potion.id && offer.quantity === 1);
   return <div data-testid="town-heal"><div className="town-patient"><Figure entity={character} size={132} /><div><h2>{health.current}/{health.max} HP</h2><Meter value={health.current} max={health.max} /><p>{health.current >= health.max ? 'Fighting fit.' : recovery ? `Rests back to full in ${recovery < 60 ? `${recovery} seconds` : `${Math.ceil(recovery / 60)} minutes`}.` : 'Rest, or drink a potion.'}</p></div></div>
-    <ul className="play-list">{potions.map((potion) => <li key={potion.id}><ItemArt item={potion} size={52} /><div><strong>{potion.name}</strong><small>+{potion.heal} HP, you have {potion.quantity || 0}</small></div><Button tone="primary" disabled={shell.busy || !potion.quantity || health.current >= health.max} onClick={() => { shell.heal(potion.id); }}>Drink</Button></li>)}</ul></div>;
+    <ul className="play-list">{potions.map((potion) => <li key={potion.id}><ItemArt item={potion} size={52} /><div><strong>{potion.name}</strong><small>+{potion.heal} HP, you have {potion.quantity || 0}</small></div>{potion.quantity || !offerFor(potion) ? <Button tone="primary" disabled={shell.busy || !potion.quantity || health.current >= health.max} onClick={() => { shell.heal(potion.id); }}>Drink</Button> : <Button disabled={shell.busy || offerFor(potion).available === false || offerFor(potion).cost > gold} onClick={() => { shell.quick.buy(offerFor(potion)); }}>Buy, {offerFor(potion).cost} Gold</Button>}</li>)}</ul></div>;
 }
 
 function Travel({ shell }) {

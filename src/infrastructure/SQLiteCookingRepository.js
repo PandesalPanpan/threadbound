@@ -63,7 +63,7 @@ export class SQLiteCookingRepository {
       const rows = this.db.prepare(`
         SELECT id, definition_id, source, effect_json, created_at
         FROM items
-        WHERE player_id = ?
+        WHERE player_id = ? AND locked = 0
         ORDER BY created_at ASC, id ASC
       `).all(playerId);
       const eligibleItems = rows

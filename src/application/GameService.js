@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { projectBag } from './BagReadModel.js';
 import { runDungeonDoor } from '../content/RunDungeonCatalog.js';
 import { Character } from '../domain/Character.js';
 import { combatSkill, publicCombatSkills } from '../domain/CombatSkillCatalog.js';
@@ -13,13 +14,14 @@ import { progressionForExperience } from '../domain/LevelProgressionPolicy.js';
 import { runBuildModifiers } from '../domain/RunBuildPolicy.js';
 import { Party } from '../domain/Party.js';
 import { formationReadyForParticipants, normalizePlayerArenaPosition } from '../domain/ArenaFormationPolicy.js';
-import { publicRelicAttunements, relicProgression } from '../domain/RelicProgressionPolicy.js';
+import { publicRelicAttunements } from '../domain/RelicProgressionPolicy.js';
 import { BATTLE_FIGMA_VISUAL_ASSET_IDS, resolveVisualAssetId } from '../content/VisualAssetCatalog.js';
 import { areaContentForDungeon, itemRewardProfileForArea } from '../content/AreaContentCatalog.js';
 import { projectPotionInventory, selectPotionForUse } from '../content/PotionCatalog.js';
 import { SQLiteBankRepository } from '../infrastructure/SQLiteBankRepository.js';
 import { SQLiteAreaRepository } from '../infrastructure/SQLiteAreaRepository.js';
 import { SQLiteEquipmentRepository } from '../infrastructure/SQLiteEquipmentRepository.js';
+import { SQLiteTeamRepository } from '../infrastructure/SQLiteTeamRepository.js';
 import { SQLiteFightBuffRepository } from '../infrastructure/SQLiteFightBuffRepository.js';
 import { SQLiteHuntStreakRepository } from '../infrastructure/SQLiteHuntStreakRepository.js';
 import { projectHuntStreak } from '../domain/HuntStreakPolicy.js';
@@ -319,6 +321,7 @@ export class GameService {
     this.arcManifestService = arcManifestService;
     this.progressionRepository = progressionRepository || new SQLitePlayerProgressionRepository({ database: repository.db });
     this.equipmentRepository = equipmentRepository || new SQLiteEquipmentRepository({ database: repository.db });
+    this.teamRepository = new SQLiteTeamRepository({ database: repository.db });
     this.fightBuffRepository = fightBuffRepository || new SQLiteFightBuffRepository({ database: repository.db });
     this.huntStreakRepository = new SQLiteHuntStreakRepository({ database: repository.db });
     this.bankRepository = bankRepository || new SQLiteBankRepository({ database: repository.db });
@@ -350,25 +353,8 @@ export class GameService {
     const potions = projectPotionInventory(this.repository.listConsumables(playerId), area.currentAreaNumber);
     const generatedDungeons = this.arcManifestService?.runtimeDungeons() || [];
     const allDungeons = [...Object.values(DUNGEONS), ...generatedDungeons];
-    const decorateItem = (item) => {
-      if (!item) return null;
-      const itemLoadout = item.slot === 'weapon' ? projectCombatLoadout({
-        equipment: { weapon: item },
-        equippedItem: item,
-        combatant: { team: 'players' },
-      }) : null;
-      return {
-        ...item,
-        progression: relicProgression(item),
-        ...(itemLoadout ? { combatLoadout: {
-          profileCode: itemLoadout.profileCode,
-          role: itemLoadout.roleLabel,
-          basicAction: itemLoadout.basicActionLabel,
-          signatureSkill: itemLoadout.signatureSkill?.name || null,
-        } } : {}),
-      };
-    };
-    const equipment = Object.fromEntries(Object.entries(loadout).map(([slot, item]) => [slot, decorateItem(item)]));
+    const { teamSize, wearers } = this.teamRepository.wearers(playerId);
+    const { items: inventory, equipment } = projectBag({ items: this.repository.listItems(playerId), loadout, wearers });
     const combatLoadout = projectCombatLoadout({
       equipment,
       equippedItem: equipment.weapon,
@@ -437,7 +423,8 @@ export class GameService {
       huntStreak: projectHuntStreak(this.huntStreakRepository.get(playerId)),
       arenaFormation: { position: arenaFormation.position, version: arenaFormation.version },
       party: party ? this.#decorateParty(party, playerId) : null,
-      inventory: this.repository.listItems(playerId).map(decorateItem),
+      inventory,
+      teamSize,
       activeRun: activeRun ? this.#decorateRun(activeRun, playerId) : null,
       achievements: this.repository.listAchievements(playerId),
       world: this.repository.getWorldState(),

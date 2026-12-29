@@ -1,3 +1,5 @@
+import { sellBlock } from '../../../src/domain/BagPolicy.js';
+
 /**
  * What a tap will almost certainly do, shown at once while the server decides.
  * A guess is a function laid over the last answer. It never replaces that answer:
@@ -87,16 +89,66 @@ export function guessBank({ dashboard, shop }, kind, amount) {
   };
 }
 
-/** Paying the price on the shelf. The item itself appears with the reply. */
-export function guessPurchase({ dashboard }, offer) {
-  if (dashboard?.activeRun || offer.available === false || offer.cost > carriedGold(dashboard?.character)) return null;
-  return { dashboard: (current) => withGold(current, -offer.cost) };
+/** Paying the price on the shelf. Potions join the ones you have; a new item appears with the reply. */
+export function guessPurchase({ dashboard }, offer, count = 1) {
+  const cost = offer.cost * count;
+  if (dashboard?.activeRun || offer.available === false || cost > carriedGold(dashboard?.character)) return null;
+  return {
+    dashboard: (current) => {
+      const paid = withGold(current, -cost);
+      const potions = paid.character.potions?.map((potion) => (potion.id === offer.potionId ? { ...potion, quantity: Number(potion.quantity || 0) + offer.quantity * count } : potion));
+      return potions ? { ...paid, character: { ...paid.character, potions } } : paid;
+    },
+  };
 }
 
 /** Putting an item on. The new stats come with the reply. */
 export function guessEquip({ dashboard }, item) {
   if (dashboard?.activeRun || !item?.slot || !(dashboard?.inventory || []).some((entry) => entry.id === item.id)) return null;
   return { dashboard: (current) => ({ ...current, character: { ...current.character, equipment: { ...current.character.equipment, [item.slot]: item } } }) };
+}
+
+/** Wearing the strongest item in several slots at once. */
+export function guessWearBest({ dashboard }, changes) {
+  if (dashboard?.activeRun || !changes.length) return null;
+  return { dashboard: (current) => ({ ...current, character: { ...current.character, equipment: { ...current.character.equipment, ...Object.fromEntries(changes.map(({ slot, item }) => [slot, item])) } } }) };
+}
+
+/** Selling at the prices the server sent with the Bag. */
+export function guessSell({ dashboard }, items) {
+  const owned = new Map((dashboard?.inventory || []).map((item) => [item.id, item]));
+  const equipment = dashboard?.character?.equipment;
+  if (dashboard?.activeRun || !items.length || items.some(({ id }) => !owned.has(id) || owned.get(id).settling || sellBlock(owned.get(id), equipment))) return null;
+  const sold = new Set(items.map((item) => item.id));
+  return {
+    dashboard: (current) => {
+      const gone = current.inventory.filter((item) => sold.has(item.id));
+      return withGold({ ...current, inventory: current.inventory.filter((item) => !sold.has(item.id)) }, gone.reduce((sum, item) => sum + item.sellValue, 0));
+    },
+  };
+}
+
+/** Changes one owned item wherever it is shown: in the Bag and on the Hero. */
+const withItem = (dashboard, id, change) => ({
+  ...dashboard,
+  inventory: (dashboard.inventory || []).map((item) => (item.id === id ? change(item) : item)),
+  character: { ...dashboard.character, equipment: Object.fromEntries(Object.entries(dashboard.character.equipment || {}).map(([slot, item]) => [slot, item?.id === id ? change(item) : item])) },
+});
+
+/** One Upgrade. Its price and gain came with the item; the next ones come with the reply, so the item waits for that. */
+export function guessUpgrade({ dashboard }, item) {
+  const next = (dashboard?.inventory || []).find((entry) => entry.id === item.id)?.nextUpgrade;
+  if (dashboard?.activeRun || !next || next.cost > carriedGold(dashboard.character)) return null;
+  return {
+    dashboard: (current) => withGold(withItem(current, item.id, (entry) => ({
+      ...entry, [next.statKey]: Number(entry[next.statKey] || 0) + next.statIncrease, nextUpgrade: null, settling: true,
+      progression: { ...entry.progression, level: Number(entry.progression?.level || 0) + 1 },
+    })), -next.cost),
+  };
+}
+
+export function guessLock(item, locked) {
+  return { dashboard: (current) => withItem(current, item.id, (entry) => ({ ...entry, locked })) };
 }
 
 export function guessQuestAccepted(questId) {
