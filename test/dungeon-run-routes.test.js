@@ -36,7 +36,7 @@ test('run routes follow the contract from preview to leaving', async (t) => {
   let { status, body: run } = await f.post('/api/dungeon-runs', { dungeonId: 'frayed-hollow' });
   assert.equal(status, 200);
   assert.deepEqual(Object.keys(run).sort(), [
-    'cardChoices', 'cards', 'currentNodeId', 'dungeonId', 'enemies', 'fallen', 'healPlan', 'id', 'lastBattle', 'loot', 'map', 'name', 'openedArea', 'phase', 'players', 'potions', 'potionsLeft', 'risk', 'shop', 'status', 'team', 'traits', 'version',
+    'cardChoices', 'cards', 'currentNodeId', 'dungeonId', 'enemies', 'fallen', 'healPlan', 'id', 'lastBattle', 'lastEvent', 'level', 'loot', 'map', 'name', 'openedArea', 'openedLevel', 'phase', 'players', 'potions', 'potionsLeft', 'restHealPercent', 'risk', 'shop', 'status', 'team', 'traits', 'version',
   ]);
   assert.deepEqual(f.resume.list(f.playerId), [{ kind: 'dungeon-run', id: run.id, title: run.name, detail: 'Your team is waiting', expiresAt: null }]);
   const open = run.map.nodes.find((node) => node.state === 'open');

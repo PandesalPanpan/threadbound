@@ -22,7 +22,7 @@ measured balance work; everything else is a decision.
 
 ### Dungeon run
 - A small branching map of about 8 rows: fights, 1-2 elites, a shop, a rest stop,
-  and a boss. The next stop's enemies are visible before committing.
+  a "?" room or two, and a boss. The next stop's enemies are visible before committing.
 - HP carries between stops. There is no passive healing during a run.
 - Elites reward a choice of 1 run card from 3. Ordinary fights do not.
 - After any stop the player continues or leaves. Leaving keeps all loot.
@@ -78,7 +78,7 @@ POST /api/team/formation              { placements: { [fighterId]: { x, y } } }
 GET  /api/dungeon-runs/active         { run: RunView|null }     active runs only
 GET  /api/dungeon-runs/:id            { run: RunView }          also finished runs, players in it only
 GET  /api/dungeon-runs/preview/:dungeonId   { dungeon, risk, canEnter, reason|null }
-POST /api/dungeon-runs                { dungeonId }
+POST /api/dungeon-runs                { dungeonId, level }        level 1 when left out
 POST /api/dungeon-runs/:id/move       { version, nodeId }
 POST /api/dungeon-runs/:id/formation  { version, placements }
 POST /api/dungeon-runs/:id/ready      { version, ready }          two-player only
@@ -86,9 +86,10 @@ POST /api/dungeon-runs/:id/fight      { version }
 POST /api/dungeon-runs/:id/card       { version, cardId|null }    null skips
 POST /api/dungeon-runs/:id/buy        { version, sku }
 POST /api/dungeon-runs/:id/rest       { version, choice: "heal"|"train" }   returns to the map
+POST /api/dungeon-runs/:id/event      { version, optionId }       a "?" room; returns to the map, or to prepare for its Elite
 POST /api/dungeon-runs/:id/potion     { version, fighterId, potionId }
 POST /api/dungeon-runs/:id/heal       { version }                 drinks the whole healPlan
-POST /api/dungeon-runs/:id/continue   { version }                 leaves shop, or skips a rest
+POST /api/dungeon-runs/:id/continue   { version }                 leaves shop, or skips a rest or "?" room
 POST /api/dungeon-runs/:id/leave      { version }
 
 GET  /api/auto-hunt                   { autoHunt: AutoHuntView|null }
@@ -104,11 +105,12 @@ Fighter     { id, ownerPlayerId, kind: "hero"|"teammate", name, level, role, rol
 Trait       { id, name, description, count, nextAt|null, active }
 TeamView    { fighters: [Fighter], maxTeammates, traits: [Trait], gold, locked: null|"dungeon-run"|"auto-hunt",
               roster: { refreshesAt, offers: [{ id, price, hired, fighter: Fighter }] } }
-RunView     { id, version, dungeonId, name, status: "active"|"won"|"left"|"lost",
-              phase: "map"|"prepare"|"card"|"shop"|"rest"|"finished",
-              map: { rows, nodes: [{ id, row, col, type: "fight"|"elite"|"shop"|"rest"|"boss",
+RunView     { id, version, dungeonId, name, level, status: "active"|"won"|"left"|"lost",
+              phase: "map"|"prepare"|"card"|"shop"|"rest"|"event"|"finished",
+              map: { rows, nodes: [{ id, row, col, type: "fight"|"elite"|"shop"|"rest"|"event"|"boss",
                      next: [nodeId], state: "done"|"current"|"open"|"locked", threat: [EnemySummary],
-                     tiles: [{ id, enemy, x, y }] }] },
+                     tiles: [{ id, enemy, x, y }], event?: RoomEvent }] },
+              lastEvent: { nodeId, text }|null, restHealPercent, openedLevel: number|null,
               currentNodeId, players: [{ playerId, name, ready, leader }],
               team: [Fighter], fallen: [Fighter], traits: [Trait],
               cards: [Card], cardChoices: [Card],
@@ -119,6 +121,9 @@ RunView     { id, version, dungeonId, name, status: "active"|"won"|"left"|"lost"
               loot: { gold, items: [Item & { ownerPlayerId, recovered }] }, risk: { carriedGold, lootGold, lootItems, teammates },
               lastBattle: { id, outcome, arenaReplay, deaths: [fighterId], rewards }|null }
 Card        { id, name, description, rarity }
+RoomEvent   { id, name, note, intro, visualAssetId, options: [{ id, name, blocked: string|null,
+              effects: [{ tone: "good"|"bad"|"chance", text }],
+              changes: { certain, hurtPercent, healPercent, attack, gold, potionId, card, fight: { threat, tiles }|null, result } }] }
 EnemySummary{ id, name, visualAssetId, role, maxHp, attack, count, behavior }
 AutoHuntView{ id, stopText|null, status: "hunting"|"resting"|"finished", startedAt, endsAt, settings,
               totals: { fights, wins, gold, goldLost, xp, potions, itemCount, items: [Item] (newest 12) }, team: [Fighter], stopReason|null }
@@ -244,6 +249,65 @@ Dungeon asks for, in that Area's Equipment, with one teammate per player:
   entry screen says who comes along.
 - A team without a healer wins more often than one with a healer, because healers tire.
   Real playtests decide whether that needs a change.
+
+### Dungeon levels
+
+Beating a Dungeon's boss opens it at level 2, then 3, 4 and 5, for each player who was there.
+Each level keeps every twist below it and adds one. The rules are in
+`src/domain/DungeonLevelPolicy.js`; each Dungeon's own strength is `levelStrength` in its content.
+
+| Level | New twist | Gold and XP | The boss drops |
+| --- | --- | --- | --- |
+| 1 | - | as before | an item |
+| 2 | More Elites, and some you must fight | +50% | Rare or better |
+| 3 | Monsters start every fight with their skill ready | +100% | two, Rare or better |
+| 4 | The Dungeon's healer stands by the boss | +150% | Epic or better, and Rare or better |
+| 5 | Potions, rest and meals heal half | +200% | two, Epic or better |
+
+- The entrance shows all of it, and the preview carries it as `dungeon.levels`, so looking
+  through the levels asks the server nothing. A locked level can be read, not entered.
+- The entrance starts on the hardest level already beaten, never on a harder one.
+- The party leader chooses from the levels the leader has open. Everyone in a won run has
+  beaten that level, so a friend who comes along opens the next one too.
+- Level 1 is unchanged and is all the next Area asks for. Losing or winning a harder level
+  neither angers nor calms the boss that guards an Area, and its anger stays at level 1.
+- `player_dungeon_levels` holds the best level per player and Dungeon. When the table is
+  first made it is filled from won runs, so earlier winners start with level 2 open.
+- A saved run without a `level` is level 1 (`test/fixtures/run-before-levels.json` is one).
+
+Measured 2026-12-29 with `npm run simulate:dungeon-runs -- 100 --levels`, 100 runs each.
+"Fitting" is the prepared team from the tables above. "Well equipped" is 3 levels higher in
+the Area's better drops with two upgrades each. "Veteran" is 6 levels higher in fully
+upgraded Epic gear (Legendary in the Mirrorfen):
+
+| Dungeon | Fitting, 1 | Well equipped, 2 | 3 | 4 | Veteran, 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Frayed Hollow | 55% | 55% | 19% | 3% | 98% | 83% | 33% |
+| Brightbell Parade Trial | 45% | 46% | 15% | 3% | 100% | 95% | 32% |
+| Emberglass Procession | 55% | 53% | 21% | 2% | 97% | 70% | 28% |
+| Kitewind Summit | 47% | 50% | 46% | 3% | 97% | 59% | 28% |
+| Mirrorfen Descent | 64% | 54% | 27% | 6% | 97% | 73% | 25% |
+
+- A fitting team wins level 2 in 0-2% of runs, which is why the entrance names the level and
+  gear each one asks for. A well equipped team wins level 1 every time and level 5 never.
+- Fewer than 1 fight in 100 at any level reached the 60 second limit, through the healer.
+- The simulated player never leaves early and takes the first choice that suits it. More
+  Elites also means more cards, so that twist alone would make runs easier; the added
+  strength is tuned around it.
+
+### "?" rooms
+
+One or two stops on each map hold a choice instead of a fight. The seven rooms are plain data
+in `src/content/RunRoomEventCatalog.js`; `RunRoomEventPolicy` works out each option in full,
+with its Gold and its named card, and the button shows exactly that.
+
+- Walking on is always possible and always free. A choice never brings anyone below 1 HP.
+- Only the Coin Well is random, and its odds are on the button. The phone shows every other
+  choice on the tap; for the well it waits for the server.
+- The Guarded Chest names its Elite first. After "Fight for it" the room is an Elite room.
+- The leader chooses, as for routes, cards and shops. A given potion is the leader's.
+- The rooms took over some Shops and rest stops, which first cost a fitting team about 8
+  points at level 1. Stronger choices brought it back ("Fitting, 1" above).
 
 ## Boundaries
 

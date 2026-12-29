@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto';
 import { simulateArenaCombat } from './ArenaCombatEngine.js';
 import { generateDungeonMap, openNodeIds } from './DungeonMapPolicy.js';
 import { fighterCombatant } from './FighterPolicy.js';
+import { bossHelperId, levelRules, levelStrength, runLevel } from './DungeonLevelPolicy.js';
 import { drawCards, publicCard, runCard } from './RunCardCatalog.js';
+import { assignRoomEvents, roomEventOptions, roomEventResult } from './RunRoomEventPolicy.js';
 import { seededRandom } from './SeededRandom.js';
 import { addCombatModifier } from './TeamCombatModifierPolicy.js';
 import { placeFighters, resolveTeamFormation } from './TeamFormationPolicy.js';
@@ -20,6 +22,7 @@ export const RUN_RULES = Object.freeze({
   healingFatigue: 2,
 });
 
+const MAX_MANA = 100;
 const FIGHTS = new Set(['fight', 'elite', 'boss']);
 
 export function runError(code, message) {
@@ -34,6 +37,8 @@ const leaderOf = (state) => state.players.find((player) => player.leader);
 const playerIn = (state, playerId) => state.players.find((player) => player.playerId === playerId);
 const node = (state, nodeId) => state.map.nodes.find((candidate) => candidate.id === nodeId);
 const percentOf = (value, percent) => Math.max(1, Math.floor((value * percent) / 100));
+/** What a stop gives back of a percent of HP: the last level halves it. */
+const healingAt = (state, percent) => Math.floor((percent * levelRules(runLevel(state)).healingPercent) / 100);
 const heldCards = (state) => state.cards.map(runCard);
 
 function requirePhase(state, phases, message) {
@@ -45,15 +50,16 @@ function requireLeader(state, playerId) {
 }
 
 /** `bossRage` is the extra percent of HP and Attack a boss that keeps winning brings to this run. */
-export function createRun({ id, seed, content, players, team, bossRage = 0 }) {
+export function createRun({ id, seed, content, players, team, bossRage = 0, level = 1 }) {
   return {
     id,
     seed,
     dungeonId: content.id,
+    level,
     bossRage,
     status: 'active',
     phase: 'map',
-    map: generateDungeonMap({ seed, groups: content.groups }),
+    map: assignRoomEvents(generateDungeonMap({ seed, groups: content.groups, moreElites: levelRules(level).moreElites }), { seed, groups: content.groups }),
     currentNodeId: null,
     visited: [],
     players: players.map(({ playerId, name }, index) => ({ playerId, name, leader: index === 0, ready: players.length === 1, potionsUsed: 0 })),
@@ -69,16 +75,19 @@ export function createRun({ id, seed, content, players, team, bossRage = 0 }) {
   };
 }
 
-/** The exact enemies waiting at a stop, scaled by how deep it is. */
-export function enemiesAt(state, nodeId, content) {
+/** The exact enemies waiting at a stop, scaled by how deep it is and by the run's level. */
+export function enemiesAt(state, nodeId, content, groupId = node(state, nodeId)?.groupId) {
   const stop = node(state, nodeId);
-  if (!stop?.groupId) return [];
-  const group = Object.values(content.groups).flat().find((candidate) => candidate.id === stop.groupId);
+  if (!groupId) return [];
+  const group = Object.values(content.groups).flat().find((candidate) => candidate.id === groupId);
   const { hpPercent, attackEvery, attackStep = 1 } = content.rowScaling;
-  return group.enemyIds.map((enemyId, index) => {
+  const { skillsReady, bossHelper } = levelRules(runLevel(state));
+  const strengthPercent = levelStrength(content, runLevel(state));
+  const enemyIds = stop.type === 'boss' && bossHelper ? [...group.enemyIds, bossHelperId(content)] : group.enemyIds;
+  return enemyIds.map((enemyId, index) => {
     const definition = content.enemies[enemyId];
-    const rage = 1 + (definition.isBoss ? state.bossRage || 0 : 0) / 100;
-    const hp = Math.round(definition.hp * (1 + (stop.row * hpPercent) / 100) * rage);
+    const strength = (1 + (definition.isBoss ? state.bossRage || 0 : 0) / 100) * (1 + strengthPercent / 100);
+    const hp = Math.round(definition.hp * (1 + (stop.row * hpPercent) / 100) * strength);
     return {
       ...definition,
       definitionId: definition.id,
@@ -86,7 +95,8 @@ export function enemiesAt(state, nodeId, content) {
       displayName: definition.name,
       hp,
       maxHp: hp,
-      attack: Math.round((definition.attack + Math.floor(stop.row / attackEvery) * attackStep) * rage),
+      attack: Math.round((definition.attack + Math.floor(stop.row / attackEvery) * attackStep) * strength),
+      ...(skillsReady ? { mana: MAX_MANA } : {}),
       tags: definition.isBoss ? ['boss'] : [],
     };
   });
@@ -107,9 +117,16 @@ export function chooseNode(state, playerId, nodeId, { content, createItem }) {
   return after;
 }
 
+/** Percent of max HP that a rest and a Team Meal give back in this run. */
+export const restHealing = (state) => ({ rest: healingAt(state, RUN_RULES.restHealPercent), meal: healingAt(state, RUN_RULES.mealHealPercent) });
+
+/** A potion as it works in this run. */
+export const potionInRun = (state, potion) => ({ ...potion, heal: Math.max(1, healingAt(state, potion.heal)) });
+
 function stockShop(state, content, createItem) {
   const random = seededRandom(`${state.seed}:shop:${state.currentNodeId}`);
   // Later Areas pay more Gold per fight, so their shops ask for more.
+  const mealPercent = restHealing(state).meal;
   const prices = Object.fromEntries(Object.entries(RUN_RULES.prices).map(([kind, price]) => [kind, Math.round(price * (content.priceMultiplier || 1))]));
   const item = createItem({ random, content });
   return {
@@ -118,7 +135,7 @@ function stockShop(state, content, createItem) {
         const { name, rarity } = publicCard(cardId);
         return { sku: `card-${cardId}`, name, price: prices[rarity], kind: 'card', sold: false, visualAssetId: 'item.honey-rune-tome.v1', cardId };
       }),
-      { sku: 'team-meal', name: `Team Meal · +${RUN_RULES.mealHealPercent}% HP`, price: prices.meal, kind: 'heal', healPercent: RUN_RULES.mealHealPercent, sold: false, visualAssetId: 'item.ember-stew.v1' },
+      { sku: 'team-meal', name: `Team Meal · +${mealPercent}% HP`, price: prices.meal, kind: 'heal', healPercent: mealPercent, sold: false, visualAssetId: 'item.ember-stew.v1' },
       { sku: `item-${state.currentNodeId}`, name: item.name, price: prices.item, kind: 'item', sold: false, visualAssetId: item.visualAssetId, item },
     ],
   };
@@ -213,9 +230,12 @@ export function resolveFight(state, playerId, { content, battleId, createItem })
     const random = seededRandom(`${seed}:rewards`);
     const table = content.rewards[stop.type];
     const goldPercent = 100 + cards.reduce((sum, held) => sum + (held.goldPercent || 0), 0);
-    rewards.gold = Math.floor(((table.gold + table.goldPerRow * stop.row) * goldPercent) / 100);
-    rewards.experience = table.experience;
-    if (random() < table.itemChance) rewards.items.push(createItem({ random, content }));
+    const { payPercent, bossItems } = levelRules(runLevel(after));
+    rewards.gold = Math.floor(((table.gold + table.goldPerRow * stop.row) * goldPercent * payPercent) / 10_000);
+    rewards.experience = Math.floor((table.experience * payPercent) / 100);
+    if (random() < table.itemChance) {
+      for (const minimumRarity of stop.type === 'boss' ? bossItems : [null]) rewards.items.push(createItem({ random, content, minimumRarity }));
+    }
     after.loot.gold += rewards.gold;
     after.loot.experience += rewards.experience;
     for (const item of rewards.items) after.loot.items.push({ item, ownerPlayerId: nextLootOwner(after), recovered: false });
@@ -282,7 +302,7 @@ export function buyOffer(state, playerId, sku) {
   }
   let healed = 0;
   if (offer.kind === 'heal') {
-    healed = healTeam(after, RUN_RULES.mealHealPercent);
+    healed = healTeam(after, offer.healPercent);
     if (healed === 0) throw runError('already_healthy', 'Everyone is already at full HP.');
   }
   if (offer.kind === 'card') after.cards.push(offer.cardId);
@@ -297,14 +317,44 @@ export function restTeam(state, playerId, choice) {
   requirePhase(state, ['rest'], 'You are not at a rest stop.');
   if (choice !== 'heal' && choice !== 'train') throw runError('invalid_choice', 'Choose to heal or to train.');
   const after = next(state);
-  const healed = choice === 'heal' ? healTeam(after, RUN_RULES.restHealPercent) : 0;
+  const healed = choice === 'heal' ? healTeam(after, restHealing(after).rest) : 0;
   if (choice === 'train') after.trainedAttack += RUN_RULES.trainAttack;
   return { state: leaveStop(after), healed };
 }
 
+/** One option of a "?" room. Everything it does was on the button, odds included. */
+export function chooseEventOption(state, playerId, optionId, { content, potions = [] }) {
+  requireLeader(state, playerId);
+  requirePhase(state, ['event'], 'There is nothing to choose here.');
+  const after = next(state);
+  const stop = node(after, after.currentNodeId);
+  const option = roomEventOptions(after, stop, { content, potions }).find((candidate) => candidate.id === optionId);
+  if (!option) throw runError('invalid_choice', 'Pick one of the choices shown, or walk on.');
+  if (option.blocked) throw runError('option_blocked', `${option.blocked}.`);
+  const { changes } = option;
+  if (changes.fight) {
+    // From here on this is an Elite room like any other.
+    stop.type = 'elite';
+    stop.groupId = stop.eventGroupId;
+    after.phase = 'prepare';
+    return { state: after, option, text: null };
+  }
+  for (const fighter of living(after)) {
+    if (changes.hurtPercent) fighter.hp = Math.max(1, fighter.hp - percentOf(fighter.maxHp, changes.hurtPercent));
+  }
+  if (changes.healPercent) healTeam(after, changes.healPercent);
+  const won = changes.chance ? seededRandom(`${after.seed}:event:${stop.id}:luck`)() * 100 < changes.chance.percent : null;
+  after.loot.gold += changes.gold + (won ? changes.chance.gold : 0);
+  after.trainedAttack += changes.attack;
+  if (changes.cardId) after.cards.push(changes.cardId);
+  const text = roomEventResult(changes, { won });
+  after.lastEvent = { nodeId: stop.id, text };
+  return { state: leaveStop(after), option, text };
+}
+
 export function continueRun(state, playerId) {
   requireLeader(state, playerId);
-  requirePhase(state, ['shop', 'rest'], 'There is nothing to move on from.');
+  requirePhase(state, ['shop', 'rest', 'event'], 'There is nothing to move on from.');
   return leaveStop(next(state));
 }
 
@@ -326,7 +376,7 @@ export function drinkPotion(state, playerId, fighterId, potion) {
   const fighter = after.team.find((candidate) => candidate.id === fighterId);
   if (!fighter) throw runError('fighter_not_found', 'That fighter is not in this run.');
   if (fighter.hp >= fighter.maxHp) throw runError('already_healthy', `${fighter.name} is already at full HP.`);
-  const hp = Math.min(fighter.maxHp, fighter.hp + potion.heal);
+  const hp = Math.min(fighter.maxHp, fighter.hp + potionInRun(state, potion).heal);
   const healed = hp - fighter.hp;
   fighter.hp = hp;
   playerIn(after, playerId).potionsUsed += 1;

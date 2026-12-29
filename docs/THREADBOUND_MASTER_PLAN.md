@@ -311,6 +311,8 @@ use full-screen views (see [ADR 0002](adr/0002-full-screen-play-views.md)).
   See [HERO_LOOKS_AND_TITLES.md](HERO_LOOKS_AND_TITLES.md).
 - [ ] **PV2-O20** Talk, emotes and good news over Heroes in Town (owner request,
   2026-12-29). See [WORLD.md](WORLD.md#talk-emotes-and-good-news).
+- [ ] **PV2-O21** Harder Dungeon levels, and "?" rooms (owner request, 2026-12-29).
+  See [AUTOBATTLER_RUNS.md](AUTOBATTLER_RUNS.md).
 
 ### Phase L — production lifecycle gates
 

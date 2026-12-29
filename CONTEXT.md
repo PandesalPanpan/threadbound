@@ -44,11 +44,19 @@ _Avoid_: Mercenary, bot, simulated adventurer
 
 ## Dungeon run
 
-One attempt at a branching Dungeon map of fights, elites, shops, rest stops, and a boss. Damage carries between stops, and the player chooses whether to continue or leave with the loot.
+One attempt at a branching Dungeon map of fights, elites, shops, rest stops, "?" rooms, and a boss. Damage carries between stops, and the player chooses whether to continue or leave with the loot.
 
 ## Elite
 
 An optional harder Dungeon fight that rewards a choice of run cards.
+
+## Dungeon level
+
+A harder version of a Dungeon, from 2 to 5, that opens for each player who beats the level before it. Each level adds one twist to those below it and pays better. Level 1 is the Dungeon itself.
+
+## "?" room
+
+A Dungeon stop with a choice instead of a fight. Every option says all it does, odds included, and walking on is always possible.
 
 ## Run card
 

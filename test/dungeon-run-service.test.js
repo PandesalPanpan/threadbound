@@ -306,8 +306,10 @@ test('what the phone shows on the tap is what the server then answers', () => {
   f.hireFree(); f.hireFree();
   f.repository.addConsumable(f.playerId, 'minor-health-potion', 9);
   let run = f.start();
+  // What a "?" room ahead offers comes fresh with every answer, so the phone waits for that one.
+  const plain = (map) => ({ ...map, nodes: map.nodes.map(({ event, ...node }) => node) });
   const shown = ({ status, phase, currentNodeId, map, team, players, enemies, loot, potionsLeft, cards }) => JSON.parse(JSON.stringify({
-    status, phase, currentNodeId, map, team, players, potionsLeft, gold: loot.gold, items: loot.items.map((item) => item.id), cards: cards.map((card) => card.id),
+    status, phase, currentNodeId, map: plain(map), team, players, potionsLeft, gold: loot.gold, items: loot.items.map((item) => item.id), cards: cards.map((card) => card.id),
     enemies: enemies.map(({ id, name, visualAssetId, maxHp, attack, position }) => ({ id, name, visualAssetId, maxHp, attack, position })),
   }));
   const step = (action, body = {}) => {

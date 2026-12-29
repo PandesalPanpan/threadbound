@@ -130,8 +130,15 @@ export const NODE_KINDS = Object.freeze({
   elite: { name: 'Elite', icon: 'icon.enemy-banner.v1', note: 'Harder than a normal fight. Win and pick a card.' },
   shop: { name: 'Shop', icon: 'icon.gold.v1', note: 'Spend Gold before you go deeper.' },
   rest: { name: 'Rest stop', icon: 'icon.campfire.v1', note: 'Heal the team, or train.' },
+  event: { name: 'Something else', icon: 'icon.quest-scroll.v1', note: 'You choose what happens. You see it all first.' },
   boss: { name: 'Boss', icon: 'icon.curse.v1', note: 'The end of the road. Nothing here is weak.' },
 });
+
+/** What to call a room, and its picture. A "?" room goes by what is in it. */
+export function roomKind(room) {
+  const kind = NODE_KINDS[room?.type] || NODE_KINDS.fight;
+  return room?.event ? { name: room.event.name, icon: room.event.visualAssetId, note: room.event.note } : kind;
+}
 
 /** Percentage positions for the map, first row at the bottom. */
 export function layoutMap(map) {
@@ -213,7 +220,7 @@ export function runEnding(run = {}, { viewerId = null, carriedGold = null } = {}
   const outOfTime = !kept && run.lastBattle?.outcome === 'draw';
   const fallen = run.fallen || [];
   return {
-    title: run.status === 'won' ? `${run.name} cleared` : run.status === 'left' ? 'You got out' : outOfTime ? 'Time ran out' : 'Everyone fell',
+    title: run.status === 'won' ? `${run.name}${run.level > 1 ? ` level ${run.level}` : ''} cleared` : run.status === 'left' ? 'You got out' : outOfTime ? 'Time ran out' : 'Everyone fell',
     copy: run.status === 'won' ? 'You beat the boss and carried everything out.' : run.status === 'left' ? 'You walked away with what you found.' : outOfTime ? 'A fight that reaches 60 seconds is lost, and the run with it.' : fallen.length ? 'Your Hero crawled home. Nobody else did.' : 'Your Hero crawled home with nothing.',
     kept, gold, items, fallen,
     shared: (run.players || []).length > 1,
@@ -249,7 +256,7 @@ export function runStage(run, { seenBattleId = null, aftermathId = null } = {}) 
   const battle = run.lastBattle;
   if (battle?.id && battle.arenaReplay && battle.id !== seenBattleId) return 'fight';
   if (battle?.id && battle.id !== aftermathId && run.phase !== 'finished') return 'aftermath';
-  return ['map', 'prepare', 'card', 'shop', 'rest', 'finished'].includes(run.phase) ? run.phase : 'map';
+  return ['map', 'prepare', 'card', 'shop', 'rest', 'event', 'finished'].includes(run.phase) ? run.phase : 'map';
 }
 
 export function canFight(run, playerId) {

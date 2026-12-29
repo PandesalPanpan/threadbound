@@ -173,7 +173,8 @@ export class SimpleDungeonService {
     this.idFactory = idFactory;
 
     eventBus.subscribe((event) => {
-      if (!PROGRESSION_DUNGEON_IDS.has(event.dungeonId) || !event.runId) return;
+      // Harder levels are extra: they neither anger nor calm the boss that guards the next Area.
+      if (!PROGRESSION_DUNGEON_IDS.has(event.dungeonId) || !event.runId || Number(event.level || 1) > 1) return;
       if (event.type === 'DungeonFailed') {
         event.progressionEnrageStack = this.enrageRepository.recordFailure(event.dungeonId, event.runId);
       } else if (event.type === 'DungeonCompleted') {

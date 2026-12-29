@@ -34,9 +34,9 @@ export const getActiveRun = () => api('/api/dungeon-runs/active');
 /** Also answers for a finished run, which `active` no longer knows about. */
 export const getRun = (runId) => api(`/api/dungeon-runs/${segment(runId)}`);
 export const getRunPreview = (dungeonId) => api(`/api/dungeon-runs/preview/${segment(dungeonId)}`);
-export const startRun = (dungeonId) => mutate('/api/dungeon-runs', { dungeonId });
+export const startRun = (dungeonId, level = 1) => mutate('/api/dungeon-runs', { dungeonId, level });
 
-export const RUN_ACTIONS = Object.freeze(['move', 'formation', 'ready', 'fight', 'card', 'buy', 'rest', 'potion', 'heal', 'continue', 'leave']);
+export const RUN_ACTIONS = Object.freeze(['move', 'formation', 'ready', 'fight', 'card', 'buy', 'rest', 'event', 'potion', 'heal', 'continue', 'leave']);
 
 /** Every run command carries the version the player was looking at. */
 export function runCommand(run, action, body = {}) {

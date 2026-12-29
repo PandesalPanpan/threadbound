@@ -24,6 +24,7 @@ import { SQLiteAreaRepository } from '../infrastructure/SQLiteAreaRepository.js'
 import { SQLiteEquipmentRepository } from '../infrastructure/SQLiteEquipmentRepository.js';
 import { SQLiteTeamRepository } from '../infrastructure/SQLiteTeamRepository.js';
 import { SQLiteFightBuffRepository } from '../infrastructure/SQLiteFightBuffRepository.js';
+import { SQLiteDungeonLevelRepository } from '../infrastructure/SQLiteDungeonLevelRepository.js';
 import { SQLiteHuntStreakRepository } from '../infrastructure/SQLiteHuntStreakRepository.js';
 import { projectHuntStreak } from '../domain/HuntStreakPolicy.js';
 import { SQLitePlayerProgressionRepository } from '../infrastructure/SQLitePlayerProgressionRepository.js';
@@ -309,6 +310,7 @@ export class GameService {
     this.equipmentRepository = equipmentRepository || new SQLiteEquipmentRepository({ database: repository.db });
     this.teamRepository = new SQLiteTeamRepository({ database: repository.db });
     this.fightBuffRepository = fightBuffRepository || new SQLiteFightBuffRepository({ database: repository.db });
+    this.dungeonLevels = new SQLiteDungeonLevelRepository({ database: repository.db });
     this.huntStreakRepository = new SQLiteHuntStreakRepository({ database: repository.db });
     this.bankRepository = bankRepository || new SQLiteBankRepository({ database: repository.db });
     this.areaRepository = new SQLiteAreaRepository({ database: repository.db });
@@ -357,6 +359,7 @@ export class GameService {
       sourceRecipeId: buff.sourceRecipeId,
       remainingFights: buff.remainingFights,
     }));
+    const bestLevels = this.dungeonLevels.all(playerId);
     const arenaFormation = this.repository.getArenaFormation?.(playerId) || { position: null, version: 0 };
     const style = this.styles.of(playerId);
 
@@ -421,7 +424,7 @@ export class GameService {
       titleNews: style.titleNews,
       world: this.repository.getWorldState(),
       area: area.currentArea,
-      dungeons: allDungeons.map(({ id, name, recommendedPlayers, minPlayers, maxPlayers, arcId, arcTitle, sourceManifestRevision }) => ({ id, name, recommendedPlayers, minPlayers, maxPlayers, arcId: arcId || 'arc-1', arcTitle: arcTitle || 'The First Unraveling', sourceManifestRevision: sourceManifestRevision || null, door: runDungeonDoor(id) })),
+      dungeons: allDungeons.map(({ id, name, recommendedPlayers, minPlayers, maxPlayers, arcId, arcTitle, sourceManifestRevision }) => ({ id, name, recommendedPlayers, minPlayers, maxPlayers, arcId: arcId || 'arc-1', arcTitle: arcTitle || 'The First Unraveling', sourceManifestRevision: sourceManifestRevision || null, door: runDungeonDoor(id, bestLevels[id]) })),
       runUpgrades: Object.values(RUN_UPGRADES),
       combatSkills: publicCombatSkills(),
       relicAttunements: publicRelicAttunements(),

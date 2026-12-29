@@ -11,6 +11,8 @@ export const NEWS = Object.freeze([
     added: [
       'A giant boss visits Town. Fight it with everyone and open a chest when it falls.',
       'Some Hunts meet a golden monster with much better loot.',
+      'Beaten Dungeons open harder levels, up to 5, with better loot.',
+      'New “?” rooms in Dungeons. Every choice says what it does.',
       'Gear made of matching materials gives set bonuses.',
       'Choose your Hero’s look, earn titles, and wear one under your name.',
       'This page. Type “news” in chat or open your Profile to see it again.',

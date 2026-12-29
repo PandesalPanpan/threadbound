@@ -10,7 +10,7 @@ import { sellBlock } from '../../../src/domain/BagPolicy.js';
  */
 
 const capped = (hp, maxHp, heal) => Math.min(maxHp, hp + heal);
-const drink = (potions, potionId) => potions.map((potion) => (potion.id === potionId ? { ...potion, quantity: potion.quantity - 1 } : potion));
+const drink = (potions, potionId) => potions.map((potion) => (potion.id === potionId ? { ...potion, quantity: potion.quantity - 1, ...(potion.owned ? { owned: potion.owned - 1 } : {}) } : potion));
 
 function selectedPotion(character, selection) {
   const potions = (character?.potions || []).filter((potion) => potion.quantity > 0 && potion.unlocked !== false);
@@ -83,20 +83,23 @@ export function guessReady(playerId, { ready }) {
 const withNodes = (run, change) => ({ ...run.map, nodes: run.map.nodes.map((node) => ({ ...node, state: change(node) })) });
 const healAll = (team, percent) => team.map((fighter) => (fighter.hp > 0 ? { ...fighter, hp: capped(fighter.hp, fighter.maxHp, Math.max(1, Math.floor((fighter.maxHp * percent) / 100))) } : fighter));
 
+const standing = ({ threat, tiles }) => tiles.map(({ id, enemy, x, y }) => ({ ...threat.find((entry) => entry.id === enemy), id, count: 1, position: { x, y } }));
+
 /** Walking into a room the map already shows: its enemies and where they stand are known. A shop's goods are not. */
 export function guessMove({ nodeId }) {
   return (run) => {
     const room = run.map.nodes.find((node) => node.id === nodeId);
     if (run.phase !== 'map' || room?.state !== 'open') return run;
-    const quiet = room.type === 'shop' || room.type === 'rest';
-    if (!quiet && !room.tiles?.length) return run;
+    const quiet = room.type === 'shop' || room.type === 'rest' || Boolean(room.event);
+    // What a "?" room offers follows the cards, Gold and HP the server last knew of.
+    if ((!quiet && !room.tiles?.length) || (room.event && run.guessed)) return run;
     return {
       ...run,
       phase: quiet ? room.type : 'prepare',
       currentNodeId: nodeId,
       map: withNodes(run, (node) => (node.id === nodeId ? 'current' : node.state === 'open' ? 'locked' : node.state)),
       players: unready(run.players),
-      enemies: quiet ? [] : room.tiles.map(({ id, enemy, x, y }) => ({ ...room.threat.find((entry) => entry.id === enemy), id, count: 1, position: { x, y } })),
+      enemies: quiet ? [] : standing(room),
       shop: null,
     };
   };
@@ -117,8 +120,33 @@ function backToMap(run) {
 const inPhase = (phases, change) => (run) => (phases.includes(run.phase) ? change(run) : run);
 
 /** The screen says what each choice does: half the HP back, or training that shows in the next fight. */
-export const guessRest = ({ choice }) => inPhase(['rest'], (run) => backToMap(choice === 'heal' ? { ...run, team: healAll(run.team, 50), healPlan: [] } : run));
-export const guessContinue = () => inPhase(['shop', 'rest'], backToMap);
+export const guessRest = ({ choice }) => inPhase(['rest'], (run) => backToMap(choice === 'heal' ? { ...run, team: healAll(run.team, run.restHealPercent ?? 50), healPlan: [] } : run));
+export const guessContinue = () => inPhase(['shop', 'rest', 'event'], backToMap);
+
+/** A "?" room says on each button what it does. Only a choice with odds waits for the server. */
+export const guessEvent = ({ optionId }) => inPhase(['event'], (run) => {
+  const room = run.map.nodes.find((node) => node.id === run.currentNodeId);
+  const option = room?.event?.options.find((entry) => entry.id === optionId);
+  if (!option?.changes.certain || option.blocked) return run;
+  const { fight, card, hurtPercent, healPercent, gold, potionId, result } = option.changes;
+  if (fight) {
+    const elite = { ...room, type: 'elite', ...fight };
+    delete elite.event;
+    return { ...run, phase: 'prepare', enemies: standing(elite), map: { ...run.map, nodes: run.map.nodes.map((node) => (node === room ? elite : node)) } };
+  }
+  const hurt = (fighter) => (hurtPercent && fighter.hp > 0 ? { ...fighter, hp: Math.max(1, fighter.hp - Math.max(1, Math.floor((fighter.maxHp * hurtPercent) / 100))) } : fighter);
+  const team = run.team.map(hurt);
+  const potions = potionId ? drink(run.potions, potionId).map((potion) => ({ ...potion, quantity: Math.min(potion.owned ?? potion.quantity, run.potionsLeft ?? 99) })).filter((potion) => potion.quantity > 0) : run.potions;
+  return backToMap({
+    ...run,
+    team: healPercent ? healAll(team, healPercent) : team,
+    loot: { ...run.loot, gold: run.loot.gold + gold },
+    cards: card ? [...run.cards, card] : run.cards,
+    potions,
+    healPlan: [],
+    lastEvent: { nodeId: room.id, text: result },
+  });
+});
 
 export const guessCard = ({ cardId }) => inPhase(['card'], (run) => {
   const card = run.cardChoices.find((entry) => entry.id === cardId);
@@ -143,13 +171,14 @@ export const guessLeave = () => (run) => (run.phase === 'finished' ? run : { ...
 
 const RUN_GUESSES = Object.freeze({
   potion: guessRunPotion, heal: guessRunHeal, formation: guessFormation, move: guessMove, rest: guessRest,
-  continue: guessContinue, card: guessCard, buy: guessRunPurchase, leave: guessLeave,
+  continue: guessContinue, event: guessEvent, card: guessCard, buy: guessRunPurchase, leave: guessLeave,
 });
 
 /** The guess for one run command, or null when only the server can know, as with every fight. */
 export function guessRunCommand(run, action, body, playerId) {
   const guess = action === 'ready' ? guessReady(playerId, body) : RUN_GUESSES[action]?.(body || {});
-  return guess && guess(run) !== run ? guess : null;
+  if (!guess || guess(run) === run) return null;
+  return (current) => { const next = guess(current); return next === current ? current : { ...next, guessed: true }; };
 }
 
 const NEW_FIGHTER = 'new:';

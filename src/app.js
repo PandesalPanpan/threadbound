@@ -94,6 +94,7 @@ const LOCAL_PROFILES = Object.freeze({
     bo: Object.freeze({ id: 'local:bo', name: 'Bo Thornwick', username: 'local-bo', capabilities: Object.freeze({ arcWorkshop: false }) }),
     dungeon: Object.freeze({ id: 'local:dungeon', name: 'Local Weaver Ada', username: 'local-dungeon', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     dungeonmate: Object.freeze({ id: 'local:dungeonmate', name: 'Local Weaver Ben', username: 'local-dungeonmate', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    depth: Object.freeze({ id: 'local:depth', name: 'Deep Diver', username: 'local-depth', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     dungeonsolo: Object.freeze({ id: 'local:dungeonsolo', name: 'Local Weaver Cy', username: 'local-dungeonsolo', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
   } : {}),
 });
