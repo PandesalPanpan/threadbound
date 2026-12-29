@@ -8,6 +8,7 @@ import { LiveContextRail } from './components/shell/LiveContextRail.jsx';
 import { ResumeBar } from './components/shell/ResumeBar.jsx';
 import { QuickRail } from './components/shell/QuickRail.jsx';
 import { syncServerClock } from './shell/countdown.js';
+import { addressAfterSignOut, forgetEntry, rememberEntry } from './shell/quickEntry.js';
 import { clearSnapshot, readSnapshot, writeSnapshot } from './shell/snapshot.js';
 import { guessPotion, withGuesses } from './shell/optimistic.js';
 import { PlayFrame } from './screens/PlayFrame.jsx';
@@ -19,7 +20,8 @@ const CHAT_LENGTH = 30;
 /** The page can come from the phone, so only the server's answer tells that the sign-in is gone. */
 function signedOut() {
   clearSnapshot();
-  window.location.replace('/');
+  forgetEntry();
+  window.location.replace(addressAfterSignOut());
 }
 
 const RETRY_LOAD_MS = 3000;
@@ -325,6 +327,7 @@ export function GameShellApp() {
         if (cancelled || startAgainForAnotherPlayer(nextDashboard)) return;
         if (retry !== null) setError('');
         loadedRef.current = true;
+        rememberEntry(nextDashboard);
         // A command given to the picture from the last visit may already have a newer answer.
         const newest = turn > shownTurnRef.current && !guessesRef.current.length;
         if (newest) {

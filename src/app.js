@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import compression from 'compression';
 import express from 'express';
 import session from 'express-session';
+import { createSignInPage } from './threaded/signInPage.js';
 import { createCodeChallenge, createCodeVerifier, createOAuthState } from './oauth/pkce.js';
 import { ThreadedApiError } from './threaded/ThreadedGateway.js';
 import { EventBus } from './application/EventBus.js';
@@ -106,7 +107,7 @@ function localLoginForms() {
 }
 
 // Signing out always passes this page. Signing in from Threaded does not: see /oauth/callback.
-const FORGET_LAST_SCREEN = "<script>try{localStorage.removeItem('threadbound.snapshot')}catch{}</script>";
+const FORGET_LAST_SCREEN = "<script>try{localStorage.removeItem('threadbound.snapshot');caches.open('threadbound-v1').then((kept)=>kept.delete('/signed-in')).catch(()=>{})}catch{}</script>";
 
 function homePage({ connected, authMode, capabilities = {} }) {
   const login = authMode === 'local' ? localLoginForms() : '<p><a data-testid="threaded-login" class="primary-link" href="/auth/threaded">Connect with Threaded</a></p>';
@@ -115,6 +116,8 @@ function homePage({ connected, authMode, capabilities = {} }) {
 }
 
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+// After this, signing in asks Threaded again, so a new name or picture arrives.
+const QUICK_ENTRY_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function createApp({ config, threadedGateway, repository, codexRepository, manifestRepository }) {
   const app = express();
@@ -285,13 +288,26 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     return response.redirect('/game');
   });
 
+  const signInPage = createSignInPage();
+  // The phone may hold another player's last screen. The id tells the page whose may stay.
+  const gameAddress = (playerId) => config.legacyGameRoute ? '/game' : `/game?player=${encodeURIComponent(playerId)}`;
+  // Spending Honey needs a fresh token from Threaded, so then every visit signs in.
+  const quickEntryUntil = (connection) => connection?.source === 'threaded' && connection.playerId && !config.threaded?.honeyEnabled
+    ? new Date(Date.parse(connection.connectedAt) + QUICK_ENTRY_MS).toISOString()
+    : null;
+
   app.get('/auth/threaded', (request, response) => {
     if (config.authMode !== 'threaded' || !threadedGateway) return response.status(404).send('Not found');
+    response.setHeader('Cache-Control', 'no-store');
+    const connection = request.session.threaded;
+    // Threaded's link names who tapped it. It only confirms a session this browser already has:
+    // another name, as on a shared phone, signs in as usual.
+    if (request.query.user && String(request.query.user) === String(connection?.profile?.id) && Date.parse(quickEntryUntil(connection)) > Date.now()) return response.redirect(gameAddress(connection.playerId));
     const codeVerifier = createCodeVerifier();
     const codeChallenge = createCodeChallenge(codeVerifier);
     const state = createOAuthState();
     request.session.oauth = { codeVerifier, state };
-    response.redirect(threadedGateway.getAuthorizationUrl({ state, codeChallenge, scopes: ['profile:read', ...(config.threaded?.honeyEnabled ? ['wallet:read', 'wallet:spend'] : [])] }));
+    response.type('html').send(signInPage(threadedGateway.getAuthorizationUrl({ state, codeChallenge, scopes: ['profile:read', ...(config.threaded?.honeyEnabled ? ['wallet:read', 'wallet:spend'] : [])] })));
   });
 
   app.get('/oauth/callback', async (request, response) => {
@@ -308,8 +324,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
       const player = gameService.ensurePlayer(profile);
       request.session.threaded = { source: 'threaded', accessToken: token.access_token, profile, wallet, playerId: player.id, connectedAt: new Date().toISOString() };
       delete request.session.oauth;
-      // The phone may hold another player's last screen. The id tells the page whose may stay.
-      return response.redirect(config.legacyGameRoute ? '/game' : `/game?player=${encodeURIComponent(player.id)}`);
+      return response.redirect(gameAddress(player.id));
     } catch (caught) {
       delete request.session.oauth;
       if (caught instanceof ThreadedApiError) return response.status(caught.status || 502).json({ error: caught.code || 'threaded_api_error', message: caught.message });
@@ -338,6 +353,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     response.json({
       authSource: connection.source || 'threaded',
       threadedUser: connection.profile,
+      quickEntryUntil: quickEntryUntil(connection),
       capabilities: sessionCapabilities(connection),
       wallet: connection.wallet,
       ...dashboard,
