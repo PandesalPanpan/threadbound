@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { getAutoHunt, startAutoHunt, stopAutoHunt } from '../api/play.js';
 import { formatDuration, useSecondsUntil } from '../shell/countdown.js';
+import { guessAutoHuntStart, guessAutoHuntStop } from '../shell/optimistic.js';
 import { usePlay } from './playContext.js';
-import { useRemoteView } from './useRemoteView.js';
+import { rememberedView, useRemoteView } from './useRemoteView.js';
 import { Button, Failure, Figure, ItemArt, Loading, Meter, Notice, ScreenHead, StatList } from './ui.jsx';
 
 const readHunt = (payload) => ({ autoHunt: payload?.autoHunt || null });
@@ -39,7 +40,7 @@ function Out({ hunt, busy, onStop }) {
   </>;
 }
 
-function Plan({ last, busy, hp, onStart }) {
+function Plan({ last, busy, hp, potion, onHeal, onStart }) {
   const [plan, setPlan] = useState(() => ({ ...FIRST_PLAN, ...(last?.settings || {}) }));
   return <>
     <ScreenHead title="Auto-Hunt" copy="Your team hunts while you are away." />
@@ -48,21 +49,28 @@ function Plan({ last, busy, hp, onStart }) {
     {CHOICES.map(({ name, label, options }) => <fieldset className="auto-choice" key={name}><legend>{label}</legend>
       <div className="town-chips">{options.map(([value, text]) => <button type="button" key={text} aria-pressed={plan[name] === value} data-testid={`auto-${name}-${value ?? 'any'}`} onClick={() => setPlan({ ...plan, [name]: value })}>{text}</button>)}</div>
     </fieldset>)}
-    <div className="play-dock">{hp > 0 ? null : <p className="play-dock__note">You have 0 HP. Heal first.</p>}<Button tone="primary" wide disabled={busy || hp <= 0} onClick={() => onStart(plan)} testId="auto-start">Send them out</Button></div>
+    <div className="play-dock">{hp > 0 ? null : <p className="play-dock__note">You have 0 HP.</p>}{hp > 0 ? <Button tone="primary" wide disabled={busy} onClick={() => onStart(plan)} testId="auto-start">Send them out</Button> : <Button tone="primary" wide disabled={busy} onClick={onHeal} testId="auto-heal">{potion ? `Heal +${potion.heal} HP` : 'Go to the Healer'}</Button>}</div>
   </>;
 }
 
 export function AutoHuntScreen() {
-  const { shell } = usePlay();
-  const view = useRemoteView({ load: getAutoHunt, read: readHunt, pulse: shell.dashboard });
+  const { shell, navigate } = usePlay();
+  const view = useRemoteView({ name: 'auto-hunt', load: getAutoHunt, read: readHunt, pulse: shell.dashboard, live: 'AutoHuntChanged' });
   if (view.status === 'loading') return <><ScreenHead title="Auto-Hunt" /><Loading label="Looking for your team" /></>;
   if (view.status === 'failed') return <><ScreenHead title="Auto-Hunt" /><Failure error={view.error} subject="Auto-Hunt" onRetry={() => view.reload()} /></>;
   const { autoHunt } = view.data;
-  const act = async (send) => { if (await view.act(send)) shell.refresh(); };
+  const act = async (send, guess) => { if (await view.act(send, { guess })) shell.check({ resume: true }); };
+  const hero = shell.dashboard?.character;
+  const hp = Number(hero?.currentHealth || 0);
+  const potion = (hero?.potions || []).find((entry) => entry.quantity > 0 && entry.unlocked !== false);
+  const start = (plan) => {
+    const [, ...mates] = rememberedView('team')?.fighters || [];
+    act(() => startAutoHunt(plan), guessAutoHuntStart(plan, [{ ...hero, kind: 'hero', hp, maxHp: Number(hero?.maxHealth || hp) }, ...mates]));
+  };
   const out = autoHunt && autoHunt.status !== 'finished';
   return <>
     {view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="auto-error">{view.notice}</Notice> : null}
-    {out ? <Out hunt={autoHunt} busy={view.busy} onStop={() => act(stopAutoHunt)} />
-      : <Plan key={autoHunt?.id || 'new'} last={autoHunt} busy={view.busy} hp={Number(shell.dashboard?.character?.currentHealth || 0)} onStart={(plan) => act(() => startAutoHunt(plan))} />}
+    {out ? <Out hunt={autoHunt} busy={view.busy} onStop={() => act(stopAutoHunt, guessAutoHuntStop())} />
+      : <Plan key={autoHunt?.id || 'new'} last={autoHunt} busy={view.busy} hp={hp} potion={potion} onHeal={() => (potion ? void shell.heal(potion.id) : navigate({ view: 'town', place: 'heal' }))} onStart={start} />}
   </>;
 }

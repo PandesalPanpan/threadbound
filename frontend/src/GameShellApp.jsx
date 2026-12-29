@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, commandKey, connectRealtime, getAreas, getDashboard, getGambling, getQuests, getResume, getShop, getStream, getVisualAssets, postInventoryView, postShopView, postStatusView, postStreamMessage } from './api/client.js';
 import { AdventureStream } from './components/chat/AdventureStream.jsx';
+import { HuntWaiting } from './components/chat/HuntWaiting.jsx';
 import { CommandComposer } from './components/chat/CommandComposer.jsx';
 import { renderGameplayPanel } from './components/panels/GameplayPanels.jsx';
 import { GameTopBar } from './components/shell/GameTopBar.jsx';
@@ -10,9 +11,13 @@ import { QuickRail } from './components/shell/QuickRail.jsx';
 import { syncServerClock } from './shell/countdown.js';
 import { addressAfterSignOut, forgetEntry, rememberEntry } from './shell/quickEntry.js';
 import { clearSnapshot, readSnapshot, writeSnapshot } from './shell/snapshot.js';
-import { guessPotion, withGuesses } from './shell/optimistic.js';
+import { guessBank, guessEquip, guessLock, guessPotion, guessPurchase, guessQuestAccepted, guessSell, guessUpgrade, guessWearBest, withGuesses } from './shell/optimistic.js';
 import { PlayFrame } from './screens/PlayFrame.jsx';
 import { openAutoHunt, openDungeonRun } from './screens/playRoute.js';
+import { sameContent } from './shell/sameContent.js';
+import { getReady } from './shell/getReady.js';
+import { street } from './world/street.js';
+import { tellLiveChange, useQuietCheck } from './shell/liveChanges.js';
 import { commandLabel, isPlainChat, normalizeCommand, pendingCopy } from './shell/presentation.js';
 
 const CHAT_LENGTH = 30;
@@ -30,7 +35,15 @@ const POLL_MS = 5000;
 const POLL_CONNECTED_MS = 15_000;
 
 /** Commands after which the next tap depends on the Areas, Quests or run they changed. */
-const changesPlaces = (path) => /^\/api\/(?:runs\/|dungeons\/|areas\/|quests\/|towns\/)/.test(path);
+const changesPlaces = (path) => /^\/api\/(?:runs\/|dungeons\/)/.test(path);
+const TELLS_WORLD = /^\/api\/(?:areas|quests|towns)\//;
+
+/** The newest chat page, reusing what is already on screen so unchanged cards are not drawn again. */
+function keepKnown(current, next) {
+  const shown = new Map(current.map((entry) => [entry.id, entry]));
+  const page = sortEntries(next.map((entry) => (entry.id && sameContent(shown.get(entry.id), entry) ? shown.get(entry.id) : entry))).slice(-CHAT_LENGTH);
+  return page.length === current.length && page.every((entry, index) => entry === current[index]) ? current : page;
+}
 
 function sortEntries(entries) {
   return [...entries].sort((left, right) => {
@@ -149,6 +162,10 @@ export function GameShellApp() {
   const [shownFightIds, setShownFightIds] = useState(() => new Set());
   const markFightShown = useCallback((id) => setShownFightIds((current) => current.has(id) ? current : new Set([...current, id])), []);
   const [blackjack, setBlackjack] = useState(null);
+  const blackjackRef = useRef(null);
+  blackjackRef.current = blackjack;
+  const missedRef = useRef(false);
+  const [suspenseGold, setSuspenseGold] = useState(null);
   const [completedDungeonReplayIds, setCompletedDungeonReplayIds] = useState(() => new Set());
   const [presentationReplay, setPresentationReplay] = useState(null);
   const [pendingReplayAreaUnlock, setPendingReplayAreaUnlock] = useState(null);
@@ -186,6 +203,8 @@ export function GameShellApp() {
       setPendingReplayAreaUnlock(unlockGate);
     }
     setEntries((current) => {
+      // Most entries arrive twice, live and with the next check. Keeping the same list spares the phone a redraw.
+      if (entry.id && sameContent(current.find((candidate) => candidate.id === entry.id), entry)) return current;
       const byId = new Map(current.map((candidate) => [candidate.id || `${candidate.createdAt}-${candidate.body}`, candidate]));
       byId.set(entry.id || `${entry.createdAt}-${entry.body}`, entry);
       // Older messages the player asked for stay.
@@ -223,20 +242,33 @@ export function GameShellApp() {
       dashboardRef.current = { ...dashboardRef.current, ...nextDashboard };
       setDashboard((current) => ({ ...current, ...nextDashboard }));
     }
+    payload.entries?.forEach?.(mergeEntry);
+    if (payload.entry?.id) mergeEntry(payload.entry);
+    if (payload.blackjack) setBlackjack(payload.blackjack);
+    const carried = (payload.blackjack || payload.coinflip || payload.slots)?.carriedGold;
+    if (Number.isFinite(carried) && !nextDashboard) {
+      const paid = (current) => (current ? { ...current, character: { ...current.character, gold: carried, threadDust: carried } } : current);
+      shownTurnRef.current = ++turnRef.current;
+      dashboardRef.current = paid(dashboardRef.current);
+      setDashboard(paid);
+    }
     if (payload.shop) setShop(payload.shop);
     if (payload.quests) setQuests(payload.quests);
     if (payload.area) setAreas(payload.area);
     if (Object.prototype.hasOwnProperty.call(payload, 'party')) setDashboard((current) => current ? { ...current, party: payload.party } : current);
     if (payload.run?.id) setDashboard((current) => current ? { ...current, activeRun: payload.run } : current);
     if (payload.state?.id && payload.state?.participants) setDashboard((current) => current ? { ...current, activeRun: payload.state } : current);
-  }, []);
+  }, [mergeEntry]);
 
   // Unfinished activities. An open Gold games card also follows hands played in another tab.
   const refreshResume = useCallback(async () => {
-    const [resume, gambling] = await Promise.all([getResume(), panelRef.current?.kind === 'gambling' ? getGambling() : null]);
+    const [resume, seen] = await Promise.all([getResume(), panelRef.current?.kind === 'gambling' ? getGambling() : null]);
     syncServerClock(resume.serverTime);
     setResumeItems(resume.items || []);
     activityRef.current = (resume.items || []).some((item) => ['dungeon-run', 'auto-hunt'].includes(item.kind));
+    // An open hand is fetched before it is asked for, so its card and buttons answer on the tap.
+    const hand = (resume.items || []).find((item) => item.kind === 'blackjack');
+    const gambling = seen || (hand && blackjackRef.current?.round?.id !== hand.id ? await getGambling() : null);
     if (gambling) setBlackjack(gambling.blackjack);
   }, []);
 
@@ -252,13 +284,13 @@ export function GameShellApp() {
   }, []);
 
   // `includeStream: 'latest'` tops the chat up. The socket already delivered the rest.
-  const refresh = useCallback(async ({ includeStream = true } = {}) => {
+  const refresh = useCallback(async ({ includeStream = true, resume = true } = {}) => {
     const turn = ++turnRef.current;
     const latestOnly = includeStream === 'latest' && connectedRef.current;
     const [nextDashboard, nextStream] = await Promise.all([
       getDashboard(),
       includeStream ? getStream({ limit: latestOnly ? 5 : CHAT_LENGTH }) : Promise.resolve(null),
-      refreshResume().catch(() => {}),
+      resume ? refreshResume().catch(() => {}) : null,
     ]);
     if (startAgainForAnotherPlayer(nextDashboard)) return;
     // While a tap is still being confirmed, its own reply is the one that counts.
@@ -276,7 +308,7 @@ export function GameShellApp() {
       // Keep anything the socket delivered while this page was on its way.
       const known = new Set(sortedEntries.map((entry) => entry.id));
       const newest = sortedEntries.at(-1)?.createdAt || '';
-      setEntries((current) => sortEntries([...sortedEntries, ...current.filter((entry) => !known.has(entry.id) && entry.createdAt >= newest)]).slice(-CHAT_LENGTH));
+      setEntries((current) => keepKnown(current, [...sortedEntries, ...current.filter((entry) => !known.has(entry.id) && entry.createdAt >= newest)]));
     }
     return { dashboard: nextDashboard, stream: nextStream };
   }, [mergeEntry, refreshResume]);
@@ -292,6 +324,12 @@ export function GameShellApp() {
   }, []);
   refreshWorldRef.current = refreshWorld;
 
+  // The socket brings the chat, so only a notice from elsewhere (`stream`) tops it up.
+  const check = useQuietCheck(async ({ resume = false, world = false, stream = false }) => {
+    await refresh({ includeStream: stream ? 'latest' : !connectedRef.current, resume });
+    if (world) await refreshWorld();
+  });
+
   const recordCommand = useCallback(async (command) => {
     const text = String(command || '').trim();
     if (!text) return null;
@@ -305,13 +343,12 @@ export function GameShellApp() {
             ? await postShopView()
             : await postStreamMessage(text);
       applyPayload(payload);
-      mergeEntry(payload?.entry);
       return payload?.entry || null;
     } catch (caught) {
       setError(caught.message);
       return null;
     }
-  }, [applyPayload, mergeEntry]);
+  }, [applyPayload]);
 
   useEffect(() => {
     let cancelled = false;
@@ -342,7 +379,7 @@ export function GameShellApp() {
         setEntries((current) => {
           const known = new Set(initialEntries.map((entry) => entry.id));
           const last = initialEntries.at(-1)?.createdAt || '';
-          return sortEntries([...initialEntries, ...current.filter((entry) => !known.has(entry.id) && entry.createdAt > last)]);
+          return keepKnown(current, [...initialEntries, ...current.filter((entry) => !known.has(entry.id) && entry.createdAt > last)]);
         });
         setAreas(areaPayload?.area || null);
         setQuests(questPayload || null);
@@ -365,17 +402,22 @@ export function GameShellApp() {
     let closeSocket = () => {};
     closeSocket = connectRealtime((message) => {
       if (closed) return;
+      if (message.type === 'street') street.receive(message);
       if (message.type === 'stream_entry') mergeEntry(message.entry);
-      if (message.type === 'state_changed' && !busyRef.current && !guessesRef.current.length) {
+      if (message.type === 'state_changed' && tellLiveChange(message)) {
+        if (busyRef.current || guessesRef.current.length) {
+          // The reply on its way covers this player's own change, not a friend's.
+          if (message.by && message.by !== dashboardRef.current?.character?.id) missedRef.current = true;
+          return;
+        }
         const needsWorldRefresh = ['AreaUnlocked', 'AreaTraveled', 'QuestAccepted', 'QuestProgressed', 'QuestCompleted', 'QuestClaimed', 'DungeonCompleted', 'NpcInteracted'].includes(message.eventType);
-        refresh({ includeStream: 'latest' })
-          .then(() => needsWorldRefresh ? refreshWorld() : null)
-          .catch(() => {});
+        check({ stream: true, resume: true, ...(needsWorldRefresh ? { world: true } : {}) });
       }
     }, (nextConnected) => {
       if (closed) return;
       setConnected(nextConnected);
       connectedRef.current = nextConnected;
+      if (!nextConnected) street.clear();
       // The first load is already on its way. Later connections catch up on what was missed.
       if (nextConnected && !busyRef.current) refresh({ includeStream: firstConnection ? 'latest' : true }).catch(() => {});
       if (nextConnected) firstConnection = false;
@@ -395,7 +437,15 @@ export function GameShellApp() {
     const returned = () => { if (!document.hidden && Date.now() - asked > 2000) ask(); };
     document.addEventListener('visibilitychange', returned);
     return () => { closed = true; closeSocket(); window.clearInterval(fallback); document.removeEventListener('visibilitychange', returned); };
-  }, [mergeEntry, refresh, refreshWorld]);
+  }, [check, mergeEntry, refresh]);
+
+  useEffect(() => {
+    if (!missedRef.current || busy || guesses.length) return;
+    missedRef.current = false;
+    check({ stream: true, resume: true });
+  }, [busy, check, guesses.length]);
+
+  useEffect(() => { if (loadedRef.current) getReady({ areas, assets }); }, [areas, assets]);
 
   // Kept a moment after the last change, and at once when the game is put away.
   const latestRef = useRef(null);
@@ -419,6 +469,14 @@ export function GameShellApp() {
       busyRef.current = false;
       setBusy(false);
     }
+  }, [recordCommand]);
+
+  /** Notes a command in the chat without holding the player up. A double tap notes it once. */
+  const notingRef = useRef(new Set());
+  const noteCommand = useCallback((command) => {
+    if (notingRef.current.has(command)) return;
+    notingRef.current.add(command);
+    recordCommand(command).finally(() => notingRef.current.delete(command));
   }, [recordCommand]);
 
   /** Shows the result now and confirms it behind the scenes. Several taps queue up and are sent in order. */
@@ -460,16 +518,15 @@ export function GameShellApp() {
       const payload = await api(path, options);
       applyPayload(payload);
       const changesWorld = /^\/api\/(?:hunt|adventure|runs\/|dungeons\/|areas\/|quests\/|towns\/)/.test(path);
-      if (payload?.dashboard && !changesPlaces(path)) {
+      if ((payload?.dashboard || payload?.entry) && !changesPlaces(path)) {
         // The reply already holds the new state. Everything else can catch up without holding the player.
-        refresh({ includeStream: 'latest' }).then(() => (changesWorld ? refreshWorld() : null)).catch(() => {});
+        const told = payload.dashboard && TELLS_WORLD.test(path);
+        refresh({ includeStream: 'latest' }).then(() => (changesWorld && !told ? refreshWorld() : null)).catch(() => {});
       } else {
         await Promise.all([refresh({ includeStream: 'latest' }), changesWorld ? refreshWorld() : null]);
       }
       if (path.startsWith('/api/shop/purchases/')) {
-        const shopSnapshot = await postShopView();
-        applyPayload(shopSnapshot);
-        mergeEntry(shopSnapshot?.entry);
+        postShopView().then(applyPayload).catch(() => {});
       }
       return payload;
     } catch (caught) {
@@ -493,6 +550,26 @@ export function GameShellApp() {
     return guess ? quickRequest('/api/recovery/potion', options, guess) : request('heal', '/api/recovery/potion', options);
   }, [quickRequest, request]);
 
+  const shopRef = useRef(null);
+  shopRef.current = shop;
+  /** Shows a sure result on the tap, or falls back to an ordinary command when only the server can answer. */
+  const quickCommand = useCallback((command, path, guessFrom, options = {}) => {
+    if (busyRef.current) return null;
+    const seen = { dashboard: withGuesses(dashboardRef.current, guessesRef.current), shop: withGuesses(shopRef.current, guessesRef.current, 'shop') };
+    const guess = activityRef.current ? null : guessFrom(seen);
+    return guess ? quickRequest(path, { method: 'POST', ...options }, guess) : request(command, path, { method: 'POST', ...options });
+  }, [quickRequest, request]);
+  const quick = useMemo(() => ({
+    bank: (kind, amount) => quickCommand(`bank ${kind} ${amount}`, `/api/shop/purchases/bank-${kind}-${amount}`, (seen) => guessBank(seen, kind, amount)),
+    buy: (offer, count = 1) => quickCommand(`buy ${offer.name}`, `/api/shop/purchases/${encodeURIComponent(offer.sku)}`, (seen) => guessPurchase(seen, offer, count), count > 1 ? { body: JSON.stringify({ count }) } : {}),
+    sell: (items) => quickCommand(`sell ${items.length === 1 ? items[0].name : `${items.length} items`}`, '/api/items/sell', (seen) => guessSell(seen, items), { headers: { 'Idempotency-Key': commandKey('sell') }, body: JSON.stringify({ itemIds: items.map((item) => item.id), gold: items.reduce((sum, item) => sum + item.sellValue, 0) }) }),
+    wearBest: (changes) => quickCommand('equip your best', '/api/items/wear-best', (seen) => guessWearBest(seen, changes), { headers: { 'Idempotency-Key': commandKey('best') } }),
+    upgrade: (item) => quickCommand(`upgrade ${item.name}`, `/api/items/${encodeURIComponent(item.id)}/upgrade`, (seen) => guessUpgrade(seen, item)),
+    lock: (item, locked) => quickCommand(`${locked ? 'lock' : 'unlock'} ${item.name}`, `/api/items/${encodeURIComponent(item.id)}/lock`, () => guessLock(item, locked), { body: JSON.stringify({ locked }) }),
+    equip: (item) => quickCommand(`equip ${item.name}`, `/api/items/${encodeURIComponent(item.id)}/equip`, (seen) => guessEquip(seen, item)),
+    acceptQuest: (quest) => quickCommand(`accept quest ${quest.title}`, `/api/quests/${encodeURIComponent(quest.id)}/accept`, () => guessQuestAccepted(quest.id)),
+  }), [quickCommand]);
+
   const requestFromView = useCallback(async (command, path, options = {}) => {
     const payload = await request(command, path, options);
     const mutatingRequest = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(String(options.method || 'GET').toUpperCase());
@@ -501,11 +578,8 @@ export function GameShellApp() {
   }, [request]);
 
   const openGambling = useCallback(async (game = null) => {
-    try {
-      const payload = await getGambling();
-      setBlackjack(payload.blackjack);
-      setPanel({ kind: 'gambling', data: { game, key: commandKey('games') } });
-    } catch (caught) { setError(caught.message); }
+    setPanel({ kind: 'gambling', data: { game, key: commandKey('games') } });
+    try { setBlackjack((await getGambling()).blackjack); } catch (caught) { setError(caught.message); }
   }, []);
 
   const offerRecovery = useCallback((command) => (caught) => {
@@ -514,24 +588,34 @@ export function GameShellApp() {
     return true;
   }, []);
 
-  const openResource = useCallback(async (kind, command, loader, setter) => {
+  // What the phone already knows opens on the tap. The server's copy replaces it a moment later.
+  const openResource = useCallback(async (kind, command, known, loader, setter, { data, note = true } = {}) => {
     if (busyRef.current) return;
+    setError('');
+    const load = async () => {
+      const payload = await loader();
+      setter(payload?.area || payload?.shop || payload);
+    };
+    if (known) {
+      setPanel({ kind, data });
+      if (note) noteCommand(command);
+      load().catch(() => {});
+      return;
+    }
     busyRef.current = true;
     setBusy(true);
     setPendingCommand(command);
-    setError('');
     try {
-      await recordCommand(command);
-      const payload = await loader();
-      setter(payload?.area || payload?.shop || payload);
-      setPanel({ kind });
+      if (note) noteCommand(command);
+      await load();
+      setPanel({ kind, data });
     } catch (caught) {
       setError(caught.message);
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
-  }, [recordCommand]);
+  }, [noteCommand]);
 
   // `keepPanel` leaves the Gold games card open so the next play is one tap away.
   const handleCommand = useCallback(async (input, { keepPanel = false } = {}) => {
@@ -551,8 +635,8 @@ export function GameShellApp() {
       case 'world':
       case 'honey':
       case 'codex':
-        await postCommand(parsed.raw);
         setPanel({ kind: parsed.name });
+        noteCommand(parsed.raw);
         break;
       case 'gambling':
       case 'casino':
@@ -569,8 +653,10 @@ export function GameShellApp() {
         }
         const post = (path, body, { onError, key = commandKey(`shell-${parsed.name}`) } = {}) => request(parsed.raw, `/api/gambling/${path}`, { method: 'POST', headers: { 'Idempotency-Key': key }, ...(body ? { body: JSON.stringify(body) } : {}), onError });
         if (parsed.name === 'hit' || parsed.name === 'stand') {
-          let round = null;
-          try { round = (await getGambling()).blackjack?.round || null; } catch (caught) { setError(caught.message); break; }
+          let round = blackjackRef.current?.round;
+          if (round?.status !== 'active') {
+            try { round = (await getGambling()).blackjack?.round || null; } catch (caught) { setError(caught.message); break; }
+          }
           if (!round) {
             await refresh().catch(() => {});
             await openGambling('blackjack');
@@ -578,8 +664,12 @@ export function GameShellApp() {
             break;
           }
           // Keyed by the cards on the table, so racing taps or tabs replay one action.
-          await post(`blackjack/${encodeURIComponent(round.id)}/${parsed.name}`, null, { key: `shell-${parsed.name}-${round.id}-${round.playerHand.length}` });
-          setPanel(null);
+          let over = false;
+          await post(`blackjack/${encodeURIComponent(round.id)}/${parsed.name}`, null, { key: `shell-${parsed.name}-${round.id}-${round.playerHand.length}`, onError: (caught) => { over = /^blackjack_round_/.test(caught.code || ''); return over; } });
+          if (over) {
+            await openGambling('blackjack');
+            setError('That hand is already over. Choose a wager to deal.');
+          } else setPanel(null);
           break;
         }
         if (parsed.name === 'blackjack') {
@@ -600,14 +690,10 @@ export function GameShellApp() {
         setPanel({ kind: 'recovery', data: { command: 'hunt' } });
         break;
       case 'leaderboard':
-        await openResource('leaderboard', parsed.raw, getAreas, setAreas);
+        await openResource('leaderboard', parsed.raw, areas, getAreas, setAreas);
         break;
       case 'profile': {
-        const payload = await request(parsed.raw, '/api/areas');
-        if (payload) {
-          setAreas(payload.area || payload);
-          setPanel({ kind: 'leaderboard', data: { profileQuery: parsed.args.join(' ') } });
-        }
+        await openResource('leaderboard', parsed.raw, areas, getAreas, setAreas, { data: { profileQuery: parsed.args.join(' ') }, note: false });
         break;
       }
       case 'shop':
@@ -615,10 +701,10 @@ export function GameShellApp() {
         setPanel(null);
         break;
       case 'bank':
-        await openResource('bank', parsed.raw, getShop, setShop);
+        await openResource('bank', parsed.raw, shop, getShop, setShop);
         break;
       case 'area':
-        await openResource('area', parsed.raw, getAreas, (payload) => setAreas(payload?.area || payload));
+        await openResource('area', parsed.raw, areas, getAreas, (payload) => setAreas(payload?.area || payload));
         break;
       case 'talk':
       case 'speak': {
@@ -654,10 +740,10 @@ export function GameShellApp() {
         break;
       }
       case 'quest':
-        await openResource('quest', parsed.raw, getQuests, setQuests);
+        await openResource('quest', parsed.raw, quests, getQuests, setQuests);
         break;
       case 'hunt': {
-        setBeforeHunt({ character: dashboard?.character, huntStreak: dashboard?.huntStreak, huntId: newestHuntId(entries, dashboard?.character?.id) });
+        setBeforeHunt({ character: dashboard?.character, huntStreak: dashboard?.huntStreak, dailyGoals: dashboard?.dailyGoals, huntId: newestHuntId(entries, dashboard?.character?.id) });
         const payload = await request(parsed.raw, '/api/hunt', { method: 'POST', onError: offerRecovery('hunt') });
         if (payload) setPanel(null);
         else setBeforeHunt(null);
@@ -705,7 +791,7 @@ export function GameShellApp() {
         setError(`Unknown command “${parsed.name}”. Try help.`);
         break;
     }
-  }, [areas, dashboard, heal, offerRecovery, openGambling, openResource, postCommand, refresh, request]);
+  }, [areas, dashboard, heal, noteCommand, offerRecovery, openGambling, openResource, postCommand, quests, refresh, request, shop]);
 
   const loadEarlier = useCallback(async () => {
     const before = entries[0]?.id;
@@ -741,7 +827,8 @@ export function GameShellApp() {
   const presentedDashboard = dashboardBeforeDungeonReplay(withGuesses(dashboard, guesses), activePresentationReplay, completedDungeonReplayIds);
   const huntId = newestHuntId(entries, viewerId);
   const huntPlaying = Boolean(beforeHunt?.character) && (huntId === beforeHunt.huntId || !shownFightIds.has(huntId));
-  const chatDashboard = huntPlaying ? { ...presentedDashboard, character: beforeHunt.character, huntStreak: beforeHunt.huntStreak } : presentedDashboard;
+  const chatDashboard = huntPlaying ? { ...presentedDashboard, character: beforeHunt.character, huntStreak: beforeHunt.huntStreak, dailyGoals: beforeHunt.dailyGoals }
+    : suspenseGold !== null ? { ...presentedDashboard, character: { ...presentedDashboard.character, gold: suspenseGold, threadDust: suspenseGold } } : presentedDashboard;
   // The streak stays a surprise until its fight has played, like the HP and Gold above.
   const streak = chatDashboard.huntStreak;
   const composerActions = contextualActions.map((action) => action.command === 'hunt' && streak?.current > 0
@@ -752,8 +839,12 @@ export function GameShellApp() {
       : terminalReplay?.replay?.areaUnlocks?.find((unlock) => String(unlock.playerId) === String(viewerId)) || null)
     : null;
   const presentedAreas = areaProjectionBeforeReplay(areas, replayUnlock?.areaNumber);
-  const ephemeralCard = renderGameplayPanel({ panel, blackjack, dashboard: presentedDashboard, assets, areas: presentedAreas, quests, shop, onRequest: requestFromView, onCommand: handleCommand, onPlay: (command) => handleCommand(command, { keepPanel: true }), onClose: () => setPanel(null), dungeonChooserDisabled: terminalReplayPending || dungeonReplayPending, busy });
-  const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests, shop, busy, error, clearError: () => setError(''), request, heal, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}), refreshWorld: () => refreshWorld().catch(() => {}) };
+  const shownShop = withGuesses(shop, guesses, 'shop');
+  const shownQuests = withGuesses(quests, guesses, 'quests');
+  // A fight on its way. The scene covers the trip, and the screen reader still hears the wait.
+  const hunting = busy ? { hunt: 'hunt', adventure: 'adventure', adv: 'adventure', duel: 'duel' }[pendingCommand.replace(/^\//, '').split(' ')[0].toLowerCase()] || null : null;
+  const ephemeralCard = hunting ? <HuntWaiting hero={presentedDashboard.character} kind={hunting} /> : renderGameplayPanel({ panel, blackjack, dashboard: presentedDashboard, assets, areas: presentedAreas, quests, shop, onRequest: requestFromView, onCommand: handleCommand, onPlay: (command) => handleCommand(command, { keepPanel: true }), onSuspense: setSuspenseGold, onClose: () => setPanel(null), dungeonChooserDisabled: terminalReplayPending || dungeonReplayPending, busy });
+  const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests: shownQuests, shop: shownShop, busy, hunting, quick, error, clearError: () => setError(''), request, heal, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}), check, refreshWorld: () => refreshWorld().catch(() => {}) };
   return (
     <PlayFrame shell={shell}>
     <div className="game-shell">
@@ -762,7 +853,7 @@ export function GameShellApp() {
         <QuickRail dashboard={presentedDashboard} onCommand={handleCommand} />
         <main className="game-shell-center">
           <AdventureStream entries={entries} ephemeralCard={ephemeralCard} panel={panel} onLoadMore={loadEarlier} hasMore={false} connected={connected} viewerId={viewerId} assets={assets} areas={presentedAreas} onRequest={request} onCommand={handleCommand} onDungeonReplayComplete={markDungeonReplayComplete} onFightShown={markFightShown} busy={busy} dashboard={presentedDashboard} />
-          <div className="game-shell-busy-slot">{busy ? <span className="game-shell-busy" role="status" data-testid="stream-busy"><span className="tb-spinner" aria-hidden="true" />{pendingCopy(pendingCommand)}</span> : null}</div>
+          <div className="game-shell-busy-slot">{busy ? <span className={hunting ? 'sr-only' : 'game-shell-busy'} role="status" data-testid="stream-busy"><span className="tb-spinner" aria-hidden="true" />{pendingCopy(pendingCommand)}</span> : null}</div>
           <ResumeBar items={resumeItems} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : item.kind === 'dungeon-run' ? openDungeonRun() : item.kind === 'auto-hunt' ? openAutoHunt() : handleCommand('dungeon')} busy={busy} />
           <CommandComposer onSubmit={handleCommand} busy={busy} contextualActions={composerActions} />
         </main>

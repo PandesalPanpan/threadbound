@@ -1,8 +1,15 @@
 import { assertEquipmentSellable, equipmentSellValue } from '../domain/EquipmentSellPolicy.js';
 import { arcEquipmentBudgetLimit, arcEquipmentBudgetUsed } from '../domain/ArcEquipmentTemplatePolicy.js';
 import { equipmentSlotUpgrade } from '../domain/RelicProgressionPolicy.js';
+import { mapSQLiteItemRow } from './SQLiteItemMapper.js';
 import { settleSQLitePassiveHealth } from './SQLitePassiveHealth.js';
 import { assertNotWornByTeammate, ensureTeammateEquipmentTable } from './teammateEquipmentTable.js';
+
+function refused(code, message) {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+}
 
 function finiteNonNegative(value) {
   const number = Number(value ?? 0);
@@ -18,55 +25,61 @@ export class SQLiteInventoryRepository {
   sellItem({ playerId, itemId }) {
     this.db.exec('BEGIN IMMEDIATE');
     try {
-      const activeRun = this.db.prepare("SELECT 1 FROM dungeon_runs dr JOIN dungeon_run_participants rp ON rp.run_id = dr.id WHERE rp.player_id = ? AND dr.phase IN ('combat', 'event', 'upgrade', 'boss', 'between_encounter') LIMIT 1").get(playerId);
-      if (activeRun) {
-        const error = new Error('Finish the active dungeon before selling equipment.');
-        error.code = 'item_sell_during_run';
-        throw error;
-      }
-
-      const item = this.db.prepare('SELECT * FROM items WHERE id = ? AND player_id = ?').get(itemId, playerId);
-      if (!item) throw new Error('Item not found.');
-      const player = this.db.prepare('SELECT equipped_item_id, thread_dust FROM players WHERE id = ?').get(playerId);
-      if (!player) throw new Error('Player not found.');
-
-      const equipped = this.db.prepare('SELECT slot FROM player_equipment WHERE player_id = ? AND item_id = ? LIMIT 1').get(playerId, itemId);
-      if (equipped || player.equipped_item_id === itemId) {
-        const error = new Error('Equipped equipment cannot be sold. Equip another item first.');
-        error.code = 'equipped_item_cannot_be_sold';
-        throw error;
-      }
-
-      assertNotWornByTeammate(this.db, itemId);
-
-      const persistedItem = {
-        rarity: item.rarity,
-        attackBonus: item.attack_bonus,
-        source: item.source,
-        effect: JSON.parse(item.effect_json || '{}'),
-      };
-      assertEquipmentSellable(persistedItem);
-      const saleGold = equipmentSellValue(persistedItem);
-
-      const removed = this.db.prepare('DELETE FROM items WHERE id = ? AND player_id = ?').run(itemId, playerId);
-      if (removed.changes !== 1) throw new Error('Item changed before it could be sold.');
-      this.db.prepare('UPDATE players SET thread_dust = thread_dust + ? WHERE id = ?').run(saleGold, playerId);
+      const [sold] = this.sellItemsInTransaction({ playerId, itemIds: [itemId] });
       this.db.exec('COMMIT');
-      return {
-        id: item.id,
-        playerId: item.player_id,
-        name: item.name,
-        rarity: item.rarity,
-        attackBonus: item.attack_bonus,
-        goldEarned: saleGold,
-        gold: saleGold,
-        // Compatibility alias for persisted/API consumers while thread_dust storage remains.
-        threadDust: saleGold,
-      };
+      return sold;
     } catch (error) {
       try { this.db.exec('ROLLBACK'); } catch {}
       throw error;
     }
+  }
+
+  /** Sells every item or, by throwing inside the caller's transaction, none of them. */
+  sellItemsInTransaction({ playerId, itemIds }) {
+    const activeRun = this.db.prepare("SELECT 1 FROM dungeon_runs dr JOIN dungeon_run_participants rp ON rp.run_id = dr.id WHERE rp.player_id = ? AND dr.phase IN ('combat', 'event', 'upgrade', 'boss', 'between_encounter') LIMIT 1").get(playerId);
+    if (activeRun) throw refused('item_sell_during_run', 'Finish the active dungeon before selling equipment.');
+    const player = this.db.prepare('SELECT equipped_item_id FROM players WHERE id = ?').get(playerId);
+    if (!player) throw new Error('Player not found.');
+    const read = this.db.prepare('SELECT * FROM items WHERE id = ? AND player_id = ?');
+    const wornByHero = this.db.prepare('SELECT 1 FROM player_equipment WHERE player_id = ? AND item_id = ? LIMIT 1');
+    const remove = this.db.prepare('DELETE FROM items WHERE id = ? AND player_id = ?');
+
+    const sold = itemIds.map((itemId) => {
+      const item = mapSQLiteItemRow(read.get(itemId, playerId));
+      if (!item) throw refused('item_not_found', 'Item not found.');
+      if (player.equipped_item_id === itemId || wornByHero.get(playerId, itemId)) {
+        throw refused('equipped_item_cannot_be_sold', 'Equipped equipment cannot be sold. Equip another item first.');
+      }
+      assertNotWornByTeammate(this.db, itemId);
+      if (item.locked) throw refused('locked_item_cannot_be_sold', `${item.name} is locked. Unlock it to sell it.`);
+      assertEquipmentSellable(item);
+      const gold = equipmentSellValue(item);
+      if (remove.run(itemId, playerId).changes !== 1) throw new Error('Item changed before it could be sold.');
+      return {
+        id: item.id,
+        playerId,
+        name: item.name,
+        rarity: item.rarity,
+        attackBonus: item.attackBonus,
+        goldEarned: gold,
+        gold,
+        // Compatibility alias for persisted/API consumers while thread_dust storage remains.
+        threadDust: gold,
+      };
+    });
+    this.db.prepare('UPDATE players SET thread_dust = thread_dust + ? WHERE id = ?').run(sold.reduce((sum, item) => sum + item.gold, 0), playerId);
+    return sold;
+  }
+
+  /** A lock is only a promise not to sell, so setting it twice changes nothing. */
+  setLocked({ playerId, itemId, locked }) {
+    const changed = this.db.prepare('UPDATE items SET locked = ? WHERE id = ? AND player_id = ?').run(locked ? 1 : 0, itemId, playerId);
+    if (changed.changes !== 1) throw refused('item_not_found', 'Item not found.');
+  }
+
+  /** The player has opened the Bag with these items in it. */
+  markSeen({ playerId, itemIds }) {
+    this.db.prepare('UPDATE items SET seen = 1 WHERE player_id = ? AND seen = 0 AND id IN (SELECT value FROM json_each(?))').run(playerId, JSON.stringify(itemIds));
   }
 
   salvageItem({ playerId, itemId }) {

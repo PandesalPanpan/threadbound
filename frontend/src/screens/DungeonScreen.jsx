@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { BattleTheater } from '../battle/BattleTheater.jsx';
+import { standingReplay } from '../battle/standingReplay.js';
 import { getActiveRun, getRun, getRunPreview, runCommand, runFrom, startRun } from '../api/play.js';
 import { FormationBoard } from './FormationBoard.jsx';
+import { fetchArt } from '../shell/getReady.js';
 import { guessRunCommand } from '../shell/optimistic.js';
 import { usePlay } from './playContext.js';
 import { NODE_KINDS, battleCost, canFight, itemStats, itemSummary, joinNames, layoutMap, nextRooms, placeFighter, placementsFor, riskLines, runEnding, runStage, sameRoom, groupThreat } from './presentation.js';
 import { AreaStrip } from '../world/World.jsx';
 import { Traits } from './TeamScreen.jsx';
 import { Button, Candle, Confirm, Failure, Figure, Gold, Icon, ItemArt, Loading, Meter, Notice, ScreenHead, Sheet } from './ui.jsx';
-import { useRemoteView } from './useRemoteView.js';
+import { prepareView, rememberedView, useRemoteView } from './useRemoteView.js';
 
 const SEEN_KEY = 'threadbound:last-run-battle';
 const OPEN_KEY = 'threadbound:open-run';
@@ -41,24 +43,45 @@ function storedSeen() {
   try { return window.localStorage.getItem(SEEN_KEY); } catch { return null; }
 }
 
-/** Partners often tap at the same moment. The later tap still counts if it means the same thing now. */
-function stillMeant(run, latest, action, body) {
-  if (action === 'ready') return sameRoom(run, latest);
-  if (action !== 'potion' || latest?.id !== run.id || latest.phase !== run.phase) return false;
-  const fighter = latest.team.find((entry) => entry.id === body.fighterId);
-  return Boolean(fighter) && fighter.hp < fighter.maxHp;
+/** Replies can overtake each other, so an older one never replaces a newer one. Only a fight brings its replay. */
+function newerRun(next, last) {
+  if (!next || next.id !== last?.id) return next;
+  if (next.version < last.version) return last;
+  const fought = last.lastBattle;
+  return next.lastBattle && !next.lastBattle.arenaReplay && next.lastBattle.id === fought?.id ? { ...next, lastBattle: { ...next.lastBattle, arenaReplay: fought.arenaReplay } } : next;
 }
 
-async function sendCommand(run, action, body) {
-  try {
-    return await runCommand(run, action, body);
-  } catch (error) {
-    if (error.code !== 'stale_run') throw error;
-    const latest = runFrom(await getActiveRun());
-    if (!stillMeant(run, latest, action, body)) throw error;
-    return runCommand(latest, action, body);
+/**
+ * Partners often tap at the same moment. The later tap still counts if it means
+ * the same thing now: the same stop, and nothing it depends on has changed.
+ */
+function stillMeant(run, latest, action, body = {}) {
+  if (latest?.id !== run.id || latest.phase !== run.phase || latest.currentNodeId !== run.currentNodeId) return false;
+  if (action === 'ready') return sameRoom(run, latest);
+  if (action === 'fight') return sameRoom(run, latest) && canFight(latest, latest.players.find((player) => player.leader)?.playerId).ok;
+  if (action === 'potion') return latest.team.some((fighter) => fighter.id === body.fighterId && fighter.hp < fighter.maxHp);
+  // Never more potions than the button said.
+  if (action === 'heal') return latest.healPlan?.length > 0 && latest.healPlan.length <= run.healPlan.length;
+  if (action === 'buy') return latest.shop?.offers.some((offer) => offer.sku === body.sku && !offer.sold);
+  return true;
+}
+
+async function sendCommand(shown, latest, action, body) {
+  // The tap before this one was refused, so what the player was looking at never happened.
+  if (!stillMeant(shown, latest, action, body)) throw Object.assign(new Error('The run changed.'), { code: 'stale_run', unsent: true });
+  for (let run = latest, tries = 1; ; tries += 1) {
+    try {
+      return await runCommand(run, action, body);
+    } catch (error) {
+      if (error.code !== 'stale_run' || tries > 2) throw error;
+      run = runFrom(await getActiveRun());
+      if (!stillMeant(shown, run, action, body)) throw error;
+    }
   }
 }
+
+/** Commands that change the Hero's HP, potions or Gold, or start or end a run, for the rest of the game to pick up. */
+const CHANGES_HERO = Object.freeze({ potion: {}, heal: {}, rest: {}, buy: {}, fight: { resume: true }, leave: { resume: true } });
 
 /** The team as candles. The room gets darker as they go out. */
 export function CandleRow({ team = [], fallen = [], viewerId }) {
@@ -72,31 +95,41 @@ export function CandleRow({ team = [], fallen = [], viewerId }) {
 }
 
 const usablePotions = (run) => (run.potions || []).filter((potion) => potion.quantity > 0);
+const potionCount = (run) => Math.min(run.potionsLeft ?? Infinity, usablePotions(run).reduce((sum, potion) => sum + potion.quantity, 0));
 const hurtFighters = (run) => run.team.filter((fighter) => fighter.hp > 0 && fighter.hp < fighter.maxHp);
 const nameFor = (fighter, viewerId) => (fighter.kind === 'hero' && fighter.ownerPlayerId === viewerId ? 'You' : fighter.name);
 
+/** Heals everyone worth a potion in one tap, and says first how many it takes. */
+function HealTeam({ run, busy, act, onDone }) {
+  const count = run.healPlan?.length || 0;
+  if (count < 2) return null;
+  return <Button tone="primary" wide disabled={busy} onClick={() => { act('heal'); onDone?.(); }} testId="run-heal-team">Heal the team with {count} potions</Button>;
+}
+
 function PotionSheet({ run, open, busy, act, onClose }) {
-  return <Sheet open={open} title="Use a potion" onClose={onClose} testId="potion-sheet"><p className="play-muted">Each player can use 3 potions in one run.</p>{usablePotions(run).map((potion) => <section key={potion.id} className="run-potion"><h3>{potion.name} <small>+{potion.heal} HP, {potion.quantity} to use</small></h3><ul className="play-list">{hurtFighters(run).map((fighter) => <li key={fighter.id}><Figure entity={fighter} size={52} base={false} /><div><strong>{fighter.name}</strong><Meter value={fighter.hp} max={fighter.maxHp} /><small>{fighter.hp}/{fighter.maxHp} HP</small></div><Button tone="primary" disabled={busy} onClick={() => { act('potion', { fighterId: fighter.id, potionId: potion.id }); onClose(); }} aria-label={`Give ${potion.name} to ${fighter.name}`}>Heal</Button></li>)}</ul></section>)}</Sheet>;
+  return <Sheet open={open} title="Use a potion" onClose={onClose} testId="potion-sheet"><p className="play-muted">Each player can use 3 potions in one run.{run.potionsLeft === undefined ? '' : ` You have ${run.potionsLeft} left.`}</p><HealTeam run={run} busy={busy} act={act} onDone={onClose} />{usablePotions(run).map((potion) => <section key={potion.id} className="run-potion"><h3>{potion.name} <small>+{potion.heal} HP, {potion.quantity} to use</small></h3><ul className="play-list">{hurtFighters(run).map((fighter) => <li key={fighter.id}><Figure entity={fighter} size={52} base={false} /><div><strong>{fighter.name}</strong><Meter value={fighter.hp} max={fighter.maxHp} /><small>{fighter.hp}/{fighter.maxHp} HP</small></div><Button tone="primary" disabled={busy} onClick={() => { act('potion', { fighterId: fighter.id, potionId: potion.id }); onClose(); }} aria-label={`Give ${potion.name} to ${fighter.name}`}>Heal</Button></li>)}</ul></section>)}</Sheet>;
 }
 
 /** Who is left, how hurt they are, and what the last fight took from each of them. */
 function TeamHealth({ run, viewerId, busy, act, cost }) {
   const [choosing, setChoosing] = useState(false);
   const potions = usablePotions(run);
-  const left = potions.reduce((sum, potion) => sum + potion.quantity, 0);
+  const left = potionCount(run);
   const only = potions.length === 1 ? potions[0] : null;
-  return <section className="run-team" data-testid="run-team"><header><h3>Your team</h3><span>{left ? `${left} potion${left === 1 ? '' : 's'} left` : 'No potions left'}</span></header>
+  return <section className="run-team" data-testid="run-team"><header><h3>Your team</h3><span>{left ? `${left} potion${left === 1 ? '' : 's'} left` : run.potionsLeft === 0 ? 'All 3 potions used' : 'No potions'}</span></header>
     <ul>{run.team.filter((fighter) => fighter.hp > 0).map((fighter) => { const lost = cost.get(fighter.id) || 0; const hurt = fighter.hp < fighter.maxHp; return <li key={fighter.id} data-testid={`run-team-${fighter.id}`}><Figure entity={fighter} size={58} base={false} />
       <div><p><b>{nameFor(fighter, viewerId)}</b><span>{fighter.hp}/{fighter.maxHp}</span></p><Meter value={fighter.hp} max={fighter.maxHp} lost={lost} label={`${fighter.hp} of ${fighter.maxHp} HP`} />{lost ? <small className="run-team__lost">−{lost} in that fight</small> : <small>Not a scratch</small>}</div>
       {hurt && left ? <Button tone="primary" disabled={busy} onClick={() => { if (only) act('potion', { fighterId: fighter.id, potionId: only.id }); else setChoosing(true); }} aria-label={only ? `Give ${only.name} to ${fighter.name}` : `Choose a potion for ${fighter.name}`}>{only ? `+${Math.min(only.heal, fighter.maxHp - fighter.hp)} HP` : 'Heal'}</Button> : null}</li>; })}</ul>
+    <HealTeam run={run} busy={busy} act={act} />
     <PotionSheet run={run} open={choosing} busy={busy} act={act} onClose={() => setChoosing(false)} />
   </section>;
 }
 
-function NextRooms({ run }) {
+/** The rooms ahead, each one tap away. Walking in is safe: the fight only starts in there. */
+function NextRooms({ run, busy, onGo }) {
   const rooms = nextRooms(run);
   if (!rooms.length) return null;
-  return <section className="run-ahead" data-testid="run-ahead"><h3>{rooms.length === 1 ? 'Next room' : 'Next rooms'}</h3><ul>{rooms.map((room) => { const kind = NODE_KINDS[room.type] || NODE_KINDS.fight; const enemies = groupThreat(room.threat); return <li key={room.id} className={`is-${room.type}`}><Icon id={kind.icon} size={34} /><div><b>{kind.name}</b>{enemies.length ? enemies.map((enemy) => <small key={enemy.name}><strong>{enemy.count > 1 ? `${enemy.count} × ` : ''}{enemy.name}</strong> {enemy.maxHp} HP, {enemy.attack} Attack</small>) : <small>{kind.note}</small>}</div></li>; })}</ul></section>;
+  return <section className="run-ahead" data-testid="run-ahead"><h3>{rooms.length === 1 ? 'Next room' : 'Next rooms'}</h3><ul>{rooms.map((room) => { const kind = NODE_KINDS[room.type] || NODE_KINDS.fight; const enemies = groupThreat(room.threat); return <li key={room.id} className={`is-${room.type}`}><Icon id={kind.icon} size={34} /><div><b>{kind.name}</b>{enemies.length ? enemies.map((enemy) => <small key={enemy.name}><strong>{enemy.count > 1 ? `${enemy.count} × ` : ''}{enemy.name}</strong> {enemy.maxHp} HP, {enemy.attack} Attack</small>) : <small>{kind.note}</small>}</div>{onGo ? <Button disabled={busy} onClick={() => onGo(room)} testId={`run-ahead-${room.id}`} aria-label={`Go in: ${[kind.name, ...enemies.map((enemy) => enemy.name)].join(', ')}`}>Go in</Button> : null}</li>; })}</ul></section>;
 }
 
 function RiskList({ risk, team, title = 'If everyone falls' }) {
@@ -106,6 +139,8 @@ function RiskList({ risk, team, title = 'If everyone falls' }) {
 
 const doorCopy = (door) => [door.recommendedLevel ? `From level ${door.recommendedLevel}` : null, door.players > 1 ? 'two players' : null].filter(Boolean).join(', ');
 
+const asIs = (payload) => payload;
+
 function Chooser({ shell, navigate }) {
   const here = Number(shell.areas?.currentAreaNumber || 1);
   const reached = Number(shell.areas?.highestUnlockedAreaNumber || 1);
@@ -113,6 +148,9 @@ function Chooser({ shell, navigate }) {
   const oldRun = shell.dashboard?.activeRun;
   // The Dungeons of the Area you are in come first, then the ones you can travel to.
   const dungeons = known.filter((dungeon) => dungeon.door).sort((left, right) => Number(right.door.areaNumber === here) - Number(left.door.areaNumber === here) || left.door.areaNumber - right.door.areaNumber || left.door.recommendedLevel - right.door.recommendedLevel);
+  // One of these is almost certainly the next tap.
+  const open = oldRun ? '' : dungeons.filter(({ door }) => !(door.mustBeInArea && door.areaNumber > reached)).map(({ id }) => id).join('|');
+  useEffect(() => { for (const id of open.split('|').filter(Boolean)) prepareView(`door:${id}`, () => getRunPreview(id), asIs); }, [open]);
   return <>
     <ScreenHead title="Dungeons" copy="Teammates who fall in here stay dead." />
     {oldRun ? <Notice testId="old-run">You are already in {known.find((dungeon) => dungeon.id === oldRun.dungeonId)?.name || 'a Dungeon'}. <button type="button" className="play-link" onClick={() => navigate('home')}>Carry on in chat</button></Notice> : null}
@@ -125,11 +163,24 @@ function Chooser({ shell, navigate }) {
   </>;
 }
 
+/** The team walks into the dark while the server draws the map. */
+function GoingIn({ name, area, shell }) {
+  const team = rememberedView('team')?.fighters || [{ ...shell.dashboard?.character, kind: 'hero' }];
+  return <div className="run-going-in" data-area={area} data-testid="run-going-in" role="status">
+    <Icon id="icon.dungeon.v1" size={230} />
+    <div className="run-survivors" aria-hidden="true">{team.map((fighter) => <Figure key={fighter.id} entity={fighter} size={112} base={false} />)}</div>
+    <p>Into {name || 'the dark'}…</p>
+  </div>;
+}
+
 function Threshold({ dungeonId, area, shell, navigate, onEnter, busy }) {
   const load = useCallback(() => getRunPreview(dungeonId), [dungeonId]);
-  const read = useCallback((payload) => payload, []);
-  const view = useRemoteView({ load, read });
+  const view = useRemoteView({ name: `door:${dungeonId}`, load, read: asIs });
   const back = () => navigate('dungeon', { replace: true });
+  const assets = shell.assets;
+  // The map is the next thing to see.
+  useEffect(() => { fetchArt([...Object.values(NODE_KINDS).map((kind) => ({ visualAssetId: kind.icon })), { visualAssetId: 'icon.chest.v1' }], assets, ['icon']); }, [assets]);
+  if (busy) return <GoingIn name={view.data?.dungeon?.name} area={area} shell={shell} />;
   if (view.status === 'loading') return <><ScreenHead title="Dungeon" onBack={back} /><Loading label="Listening at the door" /></>;
   if (view.status === 'failed') return <><ScreenHead title="Dungeon" onBack={back} /><Failure error={view.error} subject="This Dungeon" onRetry={() => view.reload()} /></>;
   const { dungeon, risk, canEnter, reason, problem, players = [] } = view.data;
@@ -202,7 +253,7 @@ function Prepare({ run, viewerId, busy, act }) {
     <ul className="run-threat" aria-label="Enemies here">{groupThreat(run.enemies).map((enemy) => <li key={enemy.name}><Figure entity={enemy} side="foe" size={56} base={false} /><span><b>{enemy.count > 1 ? `${enemy.count} × ` : ''}{enemy.name}</b><small>{enemy.maxHp} HP, {enemy.attack} Attack</small>{enemy.behavior ? <small>{enemy.behavior}</small> : null}</span></li>)}</ul>
     <Traits traits={run.traits} />
     <ul className="run-hp">{run.team.filter((fighter) => fighter.hp > 0).map((fighter) => <li key={fighter.id}><b>{fighter.id === ownHero?.id ? 'You' : fighter.name}</b><Meter value={fighter.hp} max={fighter.maxHp} label={`${fighter.hp} of ${fighter.maxHp} HP`} /><span>{fighter.hp}/{fighter.maxHp}</span></li>)}</ul>
-    {potions.length ? null : <p className="play-muted">No potions you can use. Each player gets 3 in one run.</p>}
+    {potions.length ? null : <p className="play-muted">{run.potionsLeft === 0 ? 'You used all 3 potions for this run.' : 'No potions with you. Each player can use 3 in one run.'}</p>}
     <RiskList risk={run.risk} team={run.team} />
     <div className="play-dock">
       {party ? <ul className="run-ready" aria-label="Ready check">{run.players.map((player) => <li key={player.playerId} className={player.ready ? 'is-ready' : ''} data-testid={`ready-${player.playerId}`}><b>{player.playerId === viewerId ? 'You' : player.name}</b> {player.ready ? 'ready' : 'not ready'}</li>)}</ul> : null}
@@ -211,6 +262,13 @@ function Prepare({ run, viewerId, busy, act }) {
     </div>
     <PotionSheet run={run} open={healing} busy={busy} act={act} onClose={() => setHealing(false)} />
   </div>;
+}
+
+/** The team steps up to the enemies this room already showed, for as long as the server takes to decide the fight. */
+function SteppingUp({ run, assets }) {
+  const replay = useMemo(() => standingReplay(run), [run]);
+  return <div className="fight-screen" data-testid="fight-waiting"><header className="fight-head"><h1>{run.name}</h1></header>
+    <BattleTheater replay={replay} assets={assets} variant="full" waiting><div className="fight-next" /></BattleTheater></div>;
 }
 
 const CARD_ICONS = Object.freeze([[/heal|hp|health|blood/i, 'icon.health.v1'], [/shield|defen|guard|iron/i, 'icon.defense-shield.v1'], [/mana|skill|song/i, 'icon.mana.v1'], [/speed|swift|quick|fast/i, 'icon.boots.v1'], [/crit|aim|sharp/i, 'icon.target.v1'], [/poison|rot|thorn/i, 'icon.poison.v1'], [/fire|ember|burn/i, 'icon.burn.v1'], [/gold|loot/i, 'icon.chest.v1'], [/attack|damage|strike|blade/i, 'icon.attack-sword.v1']]);
@@ -237,6 +295,8 @@ function RunShop({ run, leader, busy, act }) {
   const purse = Number(run.loot?.gold || 0);
   const healthy = run.team.every((fighter) => fighter.hp >= fighter.maxHp);
   const blocked = (offer) => (offer.sold ? 'Sold' : offer.price > purse ? `${offer.price - purse} Gold short` : offer.kind === 'heal' && healthy ? 'All at full HP' : null);
+  // The room is known before its goods are: only the server knows what is on the shelf.
+  if (!run.shop) return <div className="run-shop"><h2 className="run-title">Someone is still selling down here</h2><Loading label="Laying out the goods" /></div>;
   return <div className="run-shop"><h2 className="run-title">Someone is still selling down here</h2><p className="run-purse"><Gold amount={purse} /> <span>found in this run. Only that Gold is good here.</span></p>
     <ul className="play-list is-paper">{offers.map((offer) => <li key={offer.sku} className={offer.sold ? 'is-sold' : ''} data-testid={`run-offer-${offer.sku}`}><ItemArt item={offer} size={56} /><div><strong>{offer.name}</strong><small>{offer.item ? itemSummary(offer.item) : offer.description || ({ heal: 'Heals everyone still alive', card: 'Card' })[offer.kind] || ''}</small>{blocked(offer) && !offer.sold ? <small className="run-short">{blocked(offer)}</small> : null}</div><Button tone={blocked(offer) ? 'plain' : 'primary'} disabled={busy || !leader || Boolean(blocked(offer))} onClick={() => act('buy', { sku: offer.sku })} aria-label={blocked(offer) ? `${offer.name}, ${offer.price} Gold: ${blocked(offer)}` : `Buy ${offer.name} for ${offer.price} Gold`}>{offer.sold ? 'Sold' : `${offer.price} Gold`}</Button></li>)}</ul>
     <div className="play-dock">{leader ? null : <p className="play-dock__note">The leader does the buying.</p>}<Button tone="danger" wide disabled={busy || !leader} onClick={() => act('continue')} testId="run-continue">Move on</Button></div></div>;
@@ -254,7 +314,7 @@ function Loot({ gold, items = [] }) {
 }
 
 /** The decision the whole run turns on: who is still standing, what waits, and what is at stake. */
-function Aftermath({ run, busy, act, viewerId, onContinue, onLeave }) {
+function Aftermath({ run, leader, busy, act, viewerId, onContinue, onLeave }) {
   const battle = run.lastBattle;
   const dead = (run.fallen || []).filter((fighter) => (battle.deaths || []).includes(fighter.id));
   const rewards = battle.rewards || {};
@@ -269,30 +329,53 @@ function Aftermath({ run, busy, act, viewerId, onContinue, onLeave }) {
     <h2 className="run-title">{dead.length ? `You won. ${joinNames(dead.map((fighter) => fighter.name))} did not make it.` : 'You won, and everyone is still standing'}</h2>
     {dead.length ? <ul className="run-dead">{dead.map((fighter) => <li key={fighter.id}><Figure entity={fighter} size={84} base={false} /><Candle lit={false} size={44} /><span><b>{fighter.name}</b><small>Level {fighter.level} {fighter.roleLabel || fighter.role}.{Object.values(fighter.equipment || {}).some(Boolean) ? ' What they wore is in the loot.' : ''}</small></span></li>)}</ul> : null}
     <TeamHealth run={run} viewerId={viewerId} busy={busy} act={act} cost={cost} />
-    <NextRooms run={run} />
+    {['map', 'card'].includes(run.phase) ? <NextRooms run={run} busy={busy} onGo={leader && run.phase === 'map' ? (room) => { onContinue(); return act('move', { nodeId: room.id }); } : null} /> : <p className="run-aside">Your partner has already walked on.</p>}
     <section><h3>From this fight</h3><Loot gold={gold} items={items} />{xp ? <p className="play-muted">+{xp} XP, paid when the run ends</p> : null}</section>
-    <div className="play-dock"><p className="run-stakes" data-testid="run-stakes"><span className={hp / Math.max(1, maxHp) < 0.35 ? 'is-low' : ''}><Icon id="icon.health.v1" size={22} /><b>{hp}/{maxHp}</b> team HP</span><span><Icon id="icon.chest.v1" size={22} /><b>{run.loot?.gold || 0} Gold</b>{found ? ` and ${found} item${found === 1 ? '' : 's'}` : ''} to lose</span></p><div className="play-actions"><Button disabled={busy} onClick={onLeave} testId="run-leave">Leave with loot</Button><Button tone="danger" disabled={busy} onClick={onContinue} testId="run-deeper">{run.phase === 'card' ? 'Pick your card' : 'Go deeper'}</Button></div></div>
+    <div className="play-dock"><p className="run-stakes" data-testid="run-stakes"><span className={hp / Math.max(1, maxHp) < 0.35 ? 'is-low' : ''}><Icon id="icon.health.v1" size={22} /><b>{hp}/{maxHp}</b> team HP</span><span><Icon id="icon.chest.v1" size={22} /><b>{run.loot?.gold || 0} Gold</b>{found ? ` and ${found} item${found === 1 ? '' : 's'}` : ''} to lose</span></p><div className="play-actions"><Button disabled={busy} onClick={onLeave} testId="run-leave">Leave with loot</Button><Button tone="danger" disabled={busy} onClick={onContinue} testId="run-deeper">{run.phase === 'card' ? 'Pick your card' : run.phase === 'map' ? 'Go deeper' : 'Catch up'}</Button></div></div>
   </div>;
 }
 
-function RunEnd({ run, viewerId, carriedGold, busy, onDone, onTravel }) {
+function RunEnd({ run, viewerId, carriedGold, busy, confirming, onDone, onTravel }) {
   const ending = runEnding(run, { viewerId, carriedGold });
   return <div className={`run-end is-${run.status}`} data-testid="run-end">
     <h1>{ending.title}</h1><p>{ending.copy}</p>
     {run.openedArea ? <section className="run-opened" data-testid="run-opened"><AreaStrip area={run.openedArea.number} /><p>New Area<strong>{run.openedArea.name}</strong></p></section> : null}
     {ending.fallen.length ? <section data-testid="run-fallen"><h2>{ending.fallen.length === 1 ? 'Dead' : `${ending.fallen.length} dead`}</h2><ul className="run-dead">{ending.fallen.map((fighter) => <li key={fighter.id}><Figure entity={fighter} size={104} base={false} /><Candle lit={false} size={52} /><span><b>{fighter.name}</b><small>Level {fighter.level} {fighter.roleLabel || fighter.role}</small></span></li>)}</ul></section> : <section data-testid="run-fallen"><h2>Nobody died</h2></section>}
     {ending.kept ? <section data-testid="run-kept"><h2>You keep</h2><Loot gold={ending.gold} items={ending.items} />{ending.shared ? <p className="play-muted">This is your share of what the two of you found.</p> : null}</section> : <><section data-testid="run-lost"><h2>Lost</h2><Loot gold={ending.lostGold} items={ending.lostItems} />{ending.carriedUnknown ? <p className="play-muted">And all the Gold you carried.</p> : null}</section><section data-testid="run-kept"><h2>You still have</h2><p>Your Hero, everything your Hero wears, and your Gold in the Bank.</p>{ending.savedItems.length ? <Loot items={ending.savedItems} /> : null}</section></>}
-    <div className="play-dock">{run.openedArea ? <Button tone="primary" wide disabled={busy} onClick={onTravel} testId="run-travel">Go to {run.openedArea.name}</Button> : null}<Button tone={run.openedArea ? 'plain' : 'primary'} wide onClick={onDone} testId="run-done">{ending.kept ? 'Back to Town' : 'Hire a new team'}</Button></div>
+    <div className="play-dock">{run.openedArea ? <Button tone="primary" wide disabled={busy} onClick={onTravel} testId="run-travel">Go to {run.openedArea.name}</Button> : null}<Button tone={run.openedArea ? 'plain' : 'primary'} wide disabled={confirming} onClick={onDone} testId="run-done">{ending.kept ? 'Back to Town' : 'Hire a new team'}</Button></div>
   </div>;
+}
+
+const SETTLE_MS = 350;
+
+/**
+ * A new room is drawn on the tap, with its own button where the last one was.
+ * For a moment it takes no taps, so a double tap never walks on or starts a fight.
+ */
+function useSettled(moment) {
+  const ref = useRef(null);
+  const first = useRef(moment);
+  useLayoutEffect(() => {
+    if (first.current === moment) return undefined;
+    first.current = moment;
+    const node = ref.current;
+    if (!node) return undefined;
+    node.setAttribute('aria-disabled', 'true');
+    const wait = window.setTimeout(() => node.removeAttribute('aria-disabled'), SETTLE_MS);
+    return () => { window.clearTimeout(wait); node.removeAttribute('aria-disabled'); };
+  }, [moment]);
+  const onClickCapture = (event) => { if (ref.current?.hasAttribute('aria-disabled')) { event.preventDefault(); event.stopPropagation(); } };
+  return { ref, onClickCapture };
 }
 
 export function DungeonScreen() {
   const { shell, route, navigate } = usePlay();
-  const view = useRemoteView({ load: loadRun, read: readRun, pulse: shell.dashboard });
+  const view = useRemoteView({ name: 'run', load: loadRun, read: readRun, pulse: shell.dashboard, live: 'DungeonRunChanged', merge: newerRun, reuse: true });
   const [seen, setSeen] = useState(storedSeen);
   const [aftermath, setAftermath] = useState(storedSeen);
   const [watched, setWatched] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [steppingUp, setSteppingUp] = useState(false);
   const viewerId = shell.dashboard?.character?.id;
   const areaOf = (id) => shell.dashboard?.dungeons?.find((dungeon) => dungeon.id === id)?.door?.areaNumber;
 
@@ -305,18 +388,34 @@ export function DungeonScreen() {
   // Every refresh brings an equal but new replay object, which would restart the player's paused fight.
   const battleReplay = useMemo(() => run?.lastBattle?.arenaReplay, [run?.lastBattle?.id]);
 
+  const stage = runStage(run, { seenBattleId: seen, aftermathId: aftermath });
+  const settled = useSettled(`${stage}:${run?.currentNodeId}`);
+  useEffect(() => {
+    const nodes = run?.map?.nodes;
+    if (!nodes || run.status !== 'active') return;
+    // The enemies behind the next two doors.
+    const near = nodes.filter((node) => node.state === 'open' || node.id === run.currentNodeId);
+    const ahead = new Set(near.flatMap((node) => [node.id, ...node.next]));
+    fetchArt(nodes.filter((node) => ahead.has(node.id)).flatMap((node) => node.threat), shell.assets, ['mob', 'boss']);
+  }, [run?.currentNodeId, run?.phase, shell.assets]);
+
   if (view.status === 'loading') return <><ScreenHead title="Dungeons" /><Loading label="Holding a light up" /></>;
   if (view.status === 'failed') return <><ScreenHead title="Dungeons" /><Failure error={view.error} subject="The Dungeon" onRetry={() => view.reload()}><Button onClick={() => { navigate('home'); shell.run('dungeon'); }}>Dungeons in chat</Button></Failure></>;
 
   if (!run) {
-    if (route.place) return <><Threshold dungeonId={route.place} area={areaOf(route.place)} shell={shell} navigate={navigate} busy={view.busy} onEnter={async () => { if (await view.act(() => startRun(route.place))) navigate('dungeon', { replace: true }); }} />{view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="run-error">{view.notice}</Notice> : null}</>;
+    if (route.place) return <><Threshold key={route.place} dungeonId={route.place} area={areaOf(route.place)} shell={shell} navigate={navigate} busy={view.busy} onEnter={async () => { if (await view.act(() => startRun(route.place))) { shell.check({ resume: true }); navigate('dungeon', { replace: true }); } }} />{view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="run-error">{view.notice}</Notice> : null}</>;
     return <Chooser shell={shell} navigate={navigate} />;
   }
 
-  const leave = () => { setOpenRun(null); view.set(null); shell.refresh(); if (run.status === 'won') shell.refreshWorld(); };
-  const stage = runStage(run, { seenBattleId: seen, aftermathId: aftermath });
+  const leave = () => { setOpenRun(null); view.set(null); if (run.status === 'won') shell.refreshWorld(); };
   const leader = run.players.length < 2 || run.players.some((player) => player.playerId === viewerId && player.leader);
-  const act = async (action, body) => { const result = await view.act((latest) => sendCommand(latest, action, body), { guess: guessRunCommand(action, body, viewerId) }); if (result) shell.refresh(); return result; };
+  const act = async (action, body) => {
+    if (action === 'fight') setSteppingUp(true);
+    const result = await view.act((latest) => sendCommand(run, latest, action, body), { guess: guessRunCommand(run, action, body, viewerId) });
+    if (action === 'fight') setSteppingUp(false);
+    if (result && CHANGES_HERO[action]) shell.check(CHANGES_HERO[action]);
+    return result;
+  };
   const battle = run.lastBattle;
 
   if (stage === 'fight') {
@@ -328,13 +427,14 @@ export function DungeonScreen() {
         <div className="fight-next">{watched ? <Button tone="primary" wide onClick={finish} testId="run-after-fight">{battle.outcome === 'victory' ? 'See what it cost' : 'See what is left'}</Button> : null}</div>
       </BattleTheater></div>;
   }
-  if (stage === 'finished') return <RunEnd run={run} viewerId={viewerId} carriedGold={openRun()?.id === run.id ? openRun().carriedGold : null} busy={shell.busy} onDone={() => { leave(); navigate(run.status === 'lost' ? 'team' : 'town'); }} onTravel={async () => { if (await shell.request(`travel to ${run.openedArea.name}`, `/api/areas/${run.openedArea.number}/travel`, { method: 'POST' })) { leave(); navigate('town'); } }} />;
+  if (steppingUp && stage === 'prepare') return <SteppingUp run={run} assets={shell.assets} />;
+  if (stage === 'finished') return <RunEnd run={run} confirming={view.confirming} viewerId={viewerId} carriedGold={openRun()?.id === run.id ? openRun().carriedGold : null} busy={shell.busy} onDone={() => { leave(); navigate(run.status === 'lost' ? 'team' : 'town'); }} onTravel={async () => { if (await shell.request(`travel to ${run.openedArea.name}`, `/api/areas/${run.openedArea.number}/travel`, { method: 'POST' })) { leave(); navigate('town'); } }} />;
 
   const rooms = layoutMap(run.map);
   const here = rooms.nodes.find((node) => node.id === run.currentNodeId);
   const hero = run.team.find((fighter) => fighter.kind === 'hero' && fighter.ownerPlayerId === viewerId) || run.team.find((fighter) => fighter.kind === 'hero');
   const props = { run, leader, busy: view.busy, act, viewerId };
-  return <div className={`run is-${stage}`} data-area={areaOf(run.dungeonId)} data-testid={`run-${stage}`}>
+  return <div className={`run is-${stage}`} ref={settled.ref} onClickCapture={settled.onClickCapture} data-area={areaOf(run.dungeonId)} data-testid={`run-${stage}`}>
     <header className="run-head"><div><h1>{run.name}</h1><p>{here ? `Room ${here.step + 1} of ${rooms.rows}` : 'At the entrance'}</p></div><div className="run-head__loot"><Gold amount={run.loot?.gold} label="Gold found" /><span><Icon id="icon.chest.v1" size={24} /><b>{run.loot?.items?.length || 0}</b><span className="sr-only"> items found</span></span>{['map', 'aftermath'].includes(stage) ? null : <Button disabled={view.busy} onClick={() => setLeaving(true)} testId="run-leave">Leave</Button>}</div></header>
     {stage === 'aftermath' ? null : <CandleRow team={run.team} fallen={run.fallen} viewerId={viewerId} />}
     {view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="run-error">{view.notice}</Notice> : null}
@@ -345,7 +445,7 @@ export function DungeonScreen() {
     {stage === 'shop' ? <RunShop {...props} /> : null}
     {stage === 'rest' ? <Rest {...props} /> : null}
     {stage === 'aftermath' ? <Aftermath {...props} onContinue={() => setAftermath(battle.id)} onLeave={() => setLeaving(true)} /> : null}
-    <Confirm open={leaving} title={`Leave ${run.name}?`} tone="primary" confirmLabel="Leave with loot" cancelLabel="Stay in here" busy={view.busy} onClose={() => setLeaving(false)} testId="leave-confirm" onConfirm={async () => { await act('leave'); setLeaving(false); }}>
+    <Confirm open={leaving} title={`Leave ${run.name}?`} tone="primary" confirmLabel="Leave with loot" cancelLabel="Stay in here" busy={view.busy} onClose={() => setLeaving(false)} testId="leave-confirm" onConfirm={() => { setLeaving(false); act('leave'); }}>
       <p>{run.players.length > 1 ? 'Together you keep' : 'You keep'} {run.loot?.gold || 0} Gold and {run.loot?.items?.length || 0} item{run.loot?.items?.length === 1 ? '' : 's'}. {joinNames(run.team.filter((fighter) => fighter.kind === 'teammate' && fighter.hp > 0).map((fighter) => fighter.name)) || 'You'} {run.team.filter((fighter) => fighter.kind === 'teammate' && fighter.hp > 0).length === 1 ? 'comes' : 'come'} home alive. The run ends here{run.players.length > 1 ? ` for ${joinNames(run.players.map((player) => (player.playerId === viewerId ? 'you' : player.name)))}, and you split the Gold evenly` : ''}.</p>
     </Confirm>
   </div>;

@@ -1,3 +1,4 @@
+import { sendOwn } from '../shell/liveChanges.js';
 import { api, commandKey } from './client.js';
 
 /**
@@ -9,14 +10,17 @@ import { api, commandKey } from './client.js';
 const segment = (value) => encodeURIComponent(String(value));
 
 async function mutate(path, body = {}) {
-  const options = { method: 'POST', headers: { 'Idempotency-Key': commandKey('play') }, body: JSON.stringify(body) };
-  try {
-    return await api(path, options);
-  } catch (error) {
-    // No status means the reply never arrived. The same key makes one retry safe.
-    if (error.status !== undefined) throw error;
-    return api(path, options);
-  }
+  const key = commandKey('play');
+  const options = { method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify(body) };
+  return sendOwn(key, async () => {
+    try {
+      return await api(path, options);
+    } catch (error) {
+      // No status means the reply never arrived. The same key makes one retry safe.
+      if (error.status !== undefined) throw error;
+      return api(path, options);
+    }
+  });
 }
 
 export const getTeam = () => api('/api/team');
@@ -32,7 +36,7 @@ export const getRun = (runId) => api(`/api/dungeon-runs/${segment(runId)}`);
 export const getRunPreview = (dungeonId) => api(`/api/dungeon-runs/preview/${segment(dungeonId)}`);
 export const startRun = (dungeonId) => mutate('/api/dungeon-runs', { dungeonId });
 
-export const RUN_ACTIONS = Object.freeze(['move', 'formation', 'ready', 'fight', 'card', 'buy', 'rest', 'potion', 'continue', 'leave']);
+export const RUN_ACTIONS = Object.freeze(['move', 'formation', 'ready', 'fight', 'card', 'buy', 'rest', 'potion', 'heal', 'continue', 'leave']);
 
 /** Every run command carries the version the player was looking at. */
 export function runCommand(run, action, body = {}) {

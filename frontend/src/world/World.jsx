@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Figure } from '../screens/ui.jsx';
-import { LAND, landFor, runTime } from './places.js';
+import { Neighbours, StreetCount, StreetSheets } from './Neighbours.jsx';
+import { LAND, landFor, runTime, standingSpots } from './places.js';
 import { Building, FarHills, Ground } from './scenery.jsx';
+import { street } from './street.js';
 import './world.css';
 
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -16,6 +18,8 @@ const lastSpot = new Map();
  */
 export function World({ area, areaName, hero, people, wildlife, gates, hot = {}, onOpen, onTalk }) {
   const spots = landFor({ gates, people });
+  const standing = useMemo(() => standingSpots(landFor({ people })), [people]);
+  const [meeting, setMeeting] = useState(null);
   const start = lastSpot.get(area) ?? spots.find((spot) => spot.kind === 'quests').x;
   const scroller = useRef(null);
   const [at, setAt] = useState({ x: start, ms: 0, left: false });
@@ -25,12 +29,14 @@ export function World({ area, areaName, hero, people, wildlife, gates, hot = {},
     const box = scroller.current;
     box.scrollLeft = start - box.clientWidth / 2;
     setAt({ x: start, ms: 0, left: false });
+    street.walk(area, start);
   }, [area]);
 
   const run = useCallback((x, then) => {
     const box = scroller.current;
     const ms = calm() ? 0 : runTime(at.x, x);
     lastSpot.set(area, x);
+    street.walk(area, x);
     setAt({ x, ms, left: x < at.x });
     box.scrollTo({ left: x - box.clientWidth / 2, behavior: ms ? 'smooth' : 'auto' });
     window.clearTimeout(timer.current);
@@ -38,7 +44,7 @@ export function World({ area, areaName, hero, people, wildlife, gates, hot = {},
   }, [area, at.x]);
 
   const walk = (event) => { if (event.target.closest('button')) return; run(event.nativeEvent.clientX - event.currentTarget.getBoundingClientRect().left); };
-  return <section className="world" data-area={area} data-testid="world" aria-label={areaName}>
+  return <><section className="world" data-area={area} data-testid="world" aria-label={areaName}>
     <div className="world__scroll" ref={scroller}>
       <FarHills area={area} />
       <div className="world__land" style={{ width: LAND.width }} onClick={walk}>
@@ -47,10 +53,14 @@ export function World({ area, areaName, hero, people, wildlife, gates, hot = {},
           {spot.npc ? <Figure entity={spot.npc} size={92} flip={at.x < spot.x} /> : spot.kind === 'field' ? <span className="world__beasts">{wildlife.slice(0, 4).map((beast, index) => <Figure key={beast.id} entity={beast} side="foe" size={[96, 82, 90, 78][index]} />)}</span> : <Building kind={spot.kind} />}
           <b className="world__sign">{spot.sign}{hot[spot.id] ? <i aria-hidden="true">!</i> : null}</b>
         </button>)}
+        <Neighbours area={area} spots={standing} mine={at.x} onMeet={setMeeting} />
         <span className={`world__hero${at.left ? ' is-left' : ''}`} style={{ transform: `translateX(${at.x}px)`, transitionDuration: `${at.ms}ms` }} aria-hidden="true"><span key={at.x} className={at.ms ? 'is-running' : ''} style={{ animationDuration: `${at.ms}ms` }}><Figure entity={hero} size={104} /></span><b>You</b></span>
       </div>
     </div>
-  </section>;
+    <StreetCount area={area} onOpen={setMeeting} />
+  </section>
+    <StreetSheets area={area} open={meeting} onOpen={setMeeting} />
+  </>;
 }
 
 /** A still strip of an Area for the map. */

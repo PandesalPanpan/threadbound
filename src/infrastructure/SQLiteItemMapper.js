@@ -68,6 +68,8 @@ export function mapSQLiteItemRow(row) {
     equipmentBudget: budget,
     visualAssetId: row.visual_asset_id || null,
     source: row.source,
+    locked: Boolean(row.locked),
+    isNew: row.seen === 0,
     createdAt: row.created_at,
   };
 }

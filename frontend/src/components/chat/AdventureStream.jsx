@@ -1,5 +1,5 @@
 import { CoinBurst, buzz, useJustHappened } from '../games/winEffects.jsx';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { commandKey } from '../../api/client.js';
 import { entryBody, entryKey, entryKind, formatEntryTime, resolveShellAsset } from '../../shell/presentation.js';
 import { PanelButton, RichCard } from '../common/RichCard.jsx';
@@ -395,8 +395,30 @@ function SharedEntryCard({ entry, viewerId, assets, areas, onRequest, onCommand,
   if (entry.eventType === 'InventoryViewed') return <InventorySharedCard entry={entry} viewerId={viewerId} assets={assets} onRequest={onRequest} onCommand={onCommand} busy={busy} />;
   if (entry.eventType === 'StatusViewed') return <StatusSharedCard entry={entry} viewerId={viewerId} assets={assets} />;
   if (entry.eventType === 'ShopViewed') return <ShopSharedCard entry={entry} viewerId={viewerId} assets={assets} onRequest={onRequest} onCommand={onCommand} busy={busy} />;
-  if (['DungeonStarted', 'CombatActionResolved', 'DungeonEncounterContinued', 'DungeonPotionUsed', 'DungeonRetreated', 'DungeonFailed'].includes(entry.eventType)) return <DungeonSharedCard entry={entry} viewerId={viewerId} assets={assets} onRequest={onRequest} busy={busy} dashboard={dashboard} interactive={interactiveDungeon} onReplayComplete={onDungeonReplayComplete} />;
+  if (DUNGEON_EVENT_TYPES.has(entry.eventType)) return <DungeonSharedCard entry={entry} viewerId={viewerId} assets={assets} onRequest={onRequest} busy={busy} dashboard={dashboard} interactive={interactiveDungeon} onReplayComplete={onDungeonReplayComplete} />;
   return null;
+}
+
+const DUNGEON_EVENT_TYPES = new Set(['DungeonStarted', 'CombatActionResolved', 'DungeonEncounterContinued', 'DungeonPotionUsed', 'DungeonRetreated', 'DungeonFailed']);
+// Only these cards have something in them that waits for a command.
+const WAITS = new Set(['BlackjackPlayed', 'CoinflipPlayed', 'SlotsPlayed', 'InventoryViewed', 'ShopViewed', ...DUNGEON_EVENT_TYPES]);
+
+/** One chat entry. An unchanged entry keeps its object, so a tap elsewhere does not draw thirty fights again. */
+const StreamRow = memo(function StreamRow({ entry, viewerId, assets, areas, onRequest, onCommand, onDungeonReplayComplete, onFightShown, busy, latestBlackjack, dashboard, interactiveDungeon }) {
+  const kind = entryKind(entry);
+  const sharedCard = kind === 'system' && SHARED_RICH_EVENT_TYPES.has(entry.eventType) && latestBlackjack !== false
+    ? <SharedEntryCard entry={entry} viewerId={viewerId} assets={assets} areas={areas} onRequest={onRequest} onCommand={onCommand} onDungeonReplayComplete={onDungeonReplayComplete} onFightShown={onFightShown} busy={busy} latestBlackjack={latestBlackjack} dashboard={dashboard} interactiveDungeon={interactiveDungeon} />
+    : null;
+  return <article className={`stream-entry stream-${kind}-entry${sharedCard ? ' stream-entry--rich' : ''}`} data-entry-id={entry.id || undefined} data-own={(viewerId && entry.actorPlayerId === viewerId) || undefined} data-testid={`stream-${kind}-entry`}><span className={`stream-entry__avatar stream-entry__avatar--${kind}`} aria-hidden="true">{String(sharedCard ? actorLabel(entry) : entry.actorName || (kind === 'chat' ? 'W' : '✦')).slice(0, 1)}</span><div className="stream-entry__content"><div className="stream-entry__meta"><strong>{sharedCard ? actorLabel(entry) : (entry.actorName === 'THREADBOUND' ? 'Threadbound' : entry.actorName) || 'Threadbound'}</strong><time dateTime={entry.createdAt || undefined}>{formatEntryTime(entry.createdAt)}</time></div>{sharedCard || <p>{entryBody(entry)}</p>}</div></article>;
+});
+
+const topOf = (node) => node.getBoundingClientRect().top;
+
+/** The newest version of a handler behind a name that never changes. */
+function useSteady(handler) {
+  const ref = useRef(handler);
+  ref.current = handler;
+  return useCallback((...args) => ref.current?.(...args), []);
 }
 
 /**
@@ -419,12 +441,15 @@ function restingTop(element) {
 }
 
 export function AdventureStream({ entries = [], ephemeralCard = null, panel = null, onLoadMore = null, hasMore = false, connected = false, viewerId = null, assets = [], areas = null, onRequest = () => {}, onCommand = () => {}, onDungeonReplayComplete = null, onFightShown = null, busy = false, dashboard = null }) {
+  const steadyRequest = useSteady(onRequest);
+  const steadyCommand = useSteady(onCommand);
   const logRef = useRef(null);
   const nearBottomRef = useRef(true);
   const lastTopRef = useRef(0);
   const lastHeightRef = useRef(0);
   const hadEphemeralCardRef = useRef(Boolean(ephemeralCard));
   const shownPanelRef = useRef(null);
+  const cardTopRef = useRef(null);
   const newest = entries.at(-1) || null;
   const newestId = newest?.id || null;
   const newestIdRef = useRef(newestId);
@@ -438,7 +463,7 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
     return latest;
   }, [entries]);
   const latestDungeonEntryId = useMemo(() => {
-    const dungeonEntries = entries.filter((entry) => ['DungeonStarted', 'CombatActionResolved', 'DungeonEncounterContinued', 'DungeonPotionUsed', 'DungeonRetreated', 'DungeonFailed'].includes(entry.eventType));
+    const dungeonEntries = entries.filter((entry) => DUNGEON_EVENT_TYPES.has(entry.eventType));
     return dungeonEntries[dungeonEntries.length - 1]?.id || null;
   }, [entries]);
   const onScroll = useCallback((event) => {
@@ -449,6 +474,7 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
     else if (element.scrollTop < lastTopRef.current - 4 && element.scrollHeight === lastHeightRef.current) nearBottomRef.current = false;
     lastTopRef.current = element.scrollTop;
     lastHeightRef.current = element.scrollHeight;
+    if (hadEphemeralCardRef.current) cardTopRef.current = topOf(element.lastElementChild) - topOf(element);
   }, []);
 
   // Jump, never glide: the end of a glide can undo a later scroll and hide a card that just grew.
@@ -467,9 +493,16 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
     const openedPanel = Boolean(panel) && panel !== shownPanelRef.current;
     shownPanelRef.current = panel;
     // What the player just did comes into view too, wherever they had scrolled to.
-    const ownReceipt = newestId !== newestIdRef.current && isOwner(newest, viewerId);
+    // An open card already shows it, and the note of its command must not push it away.
+    const ownReceipt = newestId !== newestIdRef.current && isOwner(newest, viewerId) && !(ephemeralCard && entryKind(newest) === 'chat');
     newestIdRef.current = newestId;
-    if (!element || (!nearBottomRef.current && !dismissedEphemeralCard && !openedPanel && !ownReceipt)) return;
+    if (!element) return;
+    if (!nearBottomRef.current && !dismissedEphemeralCard && !openedPanel && !ownReceipt) {
+      // An entry arrived above the card being read. The card stays where it was.
+      if (ephemeralCard && cardTopRef.current !== null) element.scrollTop += topOf(element.lastElementChild) - topOf(element) - cardTopRef.current;
+      return;
+    }
+    cardTopRef.current = null;
     const card = element.lastElementChild;
     const readFromTop = READ_FROM_TOP.has(ephemeralCard ? openedPanel && panel.kind : (ownReceipt || dismissedEphemeralCard) && newest?.eventType);
     if (readFromTop && card.offsetHeight > element.clientHeight) {
@@ -477,6 +510,7 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
       element.scrollTop += card.getBoundingClientRect().top - element.getBoundingClientRect().top;
       lastTopRef.current = element.scrollTop;
       lastHeightRef.current = element.scrollHeight;
+      cardTopRef.current = topOf(card) - topOf(element);
       return;
     }
     nearBottomRef.current = true;
@@ -495,12 +529,9 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
   }, [newestId, ephemeralCard, follow]);
 
   return <section className="game-shell-stream" aria-labelledby="adventure-stream-title"><header className="game-shell-stream__header"><div><h1 id="adventure-stream-title">Adventure Stream</h1></div><span className={`stream-live-pill${connected ? ' is-live' : ''}`} data-testid="stream-connection"><i /> {connected ? 'LIVE' : 'SYNC'}</span></header><div ref={logRef} className="game-shell-stream__log" data-testid="adventure-stream-log" role="log" aria-live="polite" onScroll={onScroll}>{hasMore && onLoadMore ? <button className="stream-load-more" type="button" onClick={onLoadMore}>Load earlier</button> : null}{entries.length ? entries.map((entry) => {
-    const kind = entryKind(entry);
     const roundId = entry.eventType === 'BlackjackPlayed' ? entry.metadata?.round?.id : null;
-    const isLatestBlackjack = !roundId || latestBlackjack.get(roundId) === entry.id;
-    const sharedCard = kind === 'system' && SHARED_RICH_EVENT_TYPES.has(entry.eventType) && (entry.eventType !== 'BlackjackPlayed' || isLatestBlackjack)
-       ? <SharedEntryCard entry={entry} viewerId={viewerId} assets={assets} areas={areas} onRequest={onRequest} onCommand={onCommand} onDungeonReplayComplete={onDungeonReplayComplete} onFightShown={onFightShown} busy={busy} latestBlackjack={roundId ? latestBlackjack.get(roundId) : null} dashboard={dashboard} interactiveDungeon={entry.id === latestDungeonEntryId} />
-      : null;
-    return <article className={`stream-entry stream-${kind}-entry${sharedCard ? ' stream-entry--rich' : ''}`} key={entryKey(entry)} data-entry-id={entry.id || undefined} data-own={(viewerId && entry.actorPlayerId === viewerId) || undefined} data-testid={`stream-${kind}-entry`}><span className={`stream-entry__avatar stream-entry__avatar--${kind}`} aria-hidden="true">{String(sharedCard ? actorLabel(entry) : entry.actorName || (kind === 'chat' ? 'W' : '✦')).slice(0, 1)}</span><div className="stream-entry__content"><div className="stream-entry__meta"><strong>{sharedCard ? actorLabel(entry) : (entry.actorName === 'THREADBOUND' ? 'Threadbound' : entry.actorName) || 'Threadbound'}</strong><time dateTime={entry.createdAt || undefined}>{formatEntryTime(entry.createdAt)}</time></div>{sharedCard || <p>{entryBody(entry)}</p>}</div></article>;
+    const fromDungeon = DUNGEON_EVENT_TYPES.has(entry.eventType);
+    return <StreamRow key={entryKey(entry)} entry={entry} viewerId={viewerId} assets={assets} areas={entry.eventType === 'NpcInteracted' ? areas : null} onRequest={steadyRequest} onCommand={steadyCommand} onDungeonReplayComplete={onDungeonReplayComplete} onFightShown={onFightShown}
+      busy={busy && WAITS.has(entry.eventType)} latestBlackjack={roundId ? (latestBlackjack.get(roundId) === entry.id && entry.id) : null} dashboard={fromDungeon ? dashboard : null} interactiveDungeon={entry.id === latestDungeonEntryId} />;
   }) : <div className="stream-empty"><h2>Start with a Hunt</h2><p>One quick fight for Gold, XP, and maybe gear. Then hire a team before you try a Dungeon.</p></div>}{ephemeralCard ? <div className="stream-active-card">{ephemeralCard}</div> : null}</div></section>;
 }

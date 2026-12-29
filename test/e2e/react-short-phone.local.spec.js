@@ -36,18 +36,18 @@ SHORT_PHONES.forEach((size, index) => {
     await hunt.click();
 
     // Waiting is said in words, shown on the pressed button, and moves nothing.
-    await expect(page.getByTestId('stream-busy')).toHaveText('Finding a fight…');
-    expect((await page.getByTestId('stream-busy').boundingBox()).height).toBeGreaterThanOrEqual(40);
+    const waiting = page.getByTestId('hunt-waiting');
+    await expect(waiting).toHaveText('On the hunt…');
+    await expect(waiting).toBeInViewport({ ratio: 1 });
     await expect(hunt).toHaveAttribute('aria-busy', 'true');
     expect(await composer.boundingBox()).toEqual(before);
-    await expect(page.getByTestId('stream-busy')).toHaveCSS('opacity', '1');
     if (!index) await page.screenshot({ path: 'ux-review/react-waiting-short-phone.png' });
 
     const fight = ownFight(page);
     await expect(fight).toHaveAttribute('data-replay-state', 'playing');
     await expect(fight).toHaveAttribute('data-replay-speed', '0.5');
     await expect(fight.getByRole('button', { name: '0.5×' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByTestId('stream-busy')).toHaveCount(0);
+    await expect(waiting).toHaveCount(0);
     await expect(hunt).not.toHaveAttribute('aria-busy');
     await expectFightInView(page);
     expect((await fight.locator('.theater-stage').boundingBox()).height).toBeGreaterThan(120);

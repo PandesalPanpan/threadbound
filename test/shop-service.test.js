@@ -75,6 +75,18 @@ test('shop potion purchases use catalog price and preserve legacy balance storag
   assert.equal(events.at(-1).offerName, 'Minor Potion Satchel');
 });
 
+test('several potions are one purchase at the summed price, or none at all', () => {
+  const { repository, player, service, events } = setup();
+  repository.addThreadDust(player.id, 40);
+  const purchase = service.purchase(player.id, 'satchel', { count: 3 });
+  assert.deepEqual([purchase.cost, purchase.quantity, purchase.gold], [36, 9, 4]);
+  assert.equal(repository.getPlayer(player.id).healthPotions, 10);
+  assert.equal(events.filter((event) => event.type === 'HealthPotionPurchased').length, 1);
+  assert.throws(() => service.purchase(player.id, 'single', { count: 2 }), (error) => error.code === 'insufficient_gold' && /10 Gold/.test(error.message));
+  for (const count of [0, -1, 1.5, 21, 'lots']) assert.throws(() => service.purchase(player.id, 'single', { count }), (error) => error.code === 'invalid_potion_count');
+  assert.equal(repository.getPlayer(player.id).threadDust, 4);
+});
+
 test('shop equipment purchase atomically spends Gold and persists a normal owned item', () => {
   const { repository, player, service, events } = setup();
   repository.addThreadDust(player.id, 10);

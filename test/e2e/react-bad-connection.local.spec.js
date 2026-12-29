@@ -103,7 +103,7 @@ test('after a Hunt the chat is topped up, not downloaded again', async ({ page }
   await page.getByTestId('stream-context-hunt').click();
   await expect(ownFight(page)).toHaveAttribute('data-replay-state', 'playing');
   await expect(page.getByTestId('stream-busy')).toHaveCount(0);
-  expect(new Set(limits)).toEqual(new Set(['5']));
+  await expect.poll(() => [...new Set(limits)]).toEqual(['5']);
   expect(await page.locator('.stream-entry').count()).toBeGreaterThanOrEqual(Math.min(30, before + 1));
 });
 

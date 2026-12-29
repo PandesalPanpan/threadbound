@@ -205,7 +205,7 @@ export function CodexPanel() {
   return <RichCard kind="codex" title="Codex" subtitle="Everything you can look up."><StateMessage title="See what you have beaten and found" copy="Enemies, bosses, Equipment, achievements and lore." action={<a className="shell-button shell-button--primary" href="/codex">Open Codex ↗</a>} /></RichCard>;
 }
 
-export function renderGameplayPanel({ panel, blackjack, dashboard, assets, areas, quests, shop, onRequest, onCommand, onPlay, onClose, dungeonChooserDisabled, busy }) {
+export function renderGameplayPanel({ panel, blackjack, dashboard, assets, areas, quests, shop, onRequest, onCommand, onPlay, onSuspense, onClose, dungeonChooserDisabled, busy }) {
   const props = { dashboard, assets, areas, quests, shop, onRequest, onCommand, onClose, dungeonChooserDisabled, busy };
   switch (panel?.kind) {
     case 'help': return <HelpPanel {...props} />;
@@ -219,7 +219,7 @@ export function renderGameplayPanel({ panel, blackjack, dashboard, assets, areas
     case 'adventure': return null;
     case 'world': return <WorldPanel {...props} />;
     case 'honey': return <HoneyPanel {...props} />;
-    case 'gambling': return <GamblingPanel key={panel.data?.key} {...props} data={panel.data} blackjack={blackjack} onPlay={onPlay} />;
+    case 'gambling': return <GamblingPanel key={panel.data?.key} {...props} data={panel.data} blackjack={blackjack} onPlay={onPlay} onSuspense={onSuspense} />;
     case 'recovery': return <RecoveryPanel {...props} data={panel.data} />;
     case 'leaderboard': return <LeaderboardPanel {...props} profileQuery={panel.data?.profileQuery} />;
     case 'quest': return <QuestPanel {...props} />;

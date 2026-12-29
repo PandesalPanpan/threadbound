@@ -8,6 +8,18 @@ M7-03 replaces the legacy player-facing salvage transaction with a canonical **S
 
 The browser does not calculate Sell value or decide whether an item is eligible. The existing Inventory rich card remains the chat-first presentation surface and keeps its explicit confirmation step. The repository does not accept a caller-authored payout amount, so an internal or stale caller cannot mint extra Gold or underpay a sale.
 
+## Selling several, and the rest of the Bag
+
+- **One command:** the Bag sells one or many items with `POST /api/items/sell` (`InventoryService.sellMany`, at most 200 items) and an `Idempotency-Key`. All items sell or none does, with one receipt: `Adventurer sold 12 items · +84 Gold.` A repeated key changes nothing. The phone sends the total it showed; if the real total differs, nothing is sold.
+- **Prices:** every item in the dashboard carries `sellValue` from `equipmentSellValue`, or `null` when it can never be sold. The phone only adds these up.
+- **Lock:** `POST /api/items/:id/lock` saves `items.locked`. A locked item is refused by single and bulk selling, and is never used up in cooking. It can still be worn, upgraded and lost like any other gear.
+- **Spare items:** `spareGear` in `src/domain/BagPolicy.js` picks what nobody needs. An item is spare when the player owns, for every fighter on the team, another item for that slot that is at least 2 Strength better or at least as good in every way. Weapons are compared only within one role and Skill, and Healing must be matched. Worn, locked and teammates' gear is never picked.
+- **Strength** (`EquipmentStrengthPolicy`) is one number from the item budget's own weights: 1 Attack, 1 Defense, 1 Speed, 4 Max HP or 1% Crit count as 1, and a special effect adds 1. Healing counts only for a healer.
+- **Wear the best:** `POST /api/items/wear-best` puts on the strongest item per slot when it beats what is worn. It never takes from a teammate. A Weapon is only swapped within the Hero's role; a stronger one of another role is named and left to the player.
+- **New:** `items.seen` marks what arrived since the Bag was last opened. Saves from before start with nothing new.
+
+`BagPolicy.js` has no imports because the phone runs the same functions to show a result on the tap. The server always decides again.
+
 ## Sell value
 
 M7-03 intentionally preserves the old salvage economics so the migration does not unexpectedly inflate or deflate existing inventories:
@@ -18,7 +30,7 @@ M7-03 intentionally preserves the old salvage economics so the migration does no
 - Epic: 20 Gold
 - Legendary: 32 Gold
 - Mythic: 50 Gold
-- plus `floor(Attack bonus / 2)` Gold
+- plus half of the item's other bonuses, rounded down (see `equipmentSellValue`)
 
 The formula lives in domain policy, not browser code.
 
@@ -30,6 +42,7 @@ A Sell is rejected when:
 - the item is equipped in **any** canonical slot (Weapon, Helmet, Armor, Boots, Accessory);
 - the item came from a Honey purchase;
 - the item is bound or otherwise protected;
+- the player locked it, or a hired teammate wears it;
 - the item is not owned by the player or no longer exists.
 
 The repository repeats the active-run, ownership, equipped-slot, Honey-source, and protection checks inside `BEGIN IMMEDIATE`. It also derives the payout from that same persisted item snapshot. Item deletion and Gold credit occur in the same transaction, so a failed or raced Sell cannot delete gear without payment, pay without deleting the gear, or substitute a caller-chosen price.
@@ -57,6 +70,8 @@ The old names remain only as temporary transport/code aliases:
 New gameplay code should call the Sell API at the Service Layer and use Gold terminology.
 
 ## Verification
+
+`test/bag-policy.test.js`, `test/bag-service.test.js` and `test/e2e/react-bag.local.spec.js` cover selling several, locks, spare items, Wear the best and the new mark.
 
 `test/inventory-salvage.test.js` now proves the canonical transaction: successful atomic sale, transaction-owned valuation that ignores a caller-supplied payout, all-slot equipped protection, Honey/protected-item rejection, active-run recheck inside the write transaction, and compatibility delegation.
 

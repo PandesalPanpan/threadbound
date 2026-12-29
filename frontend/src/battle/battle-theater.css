@@ -117,6 +117,12 @@
 .theater-controls > div button:last-child { border-radius: 0 5px 5px 0; }
 .theater-controls button[aria-pressed='true'] { color: var(--ink); background: var(--bone); }
 .theater-controls button:disabled { opacity: .4; cursor: default; }
+/* Before the answer: the team steps up, then shifts from foot to foot. It ends where the fight begins. */
+.theater.is-waiting .theater-controls button { opacity: .4; }
+.theater.is-waiting .theater-standee__art { animation: stand-ready .34s ease-in-out .24s infinite alternate; }
+.theater.is-waiting .is-players .theater-standee__art { animation: step-up .24s cubic-bezier(.2, .7, .3, 1) both, stand-ready .34s ease-in-out .24s infinite alternate; }
+@keyframes step-up { from { transform: translate3d(-40px, 110px, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes stand-ready { from { transform: none; } to { transform: translate3d(0, -6px, 0); } }
 .tb-glyph { width: 20px; height: 20px; }
 
 .theater.is-full { grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; height: 100%; border: 0; border-radius: 0; }

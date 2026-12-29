@@ -280,17 +280,26 @@ use full-screen views (see [ADR 0002](adr/0002-full-screen-play-views.md)).
 - [x] **PV2-O05** Full-screen mobile Team, Dungeon, and Battle views with larger
   fighters and improved battle animation; tappable gambling.
 - [x] **PV2-O06** Auto-Hunt.
-- [ ] **PV2-O07** Move the remaining Dungeons onto branching runs. The three that
+- [x] **PV2-O07** Move the remaining Dungeons onto branching runs. The three that
   open the next Area take two players.
 - [x] **PV2-O08** Fast and lively on a phone (owner request, 2026-12-28): opens
   from the last screen, installable, safe actions answer on the tap, team HP
   before leaving a Dungeon or going deeper, Hunt streak chests, win effects, and
   a Codex that records beaten enemies. See [PHONE_FIRST_SPEED.md](PHONE_FIRST_SPEED.md).
-- [ ] **PV2-O09** A world to walk in (owner request, 2026-12-29): each Area is one
+- [x] **PV2-O09** A world to walk in (owner request, 2026-12-29): each Area is one
   street with its own look, tappable doors, people, and hunting field. See
   [WORLD.md](WORLD.md).
 - [ ] **PV2-O10** The server installs each version that passes every check by itself.
   See [HOSTING.md](HOSTING.md#automatic-updates).
+- [ ] **PV2-O11** Taps that do not wait (owner request, 2026-12-29): one trip per
+  command, sure results on the tap, likely next screens fetched ahead, and a chat
+  that only redraws what changed. See [PHONE_FIRST_SPEED.md](PHONE_FIRST_SPEED.md).
+- [ ] **PV2-O12** Daily goals and a weekly chest, with nothing lost on a missed day
+  (owner request, 2026-12-29). See [DAILY_GOALS.md](DAILY_GOALS.md).
+- [ ] **PV2-O13** Other players walk the street of their Area. A Duel against a real
+  player is not part of it and needs an owner decision. See [WORLD.md](WORLD.md#other-players).
+- [ ] **PV2-O14** Bag and Shop comfort: sell several items, lock, wear the best, buy
+  several potions. See [SELL_FLOW.md](SELL_FLOW.md).
 
 ### Phase L — production lifecycle gates
 

@@ -51,6 +51,15 @@ export class SQLiteTeamRepository {
     return mapTeammate(this.db.prepare('SELECT * FROM teammates WHERE id = ? AND owner_player_id = ?').get(teammateId, playerId));
   }
 
+  /** How many fight on this team, the Hero included, and which teammate wears which item. */
+  wearers(playerId) {
+    const rows = this.db.prepare('SELECT t.id, t.name, te.item_id FROM teammates t LEFT JOIN teammate_equipment te ON te.teammate_id = t.id WHERE t.owner_player_id = ?').all(playerId);
+    return {
+      teamSize: 1 + new Set(rows.map((row) => row.id)).size,
+      wearers: new Map(rows.filter((row) => row.item_id).map((row) => [row.item_id, row.name])),
+    };
+  }
+
   loadout(teammateId) {
     const loadout = emptyEquipmentLoadout();
     const rows = this.db.prepare('SELECT i.* FROM teammate_equipment te JOIN items i ON i.id = te.item_id WHERE te.teammate_id = ?').all(teammateId);

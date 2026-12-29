@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import compression from 'compression';
 import express from 'express';
 import session from 'express-session';
+import { commandRoutes } from './command-routes.js';
+import { createCommandReceipts } from './command-receipts.js';
 import { createSignInPage } from './threaded/signInPage.js';
 import { createCodeChallenge, createCodeVerifier, createOAuthState } from './oauth/pkce.js';
 import { ThreadedApiError } from './threaded/ThreadedGateway.js';
@@ -18,6 +20,7 @@ import { CombatPreviewService } from './application/CombatPreviewService.js';
 import { GameService } from './application/GameService.js';
 import { HuntService } from './application/HuntService.js';
 import { AdventureService } from './application/AdventureService.js';
+import { DailyGoalService } from './application/DailyGoalService.js';
 import { DuelService } from './application/DuelService.js';
 import { ShopService } from './application/ShopService.js';
 import { SimpleDungeonService } from './application/SimpleDungeonService.js';
@@ -58,6 +61,7 @@ const LOCAL_PROFILES = Object.freeze({
     n: Object.freeze({ id: 'local:n', name: 'Local Weaver N', username: 'local-n', capabilities: Object.freeze({ arcWorkshop: false }) }),
     o: Object.freeze({ id: 'local:o', name: 'Local Weaver O', username: 'local-o', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     p: Object.freeze({ id: 'local:p', name: 'Local Weaver P', username: 'local-p', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    goals: Object.freeze({ id: 'local:goals', name: 'Goal Chaser', username: 'local-goals', capabilities: Object.freeze({ arcWorkshop: false }) }),
     q: Object.freeze({ id: 'local:q', name: 'Local Weaver Q', username: 'local-q', capabilities: Object.freeze({ arcWorkshop: false }) }),
     r: Object.freeze({ id: 'local:r', name: 'Local Weaver R', username: 'local-r', capabilities: Object.freeze({ arcWorkshop: false }) }),
     s: Object.freeze({ id: 'local:s', name: 'Local Weaver S', username: 'local-s', capabilities: Object.freeze({ arcWorkshop: false }) }),
@@ -68,6 +72,13 @@ const LOCAL_PROFILES = Object.freeze({
     x: Object.freeze({ id: 'local:x', name: 'Local Weaver X', username: 'local-x', capabilities: Object.freeze({ arcWorkshop: false }) }),
     y: Object.freeze({ id: 'local:y', name: 'Local Weaver Y', username: 'local-y', capabilities: Object.freeze({ arcWorkshop: false }) }),
     z: Object.freeze({ id: 'local:z', name: 'Local Weaver Z', username: 'local-z', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    games: Object.freeze({ id: 'local:games', name: 'Local Weaver Games', username: 'local-games', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    bag: Object.freeze({ id: 'local:bag', name: 'Local Weaver Bag', username: 'local-bag', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    ana: Object.freeze({ id: 'local:ana', name: 'Ana Fern', username: 'local-ana', startingGold: 20, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    bo: Object.freeze({ id: 'local:bo', name: 'Bo Thornwick', username: 'local-bo', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    dungeon: Object.freeze({ id: 'local:dungeon', name: 'Local Weaver Ada', username: 'local-dungeon', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    dungeonmate: Object.freeze({ id: 'local:dungeonmate', name: 'Local Weaver Ben', username: 'local-dungeonmate', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    dungeonsolo: Object.freeze({ id: 'local:dungeonsolo', name: 'Local Weaver Cy', username: 'local-dungeonsolo', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
   } : {}),
 });
 const INITIAL_STREAM_LIMIT = 30;
@@ -107,7 +118,7 @@ function localLoginForms() {
 }
 
 // Signing out always passes this page. Signing in from Threaded does not: see /oauth/callback.
-const FORGET_LAST_SCREEN = "<script>try{localStorage.removeItem('threadbound.snapshot');caches.open('threadbound-v1').then((kept)=>kept.delete('/signed-in')).catch(()=>{})}catch{}</script>";
+const FORGET_LAST_SCREEN = "<script>try{localStorage.removeItem('threadbound.snapshot');localStorage.removeItem('threadbound.codex');caches.open('threadbound-v1').then((kept)=>kept.delete('/signed-in')).catch(()=>{})}catch{}</script>";
 
 function homePage({ connected, authMode, capabilities = {} }) {
   const login = authMode === 'local' ? localLoginForms() : '<p><a data-testid="threaded-login" class="primary-link" href="/auth/threaded">Connect with Threaded</a></p>';
@@ -125,6 +136,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   app.locals.eventBus = eventBus;
   const realtimeHub = new RealtimeHub();
   app.locals.realtimeHub = realtimeHub;
+  const receipts = createCommandReceipts();
   const resumeService = new ResumeService();
   app.locals.resumeService = resumeService;
   const streamRepository = new SQLiteActivityStreamRepository({ database: repository.db });
@@ -162,17 +174,19 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   eventBus.subscribe((event) => {
     const playerIds = affectedPlayerIds(event);
     realtimeHub.broadcast(
-      { type: 'state_changed', eventType: event.type },
+      { type: 'state_changed', eventType: event.type, by: event.playerId },
       playerIds.length > 0 ? { playerIds } : {},
     );
     try {
       const entry = activityStream.recordDomainEvent(event);
       if (entry) realtimeHub.broadcast({ type: 'stream_entry', entry });
+      receipts.collect(entry);
     } catch (error) {
       console.error('Activity stream projection failed:', error);
     }
   });
-  const gameService = new GameService({ repository, eventBus, arcManifestService, progressionRepository });
+  const dailyGoalService = new DailyGoalService({ repository, eventBus, progressionRepository });
+  const gameService = new GameService({ repository, eventBus, arcManifestService, progressionRepository, dailyGoalService });
   const huntService = new HuntService({ repository, eventBus, progressionRepository });
   app.locals.huntService = huntService;
   const adventureService = new AdventureService({ repository, eventBus, progressionRepository });
@@ -195,6 +209,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   app.use(compression());
   app.use(express.urlencoded({ extended: false, limit: '4kb' }));
   app.use(express.json({ limit: '512kb' }));
+  app.use('/api', receipts.middleware);
   app.use('/assets/runtime', express.static('public/assets/runtime', {
     immutable: true,
     maxAge: '1y',
@@ -500,17 +515,25 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     return response.json({ formation, dashboard: gameService.dashboard(request.session.threaded.playerId) });
   });
 
+  // Everything a change of place, person or Quest can alter, so the reply needs no follow-up.
+  const placesOf = (playerId) => ({
+    dashboard: gameService.dashboard(playerId),
+    area: areaService.browse(playerId),
+    quests: questService.browse(playerId),
+  });
   app.get('/api/areas', requireConnection, (request, response) => {
     response.setHeader('Cache-Control', 'no-store');
     return response.json({ area: areaService.browse(request.session.threaded.playerId) });
   });
   app.post('/api/areas/:areaNumber/travel', requireConnection, (request, response) => {
-    const area = areaService.travel(request.session.threaded.playerId, request.params.areaNumber);
-    return response.json({ area });
+    const playerId = request.session.threaded.playerId;
+    areaService.travel(playerId, request.params.areaNumber);
+    return response.json({ ...placesOf(playerId), shop: shopService.browse(playerId) });
   });
   app.post('/api/towns/:townId/npcs/:npcId/interact', requireConnection, (request, response) => {
-    const interaction = townService.interact(request.session.threaded.playerId, request.params.townId, request.params.npcId);
-    return response.json({ interaction });
+    const playerId = request.session.threaded.playerId;
+    const interaction = townService.interact(playerId, request.params.townId, request.params.npcId);
+    return response.json({ interaction, ...placesOf(playerId) });
   });
   app.get('/api/quests', requireConnection, (request, response) => {
     response.setHeader('Cache-Control', 'no-store');
@@ -519,12 +542,17 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   app.post('/api/quests/:questId/accept', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;
     const accepted = questService.accept(playerId, request.params.questId);
-    return response.status(201).json({ accepted, quests: questService.browse(playerId) });
+    return response.status(201).json({ accepted, ...placesOf(playerId) });
   });
   app.post('/api/quests/:questId/claim', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;
     const claimed = questService.claim(playerId, request.params.questId);
-    return response.json({ claimed, quests: questService.browse(playerId) });
+    return response.json({ claimed, ...placesOf(playerId) });
+  });
+  app.post('/api/daily-goals/chests/:kind/:period/open', requireConnection, (request, response) => {
+    const playerId = request.session.threaded.playerId;
+    const chest = dailyGoalService.open(playerId, request.params.kind, request.params.period);
+    return response.json({ chest, dashboard: gameService.dashboard(playerId) });
   });
 
   app.post('/api/hunt', requireConnection, (request, response) => {
@@ -553,7 +581,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   });
   app.post('/api/shop/purchases/:sku', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;
-    const purchase = shopService.purchase(playerId, request.params.sku);
+    const purchase = shopService.purchase(playerId, request.params.sku, { count: request.body?.count });
     return response.json({ purchase, shop: shopService.browse(playerId), dashboard: gameService.dashboard(playerId) });
   });
   // Compatibility route for older clients during the chat-first migration.
@@ -606,6 +634,23 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     const result = inventoryService.salvage(playerId, request.params.itemId);
     return response.json({ ...result, dashboard: gameService.dashboard(playerId) });
   });
+  // Selling and wearing the best carry a request key: a repeat changes nothing and says how things stand.
+  const bagCommand = (path, eventType, run) => commandRoutes(app).command(path, eventType, (playerId, body, key) => {
+    const outcome = run(playerId, body, key);
+    return { ...outcome, view: () => ({ ...outcome.view, dashboard: gameService.dashboard(playerId) }) };
+  });
+  bagCommand('/api/items/sell', 'ItemSold', (playerId, body, key) => inventoryService.sellMany(playerId, body, key));
+  bagCommand('/api/items/wear-best', 'ItemEquipped', (playerId, _body, key) => inventoryService.wearBest(playerId, key));
+  // Private notes on the player's own Bag, so nothing is said in the chat.
+  app.post('/api/items/seen', requireConnection, (request, response) => {
+    inventoryService.markSeen(request.session.threaded.playerId, request.body?.itemIds);
+    return response.json({ ok: true });
+  });
+  app.post('/api/items/:itemId/lock', requireConnection, (request, response) => {
+    const playerId = request.session.threaded.playerId;
+    inventoryService.setLocked(playerId, request.params.itemId, request.body?.locked === true);
+    return response.json({ dashboard: gameService.dashboard(playerId) });
+  });
   app.post('/api/items/:itemId/upgrade', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;
     const result = inventoryService.upgrade(playerId, request.params.itemId, request.body?.attunementCode || null);
@@ -652,6 +697,10 @@ export function createApp({ config, threadedGateway, repository, codexRepository
       'item_sell_during_run',
       'honey_item_cannot_be_sold',
       'protected_item_cannot_be_sold',
+      'locked_item_cannot_be_sold',
+      'item_not_found',
+      'invalid_items',
+      'invalid_potion_count',
       'stale_relic_upgrade',
       'insufficient_thread_dust',
       'relic_upgrade_during_run',
@@ -699,6 +748,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
       'quest_not_accepted',
       'quest_not_complete',
       'quest_already_claimed',
+      'goal_chest_not_ready',
     ]);
     const status = conflictCodes.has(error?.code) || /not found|Unknown|active dungeon|active run|party|leader|ready|member|participant|cannot act|Mend|Revive|interrupt|enemy action|only be chosen|not currently in combat|full|state changed|salvag|Focus|cooldown|combat skill|Temper|attunement|Thread Dust|relic|simple combat|hunting/i.test(knownMessage) ? 409 : 500;
     response.status(status).json({ error: error?.code || (status === 409 ? 'game_rule_violation' : 'internal_error'), message: knownMessage });

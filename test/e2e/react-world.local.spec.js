@@ -14,9 +14,9 @@ test('Town is a place: doors, people, the road, and the map answer on the tap', 
   for (const spot of ['gate-frayed-hollow', 'gate-brightbell-trial', 'travel', 'bank', 'quests', 'shop', 'smith', 'heal', 'games', 'leaderboard', 'codex', 'field', 'npc-mae-bramble']) await expect(page.getByTestId(`world-${spot}`)).toBeVisible();
   await expectPhoneReady(page, expect);
 
-  // Walking is only on the phone: it asks the server for nothing.
+  // Walking is only on the phone: it asks the server for nothing. Others in the street are told where, when there are any.
   const asked = [];
-  page.on('request', (request) => { if (new URL(request.url()).pathname.startsWith('/api/')) asked.push(request.url()); });
+  page.on('request', (request) => { const { pathname } = new URL(request.url()); if (pathname.startsWith('/api/') && pathname !== '/api/street/walk') asked.push(request.url()); });
   const before = await heroAt(page);
   await world.locator('.world__land').click({ position: { x: 660, y: 330 } });
   await expect.poll(() => heroAt(page)).toBeCloseTo(660, 0);

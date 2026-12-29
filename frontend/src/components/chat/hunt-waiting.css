@@ -1,0 +1,14 @@
+.hunt-waiting { --light: #839a68; --dark: #788f5f; --field: .7; --lift: -70px; position: relative; height: min(270px, 100cqh - 24px); overflow: hidden; contain: strict; color: #f3e6c8; background: #2c3742; border: 2px solid #241c1b; border-radius: 6px; }
+.hunt-waiting.is-full { --field: 1.15; --lift: 0px; height: 100%; min-height: 270px; border: 0; border-radius: 0; }
+.hunt-waiting__ground { position: absolute; left: 0; top: var(--lift); transform-origin: 0 0; transform: scale(var(--field)) translate3d(-680px, 0, 0); }
+.hunt-waiting[data-kind='duel'] { --light: #c3a26c; --dark: #b89762; }
+.is-full .hunt-waiting__hero { bottom: 30%; }
+.hunt-waiting__ground svg { display: block; }
+/* Only the field moves. Two tiles further on it looks the same, so the run never seems to restart. */
+.hunt-waiting__field { position: absolute; left: 0; top: calc(288px * var(--field) + var(--lift)); width: 3000px; height: 1600px; background: repeating-conic-gradient(var(--dark) 0 25%, var(--light) 0 50%) 0 0 / 160px 160px; transform-origin: 0 0; animation: hunt-field .7s linear infinite; will-change: transform; }
+.hunt-waiting__hero { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); }
+.hunt-waiting__hero .play-figure img { animation: hunt-run .36s ease-in-out infinite alternate; will-change: transform; }
+.hunt-waiting strong { position: absolute; inset: auto 0 0; padding: 12px 16px; font-size: 16px; text-align: center; background: #241c1b; }
+@keyframes hunt-field { from { transform: scale(var(--field)); } to { transform: scale(var(--field)) translate3d(-160px, 0, 0); } }
+@keyframes hunt-run { from { transform: translate3d(0, 0, 0) rotate(-3deg); } to { transform: translate3d(0, -9px, 0) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .hunt-waiting__field { animation: none; transform: scale(var(--field)); } .hunt-waiting__hero .play-figure img { animation: none; } }
