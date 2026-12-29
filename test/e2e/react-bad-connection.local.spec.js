@@ -77,6 +77,7 @@ test('a slow old answer never replaces a newer one', async ({ page }) => {
     await released;
     await route.fulfill({ response, json: { ...old, character: { ...old.character, currentHealth: 0, displayName: 'Old answer' } } });
   }, { times: 1 });
+  void returnToPage(page);
   await holding;
   const viewed = page.waitForResponse('**/api/stream/inventory-view');
   await composer(page).fill('inventory');
@@ -104,12 +105,20 @@ test('after a Hunt the chat is topped up, not downloaded again', async ({ page }
   expect(await page.locator('.stream-entry').count()).toBeGreaterThanOrEqual(Math.min(30, before + 1));
 });
 
+/** Coming back to the page asks the server for the latest at once. */
+async function returnToPage(page) {
+  await page.waitForTimeout(2100);
+  const answered = page.waitForResponse('**/api/dashboard');
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  return answered;
+}
+
 /** Two background refreshes come and go while the fight is paused. */
 async function expectStaysPaused(page, fight) {
   await fight.getByRole('button', { name: 'Pause battle replay' }).click();
   await expect(fight.getByRole('button', { name: 'Play battle replay' })).toBeVisible();
   const at = await fight.getAttribute('data-replay-progress');
-  for (let round = 0; round < 2; round += 1) await page.waitForResponse('**/api/dashboard');
+  for (let round = 0; round < 2; round += 1) await returnToPage(page);
   await page.waitForTimeout(400);
   await expect(fight.getByRole('button', { name: 'Play battle replay' })).toBeVisible();
   expect(await fight.getAttribute('data-replay-progress')).toBe(at);

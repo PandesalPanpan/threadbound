@@ -63,7 +63,7 @@ function Healer({ shell }) {
   const recovery = Number(character.healthRecovery?.fullHealthInSeconds || 0);
   const potions = (character.potions || []).filter((potion) => potion.unlocked !== false);
   return <div data-testid="town-heal"><div className="town-patient"><Figure entity={character} size={132} /><div><h2>{health.current}/{health.max} HP</h2><Meter value={health.current} max={health.max} /><p>{health.current >= health.max ? 'Fighting fit.' : recovery ? `Rests back to full in ${recovery < 60 ? `${recovery} seconds` : `${Math.ceil(recovery / 60)} minutes`}.` : 'Rest, or drink a potion.'}</p></div></div>
-    <ul className="play-list">{potions.map((potion) => <li key={potion.id}><ItemArt item={potion} size={52} /><div><strong>{potion.name}</strong><small>+{potion.heal} HP, you have {potion.quantity || 0}</small></div><Button tone="primary" disabled={shell.busy || !potion.quantity || health.current >= health.max} onClick={() => shell.request('heal', '/api/recovery/potion', { method: 'POST', body: JSON.stringify({ potion: potion.id }) })}>Drink</Button></li>)}</ul></div>;
+    <ul className="play-list">{potions.map((potion) => <li key={potion.id}><ItemArt item={potion} size={52} /><div><strong>{potion.name}</strong><small>+{potion.heal} HP, you have {potion.quantity || 0}</small></div><Button tone="primary" disabled={shell.busy || !potion.quantity || health.current >= health.max} onClick={() => { shell.heal(potion.id); }}>Drink</Button></li>)}</ul></div>;
 }
 
 function Travel({ shell }) {

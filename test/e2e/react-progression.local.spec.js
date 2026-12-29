@@ -166,7 +166,9 @@ test('two Weavers clear the first Area gate, travel, and meet a stronger Area 2 
     const equippedInventory = leader.getByTestId('stream-inventory-rich-card').last();
     await expect(equippedInventory.getByTestId('equipment-slot-armor')).toContainText('Bronzeweave Coat');
     await expect(equippedInventory.getByTestId('equipment-slot-armor').locator('img')).toHaveAttribute('data-visual-asset-id', 'item.bronzeweave-coat.v1');
+    const statusCards = await leader.getByTestId('stream-player-status').count();
     await command(leader, 'status');
+    await expect(leader.getByTestId('stream-player-status')).toHaveCount(statusCards + 1);
     const statusAfterArmor = leader.getByTestId('stream-player-status').last();
     const visibleAfterArmor = await readVisibleStats(statusAfterArmor);
     expect(Number(visibleAfterArmor.Attack)).toBe(Number(visibleBeforeArmor.Attack));

@@ -9,6 +9,7 @@ import { resolveNormalDeathPenalty } from '../domain/DeathPenaltyPolicy.js';
 import { applyFightBuffs } from '../domain/FightBuffPolicy.js';
 import { resolveHealAction } from '../domain/HealingPolicy.js';
 import { HUNT_COOLDOWN_SECONDS } from '../domain/HuntCooldownPolicy.js';
+import { huntStreakChest, nextHuntStreak, projectHuntStreak } from '../domain/HuntStreakPolicy.js';
 import { capAdventureLoot } from '../domain/AdventureRewardPolicy.js';
 import { ItemGenerator } from '../domain/ItemGenerator.js';
 import { fighterCombatant } from '../domain/FighterPolicy.js';
@@ -20,6 +21,7 @@ import { SQLiteAreaRepository } from '../infrastructure/SQLiteAreaRepository.js'
 import { SQLiteEquipmentRepository } from '../infrastructure/SQLiteEquipmentRepository.js';
 import { SQLiteFightBuffRepository } from '../infrastructure/SQLiteFightBuffRepository.js';
 import { SQLiteHuntCooldownRepository } from '../infrastructure/SQLiteHuntCooldownRepository.js';
+import { SQLiteHuntStreakRepository } from '../infrastructure/SQLiteHuntStreakRepository.js';
 import { SQLitePlayerProgressionRepository } from '../infrastructure/SQLitePlayerProgressionRepository.js';
 
 function battleLoadoutSnapshot(equipment = {}) {
@@ -72,6 +74,7 @@ export class HuntService {
     this.progressionRepository = progressionRepository || new SQLitePlayerProgressionRepository({ database: repository.db });
     this.equipmentRepository = equipmentRepository || new SQLiteEquipmentRepository({ database: repository.db });
     this.cooldownRepository = cooldownRepository || new SQLiteHuntCooldownRepository({ database: repository.db });
+    this.streakRepository = new SQLiteHuntStreakRepository({ database: repository.db });
     this.bankRepository = bankRepository || new SQLiteBankRepository({ database: repository.db });
     this.areaRepository = new SQLiteAreaRepository({ database: repository.db });
     this.fightBuffRepository = fightBuffRepository || new SQLiteFightBuffRepository({ database: repository.db });
@@ -187,6 +190,9 @@ export class HuntService {
       }));
     }
     if (result.victory && this.rng() < 0.2 * (auto ? rewardShare : 1)) healthPotionsFound = 1;
+    // Auto-Hunt neither builds nor breaks a streak: it is earned by the player's own Hunts.
+    let streak = null;
+    let chest = null;
 
     let committed;
     try {
@@ -221,6 +227,17 @@ export class HuntService {
           bankedGold: applied.bankedGold,
           goldLost: applied.goldLost,
         });
+      }
+      if (!auto) {
+        const saved = this.streakRepository.saveInTransaction(playerId, nextHuntStreak(this.streakRepository.get(playerId).current, result.battle.outcome));
+        streak = projectHuntStreak(saved);
+        const reward = result.victory ? huntStreakChest(saved.current, area.currentAreaNumber) : null;
+        if (reward) {
+          this.repository.addThreadDust(playerId, reward.gold);
+          this.repository.addConsumable(playerId, 'minor-health-potion', reward.potions);
+          const found = reward.item ? this.itemGenerator.generateReward({ source: 'hunt', ...itemRewardProfileForArea(area.currentAreaNumber) }) : null;
+          chest = { ...reward, item: found ? this.repository.addItem(playerId, found) : null };
+        }
       }
       if (!growth) this.repository.setPlayerHealth(playerId, result.remainingHp, player.healthRecoveredAt);
       const teamRecoveredAt = this.teamReader.recoveredAt(playerId, now);
@@ -268,6 +285,8 @@ export class HuntService {
         },
         item: itemSnapshot,
         healthPotionsFound,
+        streak,
+        chest,
         character: {
           attackPower: stats.attack,
           maxHealth: maxHp,
@@ -358,11 +377,13 @@ export class HuntService {
       itemStats,
       itemAttackBonus: itemStats?.attackBonus || 0,
       healthPotionsFound,
+      streak,
+      chest: chest ? { id: chest.id, name: chest.name, gold: chest.gold, potions: chest.potions, item: chest.item ? { id: chest.item.id, name: chest.item.name, rarity: chest.item.rarity, slot: chest.item.slot, visualAssetId: chest.item.visualAssetId || null } : null } : null,
       // Phase 6 may populate this projection after authoritative quest progress is
       // introduced. Keeping the shape explicit prevents the browser from inferring it.
       questProgress: [],
     });
-    if (item) this.eventBus.publish({ type: 'ItemGenerated', playerId, itemId: item.id, source: 'hunt', silentStream: true });
+    for (const found of [item, chest?.item]) if (found) this.eventBus.publish({ type: 'ItemGenerated', playerId, itemId: found.id, source: 'hunt', silentStream: true });
 
     return committed.response;
   }

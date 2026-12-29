@@ -212,7 +212,7 @@ function InventorySharedCard({ entry, viewerId, assets, onRequest, busy }) {
       return delta ? `${delta} ${label}` : null;
     }).filter(Boolean).join(' · ') || 'Same listed stats' : null;
     return <ItemTile key={item.id} item={item} equipped={equipped} comparison={comparison} assets={assets} owner={owner} onRequest={onRequest} busy={busy} tooltipPrefix={entry.id || 'inventory'} />;
-  })}</div> : <p className="shell-muted-copy">No Equipment yet.</p>}{owner ? <div className="stream-shared-actions"><PanelButton primary disabled={busy || !availablePotions.length || Number(character.currentHealth) >= Number(character.maxHealth)} onClick={() => onRequest('heal', '/api/recovery/potion', { method: 'POST' })}>Heal · {availablePotions[0]?.shortName || 'Potion'}</PanelButton></div> : <p className="stream-card-detail">This is {actorLabel(entry)}’s bag.</p>}</RichCard>;
+  })}</div> : <p className="shell-muted-copy">No Equipment yet.</p>}{owner ? <div className="stream-shared-actions"><PanelButton primary disabled={busy || !availablePotions.length || Number(character.currentHealth) >= Number(character.maxHealth)} onClick={() => onCommand('heal')}>Heal · {availablePotions[0]?.shortName || 'Potion'}</PanelButton></div> : <p className="stream-card-detail">This is {actorLabel(entry)}’s bag.</p>}</RichCard>;
 }
 
 function StatusSharedCard({ entry, viewerId, assets }) {

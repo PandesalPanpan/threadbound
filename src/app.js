@@ -1,3 +1,5 @@
+import { BestiaryProjector } from './application/BestiaryProjector.js';
+import { SQLiteBestiaryRepository } from './infrastructure/SQLiteBestiaryRepository.js';
 import { readFile } from 'node:fs/promises';
 import compression from 'compression';
 import express from 'express';
@@ -120,6 +122,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   const activityStream = new ActivityStreamService({ streamRepository, gameRepository: repository });
   const arcManifestService = new ArcManifestService({ gameRepository: repository, codexRepository, manifestRepository });
   const achievements = new AchievementProjector(repository);
+  const bestiary = new BestiaryProjector(new SQLiteBestiaryRepository({ database: repository.db }));
   const arcAchievements = new ArcAchievementProjector({ gameRepository: repository, manifestRepository, arcManifestService });
   const history = new WorldHistoryProjector({ gameRepository: repository, codexRepository });
 
@@ -139,6 +142,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   };
 
   eventBus.subscribe((event) => achievements.handle(event));
+  eventBus.subscribe((event) => bestiary.handle(event));
   eventBus.subscribe((event) => arcAchievements.handle(event));
   eventBus.subscribe((event) => history.handle(event));
   eventBus.subscribe((event) => {

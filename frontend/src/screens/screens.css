@@ -55,6 +55,12 @@
 
 .play-meter { display: block; height: 11px; overflow: hidden; background: var(--ink); border: 2px solid var(--ink); border-radius: 4px; }
 .play-meter i { display: block; height: 100%; background: var(--moss); border-radius: 2px; transform-origin: 0 50%; transition: transform .35s; }
+.play-meter { position: relative; }
+.play-meter em { position: absolute; inset: 0; background: #e9a08f; border-radius: 2px; transform-origin: 0 50%; }
+.play-meter em + i { position: relative; }
+.play-meter-wrap { position: relative; display: block; min-width: 0; }
+.play-gain { position: absolute; right: 0; bottom: 6px; color: #b7e58a; font-size: 18px; font-weight: 800; text-shadow: 0 2px 0 var(--ink), 0 0 4px var(--ink); pointer-events: none; animation: play-gain .9s ease-out both; }
+@keyframes play-gain { 0% { transform: translateY(8px) scale(.7); opacity: 0; } 25% { transform: translateY(-4px) scale(1.15); opacity: 1; } 100% { transform: translateY(-24px) scale(1); opacity: 0; } }
 .play-meter.is-low i { background: var(--brick); }
 .play-meter.is-gold i { background: var(--gold); }
 .play-stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; margin-block: 12px !important; background: var(--ink); border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
@@ -323,6 +329,27 @@
 .run-options strong { font-size: 20px; }
 .run-aftermath section, .run-end section { margin-top: 24px; }
 .run-aftermath h3 { margin-bottom: 8px; }
+.run-aftermath .run-title { margin-bottom: 0 !important; }
+.run-aftermath .run-team { margin-top: 14px; }
+.run-team header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.run-team header span, .run-team small { color: var(--soft); }
+.run-team li { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 68px; padding-block: 5px; border-top: 2px solid var(--ink); }
+.run-team p { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.run-team p b { overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.run-team p span { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.run-team .play-meter { height: 14px; }
+.run-team small { display: block; margin-top: 3px; }
+.run-team .run-team__lost { color: #f0a18f; font-weight: 650; }
+.run-ahead ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.run-ahead li { display: flex; gap: 10px; padding: 10px; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
+.run-ahead li.is-elite, .run-ahead li.is-boss { background: #4a2320; }
+.run-ahead .play-icon { flex: none; }
+.run-ahead b, .run-ahead small { display: block; }
+.run-ahead small { margin-top: 4px; color: var(--soft); line-height: 1.25; }
+.run-ahead small strong { display: block; color: var(--bone); font-weight: 600; }
+.run-stakes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; margin-bottom: 10px !important; }
+.run-stakes span { display: inline-flex; align-items: center; gap: 5px; white-space: pre; }
+.run-stakes .is-low b { color: #f08b78; }
 .run-loot { display: grid; gap: 10px; }
 .run-loot li { display: flex; align-items: center; gap: 12px; }
 .run-loot strong, .run-loot small { display: block; }

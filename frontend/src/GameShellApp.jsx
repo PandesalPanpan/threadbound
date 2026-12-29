@@ -8,12 +8,19 @@ import { LiveContextRail } from './components/shell/LiveContextRail.jsx';
 import { ResumeBar } from './components/shell/ResumeBar.jsx';
 import { QuickRail } from './components/shell/QuickRail.jsx';
 import { syncServerClock } from './shell/countdown.js';
+import { guessPotion, withGuesses } from './shell/optimistic.js';
 import { PlayFrame } from './screens/PlayFrame.jsx';
 import { openAutoHunt, openDungeonRun } from './screens/playRoute.js';
 import { commandLabel, isPlainChat, normalizeCommand, pendingCopy } from './shell/presentation.js';
 
 const CHAT_LENGTH = 30;
 const RETRY_LOAD_MS = 3000;
+// The socket announces changes. Asking is only a safety net while it is open.
+const POLL_MS = 5000;
+const POLL_CONNECTED_MS = 15_000;
+
+/** Commands after which the next tap depends on the Areas, Quests or run they changed. */
+const changesPlaces = (path) => /^\/api\/(?:runs\/|dungeons\/|areas\/|quests\/|towns\/)/.test(path);
 
 function sortEntries(entries) {
   return [...entries].sort((left, right) => {
@@ -135,6 +142,12 @@ export function GameShellApp() {
   const [busy, setBusy] = useState(false);
   const [pendingCommand, setPendingCommand] = useState('');
   const [error, setError] = useState('');
+  // Results shown before the server has confirmed them, and the queue that confirms them in order.
+  const [guesses, setGuesses] = useState([]);
+  const guessesRef = useRef([]);
+  const quickQueueRef = useRef(Promise.resolve());
+  // A Dungeon run or Auto-Hunt holds the team, so the server may refuse what normally always works.
+  const activityRef = useRef(false);
   const busyRef = useRef(false);
   const panelRef = useRef(null);
   const connectedRef = useRef(false);
@@ -209,6 +222,7 @@ export function GameShellApp() {
     const [resume, gambling] = await Promise.all([getResume(), panelRef.current?.kind === 'gambling' ? getGambling() : null]);
     syncServerClock(resume.serverTime);
     setResumeItems(resume.items || []);
+    activityRef.current = (resume.items || []).some((item) => ['dungeon-run', 'auto-hunt'].includes(item.kind));
     if (gambling) setBlackjack(gambling.blackjack);
   }, []);
 
@@ -221,7 +235,8 @@ export function GameShellApp() {
       includeStream ? getStream({ limit: latestOnly ? 5 : CHAT_LENGTH }) : Promise.resolve(null),
       refreshResume().catch(() => {}),
     ]);
-    if (turn > shownTurnRef.current) {
+    // While a tap is still being confirmed, its own reply is the one that counts.
+    if (turn > shownTurnRef.current && !guessesRef.current.length) {
       shownTurnRef.current = turn;
       dashboardRef.current = nextDashboard;
       setDashboard(nextDashboard);
@@ -307,7 +322,7 @@ export function GameShellApp() {
     closeSocket = connectRealtime((message) => {
       if (closed) return;
       if (message.type === 'stream_entry') mergeEntry(message.entry);
-      if (message.type === 'state_changed' && !busyRef.current) {
+      if (message.type === 'state_changed' && !busyRef.current && !guessesRef.current.length) {
         const needsWorldRefresh = ['AreaUnlocked', 'AreaTraveled', 'QuestAccepted', 'QuestProgressed', 'QuestCompleted', 'QuestClaimed', 'DungeonCompleted', 'NpcInteracted'].includes(message.eventType);
         refresh({ includeStream: 'latest' })
           .then(() => needsWorldRefresh ? refreshWorld() : null)
@@ -318,10 +333,21 @@ export function GameShellApp() {
       setConnected(nextConnected);
       if (nextConnected && !busyRef.current) refresh({ includeStream: true }).catch(() => {});
     });
+    let asked = Date.now();
+    const ask = () => {
+      if (busyRef.current || guessesRef.current.length || document.hidden) return;
+      asked = Date.now();
+      refresh({ includeStream: !connectedRef.current }).catch(() => {});
+    };
     const fallback = window.setInterval(() => {
-      if (!busyRef.current) refresh({ includeStream: !connectedRef.current }).catch(() => {});
-    }, 5000);
-    return () => { closed = true; closeSocket(); window.clearInterval(fallback); };
+      // Nothing announces that a fallen Hero is back on their feet, so that is asked for often.
+      const waiting = !connectedRef.current || Number(dashboardRef.current?.character?.currentHealth) === 0;
+      if (Date.now() - asked >= (waiting ? POLL_MS : POLL_CONNECTED_MS) - 50) ask();
+    }, POLL_MS);
+    // Coming back to the game shows the truth at once, not at the next tick.
+    const returned = () => { if (!document.hidden && Date.now() - asked > 2000) ask(); };
+    document.addEventListener('visibilitychange', returned);
+    return () => { closed = true; closeSocket(); window.clearInterval(fallback); document.removeEventListener('visibilitychange', returned); };
   }, [mergeEntry, refresh, refreshWorld]);
 
   /** A message, or a command that only posts a card. It shows the same waiting state as any other, and a double tap posts once. */
@@ -336,6 +362,31 @@ export function GameShellApp() {
     }
   }, [recordCommand]);
 
+  /** Shows the result now and confirms it behind the scenes. Several taps queue up and are sent in order. */
+  const quickRequest = useCallback((path, options, guess) => {
+    const settle = () => {
+      guessesRef.current = guessesRef.current.filter((entry) => entry !== guess);
+      setGuesses(guessesRef.current);
+    };
+    guessesRef.current = [...guessesRef.current, guess];
+    setGuesses(guessesRef.current);
+    setError('');
+    setBeforeHunt(null);
+    const sent = quickQueueRef.current.then(() => api(path, options)).then((payload) => {
+      settle();
+      applyPayload(payload);
+      if (!connectedRef.current && !guessesRef.current.length) refresh({ includeStream: true }).catch(() => {});
+      return payload;
+    }, async (caught) => {
+      settle();
+      setError(caught.message);
+      await refresh({ includeStream: 'latest' }).catch(() => {});
+      return null;
+    });
+    quickQueueRef.current = sent;
+    return sent;
+  }, [applyPayload, refresh]);
+
   // `onError` may turn a refusal into something the player can act on by returning true.
   const request = useCallback(async (command, path, { onError, ...options } = {}) => {
     if (busyRef.current) return null;
@@ -345,11 +396,16 @@ export function GameShellApp() {
     setError('');
     if (path !== '/api/hunt') setBeforeHunt(null);
     try {
+      // A potion still being confirmed goes first, so the server sees the taps in order.
+      await quickQueueRef.current;
       const payload = await api(path, options);
       applyPayload(payload);
-      await refresh({ includeStream: 'latest' });
-      if (/^\/api\/(?:hunt|adventure|runs\/|dungeons\/|areas\/|quests\/|towns\/)/.test(path)) {
-        await refreshWorld();
+      const changesWorld = /^\/api\/(?:hunt|adventure|runs\/|dungeons\/|areas\/|quests\/|towns\/)/.test(path);
+      if (payload?.dashboard && !changesPlaces(path)) {
+        // The reply already holds the new state. Everything else can catch up without holding the player.
+        refresh({ includeStream: 'latest' }).then(() => (changesWorld ? refreshWorld() : null)).catch(() => {});
+      } else {
+        await Promise.all([refresh({ includeStream: 'latest' }), changesWorld ? refreshWorld() : null]);
       }
       if (path.startsWith('/api/shop/purchases/')) {
         const shopSnapshot = await postShopView();
@@ -366,6 +422,17 @@ export function GameShellApp() {
       setBusy(false);
     }
   }, [applyPayload, mergeEntry, refresh, refreshWorld]);
+
+  /** Drinks a potion, by id or name. The HP bar moves on the tap; when it cannot, the server explains why. */
+  const heal = useCallback((choice = null) => {
+    if (busyRef.current) return null;
+    const shown = withGuesses(dashboardRef.current, guessesRef.current);
+    const wanted = String(choice || '').toLowerCase();
+    const potion = choice ? shown?.character?.potions?.find((entry) => entry.id === choice || String(entry.shortName || '').toLowerCase() === wanted) : null;
+    const options = { method: 'POST', headers: { 'Idempotency-Key': commandKey('shell-potion') }, ...(choice ? { body: JSON.stringify({ potion: potion?.id || choice }) } : {}) };
+    const guess = (choice && !potion) || activityRef.current ? null : guessPotion(shown, potion?.id);
+    return guess ? quickRequest('/api/recovery/potion', options, guess) : request('heal', '/api/recovery/potion', options);
+  }, [quickRequest, request]);
 
   const requestFromView = useCallback(async (command, path, options = {}) => {
     const payload = await request(command, path, options);
@@ -544,10 +611,11 @@ export function GameShellApp() {
       }
       case 'heal': {
         const activeRun = dashboard?.activeRun;
-        const path = activeRun?.simpleCombat && activeRun.phase === 'between_encounter'
-          ? `/api/runs/${encodeURIComponent(activeRun.id)}/potion`
-          : '/api/recovery/potion';
-        await request(parsed.raw, path, {
+        if (!(activeRun?.simpleCombat && activeRun.phase === 'between_encounter')) {
+          heal(parsed.args[0] || null);
+          break;
+        }
+        await request(parsed.raw, `/api/runs/${encodeURIComponent(activeRun.id)}/potion`, {
           method: 'POST',
           headers: { 'Idempotency-Key': commandKey('shell-potion') },
           ...(parsed.args[0] ? { body: JSON.stringify({ potion: parsed.args[0] }) } : {}),
@@ -578,7 +646,7 @@ export function GameShellApp() {
         setError(`Unknown command “${parsed.name}”. Try help.`);
         break;
     }
-  }, [areas, dashboard, offerRecovery, openGambling, openResource, postCommand, refresh, request]);
+  }, [areas, dashboard, heal, offerRecovery, openGambling, openResource, postCommand, refresh, request]);
 
   const loadEarlier = useCallback(async () => {
     const before = entries[0]?.id;
@@ -611,7 +679,7 @@ export function GameShellApp() {
     ? presentationReplay
     : latestReplayFromStream;
   const dungeonReplayPending = Boolean(activePresentationReplay?.id && !completedDungeonReplayIds.has(activePresentationReplay.id));
-  const presentedDashboard = dashboardBeforeDungeonReplay(dashboard, activePresentationReplay, completedDungeonReplayIds);
+  const presentedDashboard = dashboardBeforeDungeonReplay(withGuesses(dashboard, guesses), activePresentationReplay, completedDungeonReplayIds);
   const huntId = newestHuntId(entries, viewerId);
   const huntPlaying = Boolean(beforeHunt?.character) && (huntId === beforeHunt.huntId || !shownFightIds.has(huntId));
   const chatDashboard = huntPlaying ? { ...presentedDashboard, character: beforeHunt.character } : presentedDashboard;
@@ -622,7 +690,7 @@ export function GameShellApp() {
     : null;
   const presentedAreas = areaProjectionBeforeReplay(areas, replayUnlock?.areaNumber);
   const ephemeralCard = renderGameplayPanel({ panel, blackjack, dashboard: presentedDashboard, assets, areas: presentedAreas, quests, shop, onRequest: requestFromView, onCommand: handleCommand, onPlay: (command) => handleCommand(command, { keepPanel: true }), onClose: () => setPanel(null), dungeonChooserDisabled: terminalReplayPending || dungeonReplayPending, busy });
-  const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests, shop, busy, error, clearError: () => setError(''), request, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}) };
+  const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests, shop, busy, error, clearError: () => setError(''), request, heal, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}) };
   return (
     <PlayFrame shell={shell}>
     <div className="game-shell">

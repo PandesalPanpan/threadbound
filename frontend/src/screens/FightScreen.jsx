@@ -25,7 +25,7 @@ export function FightScreen() {
   const character = shell.dashboard?.character;
   const down = healthValue(character).current <= 0;
   const potion = (character?.potions || []).find((entry) => entry.quantity > 0 && entry.unlocked !== false);
-  const heal = () => (potion ? shell.request('heal', '/api/recovery/potion', { method: 'POST', body: JSON.stringify({ potion: potion.id }) }) : navigate({ view: 'town', place: 'heal' }));
+  const heal = () => (potion ? void shell.heal(potion.id) : navigate({ view: 'town', place: 'heal' }));
   const huntAgain = async () => {
     since.current = route.id;
     setAgain(true);

@@ -196,6 +196,19 @@ export function sameRoom(before, after) {
   return Boolean(after) && before.phase === 'prepare' && after.phase === 'prepare' && before.currentNodeId === after.currentNodeId && spots(before) === spots(after);
 }
 
+/** HP each fighter lost in a fight, read from its replay. */
+export function battleCost(battle) {
+  const after = new Map((battle?.arenaReplay?.finalCombatants || []).map((unit) => [unit.id, Number(unit.hp || 0)]));
+  return new Map((battle?.arenaReplay?.combatants || []).filter((unit) => after.has(unit.id)).map((unit) => [unit.id, Math.max(0, Number(unit.hp || 0) - after.get(unit.id))]));
+}
+
+/** The rooms the team can walk into from here, also while a card is still being picked. */
+export function nextRooms(run) {
+  const nodes = run?.map?.nodes || [];
+  const ahead = new Set(nodes.find((node) => node.id === run.currentNodeId)?.next || []);
+  return nodes.filter((node) => ahead.has(node.id));
+}
+
 /** Which part of the Dungeon to show, holding results back until the fight has played. */
 export function runStage(run, { seenBattleId = null, aftermathId = null } = {}) {
   if (!run) return 'chooser';
