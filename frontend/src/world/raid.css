@@ -15,7 +15,7 @@
 .world__giant.is-down .world__giant-sign { background: rgba(23, 28, 34, .88); border-radius: 4px; }
 .world__giant.is-hot .world__giant-sign { color: var(--paper-ink); background: var(--gold); border: 2px solid var(--ink); }
 .world__giant.is-hot strong { text-shadow: none; }
-@media (max-height: 700px) { .world__giant { bottom: 138px; } .world__giant-sign { top: 85px; line-height: 23px; } .world__giant-sign .play-meter { height: 23px; } }
+@media (max-height: 700px) { .world__giant { bottom: 138px; } .world__giant-sign { top: 87px; line-height: 22px; } .world__giant-sign .play-meter { height: 22px; } }
 
 .raid-hit { position: absolute; z-index: 5; top: 34%; left: 50%; padding: 2px 10px; color: var(--bone); background: rgba(23, 28, 34, .88); border-radius: 4px; font-size: 19px; white-space: nowrap; pointer-events: none; opacity: 0; animation: raid-hit 1.8s ease-out; }
 .raid-hit span { font-size: 15px; font-weight: 650; }
