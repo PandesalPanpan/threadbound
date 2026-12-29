@@ -26,6 +26,13 @@ test('two players bring the boss down together: one attack moves both phones, an
   await expectPhoneReady(ada, expect);
   await ada.waitForTimeout(600);
   await shot(ada, 'street');
+  // Its name stays clear of the buttons over the street, also on a short phone.
+  for (const [width, height] of [[360, 640], [390, 844]]) {
+    await ada.setViewportSize({ width, height });
+    const [sign, ways] = await Promise.all(['.world__giant-sign', '.world__ways'].map((part) => ada.locator(part).boundingBox()));
+    expect(sign.y).toBeGreaterThanOrEqual(ways.y + ways.height);
+    await shot(ada, `street-${width}`);
+  }
   await ben.goto('/game?view=raid');
   await expect(ben.getByTestId('raid-hp')).toBeVisible();
   const before = await ben.getByTestId('raid-hp').textContent();
