@@ -11,7 +11,7 @@ import { QuickRail } from './components/shell/QuickRail.jsx';
 import { syncServerClock } from './shell/countdown.js';
 import { addressAfterSignOut, forgetEntry, rememberEntry } from './shell/quickEntry.js';
 import { clearSnapshot, readSnapshot, writeSnapshot } from './shell/snapshot.js';
-import { guessBank, guessEquip, guessLock, guessPotion, guessPurchase, guessQuestAccepted, guessSell, guessUpgrade, guessWearBest, withGuesses, guessDuelAsked, guessDuelGone } from './shell/optimistic.js';
+import { guessBank, guessDuelAsked, guessDuelGone, guessEquip, guessLock, guessLook, guessPotion, guessPurchase, guessQuestAccepted, guessSell, guessTitle, guessTitlesSeen, guessUpgrade, guessWearBest, withGuesses } from './shell/optimistic.js';
 import { PlayFrame } from './screens/PlayFrame.jsx';
 import { openAutoHunt, openDungeonRun, openPlayView } from './screens/playRoute.js';
 import { sameContent } from './shell/sameContent.js';
@@ -575,10 +575,17 @@ export function GameShellApp() {
     declineDuel: (challenge) => quickCommand(`not now ${challenge.player.name}`, `/api/duel-challenges/${encodeURIComponent(challenge.id)}/decline`, () => guessDuelGone(challenge.id), { headers: { 'Idempotency-Key': commandKey('duel-no') } }),
     cancelDuel: (challenge) => quickCommand(`take back ${challenge.player.name}`, `/api/duel-challenges/${encodeURIComponent(challenge.id)}/cancel`, () => guessDuelGone(challenge.id), { headers: { 'Idempotency-Key': commandKey('duel-back') } }),
     acceptQuest: (quest) => quickCommand(`accept quest ${quest.title}`, `/api/quests/${encodeURIComponent(quest.id)}/accept`, () => guessQuestAccepted(quest.id)),
-  }), [quickCommand]);
+    // Neither touches what a Dungeon or Auto-Hunt holds, so they never wait for one.
+    look: (look) => quickRequest('/api/hero/look', { method: 'POST', headers: { 'Idempotency-Key': commandKey('hero-look') }, body: JSON.stringify({ lookId: look.id }) }, guessLook(look)),
+    title: (title) => quickRequest('/api/hero/title', { method: 'POST', headers: { 'Idempotency-Key': commandKey('hero-title') }, body: JSON.stringify({ titleId: title?.id || null }) }, guessTitle(title)),
+  }), [quickCommand, quickRequest]);
 
   const acceptDuel = useCallback((challenge) => request(`duel ${challenge.player.name}`, `/api/duel-challenges/${encodeURIComponent(challenge.id)}/accept`, { method: 'POST', headers: { 'Idempotency-Key': commandKey('duel-yes') } }), [request]);
   const forgetDuel = useCallback((id) => setDashboard((current) => guessDuelGone(id)(current)), []);
+  const forgetTitles = useCallback(() => {
+    setDashboard(guessTitlesSeen().dashboard);
+    api('/api/hero/titles/seen', { method: 'POST' }).catch(() => {});
+  }, []);
 
   const requestFromView = useCallback(async (command, path, options = {}) => {
     const payload = await request(command, path, options);
@@ -857,7 +864,7 @@ export function GameShellApp() {
   // A fight on its way. The scene covers the trip, and the screen reader still hears the wait.
   const hunting = busy ? { hunt: 'hunt', adventure: 'adventure', adv: 'adventure', duel: 'duel' }[pendingCommand.replace(/^\//, '').split(' ')[0].toLowerCase()] || null : null;
   const ephemeralCard = hunting ? <HuntWaiting hero={presentedDashboard.character} kind={hunting} /> : renderGameplayPanel({ panel, blackjack, dashboard: presentedDashboard, assets, areas: presentedAreas, quests, shop, onRequest: requestFromView, onCommand: handleCommand, onPlay: (command) => handleCommand(command, { keepPanel: true }), onSuspense: setSuspenseGold, onClose: () => setPanel(null), dungeonChooserDisabled: terminalReplayPending || dungeonReplayPending, busy });
-  const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests: shownQuests, shop: shownShop, busy, hunting, quick, error, clearError: () => setError(''), request, heal, acceptDuel, forgetDuel, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}), check, refreshWorld: () => refreshWorld().catch(() => {}) };
+  const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests: shownQuests, shop: shownShop, busy, hunting, quick, error, clearError: () => setError(''), request, heal, acceptDuel, forgetDuel, forgetTitles, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}), check, refreshWorld: () => refreshWorld().catch(() => {}) };
   return (
     <PlayFrame shell={shell}>
     <div className="game-shell">

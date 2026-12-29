@@ -67,6 +67,14 @@ export class StreetService {
     this.send(this.#scene(person), [playerId]);
   }
 
+  /** A new look or title. Everyone here gets the person anew, as when somebody arrives. */
+  changed(playerId) {
+    const person = this.people.get(playerId);
+    if (!person) return;
+    Object.assign(person, { title: null }, this.describe(playerId));
+    this.#tell(person, 'came');
+  }
+
   walk(playerId, x) {
     const spot = streetSpot(x);
     if (spot === null) throw refuse('invalid_spot', 'That is not a place on the street.');
@@ -150,6 +158,6 @@ export class StreetService {
 }
 
 /** Everything other players learn. The Leaderboard shows the same. */
-function seen({ id, name, level, visualAssetId, x }) {
-  return { id, name, level, visualAssetId, x };
+function seen({ id, name, level, title, visualAssetId, x }) {
+  return { id, name, level, ...(title ? { title } : {}), visualAssetId, x };
 }

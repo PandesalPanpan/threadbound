@@ -280,3 +280,9 @@ export function guessLock(item, locked) {
 export function guessQuestAccepted(questId) {
   return { quests: (current) => ({ ...current, quests: (current.quests || []).map((quest) => (quest.id === questId && quest.state === 'available' ? { ...quest, state: 'active' } : quest)) }) };
 }
+
+/** Looks and titles the player has already opened. The Profile knows which those are. */
+export const guessLook = (look) => ({ dashboard: (current) => ({ ...current, character: { ...current.character, visualAssetId: look.visualAssetId } }) });
+export const guessTitlesSeen = () => ({ dashboard: (current) => ({ ...current, titleNews: [] }) });
+/** `title` null takes it off. */
+export const guessTitle = (title) => ({ dashboard: (current) => ({ ...current, titleNews: [], character: { ...current.character, title: title?.name || null } }) });

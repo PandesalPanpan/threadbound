@@ -1,5 +1,4 @@
 import { rivalTeammates } from '../content/GuildHallTeamCatalog.js';
-import { heroVisualAssetId } from '../content/HeroVisualCatalog.js';
 import { teammateTemplate } from '../content/TeammateCatalog.js';
 import { deriveCharacterStats } from '../domain/CharacterStatPolicy.js';
 import { emptyEquipmentLoadout } from '../domain/EquipmentSlotPolicy.js';
@@ -10,6 +9,7 @@ import { resolveTeamFormation } from '../domain/TeamFormationPolicy.js';
 import { SQLiteEquipmentRepository } from '../infrastructure/SQLiteEquipmentRepository.js';
 import { SQLitePlayerProgressionRepository } from '../infrastructure/SQLitePlayerProgressionRepository.js';
 import { SQLiteTeamRepository } from '../infrastructure/SQLiteTeamRepository.js';
+import { heroStyles } from './PlayerLooks.js';
 
 function templateFighter({ template, id, ownerPlayerId, name, level, equipment, hp, position }) {
   return buildFighter({
@@ -34,6 +34,7 @@ function templateFighter({ template, id, ownerPlayerId, name, level, equipment, 
 export class TeamReader {
   constructor({ repository, teamRepository = null, equipmentRepository = null, progressionRepository = null }) {
     this.repository = repository;
+    this.styles = heroStyles(repository);
     this.teamRepository = teamRepository || new SQLiteTeamRepository({ database: repository.db });
     this.equipmentRepository = equipmentRepository || new SQLiteEquipmentRepository({ database: repository.db });
     this.progressionRepository = progressionRepository || new SQLitePlayerProgressionRepository({ database: repository.db });
@@ -57,7 +58,7 @@ export class TeamReader {
       equipment: this.equipmentRepository.getLoadout(playerId),
       hp: player.currentHealth,
       position: this.repository.getArenaFormation(playerId).position,
-      visualAssetId: heroVisualAssetId(playerId),
+      visualAssetId: this.styles.visualAssetId(playerId),
     });
   }
 

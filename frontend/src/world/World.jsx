@@ -56,7 +56,7 @@ export function World({ area, areaName, hero, people, wildlife, gates, raid = nu
           <b className="world__sign">{spot.sign}{hot[spot.id] ? <i aria-hidden="true">!</i> : null}</b>
         </button>)}
         <Neighbours area={area} spots={standing} mine={at.x} onMeet={setMeeting} />
-        <span className={`world__hero${at.left ? ' is-left' : ''}`} style={{ transform: `translateX(${at.x}px)`, transitionDuration: `${at.ms}ms` }} aria-hidden="true"><span key={at.x} className={at.ms ? 'is-running' : ''} style={{ animationDuration: `${at.ms}ms` }}><Figure entity={hero} size={104} /></span><b>You</b></span>
+        <span className={`world__hero${at.left ? ' is-left' : ''}`} style={{ transform: `translateX(${at.x}px)`, transitionDuration: `${at.ms}ms` }} aria-hidden="true"><span key={at.x} className={at.ms ? 'is-running' : ''} style={{ animationDuration: `${at.ms}ms` }}><Figure entity={hero} size={104} /></span><b>You</b>{hero?.title ? <small>{hero.title}</small> : null}</span>
       </div>
     </div>
     <StreetCount area={area} onOpen={setMeeting} />

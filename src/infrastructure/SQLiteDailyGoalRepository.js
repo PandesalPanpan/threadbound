@@ -73,6 +73,11 @@ export class SQLiteDailyGoalRepository {
     return Number(this.countDaily.get(playerId, from, through).days);
   }
 
+  /** Daily Chests opened so far. */
+  openedDailyChests(playerId) {
+    return Number(this.db.prepare("SELECT COUNT(*) AS chests FROM player_goal_chests WHERE player_id = ? AND kind = 'daily' AND opened_at IS NOT NULL").get(playerId).chests);
+  }
+
   /** True for the one caller that opened it. */
   openChest(playerId, { kind, period }, openedAt, contents) {
     return this.db.prepare(`

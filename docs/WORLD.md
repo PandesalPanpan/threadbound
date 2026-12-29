@@ -19,14 +19,15 @@ Each Area is one street, drawn in `frontend/src/world/`. Dungeon gates stand on 
 
 ## Other players
 
-Everyone with a live connection stands in the street of the Area they last travelled to, with their name. This includes players who are reading chat or looking in their Bag. Tap one to see their level, what they wear, and how to play together.
+Everyone with a live connection stands in the street of the Area they last travelled to, with their name. This includes players who are reading chat or looking in their Bag. A title they wear stands under the name. Tap one to see their title, level, what they wear, and how to play together.
 
 - **Who is here** is kept in memory by `src/application/StreetService.js`. It is a picture for others, never game state: no rule may read it. A restart forgets it, and phones fill it again when they reconnect.
 - **Joining and leaving** follow the realtime connection (WebSocket or SSE, `RealtimeHub.watchConnections`). Several tabs are one Hero. A phone that is back within 3 seconds never blinks.
 - **Messages:** arriving gives one picture of the street. After that, everything that happens within a quarter of a second goes out as one `street` message, and only to players in that Area.
 - **Walking** is reported with a small POST (`/api/street/walk`), because the socket only speaks from server to phone and a POST uses the sign-in and error handling that exist. The phone sends the last place at most every 1.2 seconds, and nothing while nobody else is there or the game is hidden. The server takes a number only, keeps it on the street, and allows 3 at once and then 1 a second.
-- **Private by design:** others get the player id, name, level and look, which the Leaderboard shows too. Equipment is asked for on the tap. Asking about someone who is not in your street gives the same answer whether they are offline, elsewhere, or do not exist.
+- **Private by design:** others get the player id, name, level, title and look, which the Leaderboard shows too. Equipment is asked for on the tap. Asking about someone who is not in your street gives the same answer whether they are offline, elsewhere, or do not exist.
 - **Drawing:** at most 12 Heroes, your party first, one to a spot, below the signs and clear of the people of the Town. Places are therefore close, not exact, and others step aside for you. The button at the top left counts everyone and lists up to 60 by name. `Neighbours.jsx` listens by itself, so a walk redraws one Hero and not the street.
+- **A new look or title** (`HeroChanged`) sends that one Hero again, the same way as an arrival, so nobody has to reload. See `HERO_LOOKS_AND_TITLES.md`.
 - **Party:** the sheet uses the join code that parties already have. There is no invite to accept.
 - **Duel:** asks them for a [team Duel](DUEL_SHARED_BATTLE.md#against-a-player). Nothing happens until they accept.
 

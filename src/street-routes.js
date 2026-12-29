@@ -20,7 +20,10 @@ export function installStreetRoutes(app, { repository, ...options }) {
     ...options,
   });
   realtimeHub.watchConnections(street);
-  eventBus.subscribe((event) => { if (event.type === 'AreaTraveled') street.travelled(event.playerId); });
+  eventBus.subscribe((event) => {
+    if (event.type === 'AreaTraveled') street.travelled(event.playerId);
+    if (event.type === 'HeroChanged') street.changed(event.playerId);
+  });
 
   const answer = (handler) => (request, response) => {
     const playerId = request.session?.threaded?.playerId;

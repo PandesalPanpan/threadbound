@@ -8,6 +8,7 @@ import { commandRoutes } from './command-routes.js';
 import { installDuelRoutes } from './duel-routes.js';
 import { installRaidRoutes } from './raid-routes.js';
 import { RaidService } from './application/RaidService.js';
+import { installHeroRoutes } from './hero-routes.js';
 import { createCommandReceipts } from './command-receipts.js';
 import { createSignInPage } from './threaded/signInPage.js';
 import { createCodeChallenge, createCodeVerifier, createOAuthState } from './oauth/pkce.js';
@@ -22,6 +23,7 @@ import { ActivityStreamService } from './application/ActivityStreamService.js';
 import { CombatPreviewService } from './application/CombatPreviewService.js';
 import { GameService } from './application/GameService.js';
 import { HuntService } from './application/HuntService.js';
+import { HeroService } from './application/HeroService.js';
 import { AdventureService } from './application/AdventureService.js';
 import { DailyGoalService } from './application/DailyGoalService.js';
 import { playerLooks } from './application/PlayerLooks.js';
@@ -196,6 +198,8 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     }
   });
   const dailyGoalService = new DailyGoalService({ repository, eventBus, progressionRepository });
+  // Listens after the chat and the daily goals, so their counts are up to date.
+  const heroService = new HeroService({ repository, eventBus });
   const duelService = new DuelService({ repository, eventBus });
   const duelChallengeService = new DuelChallengeService({ repository, duelService, describe: playerLooks({ repository, progressionRepository }) });
   const raidService = new RaidService({ repository, describe: playerLooks({ repository, progressionRepository }), send: (message) => realtimeHub.broadcast(message) });
@@ -584,6 +588,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     return response.status(201).json({ duel });
   });
   installRaidRoutes(app, { raids: raidService });
+  installHeroRoutes(app, { heroService, dashboard: (playerId) => gameService.dashboard(playerId) });
   installDuelRoutes(app, { challenges: duelChallengeService, dashboard: (playerId) => gameService.dashboard(playerId) });
   app.post('/api/recovery/potion', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;

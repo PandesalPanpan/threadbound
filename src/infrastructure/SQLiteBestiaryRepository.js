@@ -20,6 +20,11 @@ export class SQLiteBestiaryRepository {
     `).run(playerId, enemyId);
   }
 
+  /** How many different enemies this player has beaten. */
+  kindsBeaten(playerId) {
+    return Number(this.db.prepare('SELECT COUNT(*) AS kinds FROM player_bestiary WHERE player_id = ?').get(playerId).kinds);
+  }
+
   forPlayer(playerId) {
     return new Map(this.db.prepare('SELECT enemy_id, defeated FROM player_bestiary WHERE player_id = ?').all(playerId)
       .map((row) => [row.enemy_id, Number(row.defeated)]));

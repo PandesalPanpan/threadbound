@@ -9,6 +9,7 @@ import { BestiaryProjector } from '../src/application/BestiaryProjector.js';
 import { AREA_CONTENT } from '../src/content/AreaContentCatalog.js';
 import { SQLiteBestiaryRepository } from '../src/infrastructure/SQLiteBestiaryRepository.js';
 import { HUNT_ENEMIES } from '../src/domain/HuntEncounter.js';
+import { TITLES } from '../src/content/TitleCatalog.js';
 
 function setup() {
   let id = 0;
@@ -181,7 +182,7 @@ test('world history projection is retry-safe and records generated relic discove
 test('achievement codex shows locked definitions and player-specific unlocked status', () => {
   const { gameRepository, service, player } = setup();
   let achievements = service.browse(player.id, { category: 'achievements' });
-  assert.equal(achievements.total, 3);
+  assert.equal(achievements.total, 3 + TITLES.length);
   assert.ok(achievements.entries.every((entry) => entry.unlocked === false));
 
   gameRepository.unlockAchievement(player.id, { id: 'first_blood', name: 'First Blood', description: 'Defeat your first enemy.' });

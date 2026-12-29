@@ -1,8 +1,8 @@
 import { Character } from '../domain/Character.js';
 import { projectAutomaticBattleResult } from './AutomaticBattleReadModel.js';
+import { heroStyles } from './PlayerLooks.js';
 import { TeamReader } from './TeamReader.js';
 import { itemRewardProfileForArea, pickAreaHuntEncounter } from '../content/AreaContentCatalog.js';
-import { heroVisualAssetId } from '../content/HeroVisualCatalog.js';
 import { selectPotionForUse } from '../content/PotionCatalog.js';
 import { resolveActivityCooldown } from '../domain/ActivityCooldownPolicy.js';
 import { resolveNormalDeathPenalty } from '../domain/DeathPenaltyPolicy.js';
@@ -74,6 +74,7 @@ export class HuntService {
     this.progressionRepository = progressionRepository || new SQLitePlayerProgressionRepository({ database: repository.db });
     this.equipmentRepository = equipmentRepository || new SQLiteEquipmentRepository({ database: repository.db });
     this.cooldownRepository = cooldownRepository || new SQLiteHuntCooldownRepository({ database: repository.db });
+    this.styles = heroStyles(repository);
     this.streakRepository = new SQLiteHuntStreakRepository({ database: repository.db });
     this.bankRepository = bankRepository || new SQLiteBankRepository({ database: repository.db });
     this.areaRepository = new SQLiteAreaRepository({ database: repository.db });
@@ -146,7 +147,7 @@ export class HuntService {
       maxHp: stats.maxHp,
       speed: stats.speed,
       critChance: stats.critChance,
-      visualAssetId: heroVisualAssetId(player.id),
+      visualAssetId: this.styles.visualAssetId(player.id),
       equipment,
       equippedItem: equipped,
     };
@@ -359,7 +360,7 @@ export class HuntService {
       battle: result.battle,
       battleReplay,
       battleLoadout,
-      playerVisualAssetId: heroVisualAssetId(player.id),
+      playerVisualAssetId: this.styles.visualAssetId(player.id),
       enemyVisualAssetId: result.enemy.visualAssetId || null,
       huntCooldownSeconds: cooldownPolicy.effectiveCooldownSeconds,
       huntBaseCooldownSeconds: cooldownPolicy.baseCooldownSeconds,

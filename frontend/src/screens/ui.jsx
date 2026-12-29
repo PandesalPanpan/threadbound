@@ -25,7 +25,9 @@ export function characterAsset(entity, assets, side = 'ally') {
 /** A cut-out figure on its team base, the same piece used in battle. */
 export function Figure({ entity, side = 'ally', size = 96, base = true, flip = false }) {
   const { shell } = usePlay();
-  const asset = characterAsset(entity, shell?.assets || [], side);
+  const hero = shell?.dashboard?.character;
+  // Your own Hero looks the way you chose, also in a view that was asked for before that.
+  const asset = characterAsset(hero?.id && entity?.id === hero.id ? hero : entity, shell?.assets || [], side);
   const tall = !asset || asset.width >= 200;
   return <span className={`play-figure is-${side}${tall ? '' : ' is-pixel'}${flip ? ' is-flipped' : ''}`} style={{ '--figure': `${size}px` }}>
     {base ? <i /> : null}{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} draggable="false" /> : null}

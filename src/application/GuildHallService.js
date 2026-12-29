@@ -8,6 +8,7 @@ import { SQLiteDuelRepository } from '../infrastructure/SQLiteDuelRepository.js'
 import { SQLiteEquipmentRepository } from '../infrastructure/SQLiteEquipmentRepository.js';
 import { SQLiteLeaderboardRepository } from '../infrastructure/SQLiteLeaderboardRepository.js';
 import { SQLitePlayerProgressionRepository } from '../infrastructure/SQLitePlayerProgressionRepository.js';
+import { heroStyles } from './PlayerLooks.js';
 
 function timestampValue(value) {
   const raw = String(value || '').trim();
@@ -146,11 +147,14 @@ export class GuildHallService {
       const area = this.areaRepository.get(playerId);
       const achievements = this.gameRepository.listAchievements(playerId);
       const activity = this.leaderboardRepository.activityForPlayer(playerId);
+      const { visualAssetId, title } = heroStyles(this.gameRepository).of(playerId);
       return Object.freeze({
         id: character.id,
         name: character.displayName,
         kind: 'human',
         isSimulated: false,
+        visualAssetId,
+        title,
         level: progression.level,
         experience: progression.experience,
         currentAreaNumber: area.currentAreaNumber,

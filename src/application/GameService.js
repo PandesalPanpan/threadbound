@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { projectBag } from './BagReadModel.js';
+import { heroStyles } from './PlayerLooks.js';
 import { runDungeonDoor } from '../content/RunDungeonCatalog.js';
 import { Character } from '../domain/Character.js';
 import { combatSkill, publicCombatSkills } from '../domain/CombatSkillCatalog.js';
@@ -15,7 +16,7 @@ import { runBuildModifiers } from '../domain/RunBuildPolicy.js';
 import { Party } from '../domain/Party.js';
 import { formationReadyForParticipants, normalizePlayerArenaPosition } from '../domain/ArenaFormationPolicy.js';
 import { publicRelicAttunements } from '../domain/RelicProgressionPolicy.js';
-import { BATTLE_FIGMA_VISUAL_ASSET_IDS, resolveVisualAssetId } from '../content/VisualAssetCatalog.js';
+import { resolveVisualAssetId } from '../content/VisualAssetCatalog.js';
 import { areaContentForDungeon, itemRewardProfileForArea } from '../content/AreaContentCatalog.js';
 import { projectPotionInventory, selectPotionForUse } from '../content/PotionCatalog.js';
 import { SQLiteBankRepository } from '../infrastructure/SQLiteBankRepository.js';
@@ -28,26 +29,6 @@ import { projectHuntStreak } from '../domain/HuntStreakPolicy.js';
 import { SQLitePlayerProgressionRepository } from '../infrastructure/SQLitePlayerProgressionRepository.js';
 
 const SIMPLE_AUTO_TURN_CAP = 120;
-const SIMPLE_PLAYER_VISUALS = Object.freeze([
-  BATTLE_FIGMA_VISUAL_ASSET_IDS['bramble-druid'],
-  BATTLE_FIGMA_VISUAL_ASSET_IDS['rune-bard'],
-  BATTLE_FIGMA_VISUAL_ASSET_IDS['iron-vanguard'],
-]);
-
-function stableIndex(value, length) {
-  if (!length) return 0;
-  let hash = 2166136261;
-  for (const character of String(value || 'threadbound')) {
-    hash ^= character.codePointAt(0);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0) % length;
-}
-
-/** How a Hero looks, on their own screen and on everyone else's. */
-export function playerVisualAssetId(playerId) {
-  return SIMPLE_PLAYER_VISUALS[stableIndex(playerId, SIMPLE_PLAYER_VISUALS.length)] || resolveVisualAssetId({ id: playerId }, 'character');
-}
 
 function participantProjection(repository, participant) {
   const player = repository.getPlayer(participant.playerId);
@@ -55,7 +36,7 @@ function participantProjection(repository, participant) {
     id: participant.playerId,
     playerId: participant.playerId,
     displayName: player?.displayName || 'Weaver',
-    visualAssetId: playerVisualAssetId(participant.playerId),
+    visualAssetId: heroStyles(repository).visualAssetId(participant.playerId),
     hp: Number(participant.hp || 0),
     maxHp: Number(participant.maxHp || 1),
     mana: Number(participant.mana || 0),
@@ -132,7 +113,7 @@ function simpleBattleBeat({ repository, before, outcome, actorId }) {
     retaliationActorVisualAssetId: retaliation ? resolveVisualAssetId(enemy, enemy.isBoss ? 'boss' : 'mob') : null,
     retaliationTargetId: playerDamage?.playerId || null,
     retaliationTargetName: playerDamage ? participantProjection(repository, before.participants.find((participant) => participant.playerId === playerDamage.playerId) || {}).displayName : null,
-    retaliationTargetVisualAssetId: playerDamage ? playerVisualAssetId(playerDamage.playerId) : null,
+    retaliationTargetVisualAssetId: playerDamage ? heroStyles(repository).visualAssetId(playerDamage.playerId) : null,
     retaliationActorHpBefore: retaliation ? Number(afterEnemy?.hp ?? beforeEnemy?.hp ?? 0) : null,
     retaliationActorHpAfter: retaliation ? Number(afterEnemy?.hp ?? beforeEnemy?.hp ?? 0) : null,
     retaliationTargetHpBefore: playerDamage ? Number(before.participants.find((participant) => participant.playerId === playerDamage.playerId)?.hp || 0) : null,
@@ -318,6 +299,7 @@ function simpleBattleReplay({ repository, initial, final, beats = [], actions = 
 export class GameService {
   constructor({ repository, eventBus, arcManifestService = null, progressionRepository = null, equipmentRepository = null, fightBuffRepository = null, bankRepository = null, itemGenerator = new ItemGenerator(), idFactory = randomUUID, dailyGoalService = null, duelChallengeService = null, raidService = null }) {
     this.repository = repository;
+    this.styles = heroStyles(repository);
     this.dailyGoals = dailyGoalService;
     this.duelChallenges = duelChallengeService;
     this.raids = raidService;
@@ -376,12 +358,14 @@ export class GameService {
       remainingFights: buff.remainingFights,
     }));
     const arenaFormation = this.repository.getArenaFormation?.(playerId) || { position: null, version: 0 };
+    const style = this.styles.of(playerId);
 
     return {
       character: {
         id: character.id,
         displayName: character.displayName,
-        visualAssetId: playerVisualAssetId(playerId),
+        visualAssetId: style.visualAssetId,
+        title: style.title,
         baseAttack: character.baseAttack,
         stats,
         attack: stats.attack,
@@ -434,6 +418,7 @@ export class GameService {
       teamSize,
       activeRun: activeRun ? this.#decorateRun(activeRun, playerId) : null,
       achievements: this.repository.listAchievements(playerId),
+      titleNews: style.titleNews,
       world: this.repository.getWorldState(),
       area: area.currentArea,
       dungeons: allDungeons.map(({ id, name, recommendedPlayers, minPlayers, maxPlayers, arcId, arcTitle, sourceManifestRevision }) => ({ id, name, recommendedPlayers, minPlayers, maxPlayers, arcId: arcId || 'arc-1', arcTitle: arcTitle || 'The First Unraveling', sourceManifestRevision: sourceManifestRevision || null, door: runDungeonDoor(id) })),
@@ -551,7 +536,7 @@ export class GameService {
           equipment,
           equippedItem: equipped,
           weaponFamily: equipped?.weaponFamily || equipped?.family || null,
-          visualAssetId: playerVisualAssetId(participant.playerId),
+          visualAssetId: this.styles.visualAssetId(participant.playerId),
         };
       }
       const outcome = run.resolveSimpleEncounter({
@@ -744,7 +729,7 @@ export class GameService {
         equipment,
         equippedItem: equipped,
         weaponFamily: equipped?.weaponFamily || equipped?.family || null,
-        visualAssetId: playerVisualAssetId(participant.playerId),
+        visualAssetId: this.styles.visualAssetId(participant.playerId),
         ...(actorCommand ? { skillCode: mappedSkillCode, forceSkillCast: true, ...(preferredSupportTargetId ? { preferredSupportTargetId } : {}) } : {}),
       };
     }
@@ -1252,7 +1237,7 @@ export class GameService {
     const participants = runState.participants.map((participant) => ({
       ...participant,
       displayName: this.repository.getPlayer(participant.playerId)?.displayName || 'Unknown Weaver',
-      visualAssetId: playerVisualAssetId(participant.playerId),
+      visualAssetId: this.styles.visualAssetId(participant.playerId),
     }));
     const rawEnemies = Array.isArray(runState.enemies) && runState.enemies.length
       ? runState.enemies

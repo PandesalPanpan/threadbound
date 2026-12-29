@@ -2,6 +2,7 @@ import { DUNGEONS } from '../domain/DungeonRun.js';
 import { HUNT_ENEMIES } from '../domain/HuntEncounter.js';
 import { prepareSimpleDungeon } from '../domain/SimpleDungeonPolicy.js';
 import { ACHIEVEMENTS } from './AchievementProjector.js';
+import { TITLES } from '../content/TitleCatalog.js';
 import { AREA_CONTENT } from '../content/AreaContentCatalog.js';
 import { allCanonicalNarrativeEntries } from '../content/CanonicalContent.js';
 import { SQLiteBestiaryRepository } from '../infrastructure/SQLiteBestiaryRepository.js';
@@ -151,7 +152,7 @@ function runDungeonEntries(category) {
 
 function achievementEntries(gameRepository, playerId, arcManifestService) {
   const unlocked = new Map(gameRepository.listAchievements(playerId).map((achievement) => [achievement.id, achievement]));
-  const canonical = Object.values(ACHIEVEMENTS).map((achievement) => ({ id: achievement.id, title: achievement.name, description: achievement.description, source: 'achievement-catalog' }));
+  const canonical = [...Object.values(ACHIEVEMENTS), ...TITLES.map((title) => title.achievement)].map((achievement) => ({ id: achievement.id, title: achievement.name, description: achievement.description, source: 'achievement-catalog' }));
   const generated = (arcManifestService?.publishedAchievements() || []).map((achievement) => ({ id: achievement.id, title: achievement.title, description: achievement.description, source: 'arc-manifest', arcId: achievement.arcId, event: achievement.event, threshold: achievement.threshold }));
   return [...canonical, ...generated].map((achievement) => ({
     id: achievement.id,

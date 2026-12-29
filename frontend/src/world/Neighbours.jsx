@@ -22,8 +22,8 @@ function useOthers(area) {
 }
 
 const Neighbour = memo(function Neighbour({ person, mate, x, ms, left, step, onMeet }) {
-  return <button type="button" className={`world__other${mate ? ' is-mate' : ''}${left ? ' is-left' : ''}`} style={{ transform: `translateX(${x}px)`, transitionDuration: `${ms}ms` }} data-testid={`neighbour-${person.id}`} aria-label={`${person.name}, level ${person.level}`} onClick={() => onMeet(person)}>
-    <span className={ms ? `is-running step-${step % 2}` : ''}><Figure entity={person} size={84} /></span><b>{person.name}</b>
+  return <button type="button" className={`world__other${mate ? ' is-mate' : ''}${left ? ' is-left' : ''}`} style={{ transform: `translateX(${x}px)`, transitionDuration: `${ms}ms` }} data-testid={`neighbour-${person.id}`} aria-label={`${person.name}, ${person.title ? `${person.title}, ` : ''}level ${person.level}`} onClick={() => onMeet(person)}>
+    <span className={ms ? `is-running step-${step % 2}` : ''}><Figure entity={person} size={84} /></span><b>{person.name}</b>{person.title ? <small>{person.title}</small> : null}
   </button>;
 });
 
@@ -64,7 +64,7 @@ export function StreetSheets({ area, open, onOpen }) {
 
 function EveryoneHere({ area, onOpen }) {
   const { people, count, mates } = useOthers(area);
-  return <><ul className="play-list">{people.map((person) => <li key={person.id}><button type="button" className="play-row" onClick={() => onOpen(person)}><Figure entity={person} size={56} base={false} /><span><strong>{person.name}</strong><small>Level {person.level}{mates.has(person.id) ? ', in your party' : ''}</small></span></button></li>)}</ul>
+  return <><ul className="play-list">{people.map((person) => <li key={person.id}><button type="button" className="play-row" onClick={() => onOpen(person)}><Figure entity={person} size={56} base={false} /><span><strong>{person.name}</strong><small>{person.title ? `${person.title}, level` : 'Level'} {person.level}{mates.has(person.id) ? ', in your party' : ''}</small></span></button></li>)}</ul>
     {count > people.length ? <p className="play-muted">And {count - people.length} more.</p> : null}{count ? null : <p className="play-muted">Everyone has moved on.</p>}</>;
 }
 
@@ -84,7 +84,7 @@ function Meeting({ person }) {
   const copy = async () => { try { await navigator.clipboard.writeText(party.joinCode); setCopied(true); } catch { setCopied(false); } };
   const worn = SLOTS.map((slot) => met?.equipment.find((item) => item.slot === slot)).filter(Boolean);
   return <>
-    <div className="neighbour-hero"><Figure entity={person} size={132} /><div><h3>Level {met?.level ?? person.level}</h3>{mate ? <p>In your party</p> : null}</div></div>
+    <div className="neighbour-hero"><Figure entity={met || person} size={132} /><div>{(met || person).title ? <p className="hero-title" data-testid="neighbour-title">{(met || person).title}</p> : null}<h3>Level {met?.level ?? person.level}</h3>{mate ? <p>In your party</p> : null}</div></div>
     <ul className="play-list neighbour-gear" aria-label="What they wear" aria-busy={!met && !gone}>{worn.map((item) => <li key={item.slot} data-testid={`neighbour-${item.slot}`}><ItemArt item={item} size={48} /><div><strong>{item.name}</strong><small>{SLOT_LABELS[item.slot]}</small></div></li>)}
       {gone || (met && !worn.length) ? <li><p className="play-muted">{gone || 'No Equipment yet.'}</p></li> : null}</ul>
     <div className="neighbour-party"><AskForDuel player={{ id: person.id, name: person.name, level: met?.level ?? person.level, visualAssetId: person.visualAssetId }} wide /><small>Your team against theirs. Nobody loses HP or Gold.</small></div>

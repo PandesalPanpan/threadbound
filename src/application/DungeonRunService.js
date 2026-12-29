@@ -41,7 +41,7 @@ export class DungeonRunService {
   }
 
   active(playerId) {
-    const saved = this.runs.getActiveForPlayer(playerId);
+    const saved = this.#dressed(this.runs.getActiveForPlayer(playerId));
     return { run: saved ? this.#view(saved, playerId) : null };
   }
 
@@ -392,7 +392,13 @@ export class DungeonRunService {
   #load(playerId, runId) {
     const saved = this.runs.getForPlayer(runId, playerId);
     if (!saved) throw runError('run_not_found', 'That run was not found.');
-    return saved;
+    return this.#dressed(saved);
+  }
+
+  /** The Heroes as they look now, also when they changed it during the run. A fight already fought keeps its own picture. */
+  #dressed(saved) {
+    const { styles } = this.reader;
+    return saved && { ...saved, state: { ...saved.state, team: styles.dress(saved.state.team), fallen: styles.dress(saved.state.fallen) } };
   }
 
   #view(saved, viewerId, { replay = true } = {}) {

@@ -36,7 +36,8 @@ export function NewsCall() {
     return false;
   });
   if (newVersion) return <section className="duel-call news-call" role="status" data-testid="new-version"><Icon id="icon.level-up.v1" size={36} /><p><strong>The game was updated</strong></p><Button tone="primary" onClick={() => window.location.reload()}>Use it now</Button></section>;
-  if (!unread || closed || route.view !== 'home') return null;
+  // A new title is told first, so two notes never stand on each other.
+  if (!unread || closed || route.view !== 'home' || shell.dashboard?.titleNews?.length) return null;
   const close = () => { markRead(); setClosed(true); };
   return <section className="duel-call news-call" role="status" data-testid="news-call"><Icon id="icon.level-up.v1" size={36} /><p><strong>{NEWS[0].title}</strong><small>New in this update</small></p>
     <Button onClick={close} testId="news-close">Close</Button><Button tone="primary" onClick={() => { close(); navigate('news'); }} testId="news-open">See it</Button></section>;
