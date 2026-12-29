@@ -357,7 +357,7 @@ function DuelSharedCard({ entry, viewerId, assets }) {
   if (!replay) return null;
   const challengerName = metadata.challengerName || replay.details?.combatants?.find((unit) => unit.id === entry.actorPlayerId)?.label || 'Someone';
   const { title, detail } = duelWords({ ...metadata, playerId: entry.actorPlayerId, challengerName }, viewerId);
-  return <RichCard kind="duel" kicker="" title="Duel" className="stream-shared-card" testId="stream-duel-rich-card"><SharedBattleSurface replay={shown} createdAt={entry.createdAt} metadata={metadata} assets={assets} own={asked || isOwner(entry, viewerId)} battleLabel={`${challengerName} vs ${metadata.opponentName || 'a rival'}`} finalTitle={title} finalDetail={detail} /></RichCard>;
+  return <RichCard kind="duel" kicker="" title="Duel" className="stream-shared-card" testId="stream-duel-rich-card"><SharedBattleSurface replay={shown} createdAt={entry.createdAt} metadata={metadata} assets={assets} own={asked || isOwner(entry, viewerId)} rival={isOwner(entry, viewerId) && !metadata.targetPlayerId ? { id: metadata.opponentId, name: metadata.opponentName } : null} battleLabel={`${challengerName} vs ${metadata.opponentName || 'a rival'}`} finalTitle={title} finalDetail={detail} /></RichCard>;
 }
 
 function NpcSharedCard({ entry, viewerId, assets, areas }) {

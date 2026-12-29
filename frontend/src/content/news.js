@@ -1,0 +1,44 @@
+/**
+ * What changed for players, newest first. Add a line here with every change they
+ * will notice, in plain words and without how it was built. `id` is what a phone
+ * remembers as read, so give each update its own, and never change it afterwards.
+ */
+export const NEWS = Object.freeze([
+  {
+    id: '2026-12-29-teams',
+    date: '2026-12-29',
+    title: 'Team Duels',
+    added: [
+      'Duels are now team against team. Rivals bring as many teammates as you do.',
+      'Challenge other players from Town or the Leaderboard. They choose to accept.',
+      'This page. Type “news” in chat or open your Profile to see it again.',
+    ],
+    better: [
+      'Equal teams now win Duels equally often. One side used to have an edge.',
+      'When the game is updated while you play, a button moves you to the new version.',
+    ],
+  },
+  {
+    id: '2026-12-29-goals',
+    date: '2026-12-29',
+    title: 'Daily goals and faster taps',
+    added: [
+      'Three small goals a day, with a chest. Four days in a week earn a bigger one.',
+      'Other players walk your Town street. Tap one to see their level and gear.',
+      'Sell several items at once, lock favorites, and wear your best gear in one tap.',
+      'Heal your whole team at once in Dungeons.',
+    ],
+    better: ['Buying, banking, hiring, and Dungeon choices show the moment you tap.', 'Blackjack cards move as you tap, and Hunts set off right away.'],
+  },
+  {
+    id: '2026-12-29-town',
+    date: '2026-12-29',
+    title: 'A Town to walk in',
+    added: [
+      'Every Area is a street with its own look. Tap a building to run inside.',
+      'All Area Dungeons have a branching map, and show what a fight cost you.',
+      'Every 5 Hunt wins in a row open a chest, and every 10 a bigger one.',
+    ],
+    better: ['Potions work on the tap.', 'A new Codex with search and progress.', 'The game opens much faster, also from Threaded.'],
+  },
+]);

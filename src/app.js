@@ -78,6 +78,7 @@ const LOCAL_PROFILES = Object.freeze({
     games: Object.freeze({ id: 'local:games', name: 'Local Weaver Games', username: 'local-games', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     bag: Object.freeze({ id: 'local:bag', name: 'Local Weaver Bag', username: 'local-bag', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     ana: Object.freeze({ id: 'local:ana', name: 'Ana Fern', username: 'local-ana', startingGold: 20, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    news: Object.freeze({ id: 'local:news', name: 'News Reader', username: 'local-news', capabilities: Object.freeze({ arcWorkshop: false }) }),
     cora: Object.freeze({ id: 'local:cora', name: 'Cora Ashdown', username: 'local-cora', startingGold: 60, capabilities: Object.freeze({ arcWorkshop: false }) }),
     dov: Object.freeze({ id: 'local:dov', name: 'Dov Reedwater', username: 'local-dov', capabilities: Object.freeze({ arcWorkshop: false }) }),
     bo: Object.freeze({ id: 'local:bo', name: 'Bo Thornwick', username: 'local-bo', capabilities: Object.freeze({ arcWorkshop: false }) }),

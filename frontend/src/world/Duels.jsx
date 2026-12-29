@@ -43,14 +43,14 @@ function Fought({ duel }) {
 }
 
 /** Challenges that wait for you, one at a time, on every screen where you are free to answer. */
-export function DuelCalls() {
+export function DuelCalls({ fallback = null }) {
   const { shell, route } = usePlay();
   const accept = useAccept();
   const { received = [], fought = [] } = shell.dashboard?.duels || {};
   if (['fight', 'dungeon', 'auto-hunt'].includes(route.view) || shell.hunting) return null;
   if (fought[0]) return <Fought key={fought[0].id} duel={fought[0]} />;
   const [challenge] = received;
-  if (!challenge) return null;
+  if (!challenge) return fallback;
   return <section className="duel-call" role="status" data-testid="duel-call">
     <Figure entity={challenge.player} size={52} base={false} />
     <p><strong>{challenge.player.name}</strong> wants a Duel<small>Level {challenge.player.level}{received.length > 1 ? `, and ${received.length - 1} more` : ''}</small></p>

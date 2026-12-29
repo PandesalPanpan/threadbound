@@ -1,36 +1,37 @@
-# Duel shared automatic battle (M8-06)
+# Duels
 
-M8-06 turns the existing Guild Hall rivals into an authoritative stat-check activity without restoring the legacy tactical dashboard.
+A Duel is team against team: a Hero with their hired teammates against another. It is for sport. It never changes anyone's HP, Gold, Honey, XP, or items, and it adds a win, loss, or draw to both records.
 
-## Boundary
+## Against a rival
 
-`src/domain/DuelBattle.js` is the Duel domain policy. It projects the two adventurers into the same canonical automatic-battle combatant shape used by Hunt and delegates lifecycle, Speed initiative, Crit, equipment effects, effect resistance, HP mutation inside the encounter, and turn history to `AutomaticBattleSimulator`.
+The Leaderboard lists Guild Hall rivals. A rival brings as many teammates as the player does, up to three, so a new player without a team still meets one opponent. Who they bring is in `src/content/GuildHallTeamCatalog.js`: the same recruits players hire, at the rival's level.
 
-`src/application/DuelService.js` is the Service Layer coordinator. It loads the human's authoritative five-slot equipment and derived stats, resolves the persistent simulated Guild Hall opponent, invokes the shared Duel battle policy, projects the existing `AutomaticBattleReadModel`, persists the immutable result, and publishes one `DuelResolved` event.
+## Against a player
 
-`src/infrastructure/SQLiteDuelRepository.js` owns durable Duel results and derives win/loss/draw records for either participant. A Duel id is immutable: an exact repeat is recognized as a replay, while a mismatched reuse fails closed. The HTTP route also uses the existing command-idempotency boundary when the browser supplies an `Idempotency-Key`, so a retried request does not run a second Duel.
+One player asks, from Town or the Leaderboard, and nothing happens until the other accepts.
 
-The browser does not calculate combat, ranking, records, or rewards. `public/leaderboard-rich-card.js` only starts the server command, refreshes the authoritative Leaderboard projection, shows the returned concise result, and passes the already-projected turns to the existing Battle Details presentation.
+- A challenge waits one day. A player can have 5 waiting for an answer, and 10 can wait for one player.
+- After "Not now" the same player can ask again after 10 minutes.
+- Asking someone who already asked you accepts their challenge.
+- The player who accepts must be free: a Dungeon run blocks it, as it blocks other Duels. The one who asked may be doing anything, because a Duel uses nobody's HP.
+- Teams fight as they are when the challenge is accepted.
+- Asking, declining, and taking back are private and tell only the two players. The Duel itself is one public receipt in the chat.
+- It counts for both players' daily goals.
 
-## Product contract
+`src/domain/DuelChallengePolicy.js` holds these rules, `DuelChallengeService` runs them, and `SQLiteDuelChallengeRepository` keeps the challenges. Every step is one command with a request key. Accepting saves the answer and the Duel in one transaction, so a repeated tap fights nothing twice. The dashboard carries what waits for the player in `duels`: `received`, `sent`, and `fought` (Duels someone accepted that the challenger has not looked at yet).
 
-- Duel is initiated from a simulated Adventurer row inside the existing `/leaderboard` Adventure Stream card.
-- The entire fight auto-resolves server-side. There are no Attack/Guard/skill controls and no tactical dashboard.
-- One explicit Duel produces one durable `DuelResolved` Adventure Stream receipt.
-- Battle Details remain optional/on-demand and consume the shared automatic-battle read model.
-- Duels start from full projected encounter HP and do **not** mutate the player's persistent Hunt/Adventure Health.
-- Duels award/spend no Gold, Honey, XP, items, crafting ingredients, or other economy state.
-- Authoritative Duel records appear on both human and simulated Leaderboard rows after a result.
-- Simulated adventurers remain constrained by the M8-03 safety boundary; Duel cannot become a Honey or human-economy mutation path.
+## The fight
 
-## Verification
+`src/domain/DuelBattle.js` puts both teams into the shared arena battle at full HP. Both sides follow the same rules:
 
-`test/duel-service.test.js` proves shared-engine resolution, strong-rival defeat behavior, no persistent HP/economy mutation, immutable/retry-safe result persistence, authoritative Leaderboard records, and invalid opponent rejection.
+- Team traits apply to both.
+- Each team keeps its own formation. The opponent's is turned around to face the challenger.
+- Both choose whom to attack in the same way (`context.evenSides`). Without it, the far side targets like monsters do.
+- When two fighters are ready at the same moment, a seeded coin decides who acts first. A fixed pattern let one side win up to 90% of Duels between equal teams. `test/duel-teams.test.js` keeps this even.
+- Healers tire as they do in Dungeons, so two healers cannot hold a Duel until time runs out.
 
-`test/e2e/duel.spec.js` covers the 390x844 player journey from Leaderboard -> Duel -> stream receipt -> Battle Details, and writes `ux-review/duel-mobile.png`. The existing Leaderboard mobile coverage also checks that only simulated rows expose Duel actions, touch targets remain at least 44px, and the card stays inside the viewport.
+The captains win or lose, whoever is left standing. The server saves the Duel once, from the challenger's side. The other player's phone turns the board around (`frontend/src/battle/otherSide.js`), so everyone sees their own team at the front and their own win or loss.
 
-Required merge gates remain `npm run check`, the complete unit/contract suite, and full Chromium Playwright.
+## Tests
 
-## Next ordered task
-
-After M8-06 is merged, objectively verified green on `main`, and reconciled in the canonical checklist, the next earliest unchecked milestone is **M8-07 — Add Profile cards for bots with visible equipment, Hunts, Level, Area, achievements, and Duel record**.
+`test/duel-service.test.js`, `test/duel-teams.test.js`, `test/e2e/react-team-duels.local.spec.js`, and `test/e2e/duel.spec.js`.

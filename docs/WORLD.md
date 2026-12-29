@@ -28,7 +28,7 @@ Everyone with a live connection stands in the street of the Area they last trave
 - **Private by design:** others get the player id, name, level and look, which the Leaderboard shows too. Equipment is asked for on the tap. Asking about someone who is not in your street gives the same answer whether they are offline, elsewhere, or do not exist.
 - **Drawing:** at most 12 Heroes, your party first, one to a spot, below the signs and clear of the people of the Town. Places are therefore close, not exact, and others step aside for you. The button at the top left counts everyone and lists up to 60 by name. `Neighbours.jsx` listens by itself, so a walk redraws one Hero and not the street.
 - **Party:** the sheet uses the join code that parties already have. There is no invite to accept.
-- **No Duel button:** Duels are only against the rivals on the Leaderboard. A Duel against a player would change that player's public record without asking, so it needs an owner decision first.
+- **Duel:** asks them for a [team Duel](DUEL_SHARED_BATTLE.md#against-a-player). Nothing happens until they accept.
 
 ## Measured
 

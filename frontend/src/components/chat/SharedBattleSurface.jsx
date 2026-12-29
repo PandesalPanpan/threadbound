@@ -379,7 +379,7 @@ function LegacySharedBattleSurface({ replay, createdAt, metadata = {}, assets = 
 }
 
 /** A chat preview of the battlefield. It plays in place and opens full screen from the same moment. */
-function ChatBattleTheater({ replay, legacyReplay, metadata = {}, finalTitle, finalDetail, battleLabel, own = false, ...props }) {
+function ChatBattleTheater({ replay, legacyReplay, metadata = {}, finalTitle, finalDetail, battleLabel, own = false, rival = null, ...props }) {
   const { navigate, homeActive } = usePlay();
   const fightId = String(legacyReplay?.battleId || replay.context?.battleId || legacyReplay?.runId || props.createdAt || '');
   // Chat refreshes hand over equal but new objects; one battle keeps one replay.
@@ -389,7 +389,7 @@ function ChatBattleTheater({ replay, legacyReplay, metadata = {}, finalTitle, fi
   }, [fightId, replay.durationMs, replay.events?.length]);
   const activity = replay.context?.activity || (metadata.enemyId ? 'hunt' : null);
   useEffect(() => {
-    rememberFight(fightId, { replay: stable, legacyReplay, finalTitle, finalDetail, activity, own, label: battleLabel || (activity === 'hunt' ? `Hunt: ${metadata.enemyName || 'the wilds'}` : activity === 'duel' ? 'Duel' : 'Fight') });
+    rememberFight(fightId, { replay: stable, legacyReplay, finalTitle, finalDetail, activity, own, rival, label: battleLabel || (activity === 'hunt' ? `Hunt: ${metadata.enemyName || 'the wilds'}` : activity === 'duel' ? 'Duel' : 'Fight') });
   }, [fightId, stable]);
   return <BattleTheater {...props} replay={stable} legacyReplay={legacyReplay} finalTitle={finalTitle} finalDetail={finalDetail} battleLabel={battleLabel} playheadKey={fightId} active={homeActive} onExpand={() => navigate({ view: 'fight', id: fightId })} />;
 }

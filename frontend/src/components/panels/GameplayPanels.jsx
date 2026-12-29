@@ -46,6 +46,7 @@ export function HelpPanel({ onCommand }) {
     ['retreat', 'lv', 'Leave the Dungeon between rooms.'],
     ['codex', 'cx', 'Look up monsters, items, and Areas.'],
     ['world', null, 'World progress and your achievements.'],
+    ['news', null, 'What changed in the latest updates.'],
   ];
   return <RichCard kind="help" title="What you can do" subtitle="Tap one, or type its name in chat."><div className="shell-command-list">{commands.map(([command, alias, description]) => <button type="button" key={command} onClick={() => onCommand(command)}><strong>{commandTitle(command)}</strong><span>{description}{alias ? ` Short: ${alias}` : ''}</span><b>›</b></button>)}</div></RichCard>;
 }

@@ -12,8 +12,8 @@ async function hireSomeone(context) {
   expect((await post(context, '/api/team/hire', { offerId: free.id })).ok()).toBe(true);
 }
 
-const watchToTheEnd = async (page) => {
-  const card = page.getByTestId('stream-duel-rich-card').last();
+const watchToTheEnd = async (page, opponent) => {
+  const card = page.getByTestId('stream-duel-rich-card').filter({ hasText: opponent }).last();
   await expect(card).toBeVisible();
   await card.getByRole('button', { name: 'Watch full screen' }).click();
   const fight = page.getByTestId('fight-screen');
@@ -36,6 +36,7 @@ test('two players Duel with their teams once the other says yes, and each sees i
   const call = dov.getByTestId('duel-call');
   await expect(call).toContainText('Cora Ashdown wants a Duel');
   await expectPhoneReady(dov, expect);
+  await call.evaluate((node) => Promise.all(node.getAnimations().map((motion) => motion.finished)));
   await dov.screenshot({ path: info.outputPath('duel-call.png') });
 
   // Not now: it is gone at once, and the same player cannot keep asking.
@@ -53,7 +54,7 @@ test('two players Duel with their teams once the other says yes, and each sees i
   await dov.keyboard.press('Escape');
   await cora.getByTestId('duel-call').getByTestId('duel-accept').click();
 
-  const corasFight = await watchToTheEnd(cora);
+  const corasFight = await watchToTheEnd(cora, 'Dov Reedwater');
   await expect(corasFight.locator('.theater-chip.is-players')).toHaveCount(2);
   await expect(corasFight.locator('.theater-chip.is-enemies')).toHaveCount(2);
   await expect(corasFight.locator('.theater-chip.is-players').first()).toContainText('Cora');
@@ -83,10 +84,14 @@ test('a rival brings a team as big as yours', async ({ browser }, info) => {
   await hireSomeone(context);
   await page.goto('/game?view=town&place=leaderboard');
   await page.getByTestId('leaderboard-duel-guild-mira').click();
-  const fight = await watchToTheEnd(page);
+  const fight = await watchToTheEnd(page, 'Mira');
   await expect(fight.locator('.theater-chip.is-players')).toHaveCount(2);
   await expect(fight.locator('.theater-chip.is-enemies')).toHaveCount(2);
   await expect(fight.getByTestId('shared-battle-result')).toContainText(/Mira/);
   await page.screenshot({ path: info.outputPath('duel-rival.png') });
+  const first = page.url();
+  await fight.getByTestId('duel-again').click();
+  await expect(page).not.toHaveURL(first);
+  await expect(page.locator('.play-screen').getByTestId('fight-screen').locator('.theater-chip.is-enemies').first()).toContainText('Mira');
   await context.close();
 });

@@ -20,5 +20,6 @@ export function ProfileScreen() {
     {buffs.length ? <section className="play-section"><header><h2>Working for you now</h2></header><ul className="play-list">{buffs.map((buff, index) => <li key={buff.id || index}><Icon id="icon.level-up.v1" size={36} /><div><strong>{buff.name}</strong><small>{buff.remainingFights ? `${buff.remainingFights} fights left` : buff.description || ''}</small></div></li>)}</ul></section> : null}
     <section className="play-section"><header><h2>Equipment</h2></header><ul className="play-list">{SLOTS.map((slot) => { const item = character.equipment?.[slot]; return <li key={slot}>{item ? <ItemArt item={item} size={48} /> : <span className="play-item-art is-empty" style={{ width: 48, height: 48 }}><Icon id={SLOT_ICONS[slot]} size={30} /></span>}<div><strong>{item?.name || `No ${SLOT_LABELS[slot].toLowerCase()}`}</strong><small>{item ? itemStats(item).map((stat) => `${stat.text} ${stat.label}`).join(', ') : ''}</small></div></li>; })}</ul></section>
     <div className="play-actions"><Button onClick={() => navigate('team')}>Team</Button><Button tone="primary" onClick={() => navigate('bag')}>Change Equipment</Button></div>
+    <div className="play-actions"><Button onClick={() => navigate('news')} testId="profile-news">What’s new</Button></div>
   </>;
 }

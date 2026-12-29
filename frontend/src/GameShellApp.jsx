@@ -13,11 +13,12 @@ import { addressAfterSignOut, forgetEntry, rememberEntry } from './shell/quickEn
 import { clearSnapshot, readSnapshot, writeSnapshot } from './shell/snapshot.js';
 import { guessBank, guessEquip, guessLock, guessPotion, guessPurchase, guessQuestAccepted, guessSell, guessUpgrade, guessWearBest, withGuesses, guessDuelAsked, guessDuelGone } from './shell/optimistic.js';
 import { PlayFrame } from './screens/PlayFrame.jsx';
-import { openAutoHunt, openDungeonRun } from './screens/playRoute.js';
+import { openAutoHunt, openDungeonRun, openPlayView } from './screens/playRoute.js';
 import { sameContent } from './shell/sameContent.js';
 import { getReady } from './shell/getReady.js';
 import { street } from './world/street.js';
 import { tellLiveChange, useQuietCheck } from './shell/liveChanges.js';
+import { lookForNewVersion } from './shell/installedApp.js';
 import { commandLabel, isPlainChat, normalizeCommand, pendingCopy } from './shell/presentation.js';
 
 const CHAT_LENGTH = 30;
@@ -419,6 +420,7 @@ export function GameShellApp() {
       connectedRef.current = nextConnected;
       if (!nextConnected) street.clear();
       // The first load is already on its way. Later connections catch up on what was missed.
+      if (nextConnected && !firstConnection) lookForNewVersion();
       if (nextConnected && !busyRef.current) refresh({ includeStream: firstConnection ? 'latest' : true }).catch(() => {});
       if (nextConnected) firstConnection = false;
     });
@@ -692,6 +694,9 @@ export function GameShellApp() {
         else if (result) setPanel((current) => ({ kind: 'gambling', data: { ...current?.data, game: parsed.name, result: { ...current?.data?.result, [parsed.name]: result[parsed.name] } } }));
         break;
       }
+      case 'news':
+        openPlayView({ view: 'news' });
+        break;
       case 'recovery':
         setPanel({ kind: 'recovery', data: { command: 'hunt' } });
         break;

@@ -296,10 +296,13 @@ use full-screen views (see [ADR 0002](adr/0002-full-screen-play-views.md)).
   that only redraws what changed. See [PHONE_FIRST_SPEED.md](PHONE_FIRST_SPEED.md).
 - [ ] **PV2-O12** Daily goals and a weekly chest, with nothing lost on a missed day
   (owner request, 2026-12-29). See [DAILY_GOALS.md](DAILY_GOALS.md).
-- [ ] **PV2-O13** Other players walk the street of their Area. A Duel against a real
-  player is not part of it and needs an owner decision. See [WORLD.md](WORLD.md#other-players).
+- [ ] **PV2-O13** Other players walk the street of their Area. See [WORLD.md](WORLD.md#other-players).
 - [ ] **PV2-O14** Bag and Shop comfort: sell several items, lock, wear the best, buy
   several potions. See [SELL_FLOW.md](SELL_FLOW.md).
+- [ ] **PV2-O15** Team Duels against rivals, and against players who accept (owner
+  decision, 2026-12-29). See [DUEL_SHARED_BATTLE.md](DUEL_SHARED_BATTLE.md).
+- [ ] **PV2-O16** What's new: each update told to players once, and readable later.
+  Lines live in `frontend/src/content/news.js`.
 
 ### Phase L — production lifecycle gates
 
