@@ -7,12 +7,12 @@ import { InventoryService } from '../src/application/InventoryService.js';
 import { TeamService } from '../src/application/TeamService.js';
 import { SQLiteEquipmentRepository } from '../src/infrastructure/SQLiteEquipmentRepository.js';
 import { SQLiteInventoryRepository } from '../src/infrastructure/SQLiteInventoryRepository.js';
-import { gameFixture, httpFixture, key } from './team-fixture.js';
+import { fixedIds, gameFixture, httpFixture, key } from './team-fixture.js';
 import { installTeamRoutes } from '../src/team-routes.js';
 
 function teamFixture(options) {
-  const game = gameFixture(options);
-  const service = new TeamService({ repository: game.repository, now: game.now });
+  const game = gameFixture({ idFactory: fixedIds('game'), ...options });
+  const service = new TeamService({ repository: game.repository, idFactory: fixedIds('team'), now: game.now });
   const hireFree = () => service.hire(game.playerId, { offerId: service.view(game.playerId).roster.offers[0].id }, key()).view.fighters.at(-1);
   return { ...game, service, hireFree };
 }
