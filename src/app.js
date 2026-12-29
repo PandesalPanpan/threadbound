@@ -19,6 +19,7 @@ import { CombatPreviewService } from './application/CombatPreviewService.js';
 import { GameService } from './application/GameService.js';
 import { HuntService } from './application/HuntService.js';
 import { AdventureService } from './application/AdventureService.js';
+import { DailyGoalService } from './application/DailyGoalService.js';
 import { DuelService } from './application/DuelService.js';
 import { ShopService } from './application/ShopService.js';
 import { SimpleDungeonService } from './application/SimpleDungeonService.js';
@@ -59,6 +60,7 @@ const LOCAL_PROFILES = Object.freeze({
     n: Object.freeze({ id: 'local:n', name: 'Local Weaver N', username: 'local-n', capabilities: Object.freeze({ arcWorkshop: false }) }),
     o: Object.freeze({ id: 'local:o', name: 'Local Weaver O', username: 'local-o', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     p: Object.freeze({ id: 'local:p', name: 'Local Weaver P', username: 'local-p', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    goals: Object.freeze({ id: 'local:goals', name: 'Goal Chaser', username: 'local-goals', capabilities: Object.freeze({ arcWorkshop: false }) }),
     q: Object.freeze({ id: 'local:q', name: 'Local Weaver Q', username: 'local-q', capabilities: Object.freeze({ arcWorkshop: false }) }),
     r: Object.freeze({ id: 'local:r', name: 'Local Weaver R', username: 'local-r', capabilities: Object.freeze({ arcWorkshop: false }) }),
     s: Object.freeze({ id: 'local:s', name: 'Local Weaver S', username: 'local-s', capabilities: Object.freeze({ arcWorkshop: false }) }),
@@ -175,7 +177,8 @@ export function createApp({ config, threadedGateway, repository, codexRepository
       console.error('Activity stream projection failed:', error);
     }
   });
-  const gameService = new GameService({ repository, eventBus, arcManifestService, progressionRepository });
+  const dailyGoalService = new DailyGoalService({ repository, eventBus, progressionRepository });
+  const gameService = new GameService({ repository, eventBus, arcManifestService, progressionRepository, dailyGoalService });
   const huntService = new HuntService({ repository, eventBus, progressionRepository });
   app.locals.huntService = huntService;
   const adventureService = new AdventureService({ repository, eventBus, progressionRepository });
@@ -538,6 +541,11 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     const claimed = questService.claim(playerId, request.params.questId);
     return response.json({ claimed, ...placesOf(playerId) });
   });
+  app.post('/api/daily-goals/chests/:kind/:period/open', requireConnection, (request, response) => {
+    const playerId = request.session.threaded.playerId;
+    const chest = dailyGoalService.open(playerId, request.params.kind, request.params.period);
+    return response.json({ chest, dashboard: gameService.dashboard(playerId) });
+  });
 
   app.post('/api/hunt', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;
@@ -711,6 +719,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
       'quest_not_accepted',
       'quest_not_complete',
       'quest_already_claimed',
+      'goal_chest_not_ready',
     ]);
     const status = conflictCodes.has(error?.code) || /not found|Unknown|active dungeon|active run|party|leader|ready|member|participant|cannot act|Mend|Revive|interrupt|enemy action|only be chosen|not currently in combat|full|state changed|salvag|Focus|cooldown|combat skill|Temper|attunement|Thread Dust|relic|simple combat|hunting/i.test(knownMessage) ? 409 : 500;
     response.status(status).json({ error: error?.code || (status === 409 ? 'game_rule_violation' : 'internal_error'), message: knownMessage });
