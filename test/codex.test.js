@@ -1,3 +1,4 @@
+import { RUN_DUNGEONS } from '../src/content/RunDungeonCatalog.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SQLiteGameRepository } from '../src/infrastructure/SQLiteGameRepository.js';
@@ -7,9 +8,7 @@ import { WorldHistoryProjector } from '../src/application/WorldHistoryProjector.
 import { BestiaryProjector } from '../src/application/BestiaryProjector.js';
 import { AREA_CONTENT } from '../src/content/AreaContentCatalog.js';
 import { SQLiteBestiaryRepository } from '../src/infrastructure/SQLiteBestiaryRepository.js';
-import { DUNGEONS } from '../src/domain/DungeonRun.js';
 import { HUNT_ENEMIES } from '../src/domain/HuntEncounter.js';
-import { prepareSimpleDungeon } from '../src/domain/SimpleDungeonPolicy.js';
 
 function setup() {
   let id = 0;
@@ -20,23 +19,24 @@ function setup() {
   return { gameRepository, codexRepository, player, service };
 }
 
-test('codex documents Hunt enemies plus the actual hardened dungeon values', () => {
+test('codex documents every enemy a player can meet, with the numbers the Dungeon fights use', () => {
   const { gameRepository, service, player } = setup();
   const enemies = service.browse(player.id, { category: 'enemies' });
   const bosses = service.browse(player.id, { category: 'bosses' });
-  const hardened = prepareSimpleDungeon(DUNGEONS['frayed-hollow']);
 
   const roaming = AREA_CONTENT.flatMap((area) => [...area.huntEncounters, ...area.adventureEncounters]);
-  const everyEnemy = new Set([...HUNT_ENEMIES, ...hardened.encounters, ...roaming].map((enemy) => enemy.id));
+  const everyEnemy = new Set([...HUNT_ENEMIES, ...RUN_DUNGEONS.flatMap((dungeon) => Object.values(dungeon.enemies).filter((enemy) => !enemy.isBoss)), ...roaming].map((enemy) => enemy.id));
   assert.deepEqual(new Set(enemies.entries.map((entry) => entry.id)), everyEnemy);
   assert.equal(enemies.entries.length, everyEnemy.size);
   assert.ok(enemies.entries.some((entry) => entry.id === 'thread-wolf' && entry.tags.includes('hunt')));
   assert.equal(enemies.entries.find((entry) => entry.id === 'thread-wolf').visualAssetId, 'mob.ridge-wolf.v1');
-  assert.equal(bosses.entries.length, 1);
-  assert.equal(bosses.entries[0].visualAssetId, 'boss.black-banner-captain.v1');
-  assert.equal(bosses.entries[0].mechanics.hp, hardened.boss.hp);
-  assert.equal(bosses.entries[0].mechanics.retaliation, hardened.boss.retaliation);
-  assert.equal(bosses.entries[0].mechanics.recommendedAttack, 9);
+  assert.deepEqual(bosses.entries.map((entry) => entry.id).sort(), ['ashplume-matron', 'first-needle', 'hollow-mirror', 'parade-golem', 'skybell-griffin']);
+  for (const dungeon of RUN_DUNGEONS) {
+    const boss = Object.values(dungeon.enemies).find((enemy) => enemy.isBoss);
+    const page = bosses.entries.find((entry) => entry.id === boss.id);
+    assert.equal(page.visualAssetId, boss.visualAssetId);
+    assert.deepEqual([page.mechanics.hp, page.mechanics.attack, page.foundIn], [boss.hp, boss.attack, [dungeon.name]]);
+  }
   gameRepository.close();
 });
 

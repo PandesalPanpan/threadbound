@@ -1,7 +1,7 @@
 const LABELS = Object.freeze({
   hp: 'HP', attack: 'Attack', defense: 'Defense', speed: 'Speed', retaliation: 'Hits for', gold: 'Gold', dropChance: 'Drop chance',
   recommendedAttack: 'Bring Attack', attackBonus: 'Attack', defenseBonus: 'Defense', maxHpBonus: 'Max HP', speedBonus: 'Speed', critChanceBonus: 'Crit',
-  rarity: 'Rarity', slot: 'Slot',
+  recommendedLevel: 'From level', rarity: 'Rarity', slot: 'Slot',
 });
 const BONUSES = new Set(['attackBonus', 'defenseBonus', 'maxHpBonus', 'speedBonus']);
 const capital = (value) => String(value).replace(/[-_]/g, ' ').replace(/^\w/, (letter) => letter.toUpperCase());

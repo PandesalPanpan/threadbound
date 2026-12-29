@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { runDungeonDoor } from '../content/RunDungeonCatalog.js';
 import { Character } from '../domain/Character.js';
 import { combatSkill, publicCombatSkills } from '../domain/CombatSkillCatalog.js';
 import { AdventureRun as DungeonRun, DUNGEONS, RUN_UPGRADES } from '../domain/AdventureRun.js';
@@ -441,7 +442,7 @@ export class GameService {
       achievements: this.repository.listAchievements(playerId),
       world: this.repository.getWorldState(),
       area: area.currentArea,
-      dungeons: allDungeons.map(({ id, name, recommendedPlayers, minPlayers, maxPlayers, arcId, arcTitle, sourceManifestRevision }) => ({ id, name, recommendedPlayers, minPlayers, maxPlayers, arcId: arcId || 'arc-1', arcTitle: arcTitle || 'The First Unraveling', sourceManifestRevision: sourceManifestRevision || null })),
+      dungeons: allDungeons.map(({ id, name, recommendedPlayers, minPlayers, maxPlayers, arcId, arcTitle, sourceManifestRevision }) => ({ id, name, recommendedPlayers, minPlayers, maxPlayers, arcId: arcId || 'arc-1', arcTitle: arcTitle || 'The First Unraveling', sourceManifestRevision: sourceManifestRevision || null, door: runDungeonDoor(id) })),
       runUpgrades: Object.values(RUN_UPGRADES),
       combatSkills: publicCombatSkills(),
       relicAttunements: publicRelicAttunements(),

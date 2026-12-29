@@ -1,18 +1,21 @@
 import { randomUUID } from 'node:crypto';
 import { itemRewardProfileForArea } from '../content/AreaContentCatalog.js';
-import { runDungeon } from '../content/FrayedHollowRunContent.js';
+import { runDungeon } from '../content/RunDungeonCatalog.js';
 import { potionById } from '../content/PotionCatalog.js';
 import {
   buyOffer, chooseCard, chooseNode, continueRun, createRun, drinkPotion, enemiesAt, goldShares, leaveRun,
   placeTeam, resolveFight, restTeam, runError, RUN_RULES, setReady,
 } from '../domain/DungeonRunPolicy.js';
+import { progressionBossEnrage } from '../domain/ProgressionBossEnragePolicy.js';
 import { RECOVERY_PAUSED_AT } from '../domain/FighterRecoveryPolicy.js';
 import { ItemGenerator } from '../domain/ItemGenerator.js';
 import { publicCard } from '../domain/RunCardCatalog.js';
 import { TEAM_RULES } from '../domain/TeammateRosterPolicy.js';
+import { SQLiteAreaRepository } from '../infrastructure/SQLiteAreaRepository.js';
 import { SQLiteBankRepository } from '../infrastructure/SQLiteBankRepository.js';
 import { SQLiteDungeonRunRepository } from '../infrastructure/SQLiteDungeonRunRepository.js';
 import { isItemLossProtected } from '../infrastructure/SQLiteEquipmentRepository.js';
+import { SQLiteProgressionBossEnrageRepository } from '../infrastructure/SQLiteProgressionBossEnrageRepository.js';
 import { projectRun } from './DungeonRunReadModel.js';
 import { GameCommandRunner } from './GameCommandRunner.js';
 import { TeamReader } from './TeamReader.js';
@@ -29,6 +32,8 @@ export class DungeonRunService {
     this.teams = this.reader.teamRepository;
     this.runs = new SQLiteDungeonRunRepository({ database: repository.db });
     this.bank = new SQLiteBankRepository({ database: repository.db });
+    this.areas = new SQLiteAreaRepository({ database: repository.db });
+    this.rage = new SQLiteProgressionBossEnrageRepository({ database: repository.db });
     this.locks = repository.activityLocks;
     this.commands = commandRunner || new GameCommandRunner({ repository });
     this.createItem = ({ random, content }) => new ItemGenerator({ rng: random, idFactory: this.idFactory })
@@ -53,7 +58,7 @@ export class DungeonRunService {
 
   preview(playerId, dungeonId) {
     const content = this.#content(dungeonId);
-    const entry = this.#entry(playerId);
+    const entry = this.#entry(playerId, content);
     const boss = content.enemies[content.groups.boss[0].enemyIds[0]];
     return {
       dungeon: {
@@ -62,6 +67,8 @@ export class DungeonRunService {
         description: content.description,
         recommendedLevel: content.recommendedLevel,
         boss: { id: boss.id, name: boss.name, visualAssetId: boss.visualAssetId },
+        bossRage: this.#bossRage(content),
+        opensArea: content.opensArea && entry.players.some((player) => this.areas.get(player.playerId).highestUnlockedAreaNumber < content.opensArea.number) ? content.opensArea : null,
       },
       risk: {
         carriedGold: this.repository.getPlayer(playerId).threadDust,
@@ -78,9 +85,9 @@ export class DungeonRunService {
   start(playerId, { dungeonId }, idempotencyKey) {
     const content = this.#content(dungeonId);
     const outcome = this.commands.run({ playerId, idempotencyKey, action: 'run-start', payload: { dungeonId } }, () => {
-      const { players, team, party, problem } = this.#entry(playerId);
+      const { players, team, party, problem } = this.#entry(playerId, content);
       if (problem) throw problem;
-      const state = createRun({ id: this.idFactory(), seed: this.seedFactory(), content, players, team });
+      const state = createRun({ id: this.idFactory(), seed: this.seedFactory(), content, players, team, bossRage: this.#bossRage(content) });
       this.runs.create(state, this.#timestamp());
       for (const player of players) {
         this.locks.acquireInTransaction(player.playerId, { kind: 'dungeon-run', referenceId: state.id, activity: 'dungeon' });
@@ -128,7 +135,9 @@ export class DungeonRunService {
       }
       const { rewards } = state.lastBattle;
       if (state.status === 'won') {
-        return { state, text: `${who} cleared ${content.name} · ${this.#lootText(state)}${deaths}.` };
+        state.openedAreaFor = this.#openNextArea(state, content);
+        const opened = state.openedAreaFor.length ? ` · ${content.opensArea.name} is open` : '';
+        return { state, text: `${who} cleared ${content.name} · ${this.#lootText(state)}${opened}${deaths}.` };
       }
       const stop = state.map.nodes.find((node) => node.id === state.lastBattle.nodeId);
       return {
@@ -235,11 +244,26 @@ export class DungeonRunService {
       const participantIds = state.players.map((player) => player.playerId);
       const completed = { type: 'DungeonCompleted', dungeonId: content.id, runId: state.id, participantIds, silentStream: true };
       events.push(completed, ...participantIds.map((playerId) => ({ ...completed, playerId })));
+      for (const playerId of state.openedAreaFor || []) {
+        events.push({ type: 'AreaUnlocked', playerId, participantIds, runId: state.id, dungeonId: content.id, areaNumber: content.opensArea.number, silentStream: true });
+      }
+    } else if (state.status === 'lost') {
+      events.push({ type: 'DungeonFailed', dungeonId: content.id, runId: state.id, participantIds: state.players.map((player) => player.playerId), silentStream: true });
     }
     this.locks.releaseInTransaction(state.id);
     const party = this.repository.getPartyForPlayer(state.players[0].playerId);
     if (state.players.length > 1 && party) this.runs.releaseParty(party.id);
     return events;
+  }
+
+  /** A boss that opens an Area grows stronger with each team it beats, until someone beats it. */
+  #bossRage(content) {
+    return content.opensArea ? progressionBossEnrage(this.rage.get(content.id)).percentIncrease : 0;
+  }
+
+  #openNextArea(state, content) {
+    if (!content.opensArea) return [];
+    return state.players.map((player) => player.playerId).filter((playerId) => this.areas.unlockInTransaction(playerId, content.opensArea.number));
   }
 
   #battleEvents(before, after, content) {
@@ -251,7 +275,7 @@ export class DungeonRunService {
   }
 
   /** Who would enter, and the first plain reason they cannot. */
-  #entry(playerId) {
+  #entry(playerId, content) {
     const party = this.repository.getPartyForPlayer(playerId);
     const together = party && party.members.length > 1 ? party : null;
     const now = this.now();
@@ -264,7 +288,7 @@ export class DungeonRunService {
       const [hero, ...teammates] = this.reader.team(id, now);
       return [hero, ...(together ? this.#coopTeammates(teammates) : teammates)];
     });
-    return { party: together, players, team, problem: this.#entryProblem({ playerId, together, players, team }) };
+    return { party: together, players, team, problem: this.#entryProblem({ playerId, together, players, team, content }) };
   }
 
   /** Two players bring one teammate each: the highest level one, or the earliest hired. */
@@ -272,7 +296,12 @@ export class DungeonRunService {
     return [...teammates].sort((left, right) => right.level - left.level).slice(0, TEAM_RULES.coopTeammates);
   }
 
-  #entryProblem({ playerId, together, players, team }) {
+  #entryProblem({ playerId, together, players, team, content }) {
+    if (content.mustBeInArea) {
+      const away = players.find((player) => this.areas.get(player.playerId).currentAreaNumber !== content.areaNumber);
+      if (away) return runError('wrong_area', away.playerId === playerId ? `Travel to ${content.areaName} first.` : `${away.name} must travel to ${content.areaName} first.`);
+    }
+    if (players.length < (content.requiredPlayers || 1)) return runError('party_required', 'This Dungeon takes two players. Form a party first.');
     if (together) {
       if (together.members.length > 2) return runError('party_too_big', 'Dungeon runs are for one or two players.');
       if (together.leaderPlayerId !== playerId) return runError('leader_only', 'Only the party leader can start the run.');

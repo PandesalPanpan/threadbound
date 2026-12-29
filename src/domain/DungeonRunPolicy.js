@@ -44,11 +44,13 @@ function requireLeader(state, playerId) {
   if (leaderOf(state).playerId !== playerId) throw runError('leader_only', `${leaderOf(state).name} leads this run and makes that choice.`);
 }
 
-export function createRun({ id, seed, content, players, team }) {
+/** `bossRage` is the extra percent of HP and Attack a boss that keeps winning brings to this run. */
+export function createRun({ id, seed, content, players, team, bossRage = 0 }) {
   return {
     id,
     seed,
     dungeonId: content.id,
+    bossRage,
     status: 'active',
     phase: 'map',
     map: generateDungeonMap({ seed, groups: content.groups }),
@@ -72,10 +74,11 @@ export function enemiesAt(state, nodeId, content) {
   const stop = node(state, nodeId);
   if (!stop?.groupId) return [];
   const group = Object.values(content.groups).flat().find((candidate) => candidate.id === stop.groupId);
-  const { hpPercent, attackEvery } = content.rowScaling;
+  const { hpPercent, attackEvery, attackStep = 1 } = content.rowScaling;
   return group.enemyIds.map((enemyId, index) => {
     const definition = content.enemies[enemyId];
-    const hp = Math.round(definition.hp * (1 + (stop.row * hpPercent) / 100));
+    const rage = 1 + (definition.isBoss ? state.bossRage || 0 : 0) / 100;
+    const hp = Math.round(definition.hp * (1 + (stop.row * hpPercent) / 100) * rage);
     return {
       ...definition,
       definitionId: definition.id,
@@ -83,7 +86,7 @@ export function enemiesAt(state, nodeId, content) {
       displayName: definition.name,
       hp,
       maxHp: hp,
-      attack: definition.attack + Math.floor(stop.row / attackEvery),
+      attack: Math.round((definition.attack + Math.floor(stop.row / attackEvery) * attackStep) * rage),
       tags: definition.isBoss ? ['boss'] : [],
     };
   });
@@ -106,7 +109,8 @@ export function chooseNode(state, playerId, nodeId, { content, createItem }) {
 
 function stockShop(state, content, createItem) {
   const random = seededRandom(`${state.seed}:shop:${state.currentNodeId}`);
-  const { prices } = RUN_RULES;
+  // Later Areas pay more Gold per fight, so their shops ask for more.
+  const prices = Object.fromEntries(Object.entries(RUN_RULES.prices).map(([kind, price]) => [kind, Math.round(price * (content.priceMultiplier || 1))]));
   const item = createItem({ random, content });
   return {
     offers: [

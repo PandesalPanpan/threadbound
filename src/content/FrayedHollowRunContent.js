@@ -58,9 +58,3 @@ export const FRAYED_HOLLOW_RUN = Object.freeze({
     boss: Object.freeze({ gold: 40, goldPerRow: 0, experience: 80, itemChance: 1 }),
   }),
 });
-
-const RUN_DUNGEONS = Object.freeze({ [FRAYED_HOLLOW_RUN.id]: FRAYED_HOLLOW_RUN });
-
-export function runDungeon(dungeonId) {
-  return RUN_DUNGEONS[String(dungeonId || '')] || null;
-}

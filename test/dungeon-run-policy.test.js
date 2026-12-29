@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hero, LINEUPS, mate, playRun, summarize } from '../scripts/simulate-dungeon-runs.mjs';
+import { areaLineups, hero, LINEUPS, mate, playRun, summarize } from '../scripts/simulate-dungeon-runs.mjs';
+import { modernCharacterAssets } from '../public/character-asset-policy.js';
+import { projectCombatLoadout } from '../src/domain/CombatLoadoutPolicy.js';
+import { RUN_DUNGEONS } from '../src/content/RunDungeonCatalog.js';
 import { FRAYED_HOLLOW_RUN as content } from '../src/content/FrayedHollowRunContent.js';
 import { isModernCharacterAssetId, visualAsset } from '../src/content/VisualAssetCatalog.js';
 import { simulateArenaCombat } from '../src/domain/ArenaCombatEngine.js';
@@ -270,4 +273,26 @@ test('balance guard: preparation, formation, and traits decide runs, and no line
 test('simulated fighters use the canonical character stats', () => {
   assert.equal(hero().maxHp, deriveCharacterStats({ baseAttack: 6, maxHealth: 40 }).maxHp);
   assert.equal(runCard('challenge').name, 'Challenge');
+});
+
+test('every Dungeon is complete: known art and skills, a job for each enemy, and groups that exist', () => {
+  assert.deepEqual(RUN_DUNGEONS.map((dungeon) => dungeon.areaNumber), [1, 1, 2, 3, 4]);
+  for (const dungeon of RUN_DUNGEONS) {
+    const used = new Set(Object.values(dungeon.groups).flat().flatMap((group) => group.enemyIds));
+    assert.deepEqual([...used].sort(), Object.keys(dungeon.enemies).sort(), `${dungeon.id} uses every enemy it defines`);
+    assert.ok(Object.values(dungeon.groups).flat().every((group) => group.enemyIds.length <= 3));
+    for (const enemy of Object.values(dungeon.enemies)) {
+      assert.ok(modernCharacterAssets(enemy.isBoss ? 'boss' : 'mob').some((asset) => asset.id === enemy.visualAssetId), `${enemy.id} has current art`);
+      assert.equal(projectCombatLoadout({ combatant: enemy }).signatureSkill?.id, enemy.skillCode, `${enemy.id} has a known skill`);
+    }
+  }
+});
+
+test('each Area Dungeon is a fair but risky fight for two prepared players, and no place to go under-levelled', () => {
+  for (const content of RUN_DUNGEONS.filter((dungeon) => dungeon.mustBeInArea)) {
+    const lineups = areaLineups(content);
+    const { winPercent } = summarize(lineups['Two prepared players'], 12, { content });
+    assert.ok(winPercent >= 25 && winPercent <= 90, `${content.id} wins ${winPercent}%`);
+    assert.ok(summarize(lineups['Two, no teammates'], 6, { content }).winPercent <= 20, `${content.id} is not for two bare Heroes`);
+  }
 });

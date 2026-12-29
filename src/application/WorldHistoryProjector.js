@@ -1,3 +1,6 @@
+import { areaContentForDungeon } from '../content/AreaContentCatalog.js';
+import { runDungeon } from '../content/RunDungeonCatalog.js';
+
 export class WorldHistoryProjector {
   constructor({ gameRepository, codexRepository }) {
     this.gameRepository = gameRepository;
@@ -12,9 +15,10 @@ export class WorldHistoryProjector {
       const partyText = participantNames.length > 0 ? participantNames.join(', ') : 'Unknown Weavers';
       const run = event.runId ? this.gameRepository.getRun(event.runId) : null;
       const dungeon = run?.dungeonDefinition || null;
-      const dungeonName = dungeon?.name || (event.dungeonId === 'frayed-hollow' ? 'Frayed Hollow' : event.dungeonId);
-      const bossName = dungeon?.boss?.name || (event.dungeonId === 'frayed-hollow' ? 'The First Needle' : 'its recorded boss');
-      const arcTitle = dungeon?.arcTitle || (event.dungeonId === 'frayed-hollow' ? 'The First Unraveling' : 'an evolving world arc');
+      const branching = runDungeon(event.dungeonId);
+      const dungeonName = dungeon?.name || branching?.name || event.dungeonId;
+      const bossName = dungeon?.boss?.name || branching?.enemies[branching.groups.boss[0].enemyIds[0]].name || 'its recorded boss';
+      const arcTitle = dungeon?.arcTitle || (event.dungeonId === 'frayed-hollow' ? 'The First Unraveling' : areaContentForDungeon(event.dungeonId)?.name || 'an evolving world arc');
       this.codexRepository.recordWorldHistory({
         id: `run:${event.runId}:completed`,
         eventType: 'DungeonCompleted',
