@@ -40,6 +40,16 @@ export class SQLiteAreaRepository {
     return this.get(playerId);
   }
 
+  /** Opens an Area for one player. True only when it was still closed. */
+  unlockInTransaction(playerId, areaNumber) {
+    this.#ensure(playerId);
+    return this.db.prepare(`
+      UPDATE player_area_progression
+      SET highest_unlocked_area_number = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE player_id = ? AND highest_unlocked_area_number < ?
+    `).run(areaNumber, playerId, areaNumber).changes === 1;
+  }
+
   #ensure(playerId) {
     const player = this.db.prepare('SELECT 1 FROM players WHERE id = ?').get(playerId);
     if (!player) throw new Error('Player not found.');

@@ -74,6 +74,7 @@ export function projectRun({ version, state }, { content, viewerId, carriedGold,
     potions: active ? projectPotionInventory(consumables, content.areaNumber)
       .map(({ id, name, heal, quantity }) => ({ id, name, heal, quantity: Math.min(Number(quantity || 0), uses) }))
       .filter((potion) => potion.quantity > 0) : [],
+    openedArea: state.openedAreaFor?.includes(viewerId) ? content.opensArea : null,
     loot: { gold: state.loot.gold, items: state.loot.items.map(({ item, ownerPlayerId, recovered }) => ({ ...item, ownerPlayerId, recovered })) },
     risk: {
       carriedGold: active ? carriedGold : 0,

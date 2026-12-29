@@ -5,6 +5,7 @@ import { ACHIEVEMENTS } from './AchievementProjector.js';
 import { AREA_CONTENT } from '../content/AreaContentCatalog.js';
 import { allCanonicalNarrativeEntries } from '../content/CanonicalContent.js';
 import { SQLiteBestiaryRepository } from '../infrastructure/SQLiteBestiaryRepository.js';
+import { RUN_DUNGEONS, runDungeon } from '../content/RunDungeonCatalog.js';
 import { resolveVisualAssetId } from '../content/VisualAssetCatalog.js';
 
 function normalize(text) {
@@ -125,6 +126,29 @@ function bossEntries(dungeons) {
   }));
 }
 
+/** Everything that waits in the branching Dungeons, straight from the content their fights use. */
+function runDungeonEntries(category) {
+  const found = new Map();
+  for (const dungeon of RUN_DUNGEONS) {
+    for (const enemy of Object.values(dungeon.enemies)) {
+      if (Boolean(enemy.isBoss) !== (category === 'bosses') || found.has(enemy.id)) continue;
+      found.set(enemy.id, {
+        id: enemy.id,
+        category,
+        title: enemy.name,
+        summary: enemy.isBoss ? `Boss of ${dungeon.name}.` : `Waits in ${dungeon.name}.`,
+        body: `${enemy.name} ${enemy.isBoss ? 'waits in the last room' : 'fights in the rooms'} of ${dungeon.name}. ${enemy.behavior}. It has ${enemy.hp} HP and ${enemy.attack} Attack, and more the deeper you go.`,
+        foundIn: [dungeon.name],
+        mechanics: { hp: enemy.hp, attack: enemy.attack, defense: enemy.defense, speed: enemy.speed, dungeonId: dungeon.id, recommendedLevel: dungeon.recommendedLevel },
+        source: 'run-catalog',
+        tags: [dungeon.id, enemy.isBoss ? 'boss' : 'enemy', 'dungeon'],
+        visualAssetId: enemy.visualAssetId,
+      });
+    }
+  }
+  return [...found.values()];
+}
+
 function achievementEntries(gameRepository, playerId, arcManifestService) {
   const unlocked = new Map(gameRepository.listAchievements(playerId).map((achievement) => [achievement.id, achievement]));
   const canonical = Object.values(ACHIEVEMENTS).map((achievement) => ({ id: achievement.id, title: achievement.name, description: achievement.description, source: 'achievement-catalog' }));
@@ -238,13 +262,14 @@ export class CodexService {
   browse(playerId, { category = 'all', query = '' } = {}) {
     const q = normalize(query);
     const sourceDungeons = [...Object.values(DUNGEONS), ...(this.arcManifestService?.runtimeDungeons() || [])];
-    const dungeons = sourceDungeons.map((dungeon) => prepareSimpleDungeon(dungeon));
+    // A Dungeon with branching runs is described by what those runs really hold.
+    const dungeons = sourceDungeons.filter((dungeon) => !runDungeon(dungeon.id)).map((dungeon) => prepareSimpleDungeon(dungeon));
     const defeated = this.bestiary.forPlayer(playerId);
     const withDefeats = (entry) => ({ ...entry, defeated: defeated.get(entry.id) || 0 });
     const groups = {
       items: itemEntries(this.codexRepository),
-      enemies: mergeEnemies([areaEnemyEntries(), huntEnemyEntries(), enemyEntries(dungeons)]).map(withDefeats),
-      bosses: bossEntries(dungeons).map(withDefeats),
+      enemies: mergeEnemies([areaEnemyEntries(), huntEnemyEntries(), runDungeonEntries('enemies'), enemyEntries(dungeons)]).map(withDefeats),
+      bosses: [...runDungeonEntries('bosses'), ...bossEntries(dungeons)].map(withDefeats),
       lore: narrativeEntries(this.gameRepository, this.codexRepository),
       achievements: achievementEntries(this.gameRepository, playerId, this.arcManifestService),
       history: historyEntries(this.codexRepository),

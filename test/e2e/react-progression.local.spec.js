@@ -6,6 +6,7 @@ import { resolveShellAsset } from '../../frontend/src/shell/presentation.js';
 import { isLegacyGenericItemAsset, legacyItemVisualAssetId } from '../../public/item-asset-policy.js';
 import { VISUAL_ASSETS } from '../../public/visual-asset-catalog.js';
 import { AREA_CONTENT } from '../../src/content/AreaContentCatalog.js';
+import { startOlderRun } from './helpers/older-run.js';
 import { fulfillLegacyReplay } from './legacy-replay-fixture.js';
 
 const REVIEW_DIR = 'ux-review';
@@ -214,12 +215,13 @@ test('two Weavers clear the first Area gate, travel, and meet a stronger Area 2 
     await command(leader, 'dungeon');
     const chooser = leader.getByTestId('shell-dungeon-card');
     await expect(chooser).toBeVisible();
-    await chooser.locator('.shell-dungeon-choice').filter({ hasText: 'Brightbell Parade Trial' }).click();
-    const startResponse = leader.waitForResponse((response) => response.url().endsWith('/api/dungeons/brightbell-trial/start-shared') && response.request().method() === 'POST');
-    await chooser.getByTestId('dungeon-start-brightbell-trial').click();
-    const started = await startResponse;
-    expect(started.ok()).toBe(true);
-    let result = await started.json();
+    const choice = chooser.locator('.shell-dungeon-choice').filter({ hasText: 'Brightbell Parade Trial' });
+    await expect(choice).toContainText('From level 5 · two players');
+    await choice.click();
+    await expect(chooser.getByTestId('dungeon-start-brightbell-trial')).toBeEnabled();
+    const started = await startOlderRun(leader, 'brightbell-trial');
+    expect(started.ok).toBe(true);
+    let result = started.body;
     let run = result.run;
     runId = run.id;
     expect(run.simpleCombat).toBe(true);

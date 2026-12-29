@@ -9,8 +9,14 @@ let sequence = 0;
 /** A fresh valid request key. */
 export const key = () => `test-key-${String(sequence += 1).padStart(6, '0')}`;
 
-export function gameFixture({ filename = ':memory:', players = ['Ada'] } = {}) {
-  const repository = new SQLiteGameRepository({ filename });
+/** The same ids every time: recruits and fights are drawn from them, so random ids make random fights. */
+export function fixedIds(prefix) {
+  let count = 0;
+  return () => `${prefix}-${count += 1}`;
+}
+
+export function gameFixture({ filename = ':memory:', players = ['Ada'], idFactory } = {}) {
+  const repository = new SQLiteGameRepository({ filename, idFactory });
   const ids = players.map((name) => repository.getOrCreatePlayer({ threadedUserId: `user-${name}`, displayName: name }).id);
   const stream = new SQLiteActivityStreamRepository({ database: repository.db });
   const clock = { now: new Date('2026-12-24T10:00:00.000Z') };

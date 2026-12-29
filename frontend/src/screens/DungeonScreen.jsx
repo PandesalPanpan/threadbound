@@ -6,11 +6,11 @@ import { FormationBoard } from './FormationBoard.jsx';
 import { guessRunCommand } from '../shell/optimistic.js';
 import { usePlay } from './playContext.js';
 import { NODE_KINDS, battleCost, canFight, itemStats, itemSummary, joinNames, layoutMap, nextRooms, placeFighter, placementsFor, riskLines, runEnding, runStage, sameRoom, groupThreat } from './presentation.js';
+import { AreaStrip } from '../world/World.jsx';
 import { Traits } from './TeamScreen.jsx';
 import { Button, Candle, Confirm, Failure, Figure, Gold, Icon, ItemArt, Loading, Meter, Notice, ScreenHead, Sheet } from './ui.jsx';
 import { useRemoteView } from './useRemoteView.js';
 
-const NEW_RUN_DUNGEONS = new Set(['frayed-hollow']);
 const SEEN_KEY = 'threadbound:last-run-battle';
 const OPEN_KEY = 'threadbound:open-run';
 const readRun = (payload) => runFrom(payload);
@@ -104,42 +104,48 @@ function RiskList({ risk, team, title = 'If everyone falls' }) {
   return <section className="run-risk" data-testid="run-risk"><h2>{title}</h2><ul>{lines.map((line) => <li key={line.id}><Icon id={line.icon} size={30} /><span>{line.text}</span></li>)}{lines.length ? null : <li><span>You carry nothing to lose. You would still lose the run.</span></li>}</ul><p>Your Hero lives, keeps their Equipment, and your Gold in the Bank is safe. A fight that reaches 60 seconds counts as lost.</p></section>;
 }
 
+const doorCopy = (door) => [door.recommendedLevel ? `From level ${door.recommendedLevel}` : null, door.players > 1 ? 'two players' : null].filter(Boolean).join(', ');
+
 function Chooser({ shell, navigate }) {
-  const dungeons = shell.dashboard?.dungeons || [];
-  const ready = new Map((shell.dashboard?.simpleLoop?.dungeonReadiness || []).map((entry) => [entry.dungeonId, entry]));
+  const here = Number(shell.areas?.currentAreaNumber || 1);
+  const reached = Number(shell.areas?.highestUnlockedAreaNumber || 1);
+  const known = shell.dashboard?.dungeons || [];
   const oldRun = shell.dashboard?.activeRun;
+  // The Dungeons of the Area you are in come first, then the ones you can travel to.
+  const dungeons = known.filter((dungeon) => dungeon.door).sort((left, right) => Number(right.door.areaNumber === here) - Number(left.door.areaNumber === here) || left.door.areaNumber - right.door.areaNumber || left.door.recommendedLevel - right.door.recommendedLevel);
   return <>
     <ScreenHead title="Dungeons" copy="Teammates who fall in here stay dead." />
-    {oldRun ? <Notice testId="old-run">You are already in {dungeons.find((dungeon) => dungeon.id === oldRun.dungeonId)?.name || 'a Dungeon'}. <button type="button" className="play-link" onClick={() => navigate('home')}>Carry on in chat</button></Notice> : null}
-    <ul className="run-doors">{dungeons.map((dungeon) => {
-      const deep = NEW_RUN_DUNGEONS.has(dungeon.id);
-      const state = ready.get(dungeon.id);
-      const pair = Number(state?.requiredHumanPlayers || dungeon.minPlayers || 1) > 1;
-      return <li key={dungeon.id}><button type="button" disabled={Boolean(oldRun)} data-testid={`dungeon-door-${dungeon.id}`} className={deep ? 'is-deep' : ''} onClick={() => { if (deep) navigate({ view: 'dungeon', place: dungeon.id }); else { navigate('home'); shell.run('dungeon'); } }}>
-        <Icon id="icon.dungeon.v1" size={64} /><span><strong>{dungeon.name}</strong><small>{deep ? 'A branching path to a boss. Death is permanent.' : pair ? 'Needs two players. Opens in chat.' : 'A short set of rooms. Opens in chat.'}</small></span></button></li>;
+    {oldRun ? <Notice testId="old-run">You are already in {known.find((dungeon) => dungeon.id === oldRun.dungeonId)?.name || 'a Dungeon'}. <button type="button" className="play-link" onClick={() => navigate('home')}>Carry on in chat</button></Notice> : null}
+    <ul className="run-doors">{dungeons.map(({ id, name, door }) => {
+      const closed = door.mustBeInArea && door.areaNumber > reached;
+      return <li key={id}><button type="button" disabled={Boolean(oldRun) || closed} data-area={door.areaNumber} data-testid={`dungeon-door-${id}`} onClick={() => navigate({ view: 'dungeon', place: id })}>
+        <Figure entity={{ ...door.boss, isBoss: true }} side="foe" size={96} base={false} /><span><strong>{name}</strong><small>{doorCopy(door)}</small>{closed ? <small>Reach {door.areaName} first</small> : door.opensArea && door.opensArea.number > reached ? <small className="run-doors__prize">Opens {door.opensArea.name}</small> : door.mustBeInArea && door.areaNumber !== here ? <small>In {door.areaName}</small> : null}</span>{closed ? <Icon id="icon.locked.v1" size={32} /> : null}</button></li>;
     })}</ul>
-    {dungeons.length ? null : <p className="play-muted">No Dungeon is open in this Area.</p>}
+    {dungeons.length ? null : <p className="play-muted">No Dungeon is open right now.</p>}
   </>;
 }
 
-function Threshold({ dungeonId, navigate, onEnter, busy }) {
+function Threshold({ dungeonId, area, shell, navigate, onEnter, busy }) {
   const load = useCallback(() => getRunPreview(dungeonId), [dungeonId]);
   const read = useCallback((payload) => payload, []);
   const view = useRemoteView({ load, read });
   const back = () => navigate('dungeon', { replace: true });
   if (view.status === 'loading') return <><ScreenHead title="Dungeon" onBack={back} /><Loading label="Listening at the door" /></>;
   if (view.status === 'failed') return <><ScreenHead title="Dungeon" onBack={back} /><Failure error={view.error} subject="This Dungeon" onRetry={() => view.reload()} /></>;
-  const { dungeon, risk, canEnter, reason, players = [] } = view.data;
+  const { dungeon, risk, canEnter, reason, problem, players = [] } = view.data;
+  const fix = problem === 'wrong_area' ? { label: 'Open the map', go: () => navigate({ view: 'town', place: 'travel' }) } : ['party_required', 'not_ready', 'party_too_big'].includes(problem) ? { label: 'Open your party', go: () => { navigate('home'); shell.run('party'); } } : null;
   return <div className="run-threshold">
     <ScreenHead title={dungeon?.name || 'Dungeon'} onBack={back} />
-    <div className="run-door" aria-hidden="true"><Icon id="icon.dungeon.v1" size={168} />{dungeon?.boss ? <Figure entity={{ ...dungeon.boss, isBoss: true }} side="foe" size={120} base={false} /> : null}</div>
+    <div className="run-door" data-area={area} aria-hidden="true"><Icon id="icon.dungeon.v1" size={168} />{dungeon?.boss ? <Figure entity={{ ...dungeon.boss, isBoss: true }} side="foe" size={120} base={false} /> : null}</div>
     {dungeon?.boss || dungeon?.recommendedLevel ? <p className="run-lead">{dungeon.boss ? `${dungeon.boss.name} waits at the end.` : ''}{dungeon.recommendedLevel ? ` Best from level ${dungeon.recommendedLevel}.` : ''}</p> : null}
+    {dungeon?.opensArea ? <p className="run-prize" data-testid="enter-opens">Win to open <b>{dungeon.opensArea.name}</b></p> : null}
+    {dungeon?.bossRage ? <Notice tone="bad" testId="enter-rage">{dungeon.boss.name} keeps winning. It now has +{dungeon.bossRage}% HP and Attack until someone beats it.</Notice> : null}
     {players.length < 2 && !Number(risk?.teammates || 0) ? <Notice tone="bad" testId="enter-alone">You have no teammates. Almost nobody comes back alone. <button type="button" className="play-link" onClick={() => navigate('team')}>Hire someone first</button></Notice> : null}
     <RiskList risk={risk} team={risk?.fighters || []} title="If your team falls in here" />
     <p className="run-aside">A teammate who drops to 0 HP is dead for good, even if you win that fight. You can leave with your loot any time you are not in a fight.</p>
     {players.length > 1 ? <p className="run-aside" data-testid="enter-party">{joinNames(players.map((player) => player.name))} go in together, each with one teammate. If either of you leaves, the run ends for both.</p> : null}
     <p className="run-aside">Until you are out, you can't Shop, sell, upgrade, cook, put Gold in the Bank, or change your party. <button type="button" className="play-link" onClick={() => navigate({ view: 'town', place: 'bank' })}>Put Gold in the Bank first</button></p>
-    <div className="play-dock">{canEnter ? null : <p className="play-dock__note" data-testid="enter-blocked">{reason || 'You cannot enter yet.'}</p>}<Button tone="danger" wide disabled={!canEnter || busy} onClick={onEnter} testId="enter-dungeon">Enter {dungeon?.name || 'the Dungeon'}</Button></div>
+    <div className="play-dock">{canEnter ? null : <p className="play-dock__note" data-testid="enter-blocked">{reason || 'You cannot enter yet.'}</p>}{fix ? <Button tone="primary" wide onClick={fix.go} testId="enter-fix">{fix.label}</Button> : null}<Button tone="danger" wide disabled={!canEnter || busy} onClick={onEnter} testId="enter-dungeon">Enter {dungeon?.name || 'the Dungeon'}</Button></div>
   </div>;
 }
 
@@ -269,13 +275,14 @@ function Aftermath({ run, busy, act, viewerId, onContinue, onLeave }) {
   </div>;
 }
 
-function RunEnd({ run, viewerId, carriedGold, onDone }) {
+function RunEnd({ run, viewerId, carriedGold, busy, onDone, onTravel }) {
   const ending = runEnding(run, { viewerId, carriedGold });
   return <div className={`run-end is-${run.status}`} data-testid="run-end">
     <h1>{ending.title}</h1><p>{ending.copy}</p>
+    {run.openedArea ? <section className="run-opened" data-testid="run-opened"><AreaStrip area={run.openedArea.number} /><p>New Area<strong>{run.openedArea.name}</strong></p></section> : null}
     {ending.fallen.length ? <section data-testid="run-fallen"><h2>{ending.fallen.length === 1 ? 'Dead' : `${ending.fallen.length} dead`}</h2><ul className="run-dead">{ending.fallen.map((fighter) => <li key={fighter.id}><Figure entity={fighter} size={104} base={false} /><Candle lit={false} size={52} /><span><b>{fighter.name}</b><small>Level {fighter.level} {fighter.roleLabel || fighter.role}</small></span></li>)}</ul></section> : <section data-testid="run-fallen"><h2>Nobody died</h2></section>}
     {ending.kept ? <section data-testid="run-kept"><h2>You keep</h2><Loot gold={ending.gold} items={ending.items} />{ending.shared ? <p className="play-muted">This is your share of what the two of you found.</p> : null}</section> : <><section data-testid="run-lost"><h2>Lost</h2><Loot gold={ending.lostGold} items={ending.lostItems} />{ending.carriedUnknown ? <p className="play-muted">And all the Gold you carried.</p> : null}</section><section data-testid="run-kept"><h2>You still have</h2><p>Your Hero, everything your Hero wears, and your Gold in the Bank.</p>{ending.savedItems.length ? <Loot items={ending.savedItems} /> : null}</section></>}
-    <div className="play-dock"><Button tone="primary" wide onClick={onDone} testId="run-done">{ending.kept ? 'Back to Town' : 'Hire a new team'}</Button></div>
+    <div className="play-dock">{run.openedArea ? <Button tone="primary" wide disabled={busy} onClick={onTravel} testId="run-travel">Go to {run.openedArea.name}</Button> : null}<Button tone={run.openedArea ? 'plain' : 'primary'} wide onClick={onDone} testId="run-done">{ending.kept ? 'Back to Town' : 'Hire a new team'}</Button></div>
   </div>;
 }
 
@@ -287,6 +294,7 @@ export function DungeonScreen() {
   const [watched, setWatched] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const viewerId = shell.dashboard?.character?.id;
+  const areaOf = (id) => shell.dashboard?.dungeons?.find((dungeon) => dungeon.id === id)?.door?.areaNumber;
 
   const run = view.data;
   useEffect(() => {
@@ -301,10 +309,11 @@ export function DungeonScreen() {
   if (view.status === 'failed') return <><ScreenHead title="Dungeons" /><Failure error={view.error} subject="The Dungeon" onRetry={() => view.reload()}><Button onClick={() => { navigate('home'); shell.run('dungeon'); }}>Dungeons in chat</Button></Failure></>;
 
   if (!run) {
-    if (route.place) return <><Threshold dungeonId={route.place} navigate={navigate} busy={view.busy} onEnter={async () => { if (await view.act(() => startRun(route.place))) navigate('dungeon', { replace: true }); }} />{view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="run-error">{view.notice}</Notice> : null}</>;
+    if (route.place) return <><Threshold dungeonId={route.place} area={areaOf(route.place)} shell={shell} navigate={navigate} busy={view.busy} onEnter={async () => { if (await view.act(() => startRun(route.place))) navigate('dungeon', { replace: true }); }} />{view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="run-error">{view.notice}</Notice> : null}</>;
     return <Chooser shell={shell} navigate={navigate} />;
   }
 
+  const leave = () => { setOpenRun(null); view.set(null); shell.refresh(); if (run.status === 'won') shell.refreshWorld(); };
   const stage = runStage(run, { seenBattleId: seen, aftermathId: aftermath });
   const leader = run.players.length < 2 || run.players.some((player) => player.playerId === viewerId && player.leader);
   const act = async (action, body) => { const result = await view.act((latest) => sendCommand(latest, action, body), { guess: guessRunCommand(action, body, viewerId) }); if (result) shell.refresh(); return result; };
@@ -319,13 +328,13 @@ export function DungeonScreen() {
         <div className="fight-next">{watched ? <Button tone="primary" wide onClick={finish} testId="run-after-fight">{battle.outcome === 'victory' ? 'See what it cost' : 'See what is left'}</Button> : null}</div>
       </BattleTheater></div>;
   }
-  if (stage === 'finished') return <RunEnd run={run} viewerId={viewerId} carriedGold={openRun()?.id === run.id ? openRun().carriedGold : null} onDone={() => { setOpenRun(null); view.set(null); shell.refresh(); navigate(run.status === 'lost' ? 'team' : 'town'); }} />;
+  if (stage === 'finished') return <RunEnd run={run} viewerId={viewerId} carriedGold={openRun()?.id === run.id ? openRun().carriedGold : null} busy={shell.busy} onDone={() => { leave(); navigate(run.status === 'lost' ? 'team' : 'town'); }} onTravel={async () => { if (await shell.request(`travel to ${run.openedArea.name}`, `/api/areas/${run.openedArea.number}/travel`, { method: 'POST' })) { leave(); navigate('town'); } }} />;
 
   const rooms = layoutMap(run.map);
   const here = rooms.nodes.find((node) => node.id === run.currentNodeId);
   const hero = run.team.find((fighter) => fighter.kind === 'hero' && fighter.ownerPlayerId === viewerId) || run.team.find((fighter) => fighter.kind === 'hero');
   const props = { run, leader, busy: view.busy, act, viewerId };
-  return <div className={`run is-${stage}`} data-testid={`run-${stage}`}>
+  return <div className={`run is-${stage}`} data-area={areaOf(run.dungeonId)} data-testid={`run-${stage}`}>
     <header className="run-head"><div><h1>{run.name}</h1><p>{here ? `Room ${here.step + 1} of ${rooms.rows}` : 'At the entrance'}</p></div><div className="run-head__loot"><Gold amount={run.loot?.gold} label="Gold found" /><span><Icon id="icon.chest.v1" size={24} /><b>{run.loot?.items?.length || 0}</b><span className="sr-only"> items found</span></span>{['map', 'aftermath'].includes(stage) ? null : <Button disabled={view.busy} onClick={() => setLeaving(true)} testId="run-leave">Leave</Button>}</div></header>
     {stage === 'aftermath' ? null : <CandleRow team={run.team} fallen={run.fallen} viewerId={viewerId} />}
     {view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="run-error">{view.notice}</Notice> : null}

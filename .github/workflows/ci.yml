@@ -63,12 +63,17 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # The server installs whatever "main" points at, so an older run that finishes late must not move it back.
+      - id: newest
+        run: |
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" ]; then echo "tag=ghcr.io/pandesalpanpan/threadbound:main" >> "$GITHUB_OUTPUT"; fi
       - uses: docker/build-push-action@v6
         with:
           push: true
+          labels: org.opencontainers.image.revision=${{ github.sha }}
           tags: |
-            ghcr.io/pandesalpanpan/threadbound:main
             ghcr.io/pandesalpanpan/threadbound:sha-${{ github.sha }}
+            ${{ steps.newest.outputs.tag }}
 
   build-image:
     if: github.event_name == 'pull_request'

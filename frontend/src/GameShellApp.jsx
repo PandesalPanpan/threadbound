@@ -750,7 +750,7 @@ export function GameShellApp() {
     : null;
   const presentedAreas = areaProjectionBeforeReplay(areas, replayUnlock?.areaNumber);
   const ephemeralCard = renderGameplayPanel({ panel, blackjack, dashboard: presentedDashboard, assets, areas: presentedAreas, quests, shop, onRequest: requestFromView, onCommand: handleCommand, onPlay: (command) => handleCommand(command, { keepPanel: true }), onClose: () => setPanel(null), dungeonChooserDisabled: terminalReplayPending || dungeonReplayPending, busy });
-  const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests, shop, busy, error, clearError: () => setError(''), request, heal, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}) };
+  const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests, shop, busy, error, clearError: () => setError(''), request, heal, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}), refreshWorld: () => refreshWorld().catch(() => {}) };
   return (
     <PlayFrame shell={shell}>
     <div className="game-shell">

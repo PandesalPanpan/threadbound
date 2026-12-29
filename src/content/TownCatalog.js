@@ -3,7 +3,7 @@ import { resolveVisualAssetId } from './VisualAssetCatalog.js';
 
 export const FOUNDATION_NPCS = Object.freeze([
   Object.freeze({
-    id: 'mae-bramble', name: 'Mae Bramble', role: 'Courier Guide', kind: 'background', service: 'quest', spriteVariant: 'female', visualAssetId: 'character.wayfarer-healer.v1',
+    id: 'mae-bramble', name: 'Mae Bramble', role: 'Courier Guide', kind: 'background', service: 'quest', spriteVariant: 'female', visualAssetId: 'character.tinker-courier.v1',
     dialogue: 'The Brightbell Road is busier than the guild ledger says. Walk it with a companion when the bells begin to answer.',
     dialogueByContext: Object.freeze({
       welcome: Object.freeze(['The Brightbell Road is busier than the guild ledger says. Walk it with a companion when the bells begin to answer.', 'Welcome to Bellbloom. I keep the road notes; the guild keeps the spare supplies.']),
@@ -54,7 +54,7 @@ export const FOUNDATION_NPCS = Object.freeze([
 const NPC_RECORDS = Object.freeze([
   ...FOUNDATION_NPCS,
   Object.freeze({
-    id: 'area-2-shopkeeper', name: 'Tavi Emberglass', role: 'Shop', kind: 'service', service: 'shop', spriteVariant: 'female', visualAssetId: 'character.market-guard.v1',
+    id: 'area-2-shopkeeper', name: 'Tavi Emberglass', role: 'Shop', kind: 'service', service: 'shop', spriteVariant: 'female', visualAssetId: 'character.caravan-archer.v1',
     dialogue: 'The lantern shells are cool enough to carry. The fruit peels are for tea.',
     dialogueByContext: Object.freeze({
       frontier: Object.freeze(['The lantern shells are cool enough to carry. The fruit peels are for tea.', 'The workers need the orchard road open before the evening carts arrive.']),
@@ -62,11 +62,11 @@ const NPC_RECORDS = Object.freeze([
     }),
   }),
   Object.freeze({
-    id: 'area-2-blacksmith', name: 'Milla Warmglass', role: 'Upgrade', kind: 'service', service: 'upgrade', spriteVariant: 'female', visualAssetId: 'character.mine-breaker.v1',
+    id: 'area-2-blacksmith', name: 'Milla Warmglass', role: 'Upgrade', kind: 'service', service: 'upgrade', spriteVariant: 'female', visualAssetId: 'character.chain-brawler.v1',
     dialogue: 'Warmglass makes a bright fitting. I can keep the rest of your gear road-ready.',
   }),
   Object.freeze({
-    id: 'area-2-guide', name: 'Orin Copperspoon', role: 'Quest Guide', kind: 'background', service: 'quest', spriteVariant: 'male', visualAssetId: 'character.road-sellsword.v1',
+    id: 'area-2-guide', name: 'Orin Copperspoon', role: 'Quest Guide', kind: 'background', service: 'quest', spriteVariant: 'male', visualAssetId: 'character.guild-recruit.v1',
     dialogue: 'A festival road is still a road. We need someone to walk it and bring back a report.',
     dialogueByContext: Object.freeze({
       frontier: Object.freeze(['A festival road is still a road. We need someone to walk it and bring back a report.', 'The same sharp signal follows the orchard path, even when the sky is clear.']),
@@ -74,11 +74,11 @@ const NPC_RECORDS = Object.freeze([
     }),
   }),
   Object.freeze({
-    id: 'area-2-healer', name: 'Fen Willow', role: 'Heal', kind: 'service', service: 'heal', spriteVariant: 'female', visualAssetId: 'character.wayfarer-healer.v1',
+    id: 'area-2-healer', name: 'Fen Willow', role: 'Heal', kind: 'service', service: 'heal', spriteVariant: 'female', visualAssetId: 'character.herb-mystic.v1',
     dialogue: 'Take a moment before the procession. The orchard does not need another injured escort.',
   }),
   Object.freeze({
-    id: 'sera-kite', name: 'Sera Kite', role: 'Quest Guide', kind: 'background', service: 'quest', spriteVariant: 'female', visualAssetId: 'character.wayfarer-healer.v1',
+    id: 'sera-kite', name: 'Sera Kite', role: 'Quest Guide', kind: 'background', service: 'quest', spriteVariant: 'female', visualAssetId: 'character.courier-lancer.v1',
     dialogue: 'Kitewatch keeps one signal flying for every traveler still on the road.',
     dialogueByContext: Object.freeze({
       frontier: Object.freeze(['Kitewatch keeps one signal flying for every traveler still on the road.', 'The old summit bell should answer from the second plate. Now it only repeats the storm.']),
@@ -86,7 +86,7 @@ const NPC_RECORDS = Object.freeze([
     }),
   }),
   Object.freeze({
-    id: 'rook-gale', name: 'Rook Gale', role: 'Signal Keeper', kind: 'background', service: null, spriteVariant: 'male', visualAssetId: 'character.road-sellsword.v1',
+    id: 'rook-gale', name: 'Rook Gale', role: 'Signal Keeper', kind: 'background', service: null, spriteVariant: 'male', visualAssetId: 'character.banner-guard.v1',
     dialogue: 'The oldest ledger says the summit bell was built as a duet.',
     dialogueByContext: Object.freeze({
       frontier: Object.freeze(['The oldest ledger says the summit bell was built as a duet.', 'Two tuned plates, one call and one answer. The second has been silent for years.']),
@@ -94,7 +94,7 @@ const NPC_RECORDS = Object.freeze([
     }),
   }),
   Object.freeze({
-    id: 'area-3-shopkeeper', name: 'Venn Cloudstep', role: 'Shop', kind: 'service', service: 'shop', spriteVariant: 'male', visualAssetId: 'character.market-guard.v1',
+    id: 'area-3-shopkeeper', name: 'Venn Cloudstep', role: 'Shop', kind: 'service', service: 'shop', spriteVariant: 'male', visualAssetId: 'character.worn-pilgrim.v1',
     dialogue: 'Kitecloth, cord, and warm tea for the climb. The signalers keep their shop open late.',
   }),
   Object.freeze({
@@ -102,11 +102,11 @@ const NPC_RECORDS = Object.freeze([
     dialogue: 'Summit gear needs a good fastening. Bring yours back after the climb.',
   }),
   Object.freeze({
-    id: 'area-3-healer', name: 'Mara Cloudrest', role: 'Heal', kind: 'service', service: 'heal', spriteVariant: 'female', visualAssetId: 'character.wayfarer-healer.v1',
+    id: 'area-3-healer', name: 'Mara Cloudrest', role: 'Heal', kind: 'service', service: 'heal', spriteVariant: 'female', visualAssetId: 'character.temple-acolyte.v1',
     dialogue: 'Rest here before the summit. The next stretch is easier with another Weaver beside you.',
   }),
   Object.freeze({
-    id: 'mirrorfen-guide', name: 'Edda Glassline', role: 'Mirrorfen Scout', kind: 'background', service: 'quest', spriteVariant: 'female', visualAssetId: 'character.wayfarer-healer.v1',
+    id: 'mirrorfen-guide', name: 'Edda Glassline', role: 'Mirrorfen Scout', kind: 'background', service: 'quest', spriteVariant: 'female', visualAssetId: 'character.camp-ranger.v1',
     dialogue: 'The marked are never left to answer alone. Keep your companion within reach.',
     dialogueByContext: Object.freeze({
       frontier: Object.freeze(['The marked are never left to answer alone. Keep your companion within reach.', 'Some reflections follow the wounded. Watch whom the next strike chooses.']),
@@ -114,15 +114,15 @@ const NPC_RECORDS = Object.freeze([
     }),
   }),
   Object.freeze({
-    id: 'area-4-shopkeeper', name: 'Orren Shard', role: 'Shop', kind: 'service', service: 'shop', spriteVariant: 'male', visualAssetId: 'character.market-guard.v1',
+    id: 'area-4-shopkeeper', name: 'Orren Shard', role: 'Shop', kind: 'service', service: 'shop', spriteVariant: 'male', visualAssetId: 'character.dust-marauder.v1',
     dialogue: 'I keep dry wraps and lantern oil ready for the Mirrorfen crossing.',
   }),
   Object.freeze({
-    id: 'area-4-blacksmith', name: 'Sable Stitch', role: 'Upgrade', kind: 'service', service: 'upgrade', spriteVariant: 'female', visualAssetId: 'character.mine-breaker.v1',
+    id: 'area-4-blacksmith', name: 'Sable Stitch', role: 'Upgrade', kind: 'service', service: 'upgrade', spriteVariant: 'female', visualAssetId: 'character.dock-bruiser.v1',
     dialogue: 'Glass cuts thread as easily as cloth. I can secure the seams in your gear.',
   }),
   Object.freeze({
-    id: 'area-4-healer', name: 'Lio Reed', role: 'Heal', kind: 'service', service: 'heal', spriteVariant: 'male', visualAssetId: 'character.wayfarer-healer.v1',
+    id: 'area-4-healer', name: 'Lio Reed', role: 'Heal', kind: 'service', service: 'heal', spriteVariant: 'male', visualAssetId: 'character.rune-novice.v1',
     dialogue: 'The fen makes a copy of every limp and bruise. Let me tend the real one first.',
   }),
 ]);

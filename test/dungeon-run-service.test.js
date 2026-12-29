@@ -31,7 +31,7 @@ function runFixture(options = {}) {
     ...game, team, runs, parties,
     buff: (attack, playerId = game.playerId) => repository.db.prepare('UPDATE players SET base_attack = ?, max_health = 400, current_health = 400 WHERE id = ?').run(attack, playerId),
     hireFree: (playerId = game.playerId) => team.hire(playerId, { offerId: team.view(playerId).roster.offers[0].id }, key()).view.fighters.at(-1),
-    start: (playerId = game.playerId) => runs.start(playerId, { dungeonId: 'frayed-hollow' }, key()).view,
+    start: (playerId = game.playerId, dungeonId = 'frayed-hollow') => runs.start(playerId, { dungeonId }, key()).view,
     do: (command, run, body = {}, playerId = game.playerId) => runs[command](playerId, run.id, { version: run.version, ...body }, key()).view,
     party() {
       const { joinCode } = parties.createParty(game.ids[0]);
@@ -345,6 +345,81 @@ test('two players cannot enter unless both are ready and free, and three never c
   f.repository.withTransaction(() => f.repository.activityLocks.releaseInTransaction('hunt'));
   f.parties.joinParty(cy, joinCode);
   assert.throws(() => f.start(), code('party_too_big'));
+  f.close();
+});
+
+test('the Dungeon that opens the next Area takes two players who are both there', () => {
+  const f = runFixture({ players: ['Ada', 'Ben'] });
+  const [ada, ben] = f.ids;
+  const why = (id) => f.runs.preview(ada, id).reason;
+  assert.equal(why('brightbell-trial'), 'This Dungeon takes two players. Form a party first.');
+  assert.throws(() => f.start(ada, 'brightbell-trial'), code('party_required'));
+  assert.equal(why('emberglass-procession'), 'Travel to Emberglass Orchard first.');
+  assert.throws(() => f.start(ada, 'emberglass-procession'), code('wrong_area'));
+  f.party();
+  assert.equal(why('brightbell-trial'), null);
+  for (const [id, current] of [[ada, 2], [ben, 1]]) f.runs.areas.save(id, { currentAreaNumber: current, highestUnlockedAreaNumber: 2 });
+  assert.equal(why('emberglass-procession'), 'Ben must travel to Emberglass Orchard first.');
+  assert.equal(f.repository.activityLocks.kindFor(ada), null);
+  f.close();
+});
+
+test('Mirrorfen Descent opens nothing, so one player may enter from the Mirrorfen', () => {
+  const f = runFixture();
+  assert.throws(() => f.start(f.playerId, 'mirrorfen-descent'), code('wrong_area'));
+  f.runs.areas.save(f.playerId, { currentAreaNumber: 4, highestUnlockedAreaNumber: 4 });
+  assert.equal(f.runs.preview(f.playerId, 'mirrorfen-descent').dungeon.opensArea, null);
+  assert.equal(f.start(f.playerId, 'mirrorfen-descent').name, 'Mirrorfen Descent');
+  f.close();
+});
+
+test('beating the boss opens the next Area once for each player, in the same command', () => {
+  const f = runFixture({ players: ['Ada', 'Ben'] });
+  const [ada, ben] = f.ids;
+  for (const id of f.ids) f.buff(400, id);
+  f.runs.areas.save(ben, { currentAreaNumber: 1, highestUnlockedAreaNumber: 3 });
+  f.party();
+  assert.deepEqual(f.runs.preview(ada, 'brightbell-trial').dungeon.opensArea, { number: 2, name: 'Emberglass Orchard' });
+  const boss = f.moveTo(f.start(ada, 'brightbell-trial'), 'boss');
+  const readied = f.do('ready', f.do('ready', boss, { ready: true }), { ready: true }, ben);
+  const version = { version: readied.version };
+  const fight = f.runs.fight(ada, readied.id, version, 'boss-fight-key');
+  assert.equal(fight.view.status, 'won');
+  assert.deepEqual(fight.view.openedArea, { number: 2, name: 'Emberglass Orchard' });
+  assert.equal(f.runs.get(ben, readied.id).run.openedArea, null, 'Ben was already further');
+  assert.deepEqual([ada, ben].map((id) => f.runs.areas.get(id).highestUnlockedAreaNumber), [2, 3]);
+  assert.deepEqual(fight.events.filter((event) => event.type === 'AreaUnlocked').map(({ playerId, areaNumber }) => [playerId, areaNumber]), [[ada, 2]]);
+  assert.match(fight.entry.body, /cleared Brightbell Parade Trial .* Emberglass Orchard is open/);
+  assert.equal(f.repository.db.prepare("SELECT amount FROM world_progress WHERE progress_key = 'arc:brightbell-bloom:brightbell-trial:clears'").get().amount, 1);
+  const again = f.runs.fight(ada, readied.id, version, 'boss-fight-key');
+  assert.deepEqual([again.repeated, again.events], [true, []]);
+  f.close();
+});
+
+test('a gate boss grows stronger with each team it beats, and calms down once beaten', () => {
+  const f = runFixture({ players: ['Ada', 'Ben'] });
+  const events = [];
+  const eventBus = { publish: (event) => { for (const listen of events) listen(event); }, subscribe: (listen) => events.push(listen) };
+  new SimpleDungeonService({ repository: f.repository, eventBus });
+  f.party();
+  const bossOf = (run) => run.map.nodes.find((node) => node.type === 'boss').threat.find((enemy) => enemy.id === 'parade-golem');
+  const play = (status) => {
+    for (const id of f.ids) f.repository.db.prepare('UPDATE players SET base_attack = ?, max_health = ?, current_health = ? WHERE id = ?').run(...(status === 'won' ? [900, 4000, 4000] : [1, 3, 3]), id);
+    const run = f.start(f.playerId, 'brightbell-trial');
+    let room = f.moveTo(run, status === 'won' ? 'boss' : 'fight');
+    for (const id of f.ids) room = f.do('ready', room, { ready: true }, id);
+    const outcome = f.runs.fight(f.playerId, room.id, { version: room.version }, key());
+    assert.equal(outcome.view.status, status);
+    for (const event of outcome.events) eventBus.publish(event);
+    f.parties.setReady(f.ids[1], true);
+    return bossOf(run);
+  };
+  const calm = play('lost');
+  assert.equal(f.runs.preview(f.playerId, 'brightbell-trial').dungeon.bossRage, 10);
+  const angry = play('won');
+  assert.ok(angry.maxHp > calm.maxHp && angry.attack > calm.attack);
+  assert.equal(f.runs.preview(f.playerId, 'brightbell-trial').dungeon.bossRage, 0);
+  assert.equal(f.runs.preview(f.playerId, 'frayed-hollow').dungeon.bossRage, 0);
   f.close();
 });
 

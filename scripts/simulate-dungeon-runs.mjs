@@ -1,11 +1,14 @@
 // Seeded balance check for branching Dungeon runs. No database and no network:
 // it plays whole runs through the same rules the server uses.
 //   npm run simulate:dungeon-runs -- [runs per lineup] [--json]
+//   npm run simulate:dungeon-runs -- [runs] --area    the four Area Dungeons
 import { itemRewardProfileForArea } from '../src/content/AreaContentCatalog.js';
 import { FRAYED_HOLLOW_RUN } from '../src/content/FrayedHollowRunContent.js';
+import { RUN_DUNGEONS } from '../src/content/RunDungeonCatalog.js';
+import { POTION_CATALOG } from '../src/content/PotionCatalog.js';
 import { FREE_RECRUITS, PAID_RECRUITS } from '../src/content/TeammateCatalog.js';
 import {
-  buyOffer, chooseCard, chooseNode, continueRun, createRun, drinkPotion, placeTeam, potionsLeft, resolveFight, restTeam,
+  buyOffer, chooseCard, chooseNode, continueRun, createRun, drinkPotion, placeTeam, potionsLeft, resolveFight, restTeam, setReady,
 } from '../src/domain/DungeonRunPolicy.js';
 import { openNodeIds } from '../src/domain/DungeonMapPolicy.js';
 import { emptyEquipmentLoadout } from '../src/domain/EquipmentSlotPolicy.js';
@@ -15,7 +18,6 @@ import { RUN_CARDS } from '../src/domain/RunCardCatalog.js';
 import { pathToFileURL } from 'node:url';
 
 const LEADER = 'sim';
-const MINOR_POTION = { heal: 8 };
 const item = (id, slot, bonuses) => ({ id, name: id, slot, effectCode: 'none', effectCodes: ['none'], attackBonus: 0, defenseBonus: 0, maxHpBonus: 0, speedBonus: 0, critChanceBonus: 0, ...bonuses });
 const gear = (id, weaponAttack, tier = 1) => ({
   ...emptyEquipmentLoadout(),
@@ -25,9 +27,9 @@ const gear = (id, weaponAttack, tier = 1) => ({
 });
 const sword = (attackBonus) => ({ attackBonus, weaponFamily: 'sword', combatProfileCode: 'frontline' });
 
-export function hero({ level = 1, equipment = emptyEquipmentLoadout() } = {}) {
+export function hero({ level = 1, equipment = emptyEquipmentLoadout(), id = LEADER } = {}) {
   return buildFighter({
-    id: LEADER, ownerPlayerId: LEADER, kind: 'hero', name: 'Hero', level, baseAttack: 6,
+    id, ownerPlayerId: id, kind: 'hero', name: 'Hero', level, baseAttack: 6,
     baseMaxHealth: teammateBaseMaxHealth(40, level), equipment, hp: Number.MAX_SAFE_INTEGER, visualAssetId: null,
   });
 }
@@ -63,12 +65,51 @@ export const LINEUPS = Object.freeze({
   'Over-levelled team': { team: () => preparedTeam(BALANCED, { level: 9, tier: 2, weapon: 3 }), potions: 3 },
 });
 
+/** What a player usually wears after playing in each Area: about one good piece per slot. */
+const AREA_GEAR = [null,
+  { weapon: 2, armor: [1, 4], helmet: [1, 2], speed: 1 },
+  { weapon: 4, armor: [1, 10], helmet: [2, 8], speed: 2 },
+  { weapon: 5, armor: [2, 14], helmet: [3, 10], speed: 2 },
+  { weapon: 6, armor: [3, 18], helmet: [4, 13], speed: 3 },
+];
+const bow = (attackBonus) => ({ attackBonus, weaponFamily: 'bow', combatProfileCode: 'ranged' });
+function areaGear(id, areaNumber, weapon) {
+  const { weapon: attack, armor, helmet, speed } = AREA_GEAR[areaNumber];
+  return {
+    ...emptyEquipmentLoadout(),
+    ...(weapon ? { weapon: item(`${id}-weapon`, 'weapon', weapon(attack)) } : {}),
+    armor: item(`${id}-armor`, 'armor', { defenseBonus: armor[0], maxHpBonus: armor[1] }),
+    helmet: item(`${id}-helmet`, 'helmet', { defenseBonus: helmet[0], maxHpBonus: helmet[1] }),
+    boots: item(`${id}-boots`, 'boots', { speedBonus: speed }),
+  };
+}
+
+/** Two Heroes with one teammate each, or one Hero with three, at the level the Dungeon asks for. */
+export function areaLineups(content) {
+  const geared = (id, { level = content.recommendedLevel, gear: from = content.areaNumber } = {}) => mate(id, { level, equipment: areaGear(id, from, null) });
+  const heroes = ({ level = content.recommendedLevel, gear: from = content.areaNumber } = {}) => [
+    hero({ level, equipment: areaGear('one', from, sword) }),
+    hero({ id: 'partner', level, equipment: areaGear('two', from, bow) }),
+  ];
+  const two = {
+    'Two prepared players': { team: () => [...heroes(), geared('tower-guard'), geared('wayfarer-healer')], potions: 5 },
+    'Two, no healer': { team: () => [...heroes(), geared('tower-guard'), geared('trail-hunter')], potions: 5 },
+    'Two, no teammates': { team: () => heroes(), potions: 5 },
+    'Two, 3 levels early': { team: () => [...heroes({ level: content.recommendedLevel - 3 }), geared('tower-guard', { level: content.recommendedLevel - 3 }), geared('wayfarer-healer', { level: content.recommendedLevel - 3 })], potions: 2 },
+  };
+  if (content.requiredPlayers > 1) return two;
+  return { ...two, 'One prepared player': { team: () => [heroes()[0], geared('tower-guard'), geared('trail-hunter'), geared('wayfarer-healer')], potions: 3 } };
+}
+
 const health = (state) => state.team.reduce((sum, fighter) => sum + fighter.hp, 0) / state.team.reduce((sum, fighter) => sum + fighter.maxHp, 0);
 
 /** A careful but simple player: no lookahead, no perfect play, never leaves early. */
 export function playRun({ seed, lineup, cardIds = null, content = FRAYED_HOLLOW_RUN }) {
   const context = { content, createItem: ({ random }) => new ItemGenerator({ rng: random, idFactory: () => `item-${random()}` }).generateReward({ ...itemRewardProfileForArea(content.areaNumber) }) };
-  let state = createRun({ id: seed, seed, content, players: [{ playerId: LEADER, name: 'Hero' }], team: lineup.team() });
+  const team = lineup.team();
+  const players = team.filter((fighter) => fighter.kind === 'hero').map(({ id, name }) => ({ playerId: id, name }));
+  const potion = POTION_CATALOG.findLast((entry) => entry.requiredArea <= content.areaNumber);
+  let state = createRun({ id: seed, seed, content, players, team });
   if (lineup.formation) state = placeTeam(state, LEADER, lineup.formation(state.team));
   if (cardIds) state.cards.push(...cardIds);
   let potions = lineup.potions;
@@ -84,10 +125,12 @@ export function playRun({ seed, lineup, cardIds = null, content = FRAYED_HOLLOW_
       open.sort((left, right) => want(left.type) - want(right.type) || left.col - right.col);
       state = chooseNode(state, LEADER, open[0].id, context);
     } else if (state.phase === 'prepare') {
-      for (let hurt; potions > 0 && potionsLeft(state, LEADER) > 0 && (hurt = [...state.team].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]).hp / hurt.maxHp < 0.45;) {
-        state = drinkPotion(state, LEADER, hurt.id, MINOR_POTION).state;
+      const drinker = () => players.find(({ playerId }) => potionsLeft(state, playerId) > 0)?.playerId;
+      for (let hurt; potions > 0 && drinker() && (hurt = [...state.team].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]).hp / hurt.maxHp < 0.45;) {
+        state = drinkPotion(state, drinker(), hurt.id, potion).state;
         potions -= 1;
       }
+      if (players.length > 1) for (const { playerId } of players) state = setReady(state, playerId, true);
       const row = state.map.nodes.find((node) => node.id === state.currentNodeId).row;
       const result = resolveFight(state, LEADER, { ...context, battleId: `${seed}:${row}` });
       state = result.state;
@@ -135,12 +178,20 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const runs = Number(process.argv.find((value) => /^\d+$/.test(value)) || 60);
   const only = process.argv.find((value) => value.startsWith('--only='))?.slice(7);
   const report = {};
+  const show = (name, row) => console.log(`${name.padEnd(26)} wins ${String(row.winPercent).padStart(3)}%  wins with a death ${String(row.winsWithDeathPercent ?? '-').padStart(3)}%  deaths/win ${row.deathsPerWin ?? '-'}  ${row.secondsPerFight}s/fight  ${row.fightsPerRun} fights  timeouts ${row.timeouts}  losses at boss ${row.bossLossPercent ?? '-'}%`);
+  if (process.argv.includes('--area')) {
+    for (const content of RUN_DUNGEONS.filter((dungeon) => dungeon.mustBeInArea && dungeon.id.includes(only || ''))) {
+      console.log(`\n${content.name} (level ${content.recommendedLevel})`);
+      for (const [name, lineup] of Object.entries(areaLineups(content))) show(name, summarize(lineup, runs, { content }));
+    }
+    process.exit(0);
+  }
   for (const [name, lineup] of Object.entries(LINEUPS)) {
     if (only && !name.includes(only)) continue;
     report[name] = summarize(lineup, runs);
     const row = report[name];
     if (!process.argv.includes('--json')) {
-      console.log(`${name.padEnd(26)} wins ${String(row.winPercent).padStart(3)}%  wins with a death ${String(row.winsWithDeathPercent ?? '-').padStart(3)}%  deaths/win ${row.deathsPerWin ?? '-'}  ${row.secondsPerFight}s/fight  ${row.fightsPerRun} fights  timeouts ${row.timeouts}  losses at boss ${row.bossLossPercent ?? '-'}%`);
+      show(name, row);
     }
   }
   if (process.argv.includes('--cards')) {
