@@ -16,6 +16,7 @@ import { SimpleDungeonService } from '../src/application/SimpleDungeonService.js
 import { TeamService } from '../src/application/TeamService.js';
 import { SQLiteInventoryRepository } from '../src/infrastructure/SQLiteInventoryRepository.js';
 import { SQLiteGameRepository } from '../src/infrastructure/SQLiteGameRepository.js';
+import { guessRunCommand } from '../frontend/src/shell/optimistic.js';
 import { gameFixture, key } from './team-fixture.js';
 
 const stew = { id: 'stew', name: 'Stew', areaNumber: 1, ingredients: [{ itemDefinitionId: 'red-herb', quantity: 1 }], buff: { code: 'attack_boost_minor', fights: 2 } };
@@ -274,6 +275,75 @@ test('potions, shop, rest, and cards work through saved state', () => {
   assert.equal(run.cardChoices.length, 3);
   run = f.do('card', run, { cardId: null });
   assert.deepEqual([run.phase, run.cards.length], ['map', 1]);
+  f.close();
+});
+
+test('one command heals the whole team with the fewest potions, exactly as the button said', () => {
+  const f = runFixture();
+  f.buff(300);
+  f.hireFree(); f.hireFree();
+  f.repository.addConsumable(f.playerId, 'minor-health-potion', 9);
+  let run = f.start();
+  assert.deepEqual([run.potionsLeft, run.healPlan], [3, []]);
+  assert.throws(() => f.do('heal', run), code('nothing_to_heal'));
+  run = f.jump(run, (state) => { state.team[0].hp -= 11; state.team[1].hp -= 6; state.team[2].hp -= 2; });
+  // 8 of 11, 6 of 6, and nobody opens a potion for 3 or 2 HP.
+  assert.deepEqual(run.healPlan.map(({ fighterId, heal }) => [fighterId, heal]), [[f.playerId, 8], [run.team[1].id, 6]]);
+  const receipts = f.receipts().length;
+  const healed = f.do('heal', run);
+  assert.deepEqual(healed.team.map((fighter) => fighter.maxHp - fighter.hp), [3, 0, 2]);
+  assert.equal(healed.potionsLeft, 1);
+  assert.deepEqual(healed.healPlan, []);
+  assert.equal(healed.version, run.version + 1);
+  assert.equal(f.receipts().length, receipts + 1, 'one receipt, however many potions');
+  assert.match(f.receipts().map((entry) => entry.body).join('\n'), /Ada healed the team · \+14 HP · −2 potions\./);
+  f.close();
+});
+
+test('what the phone shows on the tap is what the server then answers', () => {
+  const f = runFixture();
+  f.buff(300);
+  f.hireFree(); f.hireFree();
+  f.repository.addConsumable(f.playerId, 'minor-health-potion', 9);
+  let run = f.start();
+  const shown = ({ status, phase, currentNodeId, map, team, players, enemies, loot, potionsLeft, cards }) => JSON.parse(JSON.stringify({
+    status, phase, currentNodeId, map, team, players, potionsLeft, gold: loot.gold, items: loot.items.map((item) => item.id), cards: cards.map((card) => card.id),
+    enemies: enemies.map(({ id, name, visualAssetId, maxHp, attack, position }) => ({ id, name, visualAssetId, maxHp, attack, position })),
+  }));
+  const step = (action, body = {}) => {
+    const guess = guessRunCommand(run, action, body, f.playerId);
+    assert.ok(guess, action);
+    const guessed = guess(run);
+    const answer = f.do(action, run, body);
+    assert.deepEqual(shown(guessed), shown(answer), action);
+    assert.equal(answer.lastBattle?.arenaReplay, undefined, 'only a fight sends its replay');
+    if (action === 'move') assert.equal(guessed.shop, null, 'a shop keeps its goods to itself');
+    run = answer;
+  };
+  const jump = (type) => { run = f.jump(run, (state) => { f.before(type)(state); state.visited = [state.currentNodeId]; }); return { nodeId: f.openNode(run, type).id }; };
+  const hurt = () => { run = f.jump(run, (state) => { for (const fighter of state.team) fighter.hp = Math.ceil(fighter.maxHp / 3); state.loot.gold = 500; }); };
+
+  step('move', { nodeId: f.openNode(run).id });
+  hurt();
+  step('potion', { fighterId: run.team[1].id, potionId: 'minor-health-potion' });
+  step('heal');
+  assert.equal(guessRunCommand(run, 'fight', {}, f.playerId), null);
+  run = f.do('fight', run);
+  assert.ok(run.lastBattle.arenaReplay);
+  step('move', jump('shop'));
+  hurt();
+  for (const { sku } of run.shop.offers) step('buy', { sku });
+  step('continue');
+  step('move', jump('rest'));
+  hurt();
+  step('rest', { choice: 'heal' });
+  step('move', jump('rest'));
+  step('rest', { choice: 'train' });
+  step('move', jump('elite'));
+  run = f.do('fight', run);
+  step('card', { cardId: run.cardChoices[1].id });
+  step('move', jump('boss'));
+  step('leave');
   f.close();
 });
 

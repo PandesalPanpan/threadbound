@@ -256,13 +256,22 @@
 .run-doors :is(small, .run-doors__prize) { color: #e6d3c4; font-size: 15px; }
 .run-doors .run-doors__prize { color: var(--gold); font-weight: 700; }
 /* Each Area's Dungeon is lit in its own colour, from its door to its map. */
-:is(.run-doors button, .run-door, .run)[data-area] { --lit: #57231f; }
-:is(.run-doors button, .run-door, .run)[data-area='2'] { --lit: #6b3a18; }
-:is(.run-doors button, .run-door, .run)[data-area='3'] { --lit: #24435f; }
-:is(.run-doors button, .run-door, .run)[data-area='4'] { --lit: #1f4b47; }
+:is(.run-doors button, .run-door, .run-going-in, .run)[data-area] { --lit: #57231f; }
+:is(.run-doors button, .run-door, .run-going-in, .run)[data-area='2'] { --lit: #6b3a18; }
+:is(.run-doors button, .run-door, .run-going-in, .run)[data-area='3'] { --lit: #24435f; }
+:is(.run-doors button, .run-door, .run-going-in, .run)[data-area='4'] { --lit: #1f4b47; }
 .run-doors button { min-height: 124px; background: var(--lit); }
 .run-doors button:has(.play-icon) { grid-template-columns: auto minmax(0, 1fr) auto; }
 .run-door[data-area] { background: radial-gradient(circle at 50% 55%, var(--lit), transparent 62%); }
+.run-going-in { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(100% + 28px); margin-bottom: -28px; overflow: hidden; }
+.run-going-in[data-area] { background: radial-gradient(circle closest-side at 50% 42%, var(--lit), transparent); }
+.run-going-in > .play-icon { animation: door-nears .9s cubic-bezier(.2, .7, .3, 1) both; }
+.run-going-in .run-survivors { margin-top: -84px; background: none; animation: walk-away .9s cubic-bezier(.2, .7, .3, 1) both; }
+.run-going-in .play-figure img { animation: walk-bob .22s ease-in-out infinite alternate; }
+.run-going-in p { margin-top: 20px; font-size: 20px; font-weight: 700; }
+@keyframes door-nears { from { transform: scale(.8); } to { transform: scale(1.12); } }
+@keyframes walk-away { from { transform: translate3d(0, 46px, 0) scale(1.12); } to { transform: translate3d(0, 0, 0) scale(.9); } }
+@keyframes walk-bob { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -7px, 0); } }
 .run-prize { padding: 10px 14px; text-align: center; border: 2px solid var(--gold); border-radius: 6px; font-size: 17px; }
 .run-prize b { color: var(--gold); }
 .run-opened { position: relative; height: 170px; overflow: hidden; border: 3px solid var(--ink); border-radius: 6px; }
@@ -378,9 +387,12 @@
 .run-team small { display: block; margin-top: 3px; }
 .run-team .run-team__lost { color: #f0a18f; font-weight: 650; }
 .run-ahead ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.run-ahead li { display: flex; gap: 10px; padding: 10px; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
+.run-ahead li { display: flex; flex-wrap: wrap; align-content: space-between; gap: 10px; padding: 10px; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
 .run-ahead li.is-elite, .run-ahead li.is-boss { background: #4a2320; }
 .run-ahead .play-icon { flex: none; }
+.run-ahead li > div { flex: 1; min-width: 0; }
+.run-ahead .play-button { flex: 1 0 100%; min-height: 44px; }
+.run-team > .play-button { margin-top: 8px; }
 .run-ahead b, .run-ahead small { display: block; }
 .run-ahead small { margin-top: 4px; color: var(--soft); line-height: 1.25; }
 .run-ahead small strong { display: block; color: var(--bone); font-weight: 600; }

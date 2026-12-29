@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { planTeamHealing } from '../src/domain/RunHealingPolicy.js';
 import { areaLineups, hero, LINEUPS, mate, playRun, summarize } from '../scripts/simulate-dungeon-runs.mjs';
 import { modernCharacterAssets } from '../public/character-asset-policy.js';
 import { projectCombatLoadout } from '../src/domain/CombatLoadoutPolicy.js';
@@ -295,4 +296,19 @@ test('each Area Dungeon is a fair but risky fight for two prepared players, and 
     assert.ok(winPercent >= 25 && winPercent <= 90, `${content.id} wins ${winPercent}%`);
     assert.ok(summarize(lineups['Two, no teammates'], 6, { content }).winPercent <= 20, `${content.id} is not for two bare Heroes`);
   }
+});
+
+test('healing the team wastes nothing and uses the fewest potions', () => {
+  const fighter = (id, missing) => ({ id, hp: 100 - missing, maxHp: 100 });
+  const plan = (missing, potions, uses = 9) => planTeamHealing({ team: missing.map((hurt, index) => fighter(`f${index}`, hurt)), potions, uses }).map(({ fighterId, potionId }) => `${fighterId}:${potionId}`);
+  const small = { id: 'small', heal: 8, quantity: 9 };
+  const big = { id: 'big', heal: 40, quantity: 1 };
+  assert.deepEqual(plan([0, 0], [small]), []);
+  assert.deepEqual(plan([3], [small]), [], 'a scratch is not worth a potion');
+  assert.deepEqual(plan([8, 40], [small, big]), ['f1:big', 'f0:small']);
+  assert.deepEqual(plan([60, 40], [small, big]).slice(0, 1), ['f1:big'], 'the big one goes where it finishes the job');
+  assert.deepEqual(plan([8], [{ ...big, heal: 12 }, small]), ['f0:small'], 'the smaller one is enough');
+  assert.equal(plan([50, 50], [small], 3).length, 3, 'never more than the run allows');
+  assert.equal(plan([50], [{ ...small, quantity: 2 }]).length, 2);
+  assert.deepEqual(planTeamHealing({ team: [{ id: 'gone', hp: 0, maxHp: 30 }], potions: [small], uses: 3 }), []);
 });

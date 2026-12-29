@@ -36,20 +36,32 @@ export function guessRunPotion({ fighterId, potionId }) {
     const potion = run.potions?.find((entry) => entry.id === potionId && entry.quantity > 0);
     const fighter = run.team.find((entry) => entry.id === fighterId);
     if (!potion || !fighter || fighter.hp >= fighter.maxHp) return run;
+    const uses = Math.max(0, Number(run.potionsLeft ?? 99) - 1);
     return {
       ...run,
       team: run.team.map((entry) => (entry.id === fighterId ? { ...entry, hp: capped(entry.hp, entry.maxHp, potion.heal) } : entry)),
-      potions: drink(run.potions, potionId),
+      // Each player has a few uses in one run, whichever potion they pick.
+      potions: drink(run.potions, potionId).map((entry) => ({ ...entry, quantity: Math.min(entry.quantity, uses) })),
+      ...(run.potionsLeft === undefined ? {} : { potionsLeft: uses }),
+      healPlan: (run.healPlan || []).filter((entry) => entry.fighterId !== fighterId),
     };
   };
 }
+
+/** Drinking the plan the server wrote for the whole team. */
+export function guessRunHeal() {
+  return (run) => (run.healPlan || []).reduce((healed, drinkOne) => guessRunPotion(drinkOne)(healed), run);
+}
+
+const placed = (fighters, placements) => fighters.map((entry) => (placements[entry.id] ? { ...entry, position: placements[entry.id] } : entry));
+const unready = (players) => players.map((player) => ({ ...player, ready: players.length < 2 }));
 
 /** Moving fighters. In a pair, a move asks both players to get ready again. */
 export function guessFormation({ placements }) {
   return (run) => ({
     ...run,
-    team: run.team.map((entry) => (placements[entry.id] ? { ...entry, position: placements[entry.id] } : entry)),
-    players: run.players.length > 1 ? run.players.map((player) => ({ ...player, ready: false })) : run.players,
+    team: placed(run.team, placements),
+    players: unready(run.players),
   });
 }
 
@@ -57,13 +69,116 @@ export function guessReady(playerId, { ready }) {
   return (run) => ({ ...run, players: run.players.map((player) => (player.playerId === playerId ? { ...player, ready } : player)) });
 }
 
-/** The guess for one run command, or null when only the server can know. */
-export function guessRunCommand(action, body, playerId) {
-  if (action === 'potion') return guessRunPotion(body);
-  if (action === 'formation') return guessFormation(body);
-  if (action === 'ready') return guessReady(playerId, body);
-  return null;
+const withNodes = (run, change) => ({ ...run.map, nodes: run.map.nodes.map((node) => ({ ...node, state: change(node) })) });
+const healAll = (team, percent) => team.map((fighter) => (fighter.hp > 0 ? { ...fighter, hp: capped(fighter.hp, fighter.maxHp, Math.max(1, Math.floor((fighter.maxHp * percent) / 100))) } : fighter));
+
+/** Walking into a room the map already shows: its enemies and where they stand are known. A shop's goods are not. */
+export function guessMove({ nodeId }) {
+  return (run) => {
+    const room = run.map.nodes.find((node) => node.id === nodeId);
+    if (run.phase !== 'map' || room?.state !== 'open') return run;
+    const quiet = room.type === 'shop' || room.type === 'rest';
+    if (!quiet && !room.tiles?.length) return run;
+    return {
+      ...run,
+      phase: quiet ? room.type : 'prepare',
+      currentNodeId: nodeId,
+      map: withNodes(run, (node) => (node.id === nodeId ? 'current' : node.state === 'open' ? 'locked' : node.state)),
+      players: unready(run.players),
+      enemies: quiet ? [] : room.tiles.map(({ id, enemy, x, y }) => ({ ...room.threat.find((entry) => entry.id === enemy), id, count: 1, position: { x, y } })),
+      shop: null,
+    };
+  };
 }
+
+/** Back on the map with this room behind you, and the next ones open. */
+function backToMap(run) {
+  const here = run.map.nodes.find((node) => node.id === run.currentNodeId);
+  return {
+    ...run,
+    phase: 'map',
+    shop: null,
+    cardChoices: [],
+    map: withNodes(run, (node) => (node.id === here?.id ? 'done' : here?.next.includes(node.id) ? 'open' : node.state)),
+  };
+}
+
+const inPhase = (phases, change) => (run) => (phases.includes(run.phase) ? change(run) : run);
+
+/** The screen says what each choice does: half the HP back, or training that shows in the next fight. */
+export const guessRest = ({ choice }) => inPhase(['rest'], (run) => backToMap(choice === 'heal' ? { ...run, team: healAll(run.team, 50), healPlan: [] } : run));
+export const guessContinue = () => inPhase(['shop', 'rest'], backToMap);
+
+export const guessCard = ({ cardId }) => inPhase(['card'], (run) => {
+  const card = run.cardChoices.find((entry) => entry.id === cardId);
+  return backToMap(card ? { ...run, cards: [...run.cards, card] } : run);
+});
+
+/** Everything on the shelf has its price and its effect written on it. */
+export const guessRunPurchase = ({ sku }) => inPhase(['shop'], (run) => {
+  const offer = run.shop?.offers.find((entry) => entry.sku === sku && !entry.sold);
+  if (!offer || offer.price > run.loot.gold || (offer.kind === 'heal' && !offer.healPercent)) return run;
+  return {
+    ...run,
+    shop: { ...run.shop, offers: run.shop.offers.map((entry) => (entry === offer ? { ...entry, sold: true } : entry)) },
+    loot: { gold: run.loot.gold - offer.price, items: offer.kind === 'item' ? [...run.loot.items, offer.item] : run.loot.items },
+    ...(offer.kind === 'heal' ? { team: healAll(run.team, offer.healPercent), healPlan: [] } : {}),
+    ...(offer.kind === 'card' ? { cards: [...run.cards, { id: offer.sku.replace(/^card-/, ''), name: offer.name, description: offer.description }] } : {}),
+  };
+});
+
+/** Leaving always works between fights, and everything found comes along. */
+export const guessLeave = () => (run) => (run.phase === 'finished' ? run : { ...run, status: 'left', phase: 'finished', shop: null, cardChoices: [], enemies: [], potions: [], healPlan: [] });
+
+const RUN_GUESSES = Object.freeze({
+  potion: guessRunPotion, heal: guessRunHeal, formation: guessFormation, move: guessMove, rest: guessRest,
+  continue: guessContinue, card: guessCard, buy: guessRunPurchase, leave: guessLeave,
+});
+
+/** The guess for one run command, or null when only the server can know, as with every fight. */
+export function guessRunCommand(run, action, body, playerId) {
+  const guess = action === 'ready' ? guessReady(playerId, body) : RUN_GUESSES[action]?.(body || {});
+  return guess && guess(run) !== run ? guess : null;
+}
+
+const NEW_FIGHTER = 'new:';
+/** True for a fighter who is on screen but not yet confirmed. Nothing can be sent about them. */
+export const isArriving = (fighter) => String(fighter?.id || '').startsWith(NEW_FIGHTER);
+
+/** Hiring from today's list at the price shown. Who offers next comes with the reply. */
+export function guessHire({ offerId }) {
+  return (team) => {
+    const offer = team.roster?.offers.find((entry) => entry.id === offerId && !entry.hired);
+    const mates = team.fighters.filter((fighter) => fighter.kind === 'teammate').length;
+    if (!offer || team.locked || mates >= team.maxTeammates || offer.price > team.gold) return team;
+    return {
+      ...team,
+      gold: team.gold - offer.price,
+      fighters: [...team.fighters, { ...offer.fighter, id: `${NEW_FIGHTER}${offer.id}`, kind: 'teammate', position: null }],
+      roster: { ...team.roster, offers: team.roster.offers.map((entry) => (entry === offer ? { ...entry, hired: true } : entry)) },
+    };
+  };
+}
+
+export const guessTeamFormation = ({ placements }) => (team) => ({ ...team, fighters: placed(team.fighters, placements) });
+export const guessDismiss = ({ fighterId }) => (team) => ({ ...team, fighters: team.fighters.filter((fighter) => fighter.id !== fighterId || fighter.kind === 'hero') });
+
+const wearing = (fighter, slot, item) => ({ ...fighter, equipment: { ...fighter.equipment, [slot]: item } });
+/** An item moves from whoever wears it. The new stats come with the reply. */
+export const guessTeamEquip = ({ fighterId, item }) => (team) => ({
+  ...team,
+  fighters: team.fighters.map((fighter) => (fighter.id === fighterId ? wearing(fighter, item.slot, item) : fighter.equipment?.[item.slot]?.id === item.id ? wearing(fighter, item.slot, null) : fighter)),
+});
+export const guessTeamUnequip = ({ fighterId, slot }) => (team) => ({ ...team, fighters: team.fighters.map((fighter) => (fighter.id === fighterId ? wearing(fighter, slot, null) : fighter)) });
+
+/** Sending the team out starts from zero. Every fight and find comes from the server. */
+export const guessAutoHuntStart = (settings, team, now = Date.now()) => () => ({
+  autoHunt: {
+    id: 'new', status: 'hunting', startedAt: new Date(now).toISOString(), endsAt: new Date(now + settings.maxMinutes * 60_000).toISOString(), settings, stopReason: null, stopText: null, team,
+    totals: { fights: 0, wins: 0, gold: 0, goldLost: 0, xp: 0, potions: 0, itemCount: 0, items: [] },
+  },
+});
+export const guessAutoHuntStop = () => ({ autoHunt }) => ({ autoHunt: autoHunt && { ...autoHunt, status: 'finished', stopReason: 'stopped', stopText: 'You called them back' } });
 
 /** Lays every open guess over the last answer, oldest first. */
 /** A guess is a function over one answer, or an object of them when it changes more than the dashboard. */

@@ -100,8 +100,11 @@ function Chip({ unit, assets, showGear }) {
  * The battlefield. `variant="inline"` sits inside a chat card and
  * `variant="full"` fills the screen; both are driven by one GSAP clock that
  * runs over the committed replay.
+ *
+ * `waiting` stands both sides in their places before the server has answered.
+ * No clock runs and nothing about the fight is known yet.
  */
-export function BattleTheater({ replay, legacyReplay = null, createdAt, assets = [], className = '', finalTitle = '', finalDetail = '', battleLabel = null, onComplete = null, onExpand = null, variant = 'inline', active = true, mortalIds = [], playheadKey = null, children = null }) {
+export function BattleTheater({ replay, legacyReplay = null, createdAt, assets = [], className = '', finalTitle = '', finalDetail = '', battleLabel = null, onComplete = null, onExpand = null, variant = 'inline', active = true, mortalIds = [], playheadKey = null, waiting = false, children = null }) {
   const reduced = useReducedMotion();
   const mortalKey = mortalIds.join('|');
   const plan = useMemo(() => planBattle(replay, { mortalIds }), [replay, mortalKey]);
@@ -323,14 +326,14 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
   useEffect(() => {
     const timeline = timelineRef.current;
     if (!timeline) return;
-    if (!active) { timeline.pause(); return; }
+    if (!active || waiting) { timeline.pause(); return; }
     // The other view of this fight may have moved the playhead on.
     const shared = playheads.get(headKey);
     if (shared !== undefined && shared > clockRef.current) timeline.time(shared / 1000, false);
     playheads.delete(headKey);
     if (playing && timeline.progress() < 1) timeline.play();
     else timeline.pause();
-  }, [active, playing, plan, headKey]);
+  }, [active, waiting, playing, plan, headKey]);
 
   useEffect(() => {
     timelineRef.current?.timeScale(speed);
@@ -376,7 +379,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
     draw(); readClock(); setPlaying(false);
   };
 
-  return <section ref={rootRef} className={`theater arena-replay-surface is-${variant} is-${plan.environment} ${complete ? 'is-complete' : 'is-playing'} ${className}`.trim()} style={{ '--replay-speed': speed, '--scene': sceneColor(plan.environment) }} data-testid="shared-battle-surface" data-arena-replay-surface="true" data-replay-state={complete ? 'complete' : 'playing'} data-replay-battle-id={replayId} data-replay-duration-ms={plan.durationMs} data-replay-speed={speed} data-running={playing && !complete ? 'true' : undefined}>
+  return <section ref={rootRef} className={`theater arena-replay-surface is-${variant} is-${plan.environment} ${waiting ? 'is-waiting' : complete ? 'is-complete' : 'is-playing'} ${className}`.trim()} style={{ '--replay-speed': speed, '--scene': sceneColor(plan.environment) }} data-testid="shared-battle-surface" data-arena-replay-surface="true" data-replay-state={waiting ? 'waiting' : complete ? 'complete' : 'playing'} data-replay-battle-id={replayId} data-replay-duration-ms={plan.durationMs} data-replay-speed={speed} data-running={playing && !complete && !waiting ? 'true' : undefined}>
     <ul className="theater-strip is-enemies" data-count={enemies.length} aria-label="Enemies">{enemies.map((unit) => <Chip key={unit.id} unit={unit} assets={assets} showGear={showGear} />)}</ul>
     <div className="theater-stage" ref={stageRef}>
       <div className="theater-board arena-replay-board" role="img" aria-label={`8 by 8 battle arena. ${players.length} on your side and ${enemies.length} against.`}>
@@ -399,7 +402,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
       <p>{complete ? 'The fight is over' : describeMoment(plan, now)}</p>
       {manaUpdates.length ? <span className="sr-only" data-testid="shared-battle-status-updates">{manaUpdates.join('. ')}</span> : null}
     </div>
-    <div className="theater-controls" aria-label="Battle replay controls" role="group">
+    <div className="theater-controls" aria-label="Battle replay controls" role="group" inert={waiting}>
       <button type="button" onClick={toggle} aria-label={playing ? 'Pause battle replay' : 'Play battle replay'}><Glyph name={playing ? 'pause' : 'play'} /></button>
       <button type="button" onClick={restart} aria-label="Restart battle replay"><Glyph name="replay" /></button>
       <div role="group" aria-label="Replay speed">{REPLAY_SPEEDS.map((value) => <button type="button" key={value} onClick={() => setReplaySpeed(value)} aria-pressed={speed === value}>{value}×</button>)}</div>

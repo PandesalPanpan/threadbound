@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sameContent } from '../frontend/src/shell/sameContent.js';
-import { guessBank, guessEquip, guessLock, guessPotion, guessPurchase, guessQuestAccepted, guessRunCommand, guessSell, guessUpgrade, guessWearBest, withGuesses } from '../frontend/src/shell/optimistic.js';
+import { guessBank, guessDismiss, guessEquip, guessHire, guessLock, guessPotion, guessPurchase, guessQuestAccepted, guessRunCommand, guessSell, guessTeamEquip, guessUpgrade, guessWearBest, isArriving, withGuesses } from '../frontend/src/shell/optimistic.js';
 import { battleCost, nextRooms } from '../frontend/src/screens/presentation.js';
 import { createPlayServer } from './fixtures/play-contract.js';
 
@@ -42,12 +42,30 @@ test('a run potion, a move and Ready match what the server then answers', () => 
   const potion = { fighterId: 'mate-orla', potionId: run.potions[0].id };
   const move = { placements: { 'mate-orla': { x: 0, y: 7 } } };
   for (const [action, body] of [['ready', { ready: true }], ['formation', move], ['potion', potion]]) {
-    const guessed = guessRunCommand(action, body, 'player-1')(run);
+    const guessed = guessRunCommand(run, action, body, 'player-1')(run);
     const { version, traits, risk, ...answered } = post(`/api/dungeon-runs/run-1/${action}`, { version: run.version, ...body }, 'player-1');
     assert.deepEqual({ team: guessed.team, players: guessed.players, potions: guessed.potions }, { team: answered.team, players: answered.players, potions: answered.potions }, action);
     run = { ...answered, version, traits, risk };
   }
-  for (const action of ['fight', 'move', 'card', 'buy', 'rest', 'leave']) assert.equal(guessRunCommand(action, {}, 'player-1'), null);
+  // A fight is never guessed, and neither is a tap that does not fit the room.
+  for (const action of ['fight', 'move', 'card', 'buy', 'rest', 'continue']) assert.equal(guessRunCommand(run, action, {}, 'player-1'), null, action);
+});
+
+test('hiring shows the teammate and the price at once, and never more than the rules allow', () => {
+  const team = createPlayServer().teamView();
+  const hired = guessHire({ offerId: 'offer-bram' })(team);
+  assert.equal(hired.gold, team.gold - 40);
+  assert.equal(hired.fighters.at(-1).name, 'Bram Oxley');
+  assert.equal(isArriving(hired.fighters.at(-1)), true);
+  assert.equal(hired.roster.offers[1].hired, true);
+  assert.equal(guessHire({ offerId: 'offer-free' })(hired), hired, 'a full team stays as it is');
+  assert.equal(guessHire({ offerId: 'offer-sefa' })(team), team, 'too expensive');
+  assert.equal(guessHire({ offerId: 'offer-free' })({ ...team, locked: 'auto-hunt' }).fighters.length, team.fighters.length);
+  assert.deepEqual(guessDismiss({ fighterId: 'mate-orla' })(team).fighters.map((fighter) => fighter.id), ['player-1', 'mate-tomas']);
+  assert.equal(guessDismiss({ fighterId: 'player-1' })(team).fighters.length, 3);
+  const swapped = guessTeamEquip({ fighterId: 'mate-orla', item: team.fighters[0].equipment.weapon })(team);
+  assert.equal(swapped.fighters[0].equipment.weapon, null);
+  assert.equal(swapped.fighters[1].equipment.weapon.id, 'gear-sword');
 });
 
 test('after a fight the player sees what it took and every room ahead, even before picking a card', () => {

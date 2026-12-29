@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { SimpleDungeonService } from '../src/application/SimpleDungeonService.js';
+import { PartyService } from '../src/application/PartyService.js';
 import { ResumeService } from '../src/application/ResumeService.js';
 import { TeamService } from '../src/application/TeamService.js';
 import { installDungeonRunRoutes } from '../src/dungeon-run-routes.js';
@@ -35,11 +36,11 @@ test('run routes follow the contract from preview to leaving', async (t) => {
   let { status, body: run } = await f.post('/api/dungeon-runs', { dungeonId: 'frayed-hollow' });
   assert.equal(status, 200);
   assert.deepEqual(Object.keys(run).sort(), [
-    'cardChoices', 'cards', 'currentNodeId', 'dungeonId', 'enemies', 'fallen', 'id', 'lastBattle', 'loot', 'map', 'name', 'openedArea', 'phase', 'players', 'potions', 'risk', 'shop', 'status', 'team', 'traits', 'version',
+    'cardChoices', 'cards', 'currentNodeId', 'dungeonId', 'enemies', 'fallen', 'healPlan', 'id', 'lastBattle', 'loot', 'map', 'name', 'openedArea', 'phase', 'players', 'potions', 'potionsLeft', 'risk', 'shop', 'status', 'team', 'traits', 'version',
   ]);
   assert.deepEqual(f.resume.list(f.playerId), [{ kind: 'dungeon-run', id: run.id, title: run.name, detail: 'Your team is waiting', expiresAt: null }]);
   const open = run.map.nodes.find((node) => node.state === 'open');
-  assert.deepEqual(Object.keys(open).sort(), ['col', 'id', 'next', 'row', 'state', 'threat', 'type']);
+  assert.deepEqual(Object.keys(open).sort(), ['col', 'id', 'next', 'row', 'state', 'threat', 'tiles', 'type']);
   const post = (command, body) => f.post(`/api/dungeon-runs/${run.id}/${command}`, { version: run.version, ...body });
 
   run = (await post('move', { nodeId: open.id })).body;
@@ -67,6 +68,38 @@ test('run routes follow the contract from preview to leaving', async (t) => {
   assert.deepEqual((await f.get('/api/dungeon-runs/active')).body, { run: null });
   assert.deepEqual(f.resume.list(f.playerId), [], 'a finished run is no longer unfinished business');
   assert.equal((await f.get(`/api/dungeon-runs/${run.id}`)).body.run.lastBattle.id, run.lastBattle.id);
+});
+
+test('a live notice names its command, and brings a partner the new view', async (t) => {
+  const resume = new ResumeService();
+  const f = await httpFixture((app, { repository }) => {
+    app.locals.resumeService = resume;
+    installDungeonRunRoutes(app, { repository });
+  }, { players: ['Ada', 'Ben'] });
+  t.after(f.close);
+  const [ada, ben] = f.ids;
+  f.repository.db.prepare('UPDATE players SET base_attack = 200, max_health = 400, current_health = 400').run();
+  const parties = new PartyService({ repository: f.repository });
+  parties.joinParty(ben, parties.createParty(ada).joinCode);
+  parties.setReady(ben, true);
+  let { body: run } = await f.post('/api/dungeon-runs', { dungeonId: 'frayed-hollow' });
+  const send = async (command, body, playerId = ada) => {
+    f.messages.length = 0;
+    const idempotencyKey = key();
+    run = (await f.post(`/api/dungeon-runs/${run.id}/${command}`, { version: run.version, ...body }, { playerId, idempotencyKey })).body;
+    const notices = f.messages.filter((message) => message.eventType === 'DungeonRunChanged');
+    assert.ok(notices.every((notice) => notice.command === idempotencyKey), command);
+    return notices;
+  };
+  const moved = await send('move', { nodeId: run.map.nodes.find((node) => node.state === 'open').id });
+  assert.deepEqual(moved.map((notice) => [notice.playerIds, Boolean(notice.view)]), [[[ada], false], [[ben], true]]);
+  assert.deepEqual([moved[1].view.version, moved[1].view.phase], [run.version, 'prepare']);
+  await send('ready', { ready: true }, ben);
+  await send('ready', { ready: true });
+  const fought = await send('fight');
+  assert.deepEqual(fought.map((notice) => [notice.playerIds, Boolean(notice.view)]), [[[ada, ben], false]], 'the replay is fetched, not pushed');
+  const left = await send('leave', {}, ben);
+  assert.equal(left.find((notice) => notice.playerIds.includes(ada)).view.status, 'left');
 });
 
 test('simultaneous fight requests resolve one fight', async (t) => {

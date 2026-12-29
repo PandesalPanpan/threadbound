@@ -17,6 +17,7 @@ import { openAutoHunt, openDungeonRun } from './screens/playRoute.js';
 import { sameContent } from './shell/sameContent.js';
 import { getReady } from './shell/getReady.js';
 import { street } from './world/street.js';
+import { tellLiveChange, useQuietCheck } from './shell/liveChanges.js';
 import { commandLabel, isPlainChat, normalizeCommand, pendingCopy } from './shell/presentation.js';
 
 const CHAT_LENGTH = 30;
@@ -282,13 +283,13 @@ export function GameShellApp() {
   }, []);
 
   // `includeStream: 'latest'` tops the chat up. The socket already delivered the rest.
-  const refresh = useCallback(async ({ includeStream = true } = {}) => {
+  const refresh = useCallback(async ({ includeStream = true, resume = true } = {}) => {
     const turn = ++turnRef.current;
     const latestOnly = includeStream === 'latest' && connectedRef.current;
     const [nextDashboard, nextStream] = await Promise.all([
       getDashboard(),
       includeStream ? getStream({ limit: latestOnly ? 5 : CHAT_LENGTH }) : Promise.resolve(null),
-      refreshResume().catch(() => {}),
+      resume ? refreshResume().catch(() => {}) : null,
     ]);
     if (startAgainForAnotherPlayer(nextDashboard)) return;
     // While a tap is still being confirmed, its own reply is the one that counts.
@@ -321,6 +322,12 @@ export function GameShellApp() {
     setQuests(questPayload || null);
   }, []);
   refreshWorldRef.current = refreshWorld;
+
+  // The socket brings the chat, so only a notice from elsewhere (`stream`) tops it up.
+  const check = useQuietCheck(async ({ resume = false, world = false, stream = false }) => {
+    await refresh({ includeStream: stream ? 'latest' : !connectedRef.current, resume });
+    if (world) await refreshWorld();
+  });
 
   const recordCommand = useCallback(async (command) => {
     const text = String(command || '').trim();
@@ -396,11 +403,9 @@ export function GameShellApp() {
       if (closed) return;
       if (message.type === 'street') street.receive(message);
       if (message.type === 'stream_entry') mergeEntry(message.entry);
-      if (message.type === 'state_changed' && !busyRef.current && !guessesRef.current.length) {
+      if (message.type === 'state_changed' && tellLiveChange(message) && !busyRef.current && !guessesRef.current.length) {
         const needsWorldRefresh = ['AreaUnlocked', 'AreaTraveled', 'QuestAccepted', 'QuestProgressed', 'QuestCompleted', 'QuestClaimed', 'DungeonCompleted', 'NpcInteracted'].includes(message.eventType);
-        refresh({ includeStream: 'latest' })
-          .then(() => needsWorldRefresh ? refreshWorld() : null)
-          .catch(() => {});
+        check({ stream: true, resume: true, ...(needsWorldRefresh ? { world: true } : {}) });
       }
     }, (nextConnected) => {
       if (closed) return;
@@ -426,7 +431,7 @@ export function GameShellApp() {
     const returned = () => { if (!document.hidden && Date.now() - asked > 2000) ask(); };
     document.addEventListener('visibilitychange', returned);
     return () => { closed = true; closeSocket(); window.clearInterval(fallback); document.removeEventListener('visibilitychange', returned); };
-  }, [mergeEntry, refresh, refreshWorld]);
+  }, [check, mergeEntry, refresh]);
 
   useEffect(() => { if (loadedRef.current) getReady({ areas, assets }); }, [areas, assets]);
 
@@ -827,7 +832,7 @@ export function GameShellApp() {
   // A fight on its way. The scene covers the trip, and the screen reader still hears the wait.
   const hunting = busy ? { hunt: 'hunt', adventure: 'adventure', adv: 'adventure', duel: 'duel' }[pendingCommand.replace(/^\//, '').split(' ')[0].toLowerCase()] || null : null;
   const ephemeralCard = hunting ? <HuntWaiting hero={presentedDashboard.character} kind={hunting} /> : renderGameplayPanel({ panel, blackjack, dashboard: presentedDashboard, assets, areas: presentedAreas, quests, shop, onRequest: requestFromView, onCommand: handleCommand, onPlay: (command) => handleCommand(command, { keepPanel: true }), onSuspense: setSuspenseGold, onClose: () => setPanel(null), dungeonChooserDisabled: terminalReplayPending || dungeonReplayPending, busy });
-  const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests: shownQuests, shop: shownShop, busy, hunting, quick, error, clearError: () => setError(''), request, heal, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}), refreshWorld: () => refreshWorld().catch(() => {}) };
+  const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests: shownQuests, shop: shownShop, busy, hunting, quick, error, clearError: () => setError(''), request, heal, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}), check, refreshWorld: () => refreshWorld().catch(() => {}) };
   return (
     <PlayFrame shell={shell}>
     <div className="game-shell">
