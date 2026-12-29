@@ -5,7 +5,8 @@ import { expectPhoneReady, signIn } from './helpers/play-mock.js';
 test('Town: talk, Quest, Shop with comparison, Bank, then equip from the Bag', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page, 'c');
-  await earnGoldWithWelcomeQuest(page.context());
+  // 8 for the sword and 5 for the Bank: an earlier Hunt may have left this Hero with 8 to 12.
+  await earnGoldWithWelcomeQuest(page.context(), 13);
   await page.goto('/game?view=town');
   for (const place of ['shop', 'bank', 'quests', 'heal', 'travel', 'leaderboard']) await expect(page.getByTestId(`town-place-${place}`)).toBeVisible();
   await expectPhoneReady(page, expect);
