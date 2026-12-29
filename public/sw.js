@@ -3,12 +3,14 @@
  *
  * It keeps only files that are the same for everyone: the page, its scripts and
  * the art. Player data and commands always go to the server and are never stored
- * here. The page itself is shown from the last visit while a newer one is
+ * here, apart from a note of who is signed in. The page itself is shown from the last visit while a newer one is
  * fetched, and a newer page is only kept once all of its own files are here too.
  */
 const CACHE = 'threadbound-v1';
 const PAGES = new Set(['/game', '/codex']);
 const PAGE_KEY = '/game';
+const SIGN_IN = '/auth/threaded';
+const NOTE = '/signed-in';
 const BUILD = '/react-battle/assets/';
 const KEEP_FIRST = [BUILD, '/assets/runtime/', '/icons/'];
 
@@ -55,6 +57,14 @@ async function openPage(event) {
   return kept;
 }
 
+/** Opens the kept game for the person Threaded's link names, if they are the one signed in here. */
+async function enterFromThreaded(event, user) {
+  const cache = await caches.open(CACHE);
+  const note = await (await cache.match(NOTE))?.json().catch(() => null);
+  if (note && note.user === user && note.until > Date.now() && await cache.match(PAGE_KEY)) return Response.redirect(`${PAGE_KEY}?player=${encodeURIComponent(note.player)}`, 302);
+  return fetch(event.request);
+}
+
 async function keptFirst(request) {
   const cache = await caches.open(CACHE);
   const kept = await cache.match(request);
@@ -84,6 +94,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
     if (PAGES.has(url.pathname)) event.respondWith(openPage(event));
+    else if (url.pathname === SIGN_IN && url.searchParams.has('user')) event.respondWith(enterFromThreaded(event, url.searchParams.get('user')));
   } else if (KEEP_FIRST.some((prefix) => url.pathname.startsWith(prefix))) event.respondWith(keptFirst(request));
   else if (url.pathname === '/api/visual-assets') event.respondWith(keptWhileLoading(event));
 });
