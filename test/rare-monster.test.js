@@ -113,3 +113,12 @@ test('Auto-Hunt never meets one, and nothing hints at one before the Hunt', () =
   assert.equal(fight.rare, false);
   assert.equal(fight.enemy.name, SLIME.name);
 });
+
+test('a golden monster is not another enemy for titles that count different ones', () => {
+  const game = gameFixture();
+  const bestiary = new SQLiteBestiaryRepository({ database: game.repository.db });
+  new BestiaryProjector(bestiary).handle({ type: 'HuntResolved', victory: true, playerId: game.playerId, enemyId: 'thread-wolf', rare: true });
+  assert.equal(bestiary.forPlayer(game.playerId).size, 2);
+  assert.equal(bestiary.kindsBeaten(game.playerId), 1);
+  game.close();
+});

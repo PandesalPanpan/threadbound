@@ -7,8 +7,12 @@ export const NEWS = Object.freeze([
   {
     id: '2026-12-29-teams',
     date: '2026-12-29',
-    title: 'Team Duels',
+    title: 'Raid boss and team Duels',
     added: [
+      'A giant boss visits Town. Fight it with everyone and open a chest when it falls.',
+      'Some Hunts meet a golden monster with much better loot.',
+      'Gear made of matching materials gives set bonuses.',
+      'Choose your Hero’s look, earn titles, and wear one under your name.',
       'Duels are now team against team. Rivals bring as many teammates as you do.',
       'Challenge other players from Town or the Leaderboard. They choose to accept.',
       'This page. Type “news” in chat or open your Profile to see it again.',
