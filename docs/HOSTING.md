@@ -31,3 +31,18 @@ On the server, with `deploy/docker-compose.yml`, `deploy/update.sh`, and `.env` 
 ```
 
 It backs up the save file to `backups/`, switches version, and goes back to the old one if the new one is unhealthy. To roll back by hand, run it with the older commit. Going back keeps the save file as it is; if a new version changed it in a way the old one cannot read, restore the backup too.
+
+## Automatic updates
+
+Run once on the server, in the folder that holds `update.sh` and `.env`:
+
+```bash
+curl -fsSO https://raw.githubusercontent.com/PandesalPanpan/threadbound/main/deploy/auto-update.sh
+chmod +x auto-update.sh && ./auto-update.sh on
+```
+
+- Every 2 minutes the server looks for a newer `main` image. CI moves that image only after every check passes.
+- A new version installs through `update.sh`, so the save file is backed up first and an unhealthy version is rolled back. It is not tried again until a newer version exists.
+- Nothing outside the server gets a login to it: no key is stored in GitHub.
+- `./auto-update.sh status` shows what is running and what happened last. `./auto-update.sh off` stops it.
+- To stay on an older version, turn it off first. Otherwise the newest one comes back within 2 minutes.
