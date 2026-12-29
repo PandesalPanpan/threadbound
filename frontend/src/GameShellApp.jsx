@@ -16,6 +16,7 @@ import { PlayFrame } from './screens/PlayFrame.jsx';
 import { openAutoHunt, openDungeonRun } from './screens/playRoute.js';
 import { sameContent } from './shell/sameContent.js';
 import { getReady } from './shell/getReady.js';
+import { street } from './world/street.js';
 import { commandLabel, isPlainChat, normalizeCommand, pendingCopy } from './shell/presentation.js';
 
 const CHAT_LENGTH = 30;
@@ -393,6 +394,7 @@ export function GameShellApp() {
     let closeSocket = () => {};
     closeSocket = connectRealtime((message) => {
       if (closed) return;
+      if (message.type === 'street') street.receive(message);
       if (message.type === 'stream_entry') mergeEntry(message.entry);
       if (message.type === 'state_changed' && !busyRef.current && !guessesRef.current.length) {
         const needsWorldRefresh = ['AreaUnlocked', 'AreaTraveled', 'QuestAccepted', 'QuestProgressed', 'QuestCompleted', 'QuestClaimed', 'DungeonCompleted', 'NpcInteracted'].includes(message.eventType);
@@ -404,6 +406,7 @@ export function GameShellApp() {
       if (closed) return;
       setConnected(nextConnected);
       connectedRef.current = nextConnected;
+      if (!nextConnected) street.clear();
       // The first load is already on its way. Later connections catch up on what was missed.
       if (nextConnected && !busyRef.current) refresh({ includeStream: firstConnection ? 'latest' : true }).catch(() => {});
       if (nextConnected) firstConnection = false;
