@@ -322,8 +322,8 @@ function normalizeBattleInput({ combatants, players, enemies } = {}) {
     if (!Array.isArray(players) || !Array.isArray(enemies)) {
       throw new Error('Automatic battle requires both players and enemies arrays.');
     }
-    if (players.length < 1 || players.length > 4 || enemies.length < 1 || enemies.length > 3) {
-      throw new Error('Automatic battle supports 1 to 4 players and 1 to 3 enemies.');
+    if (players.length < 1 || players.length > 4 || enemies.length < 1 || enemies.length > 4) {
+      throw new Error('Automatic battle supports 1 to 4 players and 1 to 4 enemies.');
     }
     return {
       legacyMode: false,
@@ -343,8 +343,8 @@ function normalizeBattleInput({ combatants, players, enemies } = {}) {
     const normalized = combatants.map((combatant, index) => normalizeCombatant(combatant, index, normalizeTeam(combatant?.team || combatant?.side || combatant?.faction)));
     const playerCount = normalized.filter((combatant) => combatant.team === PLAYER_TEAM).length;
     const enemyCount = normalized.filter((combatant) => combatant.team === ENEMY_TEAM).length;
-    if (playerCount < 1 || playerCount > 4 || enemyCount < 1 || enemyCount > 3) {
-      throw new Error('Automatic battle supports 1 to 4 players and 1 to 3 enemies.');
+    if (playerCount < 1 || playerCount > 4 || enemyCount < 1 || enemyCount > 4) {
+      throw new Error('Automatic battle supports 1 to 4 players and 1 to 4 enemies.');
     }
     return { legacyMode: false, combatants: normalized };
   }

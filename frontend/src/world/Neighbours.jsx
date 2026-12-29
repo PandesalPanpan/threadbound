@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { usePlay } from '../screens/playContext.js';
 import { SLOTS, SLOT_LABELS } from '../screens/presentation.js';
 import { Button, Figure, ItemArt, Sheet } from '../screens/ui.jsx';
+import { AskForDuel } from './Duels.jsx';
 import { placeNeighbours } from './places.js';
 import { getNeighbour, street, useStreet } from './street.js';
 
@@ -86,6 +87,7 @@ function Meeting({ person }) {
     <div className="neighbour-hero"><Figure entity={person} size={132} /><div><h3>Level {met?.level ?? person.level}</h3>{mate ? <p>In your party</p> : null}</div></div>
     <ul className="play-list neighbour-gear" aria-label="What they wear" aria-busy={!met && !gone}>{worn.map((item) => <li key={item.slot} data-testid={`neighbour-${item.slot}`}><ItemArt item={item} size={48} /><div><strong>{item.name}</strong><small>{SLOT_LABELS[item.slot]}</small></div></li>)}
       {gone || (met && !worn.length) ? <li><p className="play-muted">{gone || 'No Equipment yet.'}</p></li> : null}</ul>
+    <div className="neighbour-party"><AskForDuel player={{ id: person.id, name: person.name, level: met?.level ?? person.level, visualAssetId: person.visualAssetId }} wide /><small>Your team against theirs. Nobody loses HP or Gold.</small></div>
     {mate ? null : party ? room ? <div className="neighbour-party"><p>Party code <b>{party.joinCode}</b></p><Button tone="primary" wide onClick={copy} testId="neighbour-copy-code">{copied ? 'Copied. Send it in chat' : 'Copy party code'}</Button></div> : null
       : <div className="neighbour-party"><p>Play together: create a party, then send them the code.</p><Button tone="primary" wide disabled={shell.busy} onClick={() => shell.request('create party', '/api/party/create', { method: 'POST' })} testId="neighbour-create-party">Create a party</Button></div>}
   </>;

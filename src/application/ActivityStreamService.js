@@ -445,7 +445,7 @@ export class ActivityStreamService {
         return {
           actorPlayerId: event.playerId,
           actorName: 'THREADBOUND',
-          body: `${actorName || 'Adventurer'} dueled ${event.opponentName || 'a Guild Hall adventurer'}. ${event.receiptText || titleize(event.outcome)} · ${recordText}.`,
+          body: `${actorName || 'Adventurer'} dueled ${event.opponentName || 'a Guild Hall adventurer'} and ${{ win: 'won', loss: 'lost' }[event.outcome] || 'drew'} · ${recordText}.`,
         };
       }
       case 'HealthPotionUsed':

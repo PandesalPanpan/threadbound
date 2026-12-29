@@ -316,9 +316,10 @@ function simpleBattleReplay({ repository, initial, final, beats = [], actions = 
 }
 
 export class GameService {
-  constructor({ repository, eventBus, arcManifestService = null, progressionRepository = null, equipmentRepository = null, fightBuffRepository = null, bankRepository = null, itemGenerator = new ItemGenerator(), idFactory = randomUUID, dailyGoalService = null }) {
+  constructor({ repository, eventBus, arcManifestService = null, progressionRepository = null, equipmentRepository = null, fightBuffRepository = null, bankRepository = null, itemGenerator = new ItemGenerator(), idFactory = randomUUID, dailyGoalService = null, duelChallengeService = null }) {
     this.repository = repository;
     this.dailyGoals = dailyGoalService;
+    this.duelChallenges = duelChallengeService;
     this.eventBus = eventBus;
     this.arcManifestService = arcManifestService;
     this.progressionRepository = progressionRepository || new SQLitePlayerProgressionRepository({ database: repository.db });
@@ -424,6 +425,7 @@ export class GameService {
       activeFightBuffs,
       huntStreak: projectHuntStreak(this.huntStreakRepository.get(playerId)),
       dailyGoals: this.dailyGoals?.view(playerId) || null,
+      duels: this.duelChallenges?.view(playerId) || null,
       arenaFormation: { position: arenaFormation.position, version: arenaFormation.version },
       party: party ? this.#decorateParty(party, playerId) : null,
       inventory,

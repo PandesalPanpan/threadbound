@@ -12,7 +12,7 @@
   --tb-mono: var(--tb-font); --tb-shadow: none;
 }
 .play-frame {
-  display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; overflow: hidden; color: var(--bone); background: var(--ground);
+  display: grid; grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; height: 100dvh; overflow: hidden; color: var(--bone); background: var(--ground);
 }
 .play-frame[data-mood='dread'] { --ink: #0c090c; --ground: #1a141b; --panel: #2a222b; --panel-2: #3a303b; --line: #4d404d; --bone: #eee1ca; --soft: #b8acb0; }
 :is(.play-frame, .codex) :is(button, a, input, [tabindex]):focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }

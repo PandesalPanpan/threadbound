@@ -1,0 +1,8 @@
+.duel-call { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; min-width: 0; padding: 6px 12px 8px; background: var(--panel-2); border-top: 2px solid var(--ink); animation: duel-call-in .22s ease-out; }
+.duel-call p { min-width: 0; margin: 0; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.duel-call small { display: block; color: var(--soft); font-size: 13px; }
+.duel-call .play-button { min-height: 44px; padding-inline: 14px; }
+.duel-call .play-figure { overflow: hidden; }
+@keyframes duel-call-in { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .duel-call { animation: none; } }
+@media (max-width: 370px) { .duel-call { grid-template-columns: minmax(0, 1fr) auto auto; } .duel-call .play-figure { display: none; } }

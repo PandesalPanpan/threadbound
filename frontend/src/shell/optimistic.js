@@ -30,6 +30,17 @@ export function guessPotion(dashboard, selection = null) {
   };
 }
 
+const duelsWith = (current, change) => (current?.duels ? { ...current, duels: { ...current.duels, ...change(current.duels) } } : current);
+const without = (challenges, id) => challenges.filter((challenge) => challenge.id !== id);
+
+/** Asking for a Duel. Whether they say yes is up to them. */
+export const guessDuelAsked = (player) => (current) => duelsWith(current, ({ sent }) => (
+  sent.some((challenge) => challenge.player.id === player.id) ? {} : { sent: [{ id: `asking-${player.id}`, player }, ...sent] }
+));
+
+/** Saying not now, taking a challenge back, or having seen a Duel: it is off the screen. */
+export const guessDuelGone = (id) => (current) => duelsWith(current, ({ received, sent, fought }) => ({ received: without(received, id), sent: without(sent, id), fought: without(fought, id) }));
+
 /** Giving a potion to one fighter in a Dungeon run. */
 export function guessRunPotion({ fighterId, potionId }) {
   return (run) => {

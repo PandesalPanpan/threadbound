@@ -5,6 +5,7 @@ import compression from 'compression';
 import express from 'express';
 import session from 'express-session';
 import { commandRoutes } from './command-routes.js';
+import { installDuelRoutes } from './duel-routes.js';
 import { createCommandReceipts } from './command-receipts.js';
 import { createSignInPage } from './threaded/signInPage.js';
 import { createCodeChallenge, createCodeVerifier, createOAuthState } from './oauth/pkce.js';
@@ -21,6 +22,8 @@ import { GameService } from './application/GameService.js';
 import { HuntService } from './application/HuntService.js';
 import { AdventureService } from './application/AdventureService.js';
 import { DailyGoalService } from './application/DailyGoalService.js';
+import { playerLooks } from './application/PlayerLooks.js';
+import { DuelChallengeService } from './application/DuelChallengeService.js';
 import { DuelService } from './application/DuelService.js';
 import { ShopService } from './application/ShopService.js';
 import { SimpleDungeonService } from './application/SimpleDungeonService.js';
@@ -75,6 +78,8 @@ const LOCAL_PROFILES = Object.freeze({
     games: Object.freeze({ id: 'local:games', name: 'Local Weaver Games', username: 'local-games', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     bag: Object.freeze({ id: 'local:bag', name: 'Local Weaver Bag', username: 'local-bag', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     ana: Object.freeze({ id: 'local:ana', name: 'Ana Fern', username: 'local-ana', startingGold: 20, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    cora: Object.freeze({ id: 'local:cora', name: 'Cora Ashdown', username: 'local-cora', startingGold: 60, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    dov: Object.freeze({ id: 'local:dov', name: 'Dov Reedwater', username: 'local-dov', capabilities: Object.freeze({ arcWorkshop: false }) }),
     bo: Object.freeze({ id: 'local:bo', name: 'Bo Thornwick', username: 'local-bo', capabilities: Object.freeze({ arcWorkshop: false }) }),
     dungeon: Object.freeze({ id: 'local:dungeon', name: 'Local Weaver Ada', username: 'local-dungeon', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     dungeonmate: Object.freeze({ id: 'local:dungeonmate', name: 'Local Weaver Ben', username: 'local-dungeonmate', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
@@ -174,7 +179,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   eventBus.subscribe((event) => {
     const playerIds = affectedPlayerIds(event);
     realtimeHub.broadcast(
-      { type: 'state_changed', eventType: event.type, by: event.playerId },
+      { type: 'state_changed', eventType: event.type, by: event.actorId || event.playerId },
       playerIds.length > 0 ? { playerIds } : {},
     );
     try {
@@ -186,11 +191,12 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     }
   });
   const dailyGoalService = new DailyGoalService({ repository, eventBus, progressionRepository });
-  const gameService = new GameService({ repository, eventBus, arcManifestService, progressionRepository, dailyGoalService });
+  const duelService = new DuelService({ repository, eventBus });
+  const duelChallengeService = new DuelChallengeService({ repository, duelService, describe: playerLooks({ repository, progressionRepository }) });
+  const gameService = new GameService({ repository, eventBus, arcManifestService, progressionRepository, dailyGoalService, duelChallengeService });
   const huntService = new HuntService({ repository, eventBus, progressionRepository });
   app.locals.huntService = huntService;
   const adventureService = new AdventureService({ repository, eventBus, progressionRepository });
-  const duelService = new DuelService({ repository, eventBus });
   const shopService = new ShopService({ repository, eventBus });
   const simpleDungeonService = new SimpleDungeonService({ repository, eventBus, arcManifestService });
   const combatPreview = new CombatPreviewService({ repository });
@@ -570,6 +576,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     const duel = duelService.duel(playerId, request.params.opponentId);
     return response.status(201).json({ duel });
   });
+  installDuelRoutes(app, { challenges: duelChallengeService, dashboard: (playerId) => gameService.dashboard(playerId) });
   app.post('/api/recovery/potion', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;
     const recovery = huntService.useHealthPotion(playerId, request.body?.potion || request.body?.potionId || null);

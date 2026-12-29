@@ -6,7 +6,7 @@ export const ARENA_COMBAT_RULES = Object.freeze({
   tickMs: 50,
   maxDurationMs: 60_000,
   maxPlayers: 4,
-  maxEnemies: 3,
+  maxEnemies: 4,
   minCharacterSpeed: 1,
   maxCharacterSpeed: 100,
   minAttackSpeed: 0.4,

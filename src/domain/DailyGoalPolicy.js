@@ -41,6 +41,9 @@ const GOALS = Object.freeze({
   bank: { label: () => 'Put Gold in the Bank', key: (event) => (event.type === 'GoldDeposited' ? 'deposit' : null) },
 });
 
+/** Whose goals a fact may count for. A Duel between players is one for both. */
+export const playersCounted = (event) => [event.playerId, event.type === 'DuelResolved' ? event.targetPlayerId : null].filter(Boolean);
+
 const COUNTED = new Set(['HuntResolved', 'EnemyDefeated', 'DuelResolved', 'NpcInteracted', 'ItemEquipped', 'ItemSold', 'GoldDeposited']);
 /** Lets every other fact pass without a look at the save. */
 export const countsForGoals = (event) => Boolean(event?.playerId) && COUNTED.has(event.type);

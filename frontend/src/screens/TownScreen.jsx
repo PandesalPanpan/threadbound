@@ -97,10 +97,9 @@ function Travel({ shell }) {
 function Rankings({ shell }) {
   const { navigate } = usePlay();
   // The Duel plays in chat, so go and watch it.
-  const send = async (command, path, options) => {
-    const payload = await shell.request(command, path, options);
-    if (payload && path.startsWith('/api/duels/')) navigate('home');
-    return payload;
+  const send = (command, path, options) => {
+    if (path.startsWith('/api/duels/')) navigate('home');
+    return shell.request(command, path, options);
   };
   return <div className="town-legacy"><LeaderboardPanel areas={shell.areas} assets={shell.assets} busy={shell.busy} onRequest={send} /></div>;
 }

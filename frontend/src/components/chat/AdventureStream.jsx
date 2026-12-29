@@ -4,6 +4,7 @@ import { commandKey } from '../../api/client.js';
 import { entryBody, entryKey, entryKind, formatEntryTime, resolveShellAsset } from '../../shell/presentation.js';
 import { PanelButton, RichCard } from '../common/RichCard.jsx';
 import { BlackjackSurface } from '../games/BlackjackSurface.jsx';
+import { duelWords, fromOtherSide } from '../../battle/otherSide.js';
 import { SharedBattleSurface } from './SharedBattleSurface.jsx';
 import { ShopSurface } from './ShopSurface.jsx';
 import { ArenaFormationPicker } from '../panels/GameplayPanels.jsx';
@@ -350,11 +351,13 @@ function AdventureSharedCard({ entry, viewerId, assets }) {
 function DuelSharedCard({ entry, viewerId, assets }) {
   const metadata = entry.metadata || {};
   const replay = sharedBattleReplay(entry);
+  const asked = metadata.opponentId === viewerId;
+  // Turned once per fight: a new object would start the replay again.
+  const shown = useMemo(() => (asked && replay ? { ...replay, arenaReplay: fromOtherSide(replay.arenaReplay) } : replay), [asked, entry.id]);
   if (!replay) return null;
-  const receipt = replay.receipt || {};
-  const outcome = replay.details?.outcome || receipt.outcome || metadata.outcome;
-  const status = outcome === 'victory' ? 'victory' : outcome === 'defeat' ? 'defeat' : outcome === 'draw' ? 'draw' : 'resolved';
-  return <RichCard kind="duel" kicker="" title="Duel" className="stream-shared-card" testId="stream-duel-rich-card"><SharedBattleSurface replay={replay} createdAt={entry.createdAt} metadata={metadata} assets={assets} battleLabel="Duel" finalTitle={receipt.headline || `Duel ${status}`} finalDetail={receipt.text || `${Number(replay.details?.turnCount || metadata.turnCount || 0)} turns`} /></RichCard>;
+  const challengerName = metadata.challengerName || replay.details?.combatants?.find((unit) => unit.id === entry.actorPlayerId)?.label || 'Someone';
+  const { title, detail } = duelWords({ ...metadata, playerId: entry.actorPlayerId, challengerName }, viewerId);
+  return <RichCard kind="duel" kicker="" title="Duel" className="stream-shared-card" testId="stream-duel-rich-card"><SharedBattleSurface replay={shown} createdAt={entry.createdAt} metadata={metadata} assets={assets} own={asked || isOwner(entry, viewerId)} battleLabel={`${challengerName} vs ${metadata.opponentName || 'a rival'}`} finalTitle={title} finalDetail={detail} /></RichCard>;
 }
 
 function NpcSharedCard({ entry, viewerId, assets, areas }) {

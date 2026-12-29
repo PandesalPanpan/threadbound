@@ -1,5 +1,5 @@
 import { itemRewardProfileForArea } from '../content/AreaContentCatalog.js';
-import { DAILY_GOAL_RULES, advanceGoals, countsForGoals, drawDailyGoals, goalChest, goalsMet, projectGoals, weekOf } from '../domain/DailyGoalPolicy.js';
+import { DAILY_GOAL_RULES, advanceGoals, countsForGoals, drawDailyGoals, goalChest, goalsMet, playersCounted, projectGoals, weekOf } from '../domain/DailyGoalPolicy.js';
 import { ItemGenerator } from '../domain/ItemGenerator.js';
 import { progressionForExperience } from '../domain/LevelProgressionPolicy.js';
 import { rosterDay } from '../domain/TeammateRosterPolicy.js';
@@ -74,14 +74,13 @@ export class DailyGoalService {
   #follow(event) {
     if (!countsForGoals(event)) return;
     try {
-      this.#count(event);
+      for (const playerId of playersCounted(event)) this.#count(playerId, event);
     } catch (error) {
       console.error('Daily goals could not count an event:', error);
     }
   }
 
-  #count(event) {
-    const { playerId } = event;
+  #count(playerId, event) {
     const today = this.#today(playerId);
     const goals = advanceGoals(today.goals, event, this.#context(playerId, today.goals));
     if (!goals) return;

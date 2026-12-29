@@ -1,3 +1,4 @@
+import { rivalTeammates } from '../content/GuildHallTeamCatalog.js';
 import { heroVisualAssetId } from '../content/HeroVisualCatalog.js';
 import { teammateTemplate } from '../content/TeammateCatalog.js';
 import { deriveCharacterStats } from '../domain/CharacterStatPolicy.js';
@@ -93,6 +94,37 @@ export class TeamReader {
   /** The Hero first, then teammates in hiring order, each on a unique tile. */
   team(playerId, now) {
     return resolveTeamFormation([this.hero(playerId), ...this.teammates(playerId, now)]);
+  }
+
+  /**
+   * A Guild Hall rival with up to `teammates` of the team they Duel with, built by
+   * the same rules as a player's. Their Hero keeps the stats the Leaderboard shows.
+   */
+  rivalTeam(adventurer, { visualAssetId, teammates }) {
+    const hero = buildFighter({
+      id: adventurer.id,
+      ownerPlayerId: adventurer.id,
+      kind: 'hero',
+      name: adventurer.name,
+      level: adventurer.level,
+      baseAttack: adventurer.stats.attack,
+      baseMaxHealth: adventurer.stats.maxHp,
+      equipment: adventurer.equipment,
+      hp: Number.MAX_SAFE_INTEGER,
+      visualAssetId,
+    });
+    const { attack, defense, speed, critChance, maxHp } = adventurer.stats;
+    const company = rivalTeammates(adventurer.id).slice(0, teammates).map(({ templateId, name }, index) => templateFighter({
+      template: teammateTemplate(templateId),
+      id: `${adventurer.id}:${index + 1}`,
+      ownerPlayerId: adventurer.id,
+      name,
+      level: adventurer.level,
+      equipment: emptyEquipmentLoadout(),
+      hp: Number.MAX_SAFE_INTEGER,
+      position: null,
+    }));
+    return resolveTeamFormation([{ ...hero, attack, defense, speed, critChance, maxHp, hp: maxHp }, ...company]);
   }
 
   recruit(offer) {
