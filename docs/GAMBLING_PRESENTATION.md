@@ -27,6 +27,12 @@ M9-04 exposed the Gold-only Blackjack, Coinflip, and Slots foundations from M9-0
 - `GET /api/resume` lists unfinished activities. The Resume bar above the composer opens the live hand from anywhere, including after a reload or a new sign-in.
 - Open hands show the time left before they stand automatically.
 
+## Win effects
+
+- The coin and reels start moving on the tap and stop only on the server's result. Gold counts up once they settle.
+- Coins burst only when the payout is above the wager, and more of them for a bigger win. A returned wager and a loss stay quiet.
+- Odds, payouts and wager limits are unchanged. Reduced motion shows the result at once.
+
 ## Player contract
 
 In the legacy shell, gambling follows one visible player command -> one concise Threadbound receipt:

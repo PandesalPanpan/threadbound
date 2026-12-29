@@ -34,6 +34,8 @@ test('Town: talk, Quest, Shop with comparison, Bank, then equip from the Bag', a
   await page.getByTestId('screen-bag').getByRole('button', { name: /Bronze Sword/ }).last().click();
   await page.getByRole('dialog').getByRole('button', { name: /^Equip/ }).click();
   await expect(page.getByTestId('screen-bag').getByRole('button', { name: /Weapon.*Bronze Sword/ })).toBeVisible();
+  // The sheet closes once the server has answered. Measured before that, its buttons vanish mid-check.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expectPhoneReady(page, expect);
   await page.goto('/game?view=profile');
   await expect(page.getByTestId('screen-profile')).toContainText('Bronze Sword');

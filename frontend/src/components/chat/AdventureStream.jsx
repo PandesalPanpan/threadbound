@@ -1,3 +1,4 @@
+import { CoinBurst, buzz, useJustHappened } from '../games/winEffects.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { commandKey } from '../../api/client.js';
 import { entryBody, entryKey, entryKind, formatEntryTime, resolveShellAsset } from '../../shell/presentation.js';
@@ -104,6 +105,23 @@ function finalBattleDetail(metadata, victory) {
   return loss > 0 ? `−${loss} Gold · Bank safe` : 'No reward · Recover before the next Hunt';
 }
 
+/** Wins in a row, and the chest they just opened. */
+function StreakLine({ streak, chest, victory, own, createdAt, assets }) {
+  // A Hunt is watched first, so its chest may open well after the server wrote it.
+  const fresh = useJustHappened(createdAt, 60_000);
+  const count = Number(streak.current || 0);
+  useEffect(() => { if (chest && fresh && own) buzz('big'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!victory) return null;
+  if (!chest) return count > 1 ? <div className="stream-card-facts" data-testid="hunt-streak"><span>Wins in a row <strong>{count}</strong></span><span>{streak.nextChest} <strong>{streak.winsToChest === 1 ? 'next win' : `in ${streak.winsToChest} wins`}</strong></span></div> : null;
+  const art = assets.find((asset) => asset.id === (chest.id === 'grand' ? 'item.royal-treasure-chest.v1' : 'item.gold-treasure-chest.v1'));
+  return <div className={`hunt-chest${fresh ? ' is-opening' : ''}`} data-testid="hunt-chest">
+    {art ? <img src={art.src} alt="" data-visual-asset-id={art.id} /> : null}
+    <span><strong>{chest.name}</strong><small>{count} wins in a row</small></span>
+    <b>+{chest.gold} Gold{chest.potions ? <small>+{chest.potions} Health Potion{chest.potions === 1 ? '' : 's'}</small> : null}{chest.item ? <small className={`is-${chest.item.rarity}`}>{chest.item.name}</small> : null}</b>
+    {fresh && own ? <CoinBurst size={chest.id === 'grand' ? 'huge' : 'big'} /> : null}
+  </div>;
+}
+
 function HuntSharedCard({ entry, viewerId, assets, onFightShown }) {
   const metadata = entry.metadata || {};
   const victory = Boolean(metadata.victory);
@@ -127,6 +145,7 @@ function HuntSharedCard({ entry, viewerId, assets, onFightShown }) {
       {replay ? <SharedBattleSurface replay={replay} createdAt={entry.createdAt} metadata={metadata} assets={assets} own={isOwner(entry, viewerId)} onComplete={() => setReplayComplete(true)} finalTitle={draw ? 'Time ran out' : victory ? `Defeated ${metadata.enemyName || 'the encounter'}` : `Fell to ${metadata.enemyName || 'the encounter'}`} finalDetail={draw ? 'Both sides are still standing. No reward.' : finalBattleDetail(metadata, victory)} /> : <div className={`stream-outcome-banner ${draw ? 'is-push' : victory ? 'is-win' : 'is-loss'}`}><span>{draw ? 'DRAW' : victory ? 'VICTORY' : 'DEFEAT'}</span><strong>{draw ? 'Time ran out' : victory ? `Defeated ${metadata.enemyName || 'the encounter'}` : `Fell to ${metadata.enemyName || 'the encounter'}`}</strong><b>{draw ? 'NO REWARD · TRY AGAIN' : victory ? `+${gold} GOLD · +${xp} XP` : goldLost > 0 ? `−${goldLost} GOLD` : 'NO REWARD'}</b></div>}
       {revealFinal ? <>
         <div className="stream-card-facts" data-testid="hunt-final-facts"><span>HP <strong>{metadata.remainingHp ?? 0}/{metadata.maxHp ?? 0}</strong></span><span>Turns <strong>{metadata.battleTurnCount ?? metadata.battle?.turns?.length ?? 0}</strong></span><span>Enemy <strong>{metadata.enemyName || 'Unknown'}</strong></span></div>
+        {metadata.streak && !draw ? <StreakLine streak={metadata.streak} chest={metadata.chest} victory={victory} own={isOwner(entry, viewerId)} createdAt={entry.createdAt} assets={assets} /> : null}
         {metadata.leveledUp ? <div className="stream-card-facts" data-testid="hunt-level-up"><span>Level <strong>+{metadata.levelsGained || 1} · {metadata.level}</strong></span>{Number(metadata.maxHealthIncrease) > 0 ? <span>Max HP <strong>+{metadata.maxHealthIncrease} · {metadata.maxHp}</strong></span> : null}</div> : null}
         {loadout.length ? <div className="stream-loadout"><span className="shell-kicker">Equipment used</span><div>{loadout.map((item) => { const asset = resolveShellAsset(item, assets, ['item', 'icon']); return <span key={item.id || item.name}>{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} /> : null}<strong>{item.name}</strong><small>{EQUIPMENT_SLOT_LABELS[item.slot] || item.slot || 'Equipment'}</small></span>; })}</div></div> : null}
         {metadata.itemName ? <div className="stream-loot-line" data-testid="hunt-loot"><span>Found</span>{itemAsset ? <img src={itemAsset.src} alt="" data-visual-asset-id={itemAsset.id} /> : null}<strong>{metadata.itemName}</strong><small>{metadata.itemRarity || 'equipment'}{metadata.itemSlot ? ` · ${EQUIPMENT_SLOT_LABELS[metadata.itemSlot] || metadata.itemSlot}` : ''}{itemStatSummary({ itemStats: metadata.itemStats }) ? ` · ${itemStatSummary({ itemStats: metadata.itemStats })}` : ''}</small></div> : null}
@@ -169,10 +188,11 @@ function gamblingProjection(entry) {
 }
 
 function GamblingSharedCard({ entry, viewerId, onCommand, busy, latestBlackjack }) {
+  const fresh = useJustHappened(entry.createdAt);
   if (entry.eventType === 'BlackjackPlayed' && latestBlackjack && latestBlackjack !== entry.id) return null;
   if (entry.eventType === 'BlackjackPlayed') {
     const metadata = entry.metadata || {};
-    return <RichCard kind="gambling" kicker={sharedKicker(entry, viewerId, 'blackjack')} title="Blackjack" subtitle="One public table for the whole thread. Only the hand owner can act." className={`stream-shared-card ${isOwner(entry, viewerId) ? 'is-owner' : 'is-observer'}`} testId="stream-gambling-rich-card"><BlackjackSurface state={{ round: metadata.round, carriedGold: metadata.carriedGold }} actorName={actorLabel(entry)} canAct={isOwner(entry, viewerId)} onAction={onCommand} busy={busy} testIdPrefix="shared-blackjack" /></RichCard>;
+    return <RichCard kind="gambling" kicker={sharedKicker(entry, viewerId, 'blackjack')} title="Blackjack" subtitle="One public table for the whole thread. Only the hand owner can act." className={`stream-shared-card ${isOwner(entry, viewerId) ? 'is-owner' : 'is-observer'}`} testId="stream-gambling-rich-card"><BlackjackSurface state={{ round: metadata.round, carriedGold: metadata.carriedGold }} actorName={actorLabel(entry)} canAct={isOwner(entry, viewerId)} onAction={onCommand} busy={busy} testIdPrefix="shared-blackjack" fresh={fresh} /></RichCard>;
   }
   const projected = gamblingProjection(entry);
   if (!projected) return null;
@@ -195,7 +215,7 @@ function ItemTile({ item, equipped = false, comparison = null, assets, owner = f
   return <article className={`stream-item-tile stream-item-tile--${rarity}${open ? ' is-open' : ''}`} data-testid={offer ? 'stream-shop-item' : 'stream-inventory-item'} data-item-id={item.id || item.sku}><button type="button" className="stream-item-tile__button" aria-label={`Inspect ${itemName}`} aria-describedby={id} aria-controls={id} aria-expanded={open} onClick={() => setOpen((current) => !current)}>{asset ? <img className="stream-item-tile__asset" src={asset.src} alt="" data-visual-asset-id={asset.id} /> : <span className="stream-item-tile__asset stream-item-tile__asset--fallback" aria-hidden="true">✦</span>}<span className="stream-item-tile__name">{itemName}</span><span className={`rarity-chip rarity-chip--${rarity}`}>{rarity}</span>{equipped ? <span className="shell-equipped-badge">EQUIPPED</span> : null}{item.cost != null ? <span className="stream-item-tile__cost">{item.cost} Gold</span> : null}</button><div className="stream-item-tooltip" id={id} role="tooltip"><strong>{itemName}</strong><span className="stream-item-tooltip__meta">{rarity} · {EQUIPMENT_SLOT_LABELS[slot] || slot}{equipped ? ' · Equipped' : ''}</span><span>{stats}</span>{combatLoadout ? <span data-testid={`item-loadout-${item.id || item.sku}`}>{combatLoadout.role} · {combatLoadout.basicAction}{combatLoadout.signatureSkill ? ` · ${combatLoadout.signatureSkill}` : ''}</span> : null}{comparison ? <span>Compared with {comparison}</span> : null}{effect ? <span>Effect · {effect}</span> : null}{item.cost != null ? <span>{item.affordable ? 'Affordable' : 'Need more Gold'}</span> : null}</div>{owner && open && !offer ? <div className="stream-item-tile__actions">{equipped ? <PanelButton disabled>Equipped</PanelButton> : <PanelButton primary disabled={busy} onClick={() => onRequest(`equip ${item.name}`, `/api/items/${encodeURIComponent(item.id)}/equip`, { method: 'POST' })}>Equip</PanelButton>}<PanelButton disabled={busy} onClick={() => onRequest(`upgrade ${item.name}`, `/api/items/${encodeURIComponent(item.id)}/upgrade`, { method: 'POST' })}>Upgrade</PanelButton>{equipped ? null : <PanelButton danger disabled={busy} onClick={() => onRequest(`sell ${item.name}`, `/api/items/${encodeURIComponent(item.id)}/salvage`, { method: 'POST' })}>Sell</PanelButton>}</div> : null}{owner && open && offer ? <div className="stream-item-tile__actions"><PanelButton primary disabled={busy || !item.available || !item.affordable} onClick={() => onRequest(`buy ${item.name}`, `/api/shop/purchases/${encodeURIComponent(item.sku)}`, { method: 'POST' })}>{item.affordable ? 'Buy' : 'Need Gold'}</PanelButton></div> : null}</article>;
 }
 
-function InventorySharedCard({ entry, viewerId, assets, onRequest, busy }) {
+function InventorySharedCard({ entry, viewerId, assets, onRequest, onCommand, busy }) {
   const metadata = entry.metadata || {};
   const character = metadata.character || {};
   const equipment = metadata.equipment || {};
@@ -372,7 +392,7 @@ function SharedEntryCard({ entry, viewerId, assets, areas, onRequest, onCommand,
   if (entry.eventType === 'NpcInteracted') return <NpcSharedCard entry={entry} viewerId={viewerId} assets={assets} areas={areas} />;
   if (entry.eventType === 'QuestClaimed') return <QuestRewardSharedCard entry={entry} viewerId={viewerId} />;
   if (['BlackjackPlayed', 'CoinflipPlayed', 'SlotsPlayed'].includes(entry.eventType)) return <GamblingSharedCard entry={entry} viewerId={viewerId} onCommand={onCommand} busy={busy} latestBlackjack={latestBlackjack} />;
-  if (entry.eventType === 'InventoryViewed') return <InventorySharedCard entry={entry} viewerId={viewerId} assets={assets} onRequest={onRequest} busy={busy} />;
+  if (entry.eventType === 'InventoryViewed') return <InventorySharedCard entry={entry} viewerId={viewerId} assets={assets} onRequest={onRequest} onCommand={onCommand} busy={busy} />;
   if (entry.eventType === 'StatusViewed') return <StatusSharedCard entry={entry} viewerId={viewerId} assets={assets} />;
   if (entry.eventType === 'ShopViewed') return <ShopSharedCard entry={entry} viewerId={viewerId} assets={assets} onRequest={onRequest} onCommand={onCommand} busy={busy} />;
   if (['DungeonStarted', 'CombatActionResolved', 'DungeonEncounterContinued', 'DungeonPotionUsed', 'DungeonRetreated', 'DungeonFailed'].includes(entry.eventType)) return <DungeonSharedCard entry={entry} viewerId={viewerId} assets={assets} onRequest={onRequest} busy={busy} dashboard={dashboard} interactive={interactiveDungeon} onReplayComplete={onDungeonReplayComplete} />;

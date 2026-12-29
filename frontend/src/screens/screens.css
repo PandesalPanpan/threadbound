@@ -77,6 +77,11 @@
 .play-figure img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: contain; }
 .play-figure.is-pixel img { left: 14%; bottom: 14%; width: 72%; height: 72%; object-position: bottom; image-rendering: pixelated; }
 .play-figure.is-flipped img { transform: scaleX(-1); }
+/* Standing people breathe. `scale` is its own property, so a flipped figure stays flipped, and the phone's compositor does all the work. */
+:is(.town-square, .town-keeper, .town-speech, .profile-hero, .play-offer, .play-tile__piece, .run-fire) .play-figure:not(.is-pixel) img { transform-origin: 50% 100%; animation: breathe 1.9s ease-in-out infinite alternate; }
+:is(.town-square .play-figure:nth-child(3n), .play-offer:nth-child(even) .play-figure, .play-tile:nth-child(odd) .play-figure) img { animation-delay: -.7s; animation-duration: 2.3s; }
+:is(.town-square .play-figure:nth-child(3n + 1), .play-offer:nth-child(3n) .play-figure, .play-tile:nth-child(3n) .play-figure) img { animation-delay: -1.3s; animation-duration: 2.1s; }
+@keyframes breathe { from { scale: 1 1; } to { scale: 1.012 1.028; } }
 .play-item-art { display: grid; flex: none; place-items: center; background: #8b8574; border: 2px solid var(--ink); border-radius: 6px; }
 .play-item-art img { width: 84%; height: 84%; object-fit: contain; image-rendering: pixelated; }
 .play-item-art.is-uncommon { background: #6b9157; }
@@ -152,14 +157,16 @@
 /* Town */
 .town-square { position: relative; height: 168px; margin-inline: -16px !important; max-width: none !important; overflow: hidden; background: #6f8a9c; border-block: 3px solid var(--ink); }
 .town-square::before { content: ''; position: absolute; inset: 78px -10% -60px; background: #7f9665; border-top: 3px solid #241c1b; border-radius: 50% 50% 0 0 / 40px 40px 0 0; }
-.town-square > div { position: absolute; inset: auto 0 14px; display: flex; justify-content: center; }
+.town-square::after { content: ''; position: absolute; top: 10px; left: 0; width: 200%; height: 46px; opacity: .5; background: radial-gradient(34px 15px at 60px 26px, #dfe8ec 98%, transparent) 0 0 / 50% 100%, radial-gradient(24px 13px at 88px 20px, #dfe8ec 98%, transparent) 0 0 / 50% 100%, radial-gradient(40px 12px at 268px 16px, #dfe8ec 98%, transparent) 0 0 / 50% 100%; animation: clouds 70s linear infinite; }
+@keyframes clouds { to { transform: translateX(-50%); } }
+.town-square > div { z-index: 1;  position: absolute; inset: auto 0 14px; display: flex; justify-content: center; }
 .town-square .play-figure { margin-inline: -13px; }
 .town-square .play-figure:nth-child(even) { margin-bottom: 16px; }
 .town-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px !important; }
-.town-places :is(button, a) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; height: 100%; min-height: 78px; padding: 10px; text-align: left; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 3px 0 var(--ink); }
+.town-places :is(button, a) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; height: 100%; min-height: 78px; padding: 10px 8px; text-align: left; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 3px 0 var(--ink); }
 .town-places :is(button, a):active { transform: translateY(3px); box-shadow: none; }
 .town-places strong, .town-places small { display: block; }
-.town-places strong { font-size: 17px; }
+.town-places strong { font-size: 16px; }
 .town-places .is-hot { color: var(--paper-ink); background: var(--gold); }
 .town-places .is-hot small { color: #4a3417; }
 .town-keeper { display: flex; align-items: end; gap: 8px; }

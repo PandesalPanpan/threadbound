@@ -6,6 +6,7 @@ Players open Threadbound from the menu in Threaded and arrive signed in.
 - **Data:** one SQLite file at `/data/threadbound.sqlite`. Keep `/data` on a volume and run one container only. Saves do not wait for the disk one by one (SQLite WAL with `synchronous = NORMAL`): a crash or restart loses nothing, but a power cut can undo the last moments of play.
 - **Sign-in:** Threaded shares the player's id, name, and picture. Honey purchases stay off until Threaded offers them (`THREADBOUND_HONEY=1`).
 - **HTTPS:** production cookies are HTTPS-only, so the container must sit behind a proxy that sets `X-Forwarded-Proto`.
+- **Installed app:** players can add the site to their home screen. After an update they may see the old page once. `/sw.js` must not be cached by the proxy. See [PHONE_FIRST_SPEED.md](PHONE_FIRST_SPEED.md).
 
 | Variable | Value |
 | --- | --- |

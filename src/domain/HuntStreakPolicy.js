@@ -6,8 +6,8 @@
 export const HUNT_STREAK_RULES = Object.freeze({
   winsPerChest: 5,
   chests: Object.freeze({
-    small: Object.freeze({ id: 'small', name: 'Hunter\'s Chest', gold: 10, goldPerArea: 5, potions: 1, item: false }),
-    grand: Object.freeze({ id: 'grand', name: 'Grand Chest', gold: 25, goldPerArea: 10, potions: 1, item: true }),
+    small: Object.freeze({ id: 'small', name: 'Hunter\'s Chest', gold: 6, goldPerArea: 6, potions: 1, item: false }),
+    grand: Object.freeze({ id: 'grand', name: 'Grand Chest', gold: 14, goldPerArea: 12, potions: 1, item: true }),
   }),
 });
 

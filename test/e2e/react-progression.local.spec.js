@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { SHARED_REPLAY_BEAT_MS, replayMoments } from '../../frontend/src/battle/sharedReplay.js';
+import { groupCodexEntries } from '../../frontend/src/shell/codex.js';
 import { resolveShellAsset } from '../../frontend/src/shell/presentation.js';
 import { isLegacyGenericItemAsset, legacyItemVisualAssetId } from '../../public/item-asset-policy.js';
 import { VISUAL_ASSETS } from '../../public/visual-asset-catalog.js';
@@ -547,10 +548,12 @@ test('two Weavers clear the first Area gate, travel, and meet a stronger Area 2 
     const rewardIds = new Set(terminalReplay.rewards.map(({ item }) => item.id));
     const codexReward = codexItems.find((entry) => rewardIds.has(entry.id)) || codexItems[0];
     expect(codexReward).toBeTruthy();
+    // Copies with the same name and numbers share one page.
+    const codexPage = groupCodexEntries(codexItems).find((entry) => entry.ids.includes(codexReward.id));
     await leader.getByTestId('codex-tab-items').click();
     await expect(leader.getByTestId('codex-status')).not.toHaveText('Loading…');
     await leader.getByTestId('codex-search').fill(codexReward.title);
-    const codexRewardRow = leader.locator(`[data-testid="codex-entry"][data-entry-id="${codexReward.id}"]`);
+    const codexRewardRow = leader.locator(`[data-testid="codex-entry"][data-entry-id="${codexPage.id}"]`);
     await expect(codexRewardRow).toBeVisible();
     const explicitCodexAsset = VISUAL_ASSETS.find((asset) => asset.id === codexReward.visualAssetId);
     const expectedCodexArt = explicitCodexAsset && !isLegacyGenericItemAsset(explicitCodexAsset)
@@ -569,11 +572,15 @@ test('two Weavers clear the first Area gate, travel, and meet a stronger Area 2 
       ['maxHpBonus', 'Max HP'],
       ['speedBonus', 'Speed'],
     ].filter(([key]) => Number(codexReward.mechanics?.[key]) > 0)
-      .map(([key, label]) => `+${codexReward.mechanics[key]} ${label}`);
+      .map(([key, label]) => [label, `+${codexReward.mechanics[key]}`]);
     if (Number(codexReward.mechanics?.critChanceBonus) > 0) {
-      expectedStatLabels.push(`+${Math.round(Number(codexReward.mechanics.critChanceBonus) * 100)}% Crit`);
+      expectedStatLabels.push(['Crit', `+${Math.round(Number(codexReward.mechanics.critChanceBonus) * 100)}%`]);
     }
-    for (const stat of expectedStatLabels) await expect(codexRewardRow).toContainText(stat);
+    for (const [label, value] of expectedStatLabels) {
+      const fact = leader.getByTestId('codex-mechanics').locator('div').filter({ has: leader.locator('dt', { hasText: new RegExp(`^${label}$`) }) });
+      await expect(fact.locator('dd')).toHaveText(value);
+    }
+    if (codexReward.mechanics?.effectName) await expect(leader.getByTestId('codex-effects')).toContainText(codexReward.mechanics.effectName);
 
     await leader.goto('/game');
     await command(leader, 'area');

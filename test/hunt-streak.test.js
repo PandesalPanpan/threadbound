@@ -50,7 +50,7 @@ test('the fifth win in a row pays the chest once, with the Hunt, and says so', (
   assert.deepEqual({ current: hunt.streak.current, best: hunt.streak.best, left: hunt.streak.winsToChest }, { current: 5, best: 5, left: 5 });
   assert.equal(hunt.character.gold, before + hunt.gold + hunt.chest.gold);
   const event = f.events.find((entry) => entry.type === 'HuntResolved');
-  assert.match(projectHuntReceipt(event).text, /5 wins in a row — Hunter's Chest: \+10 Gold · \+1 Health Potion\./);
+  assert.match(projectHuntReceipt(event).text, /5 wins in a row — Hunter's Chest: \+6 Gold · \+1 Health Potion\./);
   assert.equal(f.game.dashboard(f.player.id).huntStreak.current, 5);
 
   f.rested();

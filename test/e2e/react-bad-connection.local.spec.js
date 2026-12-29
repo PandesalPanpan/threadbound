@@ -66,6 +66,8 @@ test('a slow old answer never replaces a newer one', async ({ page }) => {
   await start(page, 'e');
   const health = page.getByTestId('game-shell-health');
   await expect(health).toBeVisible();
+  // The answers from opening the game are not the ones this is about.
+  await page.waitForLoadState('networkidle');
   let release;
   const released = new Promise((resolve) => { release = resolve; });
   let held;

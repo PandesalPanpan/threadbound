@@ -12,6 +12,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: 'playwright-report-react-local' }]] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${3007 + portOffset}`,
+    // The specs answer some requests themselves. The installed app has its own spec, which turns this back on.
+    serviceWorkers: 'block',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

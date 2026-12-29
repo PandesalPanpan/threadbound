@@ -177,6 +177,9 @@ for (const name of await readdir(OUTPUT_DIR)) {
   if (/^[a-z0-9-]+\.[a-f0-9]{12}\.webp$/.test(name)) await rm(path.join(OUTPUT_DIR, name));
 }
 
+// Icons and items are drawn at 28 to 56 CSS pixels, so this is still sharp on a phone with three pixels per point.
+const SMALL_ART_PIXELS = 144;
+
 const assets = [];
 const occurrences = new Map();
 for (const sheet of sheets) {
@@ -197,10 +200,13 @@ for (const sheet of sheets) {
         .png()
         .toBuffer();
       const cell = await preserveCellArtwork(extractedCell);
+      const small = sheet.kind === 'icon' || sheet.kind === 'item';
       const pipeline = sharp(cell)
         .trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 2 })
-        .resize({ width: 256, height: 256, fit: 'inside', withoutEnlargement: true, kernel: sharp.kernel.nearest })
-        .webp({ lossless: true, effort: 6 });
+        .resize(small
+          ? { width: SMALL_ART_PIXELS, height: SMALL_ART_PIXELS, fit: 'inside', withoutEnlargement: true, kernel: sharp.kernel.lanczos3 }
+          : { width: 256, height: 256, fit: 'inside', withoutEnlargement: true, kernel: sharp.kernel.nearest })
+        .webp(small ? { quality: 84, alphaQuality: 100, smartSubsample: true, effort: 6 } : { lossless: true, effort: 6 });
       let rendered;
       try {
         rendered = await pipeline.toBuffer({ resolveWithObject: true });

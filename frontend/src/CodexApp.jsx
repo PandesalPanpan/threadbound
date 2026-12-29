@@ -1,125 +1,182 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getCodex, getVisualAssets } from './api/client.js';
+import { groupCodexEntries, mechanicFacts, searchCodex } from './shell/codex.js';
 import { resolveShellAsset } from './shell/presentation.js';
+import './screens/theme.css';
+import './codex.css';
 
 const CATEGORIES = Object.freeze([
-  ['all', 'All'],
-  ['items', 'Items'],
-  ['enemies', 'Enemies'],
-  ['bosses', 'Bosses'],
-  ['lore', 'Lore'],
-  ['achievements', 'Achievements'],
-  ['history', 'History'],
+  { id: 'all', name: 'All' },
+  { id: 'enemies', name: 'Enemies', done: 'beaten' },
+  { id: 'bosses', name: 'Bosses', done: 'beaten' },
+  { id: 'items', name: 'Equipment' },
+  { id: 'achievements', name: 'Achievements', done: 'unlocked' },
+  { id: 'lore', name: 'Lore' },
+  { id: 'history', name: 'History' },
 ]);
+const PORTRAITS = new Set(['enemies', 'bosses', 'items']);
+const PAGE = 48;
+const PREVIEW = 6;
+const keyOf = (entry) => `${entry.category}/${entry.id}`;
 
-function titleize(value) {
-  return String(value || 'Unknown').replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+function readHash() {
+  const [category, ...rest] = window.location.hash.replace(/^#/, '').split('/');
+  const id = decodeURIComponent(rest.join('/'));
+  return id && CATEGORIES.some((entry) => entry.id === category && category !== 'all') ? `${category}/${id}` : null;
 }
 
-function iconFor(category) {
-  return { items: '↗', enemies: '◎', bosses: '♛', lore: '✦', achievements: '★', history: '⌛' }[category] || '◇';
-}
-
-function assetForEntry(entry, assets) {
-  if (entry?.category === 'items') return resolveShellAsset(entry, assets, ['item', 'icon']);
-  if (!entry?.visualAssetId) return null;
-  return assets.find((asset) => asset.id === entry.visualAssetId) || null;
-}
-
-function EntryIcon({ entry, assets, detail = false }) {
-  const asset = assetForEntry(entry, assets);
-  const className = `${detail ? 'react-codex-detail-art' : 'react-codex-entry-art'} react-codex-entry-icon react-codex-entry-icon--${entry.category}`;
-  return asset
-    ? <img className={className} src={asset.src} alt={`${entry.title} artwork`} data-testid={detail ? 'codex-detail-art' : 'codex-entry-art'} data-visual-asset-id={asset.id} />
-    : <span className={className}>{iconFor(entry.category)}</span>;
-}
-
-function parseHash() {
-  const [category, ...idParts] = window.location.hash.replace(/^#/, '').split('/');
-  const id = decodeURIComponent(idParts.join('/'));
-  return CATEGORIES.some(([key]) => key === category && key !== 'all') && id ? { category, id } : null;
-}
-
-function entryMeta(entry) {
-  if (entry.category === 'items') return `${entry.mechanics?.rarity || 'Item'} · ${titleize(entry.mechanics?.slot || 'equipment')}`;
-  if (entry.category === 'achievements') return `${entry.unlocked ? 'UNLOCKED' : 'LOCKED'} · Achievement`;
-  return `${titleize(entry.category)}${entry.source ? ` · ${titleize(entry.source)}` : ''}`;
-}
-
-function entrySummary(entry) {
-  return entry.summary || entry.body || 'No summary recorded.';
-}
-
-function Detail({ entry, assets }) {
-  if (!entry) return <div className="react-codex-empty-detail">Choose a record to open its full entry.</div>;
-  const mechanics = Object.entries(entry.mechanics || {});
-  return (
-    <article className="react-codex-detail" data-testid="codex-detail" data-category={entry.category} data-entry-id={entry.id}>
-      <nav className="react-codex-breadcrumbs" aria-label="Breadcrumb"><a href="/codex">Codex</a><span>›</span><span>{titleize(entry.category)}</span><span>›</span><strong>{entry.title}</strong></nav>
-      <header className="react-codex-detail__header">
-        <EntryIcon entry={entry} assets={assets} detail />
-        <div><span className="react-codex-kicker">{entryMeta(entry)}</span><h2 data-testid="codex-detail-title">{entry.title}</h2><p data-testid="codex-detail-summary">{entry.summary || entry.body}</p></div>
-      </header>
-      <div className="react-codex-infobox"><div><span>TYPE</span><strong>{titleize(entry.category).replace(/s$/, '')}</strong></div><div><span>SOURCE</span><strong>{titleize(entry.source || 'Threadbound')}</strong></div>{entry.unlocked !== undefined ? <div><span>STATUS</span><strong>{entry.unlocked ? 'Unlocked' : 'Locked'}</strong></div> : null}{entry.revision ? <div><span>REVISION</span><strong>{entry.revision}</strong></div> : null}</div>
-      <section className="react-codex-section"><h3>Overview</h3><p data-testid="codex-detail-body">{entry.body || entry.summary || 'This record is part of the living Threadbound Codex.'}</p></section>
-      {mechanics.length ? <section className="react-codex-section"><h3>Mechanics</h3><dl className="react-codex-mechanics" data-testid="codex-mechanics">{mechanics.map(([key, value]) => <div key={key}><dt>{titleize(key)}</dt><dd>{typeof value === 'object' ? JSON.stringify(value) : String(value)}</dd></div>)}</dl></section> : null}
-      <section className="react-codex-section"><h3>History</h3><p className="react-codex-history">{entry.discoveredAt ? `Discovered ${entry.discoveredAt}` : entry.createdAt ? `Recorded ${entry.createdAt}` : `Source: ${titleize(entry.source || 'Threadbound')}`}</p>{entry.tags?.length ? <div className="react-codex-tags">{entry.tags.map((tag) => <span key={tag}>{tag}</span>)}</div> : null}</section>
-    </article>
-  );
-}
-
-export function CodexApp() {
-  const deepLink = parseHash();
-  const [category, setCategory] = useState(deepLink?.category || 'all');
-  const [query, setQuery] = useState('');
-  const [result, setResult] = useState({ entries: [], counts: {}, total: 0 });
-  const [assets, setAssets] = useState([]);
-  const [activeId, setActiveId] = useState(deepLink?.id || null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
+function useWide() {
+  const query = useMemo(() => window.matchMedia('(min-width: 900px)'), []);
+  const [wide, setWide] = useState(query.matches);
   useEffect(() => {
-    getVisualAssets().then((payload) => setAssets(payload.assets || [])).catch(() => {});
-  }, []);
+    const change = () => setWide(query.matches);
+    query.addEventListener('change', change);
+    return () => query.removeEventListener('change', change);
+  }, [query]);
+  return wide;
+}
+
+const isUnmet = (entry) => (entry.category === 'enemies' || entry.category === 'bosses') && !entry.defeated;
+
+/** Two items can share a name, so the list tells them apart by what they give. */
+const itemNumbers = (entry) => mechanicFacts(entry.mechanics).filter(({ value }) => value.startsWith('+')).map(({ label, value }) => `${value} ${label}`).join(', ');
+
+function tag(entry) {
+  if (entry.category === 'enemies' || entry.category === 'bosses') return entry.defeated ? `Beaten ×${entry.defeated}` : 'Not beaten yet';
+  if (entry.category === 'items') return entry.copies > 1 ? `Found ×${entry.copies}` : 'Found once';
+  if (entry.category === 'achievements') return entry.unlocked ? 'Unlocked' : 'Locked';
+  return null;
+}
+
+function Art({ entry, assets, detail = false }) {
+  const asset = entry.category === 'items' ? resolveShellAsset(entry, assets, ['item', 'icon'])
+    : entry.visualAssetId ? assets.find((candidate) => candidate.id === entry.visualAssetId)
+      : entry.category === 'achievements' ? assets.find((candidate) => candidate.id === (entry.unlocked ? 'icon.level-up.v1' : 'icon.locked.v1'))
+        : assets.find((candidate) => candidate.id === (entry.category === 'lore' ? 'icon.quest-scroll.v1' : 'icon.map.v1'));
+  return <span className={`codex-art is-${entry.category}${entry.category === 'items' ? ` is-${entry.mechanics?.rarity || 'common'}` : ''}${isUnmet(entry) ? ' is-unmet' : ''}`}>
+    {asset ? <img src={asset.src} alt={detail ? `${entry.title} artwork` : ''} loading="lazy" decoding="async" draggable="false" data-testid={detail ? 'codex-detail-art' : 'codex-entry-art'} data-visual-asset-id={asset.id} /> : null}
+  </span>;
+}
+
+function Entry({ entry, assets, open, onOpen }) {
+  const portrait = PORTRAITS.has(entry.category);
+  return <button type="button" className={portrait ? 'codex-tile' : 'codex-row'} aria-current={open || undefined} onClick={() => onOpen(entry)} data-testid="codex-entry" data-entry-id={entry.id}>
+    <Art entry={entry} assets={assets} />
+    <span><strong>{entry.title}</strong><small>{portrait ? (entry.category === 'items' && itemNumbers(entry)) || tag(entry) : entry.summary || entry.body}</small></span>
+  </button>;
+}
+
+function Entries({ entries, assets, openKey, onOpen }) {
+  const [shown, setShown] = useState(PAGE);
+  const portraits = entries.filter((entry) => PORTRAITS.has(entry.category)).slice(0, shown);
+  const rows = entries.filter((entry) => !PORTRAITS.has(entry.category)).slice(0, Math.max(0, shown - portraits.length));
+  const list = (group) => group.map((entry) => <Entry key={keyOf(entry)} entry={entry} assets={assets} open={keyOf(entry) === openKey} onOpen={onOpen} />);
+  return <>
+    {portraits.length ? <div className="codex-tiles">{list(portraits)}</div> : null}
+    {rows.length ? <div className="codex-rows">{list(rows)}</div> : null}
+    {entries.length > shown ? <button type="button" className="codex-more" onClick={() => setShown((count) => count + PAGE)}>Show more · {entries.length - shown} left</button> : null}
+  </>;
+}
+
+function Progress({ progress, onPick }) {
+  const goals = CATEGORIES.filter((category) => category.done && progress?.[category.id]?.total);
+  if (!goals.length) return null;
+  return <div className="codex-goals">{goals.map(({ id, name, done }) => {
+    const { found, total } = progress[id];
+    return <button key={id} type="button" onClick={() => onPick(id)} data-testid={`codex-goal-${id}`}>
+      <span>{name}</span><strong>{found}<small> of {total}</small></strong>
+      <i role="img" aria-label={`${found} of ${total} ${done}`}><b style={{ transform: `scaleX(${found / total})` }} /></i>
+    </button>;
+  })}</div>;
+}
+
+function Detail({ entry, assets, onBack }) {
+  const facts = mechanicFacts(entry.mechanics);
+  const status = tag(entry);
+  const when = entry.unlockedAt || entry.discoveredAt || entry.createdAt;
+  const date = when ? new Date(String(when).replace(' ', 'T').replace(/(?<!Z)$/, 'Z').replace('ZZ', 'Z')) : null;
+  return <article className="codex-detail" data-testid="codex-detail" data-category={entry.category} data-entry-id={entry.id}>
+    <button type="button" className="codex-back" onClick={onBack} data-testid="codex-back">‹ Codex</button>
+    <Art entry={entry} assets={assets} detail />
+    <header><h2 data-testid="codex-detail-title">{entry.title}</h2>{status ? <span className={`codex-status-tag${entry.defeated || entry.unlocked ? ' is-done' : ''}`} data-testid="codex-detail-status">{status}</span> : null}</header>
+    {entry.effects?.length ? null : <p data-testid="codex-detail-body">{entry.body || entry.summary}</p>}
+    {facts.length ? <dl data-testid="codex-mechanics">{facts.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl> : null}
+    {entry.effects?.length ? <section data-testid="codex-effects"><h3>{entry.effects.length > 1 ? 'Comes with one of' : 'Effect'}</h3>{entry.effects.map((effect) => <p key={effect.name}><strong>{effect.name}.</strong> {effect.description}</p>)}</section> : null}
+    {entry.foundIn?.length ? <section><h3>Found in</h3><p>{entry.foundIn.join(', ')}</p></section> : null}
+    {date && !Number.isNaN(date.valueOf()) ? <p className="codex-date">{date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</p> : null}
+  </article>;
+}
+
+/**
+ * The Codex loads once and then answers every tap, filter and search from the
+ * phone. On a small screen a page opens over the list, and Back closes it.
+ */
+export function CodexApp() {
+  const [openKey, setOpenKey] = useState(readHash);
+  const [category, setCategory] = useState('all');
+  const [query, setQuery] = useState('');
+  const [result, setResult] = useState(null);
+  const [assets, setAssets] = useState([]);
+  const [error, setError] = useState('');
+  const wide = useWide();
+  const pushed = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
-    const timer = window.setTimeout(() => {
-      setLoading(true);
-      getCodex({ category, query }).then((payload) => {
-        if (cancelled) return;
-        setResult(payload);
-        setActiveId((current) => payload.entries.some((entry) => entry.id === current) ? current : payload.entries[0]?.id || null);
-        setError('');
-      }).catch((caught) => { if (!cancelled) setError(caught.message); }).finally(() => { if (!cancelled) setLoading(false); });
-    }, query ? 160 : 0);
-    return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [category, query]);
+    getVisualAssets().then((payload) => { if (!cancelled) setAssets(payload.assets || []); }).catch(() => {});
+    const load = () => getCodex().then((payload) => { if (!cancelled) { setResult(payload); setError(''); } }).catch((caught) => {
+      if (cancelled) return;
+      if (caught.status === 401) { window.location.replace('/'); return; }
+      setError('The Codex did not answer. Trying again…');
+      window.setTimeout(load, 3000);
+    });
+    load();
+    const moved = () => { pushed.current = false; setOpenKey(readHash()); };
+    window.addEventListener('popstate', moved);
+    return () => { cancelled = true; window.removeEventListener('popstate', moved); };
+  }, []);
 
-  const activeEntry = useMemo(() => result.entries.find((entry) => entry.id === activeId) || null, [activeId, result.entries]);
-  useEffect(() => {
-    if (!activeEntry) {
-      if (window.location.hash) window.history.replaceState(null, '', window.location.pathname);
-      return;
-    }
-    const nextHash = `#${activeEntry.category}/${encodeURIComponent(activeEntry.id)}`;
-    if (window.location.hash !== nextHash) window.history.replaceState(null, '', `${window.location.pathname}${nextHash}`);
-  }, [activeEntry]);
+  const everything = useMemo(() => groupCodexEntries(result?.entries || []), [result]);
+  const matches = useMemo(() => searchCodex(everything, { category, query }), [everything, category, query]);
+  const chosen = everything.find((entry) => keyOf(entry) === openKey || (entry.ids || []).some((id) => `${entry.category}/${id}` === openKey)) || null;
+  const shown = chosen || (wide ? matches[0] || null : null);
 
-  const selectCategory = (nextCategory) => { setCategory(nextCategory); setActiveId(null); };
-  const allCount = Object.values(result.counts || {}).reduce((sum, count) => sum + Number(count || 0), 0);
-  const status = error || (loading ? 'Loading…' : `${result.total} record${result.total === 1 ? '' : 's'} · living wiki`);
+  const open = useCallback((entry) => {
+    const hash = `#${entry.category}/${encodeURIComponent(entry.id)}`;
+    if (window.location.hash === hash) return;
+    // One step of history however many pages are read, so Back always returns to the list.
+    if (pushed.current || window.location.hash) window.history.replaceState(null, '', hash);
+    else { window.history.pushState(null, '', hash); pushed.current = true; }
+    setOpenKey(keyOf(entry));
+  }, []);
+  const close = useCallback(() => {
+    if (pushed.current) { window.history.back(); return; }
+    window.history.replaceState(null, '', window.location.pathname);
+    setOpenKey(null);
+  }, []);
+  const pick = (next) => { setCategory(next); setQuery(''); if (wide && chosen) close(); window.scrollTo(0, 0); };
 
-  return (
-    <div className="react-codex">
-      <header className="react-codex-topbar"><a className="react-codex-brand" href="/game" aria-label="Threadbound Adventure Stream"><span>✦</span><strong>THREADBOUND</strong></a><span className="react-codex-topbar__context">LIVING ARCHIVE</span><nav aria-label="Threadbound"><a data-testid="nav-game" href="/game">Play</a><a data-testid="nav-codex" className="is-current" href="/codex" aria-current="page">Codex</a></nav></header>
-      <main className="react-codex-page">
-        <header className="react-codex-hero"><span className="react-codex-kicker">LIVING ARCHIVE</span><h1>Codex</h1><p>Everything the world has revealed so far.</p></header>
-        <div className="react-codex-toolbar"><label className="react-codex-search"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => { setQuery(event.target.value); setActiveId(null); }} aria-label="Search the Loom" placeholder="Search the Loom…" data-testid="codex-search" /></label><div className="react-codex-tabs" role="tablist" aria-label="Codex categories">{CATEGORIES.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={category === key} data-testid={`codex-tab-${key}`} onClick={() => selectCategory(key)}>{label}</button>)}</div></div>
-        <div className="react-codex-status" data-testid="codex-status" role="status" aria-live="polite">{status}</div>
-        <div className="react-codex-counts">{CATEGORIES.slice(1).map(([key, label]) => <span key={key} data-testid={`codex-count-${key}`}>{label} {result.counts?.[key] || 0}</span>)}<span>All {allCount}</span></div>
-        <div className="react-codex-layout"><aside className="react-codex-rail" aria-label="Codex categories"><span className="react-codex-rail__label">BROWSE</span>{CATEGORIES.map(([key, label]) => <button key={key} type="button" aria-pressed={category === key} data-testid={`codex-rail-${key}`} onClick={() => selectCategory(key)}><span>{label}</span><b>{key === 'all' ? allCount : result.counts?.[key] || 0}</b></button>)}</aside><section className="react-codex-list" aria-label="Codex entries">{result.entries.length ? result.entries.map((entry) => <button key={`${entry.category}:${entry.id}`} type="button" className="react-codex-entry" aria-selected={entry.id === activeId} data-testid="codex-entry" data-entry-id={entry.id} onClick={() => setActiveId(entry.id)}><EntryIcon entry={entry} assets={assets} /><span className="react-codex-entry__copy"><small>{entryMeta(entry)}</small><strong>{entry.title}</strong><span>{entrySummary(entry)}</span></span><b aria-hidden="true">›</b></button>) : <div className="react-codex-empty" data-testid="codex-empty">No records match this search.</div>}<small className="react-codex-list-note">{result.counts?.history || 0} history records · retry-safe world projection</small></section><Detail entry={activeEntry} assets={assets} /></div>
-      </main>
-    </div>
-  );
+  const searching = Boolean(query.trim());
+  const status = error || (!result ? 'Loading…' : searching ? `${matches.length} found` : '');
+  return <div className={`codex${chosen && !wide ? ' is-reading' : ''}`}>
+    <header className="codex-top">
+      <nav aria-label="Threadbound"><a data-testid="nav-game" href="/game">‹ Play</a><h1>Codex</h1></nav>
+      <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search the Codex" placeholder="Search" enterKeyHint="search" data-testid="codex-search" />
+      <div className="codex-chips" role="group" aria-label="Codex categories">{CATEGORIES.map(({ id, name }) => <button key={id} type="button" aria-pressed={category === id} data-testid={`codex-tab-${id}`} onClick={() => pick(id)}>{name}</button>)}</div>
+    </header>
+    <main className="codex-body">
+      <div className="codex-list" aria-label="Codex entries">
+        <p className="codex-status" data-testid="codex-status" role="status">{status}</p>
+        {category === 'all' && !searching ? <>
+          <Progress progress={result?.progress} onPick={pick} />
+          {CATEGORIES.slice(1).map(({ id, name }) => {
+            const group = matches.filter((entry) => entry.category === id);
+            return group.length ? <section key={id} className="codex-group"><header><h2>{name}</h2>{group.length > PREVIEW ? <button type="button" onClick={() => pick(id)} data-testid={`codex-all-${id}`}>All {group.length}</button> : null}</header><Entries entries={group.slice(0, PREVIEW)} assets={assets} openKey={shown && keyOf(shown)} onOpen={open} /></section> : null;
+          })}
+        </> : <Entries key={`${category}:${query}`} entries={matches} assets={assets} openKey={shown && keyOf(shown)} onOpen={open} />}
+        {result && !matches.length ? <p className="codex-empty" data-testid="codex-empty">Nothing matches “{query}”.</p> : null}
+      </div>
+      {shown ? <Detail key={keyOf(shown)} entry={shown} assets={assets} onBack={close} /> : null}
+    </main>
+  </div>;
 }

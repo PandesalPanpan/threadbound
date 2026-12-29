@@ -33,8 +33,9 @@ function enemyEntries(dungeons) {
         id: enemy.id,
         category: 'enemies',
         title: enemy.name,
-        summary: `Dungeon enemy encountered in ${dungeon.name}.`,
-        body: `${enemy.name} is encountered in ${dungeon.name}. Its hardened dungeon values are ${enemy.hp} HP and ${enemy.retaliation} retaliation before party-size scaling. Dungeons use permanent character stats rather than temporary combat buffs.`,
+        summary: `Guards ${dungeon.name}.`,
+        body: `${enemy.name} guards the rooms of ${dungeon.name}. It has ${enemy.hp} HP and hits for about ${enemy.retaliation}. Bigger teams meet tougher ones.`,
+        foundIn: [dungeon.name],
         mechanics: { hp: enemy.hp, retaliation: enemy.retaliation, dungeonId: dungeon.id, recommendedAttack: dungeon.recommendedAttack || 9 },
         source: dungeon.sourceManifestId ? 'arc-manifest' : 'domain-model',
         tags: [dungeon.id, dungeon.arcId, 'enemy', 'dungeon'].filter(Boolean),
@@ -50,8 +51,8 @@ function huntEnemyEntries() {
     id: enemy.id,
     category: 'enemies',
     title: enemy.name,
-    summary: 'A creature that can appear during /hunt.',
-    body: `${enemy.name} is a Hunt enemy. A Hunt resolves the entire battle in one command using your permanent Attack and Health. It has ${enemy.hp} HP, deals ${enemy.retaliation} damage per exchange, and awards ${enemy.gold} Gold when defeated.`,
+    summary: 'You can meet it on a Hunt.',
+    body: `You can meet ${enemy.name} on a Hunt. It has ${enemy.hp} HP and hits for about ${enemy.retaliation}.`,
     mechanics: {
       hp: enemy.hp,
       retaliation: enemy.retaliation,
@@ -81,6 +82,7 @@ function areaEnemyEntries() {
       category: 'enemies',
       title: enemy.name,
       summary: `Roams ${places}.`,
+      foundIn: [...areas],
       body: `You can meet ${enemy.name} while hunting or adventuring in ${places}. It has ${enemy.hp} HP and ${enemy.attack} Attack.`,
       mechanics: {
         hp: enemy.hp,
@@ -103,7 +105,7 @@ function mergeEnemies(groups) {
   for (const entry of groups.flat()) {
     const known = byId.get(entry.id);
     if (!known) byId.set(entry.id, entry);
-    else byId.set(entry.id, { ...known, mechanics: { ...entry.mechanics, ...known.mechanics }, tags: [...new Set([...known.tags, ...entry.tags])] });
+    else byId.set(entry.id, { ...known, mechanics: { ...entry.mechanics, ...known.mechanics }, tags: [...new Set([...known.tags, ...entry.tags])], foundIn: [...new Set([...(known.foundIn || []), ...(entry.foundIn || [])])] });
   }
   return [...byId.values()];
 }
@@ -114,7 +116,8 @@ function bossEntries(dungeons) {
     category: 'bosses',
     title: dungeon.boss.name,
     summary: `Boss of ${dungeon.name}.`,
-    body: `${dungeon.boss.name} is the final stat check of ${dungeon.name}. Its hardened values are ${dungeon.boss.hp} HP and ${dungeon.boss.retaliation} retaliation before party-size scaling. The dungeon recommends ${dungeon.recommendedAttack || 9}+ Attack.`,
+    body: `${dungeon.boss.name} waits in the last room of ${dungeon.name}. It has ${dungeon.boss.hp} HP and hits for about ${dungeon.boss.retaliation}. Bring at least ${dungeon.recommendedAttack || 9} Attack.`,
+    foundIn: [dungeon.name],
     mechanics: { hp: dungeon.boss.hp, retaliation: dungeon.boss.retaliation, dungeonId: dungeon.id, recommendedAttack: dungeon.recommendedAttack || 9 },
     source: dungeon.sourceManifestId ? 'arc-manifest' : 'domain-model',
     tags: [dungeon.id, dungeon.arcId, 'boss', 'dungeon'].filter(Boolean),

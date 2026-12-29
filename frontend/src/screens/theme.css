@@ -3,17 +3,19 @@
  * from the figures themselves. Camp is dusk-lit slate felt. The Dungeon is
  * near-dark with one light. Everything sits on these tokens.
  */
-.play-frame {
+.play-frame, .codex {
   --ink: #171c22; --ground: #2b3742; --panel: #364451; --panel-2: #43525f; --line: #526270;
   --bone: #f4e8cd; --soft: #c2c4b8; --gold: #e4b04c; --moss: #8fbf5a; --slate: #7d9fc2; --brick: #d5594a; --danger: #a8352d; --paper: #e6d8b6; --paper-ink: #2a2120;
   --tb-bg: var(--ground); --tb-bg-deep: var(--ink); --tb-surface: var(--panel); --tb-surface-raised: var(--panel-2); --tb-surface-soft: var(--panel);
   --tb-border: var(--ink); --tb-border-soft: rgba(23, 28, 34, .7); --tb-text: var(--bone); --tb-muted: var(--soft); --tb-muted-blue: var(--soft);
   --tb-purple: var(--gold); --tb-purple-bright: var(--gold); --tb-blue: var(--slate); --tb-green: var(--moss); --tb-red: #ef7c6b; --tb-gold: var(--gold); --tb-cyan: #a9cbe4;
   --tb-mono: var(--tb-font); --tb-shadow: none;
+}
+.play-frame {
   display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; overflow: hidden; color: var(--bone); background: var(--ground);
 }
 .play-frame[data-mood='dread'] { --ink: #0c090c; --ground: #1a141b; --panel: #2a222b; --panel-2: #3a303b; --line: #4d404d; --bone: #eee1ca; --soft: #b8acb0; }
-.play-frame button:focus-visible, .play-frame a:focus-visible, .play-frame input:focus-visible, .play-frame [tabindex]:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
+:is(.play-frame, .codex) :is(button, a, input, [tabindex]):focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
 
 .play-home { min-width: 0; min-height: 0; height: 100%; overflow: hidden; }
 .play-home[hidden] { display: none; }
@@ -23,7 +25,9 @@
 .play-nav a { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 62px; color: var(--soft); font-size: 13px; font-weight: 700; }
 .play-nav a .play-icon { opacity: .72; transition: transform .18s, opacity .18s; }
 .play-nav a[aria-current] { color: var(--bone); background: var(--ground); }
-.play-nav a[aria-current] .play-icon { opacity: 1; transform: translateY(-2px) scale(1.1); }
+.play-nav a[aria-current] .play-icon { opacity: 1; transform: translateY(-2px) scale(1.1); animation: nav-hop .26s ease-out; }
+@keyframes nav-hop { 40% { transform: translateY(-7px) scale(1.16); } }
+@media (prefers-reduced-motion: reduce) { .play-nav a[aria-current] .play-icon { animation: none; } }
 
 /* Chat, brought into the same look. */
 .play-home .game-shell { height: 100%; min-height: 0; background: var(--ground); }

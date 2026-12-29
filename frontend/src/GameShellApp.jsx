@@ -8,12 +8,20 @@ import { LiveContextRail } from './components/shell/LiveContextRail.jsx';
 import { ResumeBar } from './components/shell/ResumeBar.jsx';
 import { QuickRail } from './components/shell/QuickRail.jsx';
 import { syncServerClock } from './shell/countdown.js';
+import { clearSnapshot, readSnapshot, writeSnapshot } from './shell/snapshot.js';
 import { guessPotion, withGuesses } from './shell/optimistic.js';
 import { PlayFrame } from './screens/PlayFrame.jsx';
 import { openAutoHunt, openDungeonRun } from './screens/playRoute.js';
 import { commandLabel, isPlainChat, normalizeCommand, pendingCopy } from './shell/presentation.js';
 
 const CHAT_LENGTH = 30;
+
+/** The page can come from the phone, so only the server's answer tells that the sign-in is gone. */
+function signedOut() {
+  clearSnapshot();
+  window.location.replace('/');
+}
+
 const RETRY_LOAD_MS = 3000;
 // The socket announces changes. Asking is only a safety net while it is open.
 const POLL_MS = 5000;
@@ -122,12 +130,16 @@ function areaProjectionBeforeReplay(areas, areaNumber) {
 }
 
 export function GameShellApp() {
-  const [dashboard, setDashboard] = useState(null);
+  // Drawn at once from the last visit; the first answer below replaces all of it.
+  const [snapshot] = useState(readSnapshot);
+  const [dashboard, setDashboard] = useState(snapshot?.dashboard || null);
   const [assets, setAssets] = useState([]);
-  const [entries, setEntries] = useState([]);
-  const [areas, setAreas] = useState(null);
-  const [quests, setQuests] = useState(null);
-  const [shop, setShop] = useState(null);
+  const [entries, setEntries] = useState(snapshot?.entries || []);
+  const [areas, setAreas] = useState(snapshot?.areas || null);
+  const [quests, setQuests] = useState(snapshot?.quests || null);
+  const [shop, setShop] = useState(snapshot?.shop || null);
+  // False while only the picture from the last visit is on screen.
+  const loadedRef = useRef(false);
   const [panel, setPanel] = useState(null);
   const [resumeItems, setResumeItems] = useState([]);
   // Your HP and Gold from before a Hunt, shown until its fight has played.
@@ -151,7 +163,7 @@ export function GameShellApp() {
   const busyRef = useRef(false);
   const panelRef = useRef(null);
   const connectedRef = useRef(false);
-  const dashboardRef = useRef(null);
+  const dashboardRef = useRef(snapshot?.dashboard || null);
   const completedDungeonReplayIdsRef = useRef(new Set());
   const pendingReplayAreaUnlockRef = useRef(null);
   const deferredWorldRefreshRef = useRef(false);
@@ -226,6 +238,17 @@ export function GameShellApp() {
     if (gambling) setBlackjack(gambling.blackjack);
   }, []);
 
+  // Someone else may be signed in by now, for example from another tab. Nothing on this screen is theirs.
+  const startAgainForAnotherPlayer = useCallback((nextDashboard) => {
+    const shownId = dashboardRef.current?.character?.id;
+    const nextId = nextDashboard?.character?.id;
+    if (!shownId || !nextId || shownId === nextId) return false;
+    loadedRef.current = false;
+    clearSnapshot();
+    window.location.reload();
+    return true;
+  }, []);
+
   // `includeStream: 'latest'` tops the chat up. The socket already delivered the rest.
   const refresh = useCallback(async ({ includeStream = true } = {}) => {
     const turn = ++turnRef.current;
@@ -235,6 +258,7 @@ export function GameShellApp() {
       includeStream ? getStream({ limit: latestOnly ? 5 : CHAT_LENGTH }) : Promise.resolve(null),
       refreshResume().catch(() => {}),
     ]);
+    if (startAgainForAnotherPlayer(nextDashboard)) return;
     // While a tap is still being confirmed, its own reply is the one that counts.
     if (turn > shownTurnRef.current && !guessesRef.current.length) {
       shownTurnRef.current = turn;
@@ -291,33 +315,50 @@ export function GameShellApp() {
     let cancelled = false;
     let retry = null;
     refreshResume().catch(() => {});
-    const load = () => Promise.all([getDashboard(), getVisualAssets(), getStream({ limit: CHAT_LENGTH }), getAreas(), getQuests(), getShop()])
-      .then(([nextDashboard, assetPayload, streamPayload, areaPayload, questPayload, shopPayload]) => {
-        if (cancelled) return;
+    const load = () => {
+      const turn = ++turnRef.current;
+      // The art list is usually on the phone already, so figures do not wait for the rest.
+      const art = getVisualAssets();
+      art.then((payload) => { if (!cancelled) setAssets(payload?.assets || []); }).catch(() => {});
+      return Promise.all([getDashboard(), art, getStream({ limit: CHAT_LENGTH }), getAreas(), getQuests(), getShop()])
+      .then(([nextDashboard, , streamPayload, areaPayload, questPayload, shopPayload]) => {
+        if (cancelled || startAgainForAnotherPlayer(nextDashboard)) return;
         if (retry !== null) setError('');
-        dashboardRef.current = nextDashboard;
+        loadedRef.current = true;
+        // A command given to the picture from the last visit may already have a newer answer.
+        const newest = turn > shownTurnRef.current && !guessesRef.current.length;
+        if (newest) {
+          shownTurnRef.current = turn;
+          dashboardRef.current = nextDashboard;
+          setDashboard(nextDashboard);
+        }
         const initialEntries = sortEntries(streamPayload?.entries || []);
         const unlockGate = pendingAreaUnlockReplay(initialEntries, nextDashboard?.character?.id, completedDungeonReplayIdsRef.current);
         pendingReplayAreaUnlockRef.current = unlockGate;
         setPendingReplayAreaUnlock(unlockGate);
-        setDashboard(nextDashboard);
-        setAssets(assetPayload?.assets || []);
-        setEntries(initialEntries);
+        setEntries((current) => {
+          const known = new Set(initialEntries.map((entry) => entry.id));
+          const last = initialEntries.at(-1)?.createdAt || '';
+          return sortEntries([...initialEntries, ...current.filter((entry) => !known.has(entry.id) && entry.createdAt > last)]);
+        });
         setAreas(areaPayload?.area || null);
         setQuests(questPayload || null);
         setShop(shopPayload || null);
       })
-      .catch(() => {
+      .catch((caught) => {
         if (cancelled) return;
+        if (caught?.status === 401) { signedOut(); return; }
         setError('The game did not answer. Trying again…');
         retry = window.setTimeout(load, RETRY_LOAD_MS);
       });
+    };
     load();
     return () => { cancelled = true; window.clearTimeout(retry); };
   }, [refreshResume]);
 
   useEffect(() => {
     let closed = false;
+    let firstConnection = true;
     let closeSocket = () => {};
     closeSocket = connectRealtime((message) => {
       if (closed) return;
@@ -331,7 +372,10 @@ export function GameShellApp() {
     }, (nextConnected) => {
       if (closed) return;
       setConnected(nextConnected);
-      if (nextConnected && !busyRef.current) refresh({ includeStream: true }).catch(() => {});
+      connectedRef.current = nextConnected;
+      // The first load is already on its way. Later connections catch up on what was missed.
+      if (nextConnected && !busyRef.current) refresh({ includeStream: firstConnection ? 'latest' : true }).catch(() => {});
+      if (nextConnected) firstConnection = false;
     });
     let asked = Date.now();
     const ask = () => {
@@ -349,6 +393,18 @@ export function GameShellApp() {
     document.addEventListener('visibilitychange', returned);
     return () => { closed = true; closeSocket(); window.clearInterval(fallback); document.removeEventListener('visibilitychange', returned); };
   }, [mergeEntry, refresh, refreshWorld]);
+
+  // Kept a moment after the last change, and at once when the game is put away.
+  const latestRef = useRef(null);
+  latestRef.current = { dashboard, entries, areas, quests, shop };
+  useEffect(() => {
+    const save = () => { if (loadedRef.current) writeSnapshot(latestRef.current); };
+    const hide = () => { if (document.hidden) save(); };
+    const timer = window.setTimeout(save, 1500);
+    document.addEventListener('visibilitychange', hide);
+    window.addEventListener('pagehide', save);
+    return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', hide); window.removeEventListener('pagehide', save); };
+  }, [dashboard, entries, areas, quests, shop]);
 
   /** A message, or a command that only posts a card. It shows the same waiting state as any other, and a double tap posts once. */
   const postCommand = useCallback(async (command, waiting = command) => {
@@ -598,7 +654,7 @@ export function GameShellApp() {
         await openResource('quest', parsed.raw, getQuests, setQuests);
         break;
       case 'hunt': {
-        setBeforeHunt({ character: dashboard?.character, huntId: newestHuntId(entries, dashboard?.character?.id) });
+        setBeforeHunt({ character: dashboard?.character, huntStreak: dashboard?.huntStreak, huntId: newestHuntId(entries, dashboard?.character?.id) });
         const payload = await request(parsed.raw, '/api/hunt', { method: 'POST', onError: offerRecovery('hunt') });
         if (payload) setPanel(null);
         else setBeforeHunt(null);
@@ -667,7 +723,7 @@ export function GameShellApp() {
   }, [dashboard, resumeItems]);
 
   if (!dashboard) {
-    return <main className="game-shell-loading"><span className="loading-orbit" /><span>Loading Threadbound</span>{error ? <p data-testid="stream-error">{error}</p> : null}</main>;
+    return <main className="splash" role="status"><img src="/icons/icon-192.png" alt="" width="104" height="104" />Threadbound<i />{error ? <p data-testid="stream-error">{error}</p> : null}</main>;
   }
 
   const terminalReplay = terminalDungeonReplay(entries);
@@ -682,7 +738,11 @@ export function GameShellApp() {
   const presentedDashboard = dashboardBeforeDungeonReplay(withGuesses(dashboard, guesses), activePresentationReplay, completedDungeonReplayIds);
   const huntId = newestHuntId(entries, viewerId);
   const huntPlaying = Boolean(beforeHunt?.character) && (huntId === beforeHunt.huntId || !shownFightIds.has(huntId));
-  const chatDashboard = huntPlaying ? { ...presentedDashboard, character: beforeHunt.character } : presentedDashboard;
+  const chatDashboard = huntPlaying ? { ...presentedDashboard, character: beforeHunt.character, huntStreak: beforeHunt.huntStreak } : presentedDashboard;
+  // The streak stays a surprise until its fight has played, like the HP and Gold above.
+  const streak = chatDashboard.huntStreak;
+  const composerActions = contextualActions.map((action) => action.command === 'hunt' && streak?.current > 0
+    ? { ...action, streak, hint: streak.winsToChest === 1 ? 'Win for a chest' : `Chest in ${streak.winsToChest} wins` } : action);
   const replayUnlock = terminalReplayPending
     ? (pendingReplayAreaUnlock?.replayId === terminalReplayId
       ? pendingReplayAreaUnlock
@@ -701,7 +761,7 @@ export function GameShellApp() {
           <AdventureStream entries={entries} ephemeralCard={ephemeralCard} panel={panel} onLoadMore={loadEarlier} hasMore={false} connected={connected} viewerId={viewerId} assets={assets} areas={presentedAreas} onRequest={request} onCommand={handleCommand} onDungeonReplayComplete={markDungeonReplayComplete} onFightShown={markFightShown} busy={busy} dashboard={presentedDashboard} />
           <div className="game-shell-busy-slot">{busy ? <span className="game-shell-busy" role="status" data-testid="stream-busy"><span className="tb-spinner" aria-hidden="true" />{pendingCopy(pendingCommand)}</span> : null}</div>
           <ResumeBar items={resumeItems} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : item.kind === 'dungeon-run' ? openDungeonRun() : item.kind === 'auto-hunt' ? openAutoHunt() : handleCommand('dungeon')} busy={busy} />
-          <CommandComposer onSubmit={handleCommand} busy={busy} contextualActions={contextualActions} />
+          <CommandComposer onSubmit={handleCommand} busy={busy} contextualActions={composerActions} />
         </main>
         <LiveContextRail dashboard={chatDashboard} areas={presentedAreas} quests={quests} connected={connected} onCommand={handleCommand} />
       </div>

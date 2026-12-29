@@ -1,4 +1,4 @@
-import { isCharacterKind, isModernCharacterAsset } from '../../../public/character-asset-policy.js';
+import { isCharacterKind, isModernCharacterAsset } from '../../../public/character-asset-kind.js';
 import { isLegacyGenericItemAsset, legacyItemVisualAssetId } from '../../../public/item-asset-policy.js';
 
 export const COMMAND_ALIASES = Object.freeze({
