@@ -19,7 +19,7 @@ test('selling several items from the Bag counts for the goal once, in the same a
   const login = await fetch(`${base}/auth/local`, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'slot=a' });
   const headers = { Cookie: login.headers.get('set-cookie').split(';', 1)[0], 'Content-Type': 'application/json' };
   const { character, dailyGoals } = await (await fetch(`${base}/api/dashboard`, { headers })).json();
-  const items = ['Old Helm', 'Older Helm'].map((name) => repository.addItem(character.id, { name, rarity: 'common', slot: 'helmet', attackBonus: 0, defenseBonus: 1, effect: { code: 'none', description: '' }, source: 'hunt' }));
+  const items = ['helm-one', 'helm-two'].map((id) => repository.addItem(character.id, { id, definitionId: `def-${id}`, name: `Item ${id}`, slot: 'helmet', rarity: 'common', attackBonus: 0, effectCode: 'none', effect: { code: 'none' }, source: 'test' }));
   new SQLiteDailyGoalRepository({ database: repository.db }).save(character.id, { day: dailyGoals.day, areaNumber: 1, goals: [{ kind: 'gear', target: 2, keys: [] }] });
 
   const reply = await fetch(`${base}/api/items/sell`, { method: 'POST', headers: { ...headers, 'Idempotency-Key': 'sell-two-helms' }, body: JSON.stringify({ itemIds: items.map(({ id }) => id) }) });
