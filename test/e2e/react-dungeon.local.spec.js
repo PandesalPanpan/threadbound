@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { replayMoments } from '../../frontend/src/battle/sharedReplay.js';
 import { earnGoldWithWelcomeQuest } from './helpers/earn-gold.js';
+import { startOlderRun } from './helpers/older-run.js';
 import { fulfillLegacyReplay } from './legacy-replay-fixture.js';
 
 async function dashboard(context) {
@@ -74,15 +75,10 @@ test('Multi-enemy replay moves the committed actor and target without moving com
   await page.context().request.post('/api/party/leave');
 
   await page.goto('/game');
-  await page.getByTestId('stream-message').fill('dungeon');
-  await page.getByTestId('stream-send').click();
-  const dungeonChooser = page.getByTestId('shell-dungeon-card');
-  await expect(dungeonChooser).toBeVisible();
-  const startResponse = page.waitForResponse((response) => response.url().endsWith('/api/dungeons/frayed-hollow/start-shared') && response.request().method() === 'POST');
-  await dungeonChooser.getByTestId('dungeon-start-frayed-hollow').click();
-  const started = await startResponse;
-  expect(started.ok()).toBe(true);
-  const startedPayload = await started.json();
+  await expect(page.getByTestId('stream-connection')).toHaveText(/LIVE/);
+  const started = await startOlderRun(page, 'frayed-hollow');
+  expect(started.ok).toBe(true);
+  const startedPayload = started.body;
   const replay = startedPayload.battleReplay;
   const firstEnemyId = replay.enemies[0].combatantId;
   const enemyAction = replay.beats.find((beat) => beat.phase === 'enemy' && beat.actorId !== firstEnemyId && beat.actorCombatantId !== firstEnemyId);
@@ -259,16 +255,9 @@ test('Two-player shared Dungeon keeps its multi-enemy replay across mobile and d
     mkdirSync('ux-review', { recursive: true });
     await leader.screenshot({ path: 'ux-review/react-arena-formation-mobile.png', fullPage: true });
 
-    const composer = leader.getByTestId('stream-message');
-    await composer.fill('dungeon');
-    await composer.press('Enter');
-    const dungeonChooser = leader.getByTestId('shell-dungeon-card');
-    await expect(dungeonChooser).toBeVisible();
-    const startResponse = leader.waitForResponse((response) => response.url().endsWith('/api/dungeons/frayed-hollow/start-shared') && response.request().method() === 'POST');
-    await dungeonChooser.getByTestId('dungeon-start-frayed-hollow').click();
-    const started = await startResponse;
-    expect(started.ok()).toBe(true);
-    const startedPayload = await started.json();
+    const started = await startOlderRun(leader, 'frayed-hollow');
+    expect(started.ok).toBe(true);
+    const startedPayload = started.body;
     runId = startedPayload.run.id;
     expect(startedPayload.run.participants).toHaveLength(2);
     expect(startedPayload.battleReplay.enemies).toHaveLength(2);
@@ -524,15 +513,10 @@ test('React Dungeon resolves rooms inline and leaves only owner between-room dec
   await page.getByTestId('local-login-e').click();
   await page.context().request.post('/api/party/leave');
   await page.goto('/game');
-  await page.getByTestId('stream-message').fill('dungeon');
-  await page.getByTestId('stream-send').click();
-  const dungeonChooser = page.getByTestId('shell-dungeon-card');
-  await expect(dungeonChooser).toBeVisible();
-  const startResponse = page.waitForResponse((response) => response.url().endsWith('/api/dungeons/frayed-hollow/start-shared') && response.request().method() === 'POST');
-  await dungeonChooser.getByTestId('dungeon-start-frayed-hollow').click();
-  const started = await startResponse;
-  expect(started.ok()).toBe(true);
-  const startedPayload = await started.json();
+  await expect(page.getByTestId('stream-connection')).toHaveText(/LIVE/);
+  const started = await startOlderRun(page, 'frayed-hollow');
+  expect(started.ok).toBe(true);
+  const startedPayload = started.body;
   expect(startedPayload.run.phase).toBe('between_encounter');
   expect(startedPayload.battleReplay).toBeDefined();
   expect(startedPayload.battleReplay.enemies.length).toBeGreaterThanOrEqual(2);

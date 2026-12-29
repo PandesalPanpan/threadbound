@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LeaderboardPanel } from '../components/panels/GameplayPanels.jsx';
 import { activeQuest, goldValue, healthValue } from '../shell/presentation.js';
+import { AreaStrip, World } from '../world/World.jsx';
 import { usePlay } from './playContext.js';
 import { SLOT_LABELS, compareItems, itemSummary, questStory, roleCopy, serviceCopy } from './presentation.js';
 import { Button, Comparison, Figure, Gold, Icon, ItemArt, Loading, Meter, ScreenHead, Sheet } from './ui.jsx';
@@ -67,11 +68,13 @@ function Healer({ shell }) {
 }
 
 function Travel({ shell }) {
+  const { navigate } = usePlay();
+  const go = async (area) => { if (await shell.request(`travel to ${area.name}`, `/api/areas/${area.number}/travel`, { method: 'POST' })) navigate('town', { replace: true }); };
   const areas = shell.areas;
   if (!areas) return <Loading label="Unrolling the map" />;
   const next = areas.nextLockedArea;
-  return <ul className="town-areas" data-testid="town-travel">{(areas.areas || []).map((area) => <li key={area.id} className={area.current ? 'is-here' : ''}><span><strong>{area.name}</strong><small>Area {area.number}{area.current && areas.currentAreaContent?.recommendedLevel ? `, for levels ${areas.currentAreaContent.recommendedLevel.min} to ${areas.currentAreaContent.recommendedLevel.max}` : ''}</small></span>{area.current ? <b>You are here</b> : <Button tone="primary" disabled={shell.busy} onClick={() => shell.request(`travel to ${area.name}`, `/api/areas/${area.number}/travel`, { method: 'POST' })}>Travel</Button>}</li>)}
-    {next ? <li className="is-locked"><span><strong>{next.name}</strong><small>{next.lockReason}</small></span><Icon id="icon.locked.v1" size={36} /></li> : null}</ul>;
+  return <ul className="town-areas" data-testid="town-travel">{(areas.areas || []).map((area) => <li key={area.id} className={area.current ? 'is-here' : ''}><AreaStrip area={area.number} /><span><strong>{area.name}</strong><small>Area {area.number}{area.current && areas.currentAreaContent?.recommendedLevel ? `, for levels ${areas.currentAreaContent.recommendedLevel.min} to ${areas.currentAreaContent.recommendedLevel.max}` : ''}</small></span>{area.current ? <b>You are here</b> : <Button tone="primary" disabled={shell.busy} onClick={() => go(area)} aria-label={`Travel to ${area.name}`}>Travel</Button>}</li>)}
+    {next ? <li className="is-locked"><AreaStrip area={next.number} /><span><strong>{next.name}</strong><small>{next.lockReason}</small></span><Icon id="icon.locked.v1" size={36} /></li> : null}</ul>;
 }
 
 function Rankings({ shell }) {
@@ -112,13 +115,24 @@ export function TownScreen() {
     { place: 'leaderboard', icon: 'icon.royal-currency.v1', title: 'Leaderboard', copy: 'Find someone to Duel' },
   ];
   const people = town?.npcs || [];
+  const areaNumber = Number(areas?.currentAreaNumber || 1);
+  const gates = (dashboard.dungeons || []).filter((dungeon) => dungeon.door?.areaNumber === areaNumber);
+  const visit = (spot) => {
+    if (spot.dungeonId) navigate({ view: 'dungeon', place: spot.dungeonId });
+    else if (spot.id === 'smith') navigate('bag');
+    else if (spot.id === 'codex') window.location.assign('/codex');
+    else if (spot.id === 'games' || spot.id === 'field') { navigate('home'); shell.run(spot.id === 'games' ? 'gambling' : 'hunt'); }
+    else navigate({ view: 'town', place: spot.id });
+  };
   const talk = async (npc) => {
+    // They speak at once. The server's line replaces it when it knows about your Quests.
+    setSpeech({ npc, line: npc.dialogue || 'Hello there.' });
     const reply = await shell.request(`talk ${npc.name}`, `/api/towns/${encodeURIComponent(town.id)}/npcs/${encodeURIComponent(npc.id)}/interact`, { method: 'POST' });
-    if (reply?.interaction) setSpeech({ npc, line: reply.interaction.dialogue });
+    if (reply?.interaction) setSpeech((open) => (open?.npc.id === npc.id ? { npc, line: reply.interaction.dialogue } : open));
   };
   return <>
     <ScreenHead title={town?.name || 'Town'} copy={areas?.currentArea?.name}><Gold amount={goldValue(character)} /></ScreenHead>
-    <div className="town-square" aria-hidden="true"><div>{people.slice(0, 5).map((npc, index) => <Figure key={npc.id} entity={npc} size={[118, 104, 126, 100, 114][index]} flip={index > 2} />)}</div></div>
+    <World area={areaNumber} areaName={areas?.currentArea?.name || 'Town'} hero={character} people={people} wildlife={areas?.currentAreaContent?.wildlife || []} gates={gates} hot={{ quests: claimable > 0, heal: health.current < health.max * 0.35 }} onOpen={visit} onTalk={talk} />
     <ul className="town-places">{tiles.map((tile) => <li key={tile.place}><button type="button" className={tile.hot ? 'is-hot' : ''} onClick={() => navigate({ view: 'town', place: tile.place })} data-testid={`town-place-${tile.place}`}><Icon id={tile.icon} size={42} /><span><strong>{tile.title}</strong><small>{tile.copy}</small></span></button></li>)}
       <li><a href="/codex" data-testid="town-place-codex"><Icon id="icon.magic-necklace.v1" size={42} /><span><strong>Codex</strong><small>Everything you've met</small></span></a></li>
       <li><button type="button" onClick={() => { navigate('home'); shell.run('gambling'); }} data-testid="town-place-games"><Icon id="icon.crystal-currency.v1" size={42} /><span><strong>Games</strong><small>Blackjack and more, in chat</small></span></button></li></ul>

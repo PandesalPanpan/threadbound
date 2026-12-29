@@ -79,6 +79,7 @@ export class DungeonRunService {
       players: entry.players,
       canEnter: !entry.problem,
       reason: entry.problem?.message || null,
+      problem: entry.problem?.code || null,
     };
   }
 

@@ -96,7 +96,7 @@ const EMBERGLASS_PROCESSION = areaRun({
 
 const KITEWIND_SUMMIT = areaRun({
   id: 'kitewind-summit', name: 'Kitewind Summit', gold: 46, experience: 86, attackStep: 2, priceMultiplier: 5,
-  power: { hp: 1.19, attack: 1.28, defense: 2 },
+  power: { hp: 1.19, attack: 1.36, defense: 2 },
   roster: [
     ['gale-wolf', 'Gale Wolf', 'gloom-coyote', FRONT, 'shadow-lunge', 38, 7, { speed: 17, critChance: 0.1, ...HUNTS_BACK_ROW }],
     ['cloud-sentinel', 'Cloud Sentinel', 'tower-guard', FRONT, 'shield-break', 60, 7, { defense: 3, speed: 9 }],

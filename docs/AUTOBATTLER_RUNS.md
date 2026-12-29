@@ -149,8 +149,8 @@ the route, cards, and shop purchases; each player places only their own fighters
 - Experience is paid when the run ends, also after a loss, to the Hero and survivors.
 - After a full loss the Hero has 0 HP and recovers normally. Purchased and bound
   Equipment is never destroyed, matching the older death rules.
-- The older Frayed Hollow start routes still work until the UI switches over. Old and
-  new Dungeons block each other.
+- The game only opens branching runs. The older start routes still answer older phones,
+  and a saved older run plays to its end in chat. Old and new Dungeons block each other.
 - `ActivityLockPolicy` is the one place that decides what a run or Auto-Hunt blocks.
 
 ### Balance evidence
@@ -190,14 +190,46 @@ Known limits:
   removing the trait barely changed their 73%. Its Attack went from 8 to 6.
 - 98% of the prepared team's losses are at the boss, so earlier fights wear the team
   down more than they end runs.
-- Two-player runs were tested for correctness but not measured for balance.
+- Two-player runs of the Frayed Hollow are not measured. The Area Dungeons are, below.
 - The simulation cannot say whether runs are fun or whether losses feel fair. Real
   playtests decide the next tuning.
+
+### The Area Dungeons
+
+`RunDungeonCatalog` holds every Dungeon. Four belong to an Area and are entered from it:
+
+| Dungeon | Area | From level | Players | Opens |
+| --- | --- | --- | --- | --- |
+| Brightbell Parade Trial | Bellbloom Meadows | 5 | 2 | Emberglass Orchard |
+| Emberglass Procession | Emberglass Orchard | 11 | 2 | Kitewind Heights |
+| Kitewind Summit | Kitewind Heights | 17 | 2 | The Mirrorfen |
+| Mirrorfen Descent | The Mirrorfen | 19 | 1 or 2 | - |
+
+- Beating the boss opens the next Area for each player in the same transaction as the loot.
+- A boss that opens an Area gains 10% HP and Attack each time it beats a team, up to 40%,
+  until someone beats it. This is shared by everyone, as before. The entry screen says so.
+- Gold, XP and shop prices follow the Area.
+
+Measured 2026-12-29 with `npm run simulate:dungeon-runs -- 100 --area`, at the level each
+Dungeon asks for, in that Area's Equipment, with one teammate per player:
+
+| Team | Brightbell | Emberglass | Kitewind | Mirrorfen |
+| --- | --- | --- | --- | --- |
+| Two prepared players | 47% | 55% | 51% | 58% |
+| Two, no healer | 73% | 82% | 81% | 84% |
+| Two, no teammates | 0% | 0% | 0% | 0% |
+| Two, 3 levels early | 23% | 36% | 37% | 43% |
+| One prepared player | - | - | - | 21% |
+
+- No fight reached the 60 second limit. Nearly all losses of prepared teams are at the boss.
+- Two Heroes who bring no teammate do not win. Free recruits are offered daily, and the
+  entry screen says who comes along.
+- A team without a healer wins more often than one with a healer, because healers tire.
+  Real playtests decide whether that needs a change.
 
 ## Boundaries
 
 New domain policies and repositories live in their own files; do not grow
 `GameService` or `SQLiteGameRepository`. Fights use `simulateArenaCombat`. Each
 command commits its fight, deaths, loot, Gold, and version in one transaction.
-Existing saved runs and historical replays stay readable. The Frayed Hollow moves
-first; other Dungeons keep the current flow until PV2-O07.
+Existing saved runs and historical replays stay readable.

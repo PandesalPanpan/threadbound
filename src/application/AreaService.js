@@ -97,6 +97,8 @@ function safeAreaSummary(areaNumber) {
       recommendedLevel: area.recommendedLevel,
       loreTags: area.loreTags,
       progressionChallenge: area.progressionChallenge,
+      // Who roams the hunting field, for the picture of the Area.
+      wildlife: area.huntEncounters.map(({ id, name, visualAssetId }) => ({ id, name, visualAssetId })),
     });
   } catch (error) {
     if (error.code !== 'area_content_unavailable') throw error;
