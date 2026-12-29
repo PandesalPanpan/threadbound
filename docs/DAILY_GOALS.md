@@ -18,7 +18,7 @@ Drawn per player with the first look of the day, then fixed. One of each row:
 | A harder fight | Win 2 Dungeon fights, or finish a Duel. In a party: win 2 Dungeon fights together |
 | In Town | Talk to 2 people, equip or sell something, or put Gold in the Bank |
 
-Only what the player can do is drawn. Dungeon fights need Level 3, the level of the easiest Dungeon; before that it is a Duel, and never more than 3 Hunts. Equipment and Gold goals need something in the Bag or some carried Gold. Games of chance are never a goal. If the party ends, its goal becomes 2 ordinary Dungeon fights. Auto-Hunt wins count.
+Only what the player can do is drawn. Dungeon fights need Level 3, the level of the easiest Dungeon; before that it is a Duel, and never more than 3 Hunts. Equipment and Gold goals need something in the Bag or some carried Gold. Games of chance are never a goal. If the party ends, its goal becomes 2 ordinary Dungeon fights. Auto-Hunt wins count. A Duel between two players counts for both.
 
 ## What the chests pay
 

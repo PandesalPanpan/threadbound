@@ -38,6 +38,11 @@ test('two players Duel with their teams once the other says yes, and each sees i
   await expectPhoneReady(dov, expect);
   await call.evaluate((node) => Promise.all(node.getAnimations().map((motion) => motion.finished)));
   await dov.screenshot({ path: info.outputPath('duel-call.png') });
+  await dov.setViewportSize({ width: 360, height: 640 });
+  await expectPhoneReady(dov, expect);
+  await expect(call.getByTestId('duel-accept')).toBeInViewport({ ratio: 1 });
+  await dov.screenshot({ path: info.outputPath('duel-call-small.png') });
+  await dov.setViewportSize({ width: 390, height: 844 });
 
   // Not now: it is gone at once, and the same player cannot keep asking.
   await call.getByTestId('duel-decline').click();
