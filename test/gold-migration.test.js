@@ -35,7 +35,7 @@ test('Hunt persists into the legacy column but returns and publishes Gold', () =
   const service = new HuntService({
     repository,
     eventBus: { publish: (event) => events.push(event) },
-    rng: () => 0.99,
+    rng: () => 0.9,
   });
 
   const result = service.hunt(player.id);

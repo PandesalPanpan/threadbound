@@ -43,7 +43,7 @@ const isUnmet = (entry) => (entry.category === 'enemies' || entry.category === '
 const itemNumbers = (entry) => mechanicFacts(entry.mechanics).filter(({ value }) => value.startsWith('+')).map(({ label, value }) => `${value} ${label}`).join(', ');
 
 function tag(entry) {
-  if (entry.category === 'enemies' || entry.category === 'bosses') return entry.defeated ? `Beaten ×${entry.defeated}` : 'Not beaten yet';
+  if (entry.category === 'enemies' || entry.category === 'bosses') return entry.defeated ? `Beaten ×${entry.defeated}${entry.rareDefeated ? `, ${entry.rareDefeated} golden` : ''}` : 'Not beaten yet';
   if (entry.category === 'items') return entry.copies > 1 ? `Found ×${entry.copies}` : 'Found once';
   if (entry.category === 'achievements') return entry.unlocked ? 'Unlocked' : 'Locked';
   return null;

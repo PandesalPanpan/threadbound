@@ -6,6 +6,7 @@ import { PanelButton, RichCard } from '../common/RichCard.jsx';
 import { BlackjackSurface } from '../games/BlackjackSurface.jsx';
 import { duelWords, fromOtherSide } from '../../battle/otherSide.js';
 import { SharedBattleSurface } from './SharedBattleSurface.jsx';
+import { RareWin } from './RareMonster.jsx';
 import { ShopSurface } from './ShopSurface.jsx';
 import { ArenaFormationPicker } from '../panels/GameplayPanels.jsx';
 
@@ -146,6 +147,7 @@ function HuntSharedCard({ entry, viewerId, assets, onFightShown }) {
       {replay ? <SharedBattleSurface replay={replay} createdAt={entry.createdAt} metadata={metadata} assets={assets} own={isOwner(entry, viewerId)} onComplete={() => setReplayComplete(true)} finalTitle={draw ? 'Time ran out' : victory ? `Defeated ${metadata.enemyName || 'the encounter'}` : `Fell to ${metadata.enemyName || 'the encounter'}`} finalDetail={draw ? 'Both sides are still standing. No reward.' : finalBattleDetail(metadata, victory)} /> : <div className={`stream-outcome-banner ${draw ? 'is-push' : victory ? 'is-win' : 'is-loss'}`}><span>{draw ? 'DRAW' : victory ? 'VICTORY' : 'DEFEAT'}</span><strong>{draw ? 'Time ran out' : victory ? `Defeated ${metadata.enemyName || 'the encounter'}` : `Fell to ${metadata.enemyName || 'the encounter'}`}</strong><b>{draw ? 'NO REWARD · TRY AGAIN' : victory ? `+${gold} GOLD · +${xp} XP` : goldLost > 0 ? `−${goldLost} GOLD` : 'NO REWARD'}</b></div>}
       {revealFinal ? <>
         <div className="stream-card-facts" data-testid="hunt-final-facts"><span>HP <strong>{metadata.remainingHp ?? 0}/{metadata.maxHp ?? 0}</strong></span><span>Turns <strong>{metadata.battleTurnCount ?? metadata.battle?.turns?.length ?? 0}</strong></span><span>Enemy <strong>{metadata.enemyName || 'Unknown'}</strong></span></div>
+        {metadata.rare && victory ? <RareWin id={replay?.battleId || entry.id} name={metadata.enemyName} art={assets.find((asset) => asset.id === metadata.enemyVisualAssetId)} own={isOwner(entry, viewerId)} createdAt={entry.createdAt} /> : null}
         {metadata.streak && !draw ? <StreakLine streak={metadata.streak} chest={metadata.chest} victory={victory} own={isOwner(entry, viewerId)} createdAt={entry.createdAt} assets={assets} /> : null}
         {metadata.leveledUp ? <div className="stream-card-facts" data-testid="hunt-level-up"><span>Level <strong>+{metadata.levelsGained || 1} · {metadata.level}</strong></span>{Number(metadata.maxHealthIncrease) > 0 ? <span>Max HP <strong>+{metadata.maxHealthIncrease} · {metadata.maxHp}</strong></span> : null}</div> : null}
         {loadout.length ? <div className="stream-loadout"><span className="shell-kicker">Equipment used</span><div>{loadout.map((item) => { const asset = resolveShellAsset(item, assets, ['item', 'icon']); return <span key={item.id || item.name}>{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} /> : null}<strong>{item.name}</strong><small>{EQUIPMENT_SLOT_LABELS[item.slot] || item.slot || 'Equipment'}</small></span>; })}</div></div> : null}

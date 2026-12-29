@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { dismissFighter, equipFighter, getTeam, hireFighter, saveFormation, teamFrom, unequipFighter } from '../api/play.js';
 import { fetchArt } from '../shell/getReady.js';
 import { guessDismiss, guessHire, guessTeamEquip, guessTeamFormation, guessTeamUnequip, isArriving } from '../shell/optimistic.js';
+import { SetList } from './EquipmentSets.jsx';
 import { FormationBoard } from './FormationBoard.jsx';
 import { usePlay } from './playContext.js';
 import { SLOTS, SLOT_ICONS, SLOT_LABELS, bagForSlot, compareItems, itemStats, placeFighter, placementsFor, timeUntil, traitProgress } from './presentation.js';
@@ -27,7 +28,7 @@ function GearSheet({ fighter, slot, bag, wearers, busy, locked, error, onClearEr
   return <Sheet open title={`${fighter.name}'s ${SLOT_LABELS[slot].toLowerCase()}`} onClose={onClose} error={error} onClearError={onClearError} testId="team-gear-sheet">
     <div className="play-worn">{worn ? <><ItemArt item={worn} size={56} /><div><strong>{worn.name}</strong><p>{itemStats(worn).map((stat) => `${stat.text} ${stat.label}`).join(', ') || 'No stat bonuses'}</p></div><Button disabled={busy || locked} onClick={() => onUnequip(slot)}>Take off</Button></> : <p className="play-muted">Nothing worn here.</p>}</div>
     <h3>In your Bag</h3>
-    {choices.length ? <ul className="play-list">{choices.map((item) => <li key={item.id} className="play-swap"><ItemArt item={item} size={52} /><div><strong>{item.name}</strong>{wearers.get(item.id) ? <small>{wearers.get(item.id)} is wearing this</small> : null}<Comparison rows={compareItems(item, worn)} /></div><Button tone="primary" disabled={busy || locked} onClick={() => onEquip(item.id)}>Equip</Button></li>)}</ul> : <p className="play-muted">No {SLOT_LABELS[slot].toLowerCase()} in your Bag. Hunt, or visit the Shop.</p>}
+    {choices.length ? <ul className="play-list">{choices.map((item) => <li key={item.id} className="play-swap"><ItemArt item={item} size={52} /><div><strong>{item.name}</strong>{wearers.get(item.id) ? <small>{wearers.get(item.id)} is wearing this</small> : null}<Comparison rows={compareItems(item, worn, fighter.equipment)} /></div><Button tone="primary" disabled={busy || locked} onClick={() => onEquip(item.id)}>Equip</Button></li>)}</ul> : <p className="play-muted">No {SLOT_LABELS[slot].toLowerCase()} in your Bag. Hunt, or visit the Shop.</p>}
   </Sheet>;
 }
 
@@ -110,6 +111,7 @@ export function TeamScreen() {
       {chosen.skill ? <p className="play-skill"><Icon id="icon.mana.v1" size={24} /><span><strong>{chosen.skill.name}</strong> {chosen.skill.description}</span></p> : null}
       <p className="play-tags">{(chosen.traits || []).map((id) => <span key={id}>{traitName(traitNames, id)}</span>)}</p>
       <ul className="play-gear">{SLOTS.map((name) => { const item = chosen.equipment?.[name]; return <li key={name}><button type="button" disabled={isArriving(chosen)} onClick={() => { setSelectedId(chosen.id); setSlot(name); }} data-testid={`gear-${name}`} aria-label={`${SLOT_LABELS[name]}: ${item?.name || 'empty'}`}>{item ? <ItemArt item={item} size={46} /> : <span className="play-item-art is-empty" style={{ width: 46, height: 46 }}><Icon id={SLOT_ICONS[name]} size={28} /></span>}<small>{SLOT_LABELS[name]}</small></button></li>; })}</ul>
+      <SetList equipment={chosen.equipment} testId="fighter-sets" />
     </section> : null}
     {hireFirst ? null : hire}
     <section className="play-section"><header><h2>Play with a friend</h2></header><p className="play-muted">In a Dungeon for two, you each bring your Hero and one teammate.</p><Button onClick={() => { navigate('home'); shell.run('party'); }}>Open Party in chat</Button></section>

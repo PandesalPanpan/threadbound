@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { resolveShellAsset } from '../shell/presentation.js';
+import { RareBanner, isRare } from '../components/chat/RareMonster.jsx';
 import { Glyph } from '../components/common/Glyph.jsx';
 import { TEAR_MS, describeMoment, planBattle, projectCamera, sampleBattle, skillLabel, stateIndexAt, unitsAt } from './arenaChoreography.js';
 import { GRAVE_MARKUP, GROUND, effectMarkup, groundMarkup, sceneColor, toneColor } from './battleArt.js';
@@ -52,7 +53,7 @@ function Standee({ unit, asset, mortal, registerNode }) {
   const image = asset
     ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} draggable="false" />
     : <span className="theater-standee__blank" />;
-  return <div className={`theater-standee is-${unit.team}`} ref={(node) => registerNode(unit.id, 'root', node)} data-testid={`arena-replay-unit-${unit.id}`} data-combatant-id={unit.id} data-combat-profile={unit.combatProfileCode || ''}>
+  return <div className={`theater-standee is-${unit.team}${isRare(unit) ? ' is-rare' : ''}`} ref={(node) => registerNode(unit.id, 'root', node)} data-testid={`arena-replay-unit-${unit.id}`} data-combatant-id={unit.id} data-combat-profile={unit.combatProfileCode || ''}>
     <span className="theater-standee__base" ref={(node) => registerNode(unit.id, 'base', node)} />
     <div className="theater-standee__body" ref={(node) => registerNode(unit.id, 'body', node)}>
       <div className={`theater-standee__art${tall ? '' : ' is-pixel'}`} style={style} ref={(node) => registerNode(unit.id, 'art', node)}>
@@ -80,7 +81,7 @@ function Chip({ unit, assets, showGear }) {
   const gear = showGear ? GEAR_SLOTS.map(([slot, label]) => [slot, label, unit.equipment?.[slot]]).filter(([, , item]) => item && (item.name || item.visualAssetId)) : [];
   const skill = unit.signatureSkill?.name || (unit.skills?.[0] ? skillLabel(unit.skills[0]) : '');
   const statuses = statusTypes(unit);
-  return <li className={`theater-chip is-${unit.team}${unit.hp <= 0 ? ' is-out' : ''}`} data-testid={enemy ? 'shared-battle-enemy' : 'shared-battle-player'} data-combatant-id={unit.id}>
+  return <li className={`theater-chip is-${unit.team}${unit.hp <= 0 ? ' is-out' : ''}${isRare(unit) ? ' is-rare' : ''}`} data-testid={enemy ? 'shared-battle-enemy' : 'shared-battle-player'} data-combatant-id={unit.id}>
     <span className="theater-chip__face">{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} /> : null}</span>
     <div className="theater-chip__copy" data-testid={`arena-replay-roster-${unit.id}`}>
       <strong>{unitName(unit)}</strong>
@@ -365,6 +366,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
   const good = status === 'victory' || status === 'room_clear';
   const lastDeath = Math.max(0, ...[...plan.tracks.values()].filter((track) => track.mortal && track.deathAt !== null).map((track) => track.deathAt + TEAR_MS - plan.durationMs));
   const showGear = replay.context?.activity === 'duel';
+  const golden = enemies.find(isRare);
 
   const toggle = () => {
     const timeline = timelineRef.current;
@@ -391,6 +393,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
       <div className="theater-effects" ref={fxRef} />
       <div className="theater-numbers" ref={numbersRef} />
       <div className="theater-announce" ref={announceRef}><strong /><span /></div>
+      {golden && !complete ? <RareBanner name={unitName(golden)} /> : null}
       </div>
       <span className="theater-progress"><i ref={progressRef} /></span>
       {onExpand ? <button type="button" className="theater-expand" onClick={() => { playheads.set(headKey, clockRef.current); onExpand(headKey); }} aria-label="Watch full screen"><Glyph name="expand" /></button> : null}

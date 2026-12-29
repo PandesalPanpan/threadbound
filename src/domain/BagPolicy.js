@@ -1,7 +1,9 @@
+import { BIGGEST_SET_STEP, equipmentSetOf, setBonusStrength } from './EquipmentSetPolicy.js';
+
 /**
- * Choices about a whole Bag. Pure and free of imports, because the phone runs the
- * same functions to show what the server will do. Items come from `projectBag`,
- * which adds strength, sellValue, locked, wornBy and the Weapon's combat role.
+ * Choices about a whole Bag. Pure and light, because the phone runs the same
+ * functions to show what the server will do. Items come from `projectBag`, which adds strength, sellValue,
+ * locked, wornBy and the Weapon's combat role.
  */
 export const BAG_SELL_LIMIT = 200;
 const BAG_SLOTS = Object.freeze(['weapon', 'helmet', 'armor', 'boots', 'accessory']);
@@ -22,21 +24,60 @@ export function sellBlock(item, equipment = {}) {
   return item.sellValue == null ? 'protected' : null;
 }
 
+/** Everything worn together: each item's strength, and what the sets add. */
+export function loadoutStrength(equipment = {}) {
+  return Object.values(equipment || {}).reduce((sum, item) => sum + (item?.strength || 0), setBonusStrength(equipment));
+}
+
+/** How much stronger or weaker the Hero gets by wearing `item`, set bonuses included. */
+export function gearGain(item, equipment = {}) {
+  const gain = loadoutStrength({ ...equipment, [item.slot]: item }) - loadoutStrength(equipment);
+  return Math.round(gain * 10) / 10;
+}
+
+const strongest = (list) => list.reduce((best, item) => (!best || item.strength > best.strength ? item : best), null);
+
 /**
- * The strongest item for each slot, when it beats what the Hero wears. Gear on a
- * teammate stays there. A Weapon also decides how the Hero fights, so only one of
- * the same role is ever swapped in. A stronger one of another role is only named.
+ * Items worth trying in one slot: the strongest, and the strongest of each set that
+ * is close enough. One piece never earns more than `BIGGEST_SET_STEP`, so a weaker
+ * item cannot be part of the best outfit. What is worn comes first and wins a tie.
+ */
+function candidates(before, free) {
+  const best = Math.max(before?.strength || 0, strongest(free)?.strength || 0);
+  const bySet = new Map();
+  for (const item of free) {
+    const key = equipmentSetOf(item)?.id;
+    if (item.strength >= best - BIGGEST_SET_STEP && item.strength > (bySet.get(key)?.strength ?? -1)) bySet.set(key, item);
+  }
+  // An empty slot is always filled when there is something for it.
+  return before || !bySet.size ? [before, ...bySet.values()] : [...bySet.values()];
+}
+
+/**
+ * The strongest outfit the Hero can put on, as the changes it takes. Set bonuses
+ * count, so it never breaks a set for less than the set gives, and may pick a weaker
+ * item that completes one. Gear on a teammate stays there. A Weapon also decides how
+ * the Hero fights, so only one of the same role is ever swapped in. A stronger one of
+ * another role is only named.
  */
 export function betterGear(items = [], equipment = {}, role = 'frontline') {
-  const strongest = (list) => list.reduce((best, item) => (!best || item.strength > best.strength ? item : best), null);
-  const changes = []; let otherWeapon = null;
+  const free = (slot) => items.filter((item) => item.slot === slot && !item.wornBy && item.id !== equipment?.[slot]?.id);
+  let outfits = [{}];
   for (const slot of BAG_SLOTS) {
-    const before = equipment?.[slot] || null;
-    const free = items.filter((item) => item.slot === slot && !item.wornBy && item.id !== before?.id && (!before || item.strength > before.strength));
-    const item = strongest(slot === 'weapon' ? free.filter((weapon) => roleOf(weapon) === role) : free);
-    if (item) changes.push({ slot, item, before });
-    if (slot === 'weapon') otherWeapon = strongest(free.filter((weapon) => roleOf(weapon) !== role && weapon.strength > (item || before)?.strength));
+    const choices = candidates(equipment?.[slot] || null, slot === 'weapon' ? free(slot).filter((weapon) => roleOf(weapon) === role) : free(slot));
+    outfits = outfits.flatMap((outfit) => choices.map((item) => ({ ...outfit, [slot]: item })));
   }
+  const changesOf = (outfit) => BAG_SLOTS.filter((slot) => outfit[slot] && outfit[slot].id !== equipment?.[slot]?.id);
+  let best = { outfit: outfits[0], strength: loadoutStrength(outfits[0]), swaps: 0 };
+  for (const outfit of outfits) {
+    const strength = loadoutStrength(outfit);
+    if (strength < best.strength - 0.001) continue;
+    const swaps = changesOf(outfit).length;
+    if (strength > best.strength + 0.001 || swaps < best.swaps) best = { outfit, strength, swaps };
+  }
+  const changes = changesOf(best.outfit).map((slot) => ({ slot, item: best.outfit[slot], before: equipment?.[slot] || null }));
+  const weapon = best.outfit.weapon;
+  const otherWeapon = strongest(free('weapon').filter((other) => roleOf(other) !== role && other.strength > weapon?.strength));
   return { changes, otherWeapon };
 }
 
@@ -44,13 +85,16 @@ export function betterGear(items = [], equipment = {}, role = 'frontline') {
  * True when nobody would miss `item` while `better` is there. Either it is clearly
  * stronger, or it gives at least everything `item` gives. Weapons are only compared
  * within one role and Skill. Healing must always be matched: strength leaves it out
- * for a Hero who cannot heal, and a teammate may.
+ * for a Hero who cannot heal, and a teammate may. A piece of another set must be beaten
+ * by more than that set could ever give for it.
  */
 function covers(better, item) {
   if (better.slot !== item.slot || stat(better, 'healingPowerBonus') < stat(item, 'healingPowerBonus')) return false;
   if (item.slot === 'weapon' && (roleOf(better) !== roleOf(item) || better.combatLoadout?.signatureSkill !== item.combatLoadout?.signatureSkill)) return false;
-  return better.strength >= item.strength + CLEARLY_STRONGER
-    || (STATS.every((key) => stat(better, key) >= stat(item, key)) && effectsOf(item).every((code) => effectsOf(better).includes(code)));
+  const set = equipmentSetOf(item);
+  const sameSet = !set || equipmentSetOf(better) === set;
+  return better.strength >= item.strength + CLEARLY_STRONGER + (sameSet ? 0 : BIGGEST_SET_STEP)
+    || (sameSet && STATS.every((key) => stat(better, key) >= stat(item, key)) && effectsOf(item).every((code) => effectsOf(better).includes(code)));
 }
 
 /**

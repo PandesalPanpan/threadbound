@@ -1,0 +1,11 @@
+/* Equipment sets: one line each under what is worn, and two chips on an item. */
+.gear-sets { display: grid; gap: 6px; margin-top: 8px !important; padding: 0 6px !important; }
+.gear-sets li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding-top: 6px; border-top: 2px solid var(--ground); font-size: 15px; }
+.gear-sets small, .gear-sets span { color: var(--soft); font-size: 14px; }
+.gear-sets b { margin-left: auto; color: #b2e07c; }
+.gear-sets span { flex-basis: 100%; }
+.gear-set ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gear-set li { position: relative; display: grid; gap: 1px; padding: 8px 12px; color: var(--soft); background: var(--ground); border: 2px solid var(--line); border-radius: 6px; font-size: 15px; }
+.gear-set li span { font-size: 14px; }
+.gear-set li.is-on { color: var(--bone); border-color: var(--moss); }
+.gear-set li i { position: absolute; right: 10px; top: 8px; color: var(--moss); font-style: normal; font-weight: 800; }

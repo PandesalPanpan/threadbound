@@ -1,3 +1,4 @@
+import { deriveCharacterStats } from '../domain/CharacterStatPolicy.js';
 import { SimulatedAdventurer } from '../domain/SimulatedAdventurer.js';
 import {
   assertSafeSimulatedAdventurerEquipment,
@@ -32,6 +33,8 @@ function decodeRow(row) {
 }
 
 function persistenceValues(model, lastSimulatedAt) {
+  // Saved without what the gear adds, so loading does not add it twice.
+  const { attack: gearAttack, maxHp: gearMaxHp } = deriveCharacterStats({ baseAttack: 1, maxHealth: 1, equipment: model.equipment });
   return [
     model.id,
     model.name,
@@ -46,8 +49,8 @@ function persistenceValues(model, lastSimulatedAt) {
     model.leaderboardPlacement,
     model.personality,
     model.activityProfile.id,
-    model.stats.attack - Object.values(model.equipment).reduce((sum, item) => sum + Number(item?.attackBonus || 0), 0),
-    model.stats.maxHp - Object.values(model.equipment).reduce((sum, item) => sum + Number(item?.maxHpBonus || 0), 0),
+    model.stats.attack - gearAttack + 1,
+    model.stats.maxHp - gearMaxHp + 1,
     lastSimulatedAt,
   ];
 }

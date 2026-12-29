@@ -127,6 +127,9 @@ function officialEquipmentVisuals() {
 
 export const OFFICIAL_EQUIPMENT_VISUALS = officialEquipmentVisuals();
 
+const MATERIAL_FAMILY_BY_ASSET = new Map(OFFICIAL_EQUIPMENT_VISUALS.map((visual) => [visual.visualAssetId, visual.materialFamily]));
+export const materialFamilyForAsset = (visualAssetId) => MATERIAL_FAMILY_BY_ASSET.get(visualAssetId) || null;
+
 /**
  * Returns data-only item templates for an application/content boundary to pass to
  * ItemGenerator. No URL, crop, or runtime asset detail enters the domain policy.

@@ -20,9 +20,9 @@ export class SQLiteBestiaryRepository {
     `).run(playerId, enemyId);
   }
 
-  /** How many different enemies this player has beaten. */
+  /** How many different enemies this player has beaten. A golden one is the same enemy. */
   kindsBeaten(playerId) {
-    return Number(this.db.prepare('SELECT COUNT(*) AS kinds FROM player_bestiary WHERE player_id = ?').get(playerId).kinds);
+    return Number(this.db.prepare("SELECT COUNT(*) AS kinds FROM player_bestiary WHERE player_id = ? AND enemy_id NOT LIKE 'rare:%'").get(playerId).kinds);
   }
 
   forPlayer(playerId) {

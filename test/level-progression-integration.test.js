@@ -23,7 +23,7 @@ test('existing players start at zero XP and Hunt progression is persisted and pr
   const events = [];
   const eventBus = new EventBus();
   eventBus.subscribe((event) => events.push(event));
-  const rolls = [0.99, 0.99, 0.99];
+  const rolls = [0.9, 0.99, 0.99];
   const huntService = new HuntService({
     repository,
     progressionRepository,

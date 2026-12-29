@@ -389,7 +389,7 @@ function ChatBattleTheater({ replay, legacyReplay, metadata = {}, finalTitle, fi
   }, [fightId, replay.durationMs, replay.events?.length]);
   const activity = replay.context?.activity || (metadata.enemyId ? 'hunt' : null);
   useEffect(() => {
-    rememberFight(fightId, { replay: stable, legacyReplay, finalTitle, finalDetail, activity, own, rival, label: battleLabel || (activity === 'hunt' ? `Hunt: ${metadata.enemyName || 'the wilds'}` : activity === 'duel' ? 'Duel' : 'Fight') });
+    rememberFight(fightId, { replay: stable, legacyReplay, finalTitle, finalDetail, activity, own, rival, createdAt: props.createdAt, rare: Boolean(metadata.rare && metadata.victory), label: battleLabel || (activity === 'hunt' ? `Hunt: ${metadata.enemyName || 'the wilds'}` : activity === 'duel' ? 'Duel' : 'Fight') });
   }, [fightId, stable]);
   return <BattleTheater {...props} replay={stable} legacyReplay={legacyReplay} finalTitle={finalTitle} finalDetail={finalDetail} battleLabel={battleLabel} playheadKey={fightId} active={homeActive} onExpand={() => navigate({ view: 'fight', id: fightId })} />;
 }

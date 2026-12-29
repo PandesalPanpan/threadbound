@@ -46,6 +46,7 @@ measured balance work; everything else is a decision.
 - Hunts, Adventures, Duels, hiring, and Auto-Hunt are blocked during a run.
 
 ### Auto-Hunt
+- It never meets a rare monster (`docs/RARE_MONSTERS_AND_SETS.md`).
 - Runs on the server for up to 8 hours, also while the app is closed.
 - The player picks stop conditions: low HP percentage, Gold or loot target, or
   time. At low HP it either stops or rests and then continues.

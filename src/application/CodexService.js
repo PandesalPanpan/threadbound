@@ -1,4 +1,5 @@
 import { DUNGEONS } from '../domain/DungeonRun.js';
+import { rareBestiaryId } from '../domain/RareMonsterPolicy.js';
 import { HUNT_ENEMIES } from '../domain/HuntEncounter.js';
 import { prepareSimpleDungeon } from '../domain/SimpleDungeonPolicy.js';
 import { ACHIEVEMENTS } from './AchievementProjector.js';
@@ -266,7 +267,7 @@ export class CodexService {
     // A Dungeon with branching runs is described by what those runs really hold.
     const dungeons = sourceDungeons.filter((dungeon) => !runDungeon(dungeon.id)).map((dungeon) => prepareSimpleDungeon(dungeon));
     const defeated = this.bestiary.forPlayer(playerId);
-    const withDefeats = (entry) => ({ ...entry, defeated: defeated.get(entry.id) || 0 });
+    const withDefeats = (entry) => ({ ...entry, defeated: defeated.get(entry.id) || 0, rareDefeated: defeated.get(rareBestiaryId(entry.id)) || 0 });
     const groups = {
       items: itemEntries(this.codexRepository),
       enemies: mergeEnemies([areaEnemyEntries(), huntEnemyEntries(), runDungeonEntries('enemies'), enemyEntries(dungeons)]).map(withDefeats),

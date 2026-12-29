@@ -1,5 +1,6 @@
 import { simulateArenaCombat } from './ArenaCombatEngine.js';
 import { hpAfterHunt, huntGroupForTeam } from './HuntTeamPolicy.js';
+import { rareMonster } from './RareMonsterPolicy.js';
 
 export const HUNT_ENEMIES = Object.freeze([
   Object.freeze({ id: 'frayed-mite', name: 'Frayed Mite', hp: 8, attack: 4, defense: 0, speed: 10, critChance: 0, retaliation: 2, gold: 1, experience: 10, dropChance: 0.24, visualAssetId: 'mob.mold-mite.v1' }),
@@ -27,8 +28,10 @@ function positiveInteger(value, label) {
  * Canonical Hunt combat on the shared automatic battle engine.
  * Hunt owns encounter selection/reward projection while AutomaticBattleSimulator
  * owns HP mutation, initiative, Crit, effects, resistances, and turn history.
+ *
+ * A `rare` Hunt meets one golden monster. In a group it leads ordinary ones.
  */
-export function resolveAutomaticHunt({ player, currentHealth, teammates = [], enemyRoll = 0, encounter = null, context = {}, placements = {}, random = Math.random } = {}) {
+export function resolveAutomaticHunt({ player, currentHealth, teammates = [], enemyRoll = 0, encounter = null, rare = false, context = {}, placements = {}, random = Math.random } = {}) {
   if (!player || typeof player !== 'object') throw new Error('Hunt requires a player combatant.');
   const playerId = String(player.id || '').trim();
   if (!playerId) throw new Error('Hunt requires a player id.');
@@ -37,7 +40,8 @@ export function resolveAutomaticHunt({ player, currentHealth, teammates = [], en
     throw new Error('Hunt requires current Health between 1 and maximum Health.');
   }
 
-  const enemy = encounter ? { ...encounter } : pickHuntEnemy(enemyRoll);
+  const ordinary = encounter ? { ...encounter } : pickHuntEnemy(enemyRoll);
+  const enemy = rare ? rareMonster(ordinary) : ordinary;
   const enemyId = `hunt-enemy:${enemy.id}`;
   const signatureSkillsEnabled = Boolean(enemy.skillCode
     || player.weaponFamily
@@ -53,23 +57,23 @@ export function resolveAutomaticHunt({ player, currentHealth, teammates = [], en
       ? { skillCode: 'threadsong' }
       : {}),
   };
-  const enemyCombatant = {
-    ...enemy,
+  const combatant = (monster) => ({
+    ...monster,
     id: enemyId,
-    name: enemy.name,
-    displayName: enemy.name,
-    hp: enemy.hp,
-    maxHp: enemy.maxHp || enemy.hp,
-    tags: ['hunt-enemy'],
-    ...(!enemy.skillCode && signatureSkillsEnabled ? { skillCode: 'threadsong' } : {}),
-  };
+    displayName: monster.name,
+    maxHp: monster.maxHp || monster.hp,
+    tags: ['hunt-enemy', ...(monster.tags || [])],
+    ...(!monster.skillCode && signatureSkillsEnabled ? { skillCode: 'threadsong' } : {}),
+  });
   const group = huntGroupForTeam(1 + teammates.length);
   const enemies = Array.from({ length: group.count }, (_, index) => {
-    if (teammates.length === 0) return enemyCombatant;
+    const leads = rare && index === 0;
+    const monster = combatant(leads ? enemy : ordinary);
+    if (teammates.length === 0) return monster;
     const id = index === 0 ? enemyId : `${enemyId}:${index + 1}`;
-    const hp = Math.round(enemyCombatant.maxHp * group.hp);
-    const name = `${enemy.name} ${index + 1}`;
-    return { ...enemyCombatant, id, name, displayName: name, hp, maxHp: hp, attack: enemyCombatant.attack + group.attack };
+    const hp = Math.round(monster.maxHp * group.hp);
+    const name = leads ? enemy.name : `${ordinary.name} ${rare ? index : index + 1}`;
+    return { ...monster, id, name, displayName: name, hp, maxHp: hp, attack: monster.attack + group.attack };
   });
   const battle = simulateArenaCombat({
     players: [playerCombatant, ...teammates],
@@ -98,6 +102,7 @@ export function resolveAutomaticHunt({ player, currentHealth, teammates = [], en
   return {
     enemy: { ...enemy },
     enemyCount: group.count,
+    rare: Boolean(rare),
     team,
     attackPower,
     maxHealth: maxHp,
