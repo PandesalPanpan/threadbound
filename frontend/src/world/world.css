@@ -83,4 +83,4 @@
 .world--strip .world__far svg { width: 100%; min-width: 0; animation: none; }
 .world--strip .world__ground { inset: auto auto -130px -590px; }
 .world--strip::before { animation: none; }
-@media (max-height: 700px) { .world:not(.world--strip) { height: 340px; } .world__scroll { align-items: end; } .world__far { align-self: start; } }
+@media (max-height: 700px) { .world:not(.world--strip) { height: 340px; } .world:not(.world--strip) .world__scroll { grid-template-rows: 100%; align-items: end; } .world:not(.world--strip) .world__far { align-self: start; margin-top: -40px; } }

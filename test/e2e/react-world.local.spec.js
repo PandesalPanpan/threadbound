@@ -101,3 +101,12 @@ test('clearing the gate shows the new Area and goes straight there', async ({ pa
   await expect(page.getByTestId('world')).toBeVisible();
   expect(travelled).toMatch(/\/api\/areas\/2\/travel$/);
 });
+
+test('a short phone still shows the whole Hero', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 600 });
+  await signIn(page, 'y');
+  await page.goto('/game?view=town');
+  const [street, tag] = await Promise.all([page.getByTestId('world').boundingBox(), page.locator('.world__hero > b').boundingBox()]);
+  expect(tag.y + tag.height).toBeLessThanOrEqual(street.y + street.height);
+  await expectPhoneReady(page, expect);
+});

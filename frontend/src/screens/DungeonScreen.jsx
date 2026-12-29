@@ -313,7 +313,7 @@ export function DungeonScreen() {
     return <Chooser shell={shell} navigate={navigate} />;
   }
 
-  const leave = () => { setOpenRun(null); view.set(null); shell.refresh(); };
+  const leave = () => { setOpenRun(null); view.set(null); shell.refresh(); if (run.status === 'won') shell.refreshWorld(); };
   const stage = runStage(run, { seenBattleId: seen, aftermathId: aftermath });
   const leader = run.players.length < 2 || run.players.some((player) => player.playerId === viewerId && player.leader);
   const act = async (action, body) => { const result = await view.act((latest) => sendCommand(latest, action, body), { guess: guessRunCommand(action, body, viewerId) }); if (result) shell.refresh(); return result; };
