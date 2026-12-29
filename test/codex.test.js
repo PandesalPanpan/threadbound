@@ -4,6 +4,9 @@ import { SQLiteGameRepository } from '../src/infrastructure/SQLiteGameRepository
 import { SQLiteCodexRepository } from '../src/infrastructure/SQLiteCodexRepository.js';
 import { CodexService } from '../src/application/CodexService.js';
 import { WorldHistoryProjector } from '../src/application/WorldHistoryProjector.js';
+import { BestiaryProjector } from '../src/application/BestiaryProjector.js';
+import { AREA_CONTENT } from '../src/content/AreaContentCatalog.js';
+import { SQLiteBestiaryRepository } from '../src/infrastructure/SQLiteBestiaryRepository.js';
 import { DUNGEONS } from '../src/domain/DungeonRun.js';
 import { HUNT_ENEMIES } from '../src/domain/HuntEncounter.js';
 import { prepareSimpleDungeon } from '../src/domain/SimpleDungeonPolicy.js';
@@ -23,7 +26,10 @@ test('codex documents Hunt enemies plus the actual hardened dungeon values', () 
   const bosses = service.browse(player.id, { category: 'bosses' });
   const hardened = prepareSimpleDungeon(DUNGEONS['frayed-hollow']);
 
-  assert.equal(enemies.entries.length, HUNT_ENEMIES.length + hardened.encounters.length);
+  const roaming = AREA_CONTENT.flatMap((area) => [...area.huntEncounters, ...area.adventureEncounters]);
+  const everyEnemy = new Set([...HUNT_ENEMIES, ...hardened.encounters, ...roaming].map((enemy) => enemy.id));
+  assert.deepEqual(new Set(enemies.entries.map((entry) => entry.id)), everyEnemy);
+  assert.equal(enemies.entries.length, everyEnemy.size);
   assert.ok(enemies.entries.some((entry) => entry.id === 'thread-wolf' && entry.tags.includes('hunt')));
   assert.equal(enemies.entries.find((entry) => entry.id === 'thread-wolf').visualAssetId, 'mob.ridge-wolf.v1');
   assert.equal(bosses.entries.length, 1);
@@ -181,5 +187,22 @@ test('achievement codex shows locked definitions and player-specific unlocked st
   gameRepository.unlockAchievement(player.id, { id: 'first_blood', name: 'First Blood', description: 'Defeat your first enemy.' });
   achievements = service.browse(player.id, { category: 'achievements' });
   assert.equal(achievements.entries.find((entry) => entry.id === 'first_blood').unlocked, true);
+  gameRepository.close();
+});
+
+test('beaten enemies fill the player\'s own Codex, one count per fight won', () => {
+  const { gameRepository, service, player } = setup();
+  const other = gameRepository.getOrCreatePlayer({ threadedUserId: 'local:other', displayName: 'Other' });
+  const projector = new BestiaryProjector(new SQLiteBestiaryRepository({ database: gameRepository.db }));
+  assert.equal(service.browse(player.id).progress.enemies.found, 0);
+  projector.handle({ type: 'HuntResolved', playerId: player.id, enemyId: 'thread-wolf', victory: true });
+  projector.handle({ type: 'HuntResolved', playerId: player.id, enemyId: 'thread-wolf', victory: false });
+  projector.handle({ type: 'AdventureResolved', playerId: player.id, enemyId: 'thread-wolf', victory: true });
+  projector.handle({ type: 'EnemyDefeated', playerId: player.id, enemyId: 'first-needle', isBoss: true });
+  projector.handle({ type: 'EnemyDefeated', playerId: null, enemyId: 'thread-wolf' });
+  const mine = service.browse(player.id);
+  assert.equal(mine.entries.find((entry) => entry.id === 'thread-wolf').defeated, 2);
+  assert.deepEqual([mine.progress.enemies.found, mine.progress.bosses.found], [1, 1]);
+  assert.equal(service.browse(other.id).progress.enemies.found, 0);
   gameRepository.close();
 });

@@ -1,5 +1,12 @@
 # Presentation v2 Codex
 
+> **Current page (2026-12-28).** `/codex` is now one React page: search, category
+> buttons, and progress goals over a list. On a phone an entry opens over the
+> list and Back returns to it; on a desktop it opens beside the list. Enemies show
+> how often the player has beaten them, from `SQLiteBestiaryRepository`. Search
+> runs in the browser without asking the server again. The rest of this file
+> describes the earlier version.
+
 H01 adapts the mobile Codex directory and article frames from the Figma file
 `Threadbound — Minimal Chat Gameplay UI`:
 

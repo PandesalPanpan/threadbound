@@ -20,6 +20,8 @@ import { SQLiteBankRepository } from '../infrastructure/SQLiteBankRepository.js'
 import { SQLiteAreaRepository } from '../infrastructure/SQLiteAreaRepository.js';
 import { SQLiteEquipmentRepository } from '../infrastructure/SQLiteEquipmentRepository.js';
 import { SQLiteFightBuffRepository } from '../infrastructure/SQLiteFightBuffRepository.js';
+import { SQLiteHuntStreakRepository } from '../infrastructure/SQLiteHuntStreakRepository.js';
+import { projectHuntStreak } from '../domain/HuntStreakPolicy.js';
 import { SQLitePlayerProgressionRepository } from '../infrastructure/SQLitePlayerProgressionRepository.js';
 
 const SIMPLE_AUTO_TURN_CAP = 120;
@@ -317,6 +319,7 @@ export class GameService {
     this.progressionRepository = progressionRepository || new SQLitePlayerProgressionRepository({ database: repository.db });
     this.equipmentRepository = equipmentRepository || new SQLiteEquipmentRepository({ database: repository.db });
     this.fightBuffRepository = fightBuffRepository || new SQLiteFightBuffRepository({ database: repository.db });
+    this.huntStreakRepository = new SQLiteHuntStreakRepository({ database: repository.db });
     this.bankRepository = bankRepository || new SQLiteBankRepository({ database: repository.db });
     this.areaRepository = new SQLiteAreaRepository({ database: repository.db });
     this.itemGenerator = itemGenerator;
@@ -430,6 +433,7 @@ export class GameService {
         },
       },
       activeFightBuffs,
+      huntStreak: projectHuntStreak(this.huntStreakRepository.get(playerId)),
       arenaFormation: { position: arenaFormation.position, version: arenaFormation.version },
       party: party ? this.#decorateParty(party, playerId) : null,
       inventory: this.repository.listItems(playerId).map(decorateItem),

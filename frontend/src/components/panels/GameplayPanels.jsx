@@ -199,7 +199,7 @@ export function AreaPanel({ areas, assets, onRequest, busy = false }) {
 }
 
 export function CodexPanel() {
-  return <RichCard kind="codex" title="Codex" subtitle="Everything you can look up."><StateMessage title="Open the Living Codex" copy="Rules, Areas, people, monsters, and Equipment." action={<a className="shell-button shell-button--primary" href="/codex">Open Codex ↗</a>} /></RichCard>;
+  return <RichCard kind="codex" title="Codex" subtitle="Everything you can look up."><StateMessage title="See what you have beaten and found" copy="Enemies, bosses, Equipment, achievements and lore." action={<a className="shell-button shell-button--primary" href="/codex">Open Codex ↗</a>} /></RichCard>;
 }
 
 export function renderGameplayPanel({ panel, blackjack, dashboard, assets, areas, quests, shop, onRequest, onCommand, onPlay, onClose, dungeonChooserDisabled, busy }) {

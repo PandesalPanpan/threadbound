@@ -33,6 +33,8 @@ measured balance work; everything else is a decision.
 - If the whole team falls, its teammates die, all run loot and carried Gold are
   lost, and the Hero survives with their own Equipment. Banked Gold is safe.
 - Show this cost before entry and before every fight.
+- After a won fight, one screen shows every fighter's HP, potions to use there,
+  the next stops with their enemies, and the loot at risk, beside Leave and Go deeper.
 
 ### Interruptions
 - Unfinished Blackjack hands and Dungeon runs are saved and shown in a Resume bar.

@@ -141,6 +141,16 @@ export function projectHuntReceipt(event, { actorName = 'Adventurer', fallbackEn
   const buffText = fightBuffs.map((buff) => buff.expired
     ? ` ${buff.name} expired.`
     : ` ${buff.name} — ${buff.remainingFights} fight${buff.remainingFights === 1 ? '' : 's'} left.`).join('');
+  const streak = nonNegativeNumber(event.streak?.current);
+  const chest = victory && event.chest ? Object.freeze({
+    name: String(event.chest.name || 'Chest'),
+    gold: nonNegativeNumber(event.chest.gold),
+    potions: nonNegativeNumber(event.chest.potions),
+    itemName: event.chest.item?.name ? String(event.chest.item.name) : null,
+  }) : null;
+  const chestText = chest
+    ? ` ${streak} wins in a row — ${chest.name}: +${chest.gold} Gold${chest.potions ? ` · +${chest.potions} Health Potion${chest.potions === 1 ? '' : 's'}` : ''}${chest.itemName ? ` · ${chest.itemName}` : ''}.`
+    : '';
   const cooldownText = cooldown ? ` Next Hunt — ${cooldown.nextReadyAt}.` : '';
 
   return Object.freeze({
@@ -160,9 +170,10 @@ export function projectHuntReceipt(event, { actorName = 'Adventurer', fallbackEn
     }),
     loot,
     healthPotionsFound,
+    ...(event.streak ? { streak, chest } : {}),
     questProgress: Object.freeze(questProgress),
     fightBuffs: Object.freeze(fightBuffs),
     cooldown,
-    text: `${resultText}${hpText}${rewardText}${levelText}${lootText}${potionText}${questText}${buffText}${cooldownText}`,
+    text: `${resultText}${hpText}${rewardText}${levelText}${lootText}${potionText}${chestText}${questText}${buffText}${cooldownText}`,
   });
 }

@@ -68,7 +68,15 @@ export class SQLiteSessionStore extends session.Store {
     }
   }
 
+  /** Runs on every request, so it saves only once the expiry has moved by 1% of its lifetime. */
   touch(sid, sessionData, callback = () => {}) {
+    try {
+      const row = this.db.prepare('SELECT expires_at FROM http_sessions WHERE session_id = ?').get(String(sid));
+      const expiry = expiresAt(sessionData, this.ttlMs);
+      if (row && Math.abs(expiry - Number(row.expires_at)) < (expiry - this.now()) / 100) return callback(null);
+    } catch (error) {
+      return callback(error);
+    }
     return this.set(sid, sessionData, callback);
   }
 

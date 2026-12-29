@@ -58,7 +58,7 @@ test('hosted sign-in asks Threaded only for the profile and opens the game', asy
     assert.match(cookie, /Secure/);
     assert.match(cookie, /HttpOnly/);
     assert.equal(finish.status, 302);
-    assert.equal(finish.headers.get('location'), '/game');
+    assert.match(finish.headers.get('location'), /^\/game\?player=[\w%-]+$/);
     assert.deepEqual(calls, ['/oauth/token', '/api/v1/integrations/me']);
 
     const connected = await (await get('/connected', session)).json();

@@ -20,3 +20,7 @@ Retain sheets as source masters, commit deterministic lossless-WebP crops, and a
 - Generated binary files increase repository size.
 - Catalog labels require human review when source art changes.
 - The extraction command becomes part of asset maintenance, not application startup.
+
+## Amendment — 2026-12-28
+
+Icons and items are drawn at 28 to 56 CSS pixels, so their crops are now at most 144 px and stored as high-quality lossy WebP with lossless transparency. This cuts them to about 40% of their size. Characters, enemies and bosses stay lossless.

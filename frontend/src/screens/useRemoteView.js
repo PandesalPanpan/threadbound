@@ -1,18 +1,32 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { withGuesses } from '../shell/optimistic.js';
 
 /**
  * One server view: load, quietly refresh, and act. A command replaces the view
  * with the server's reply; a stale one reloads and says so.
+ *
+ * A command with a `guess` shows its result at once and may be followed by more
+ * taps. Such commands still reach the server one at a time, in order, each with
+ * the version the one before it produced.
  */
 export function useRemoteView({ load, read, pulse = null }) {
   const [state, setState] = useState({ status: 'loading', data: null, error: null });
+  const [guesses, setGuesses] = useState([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const busyRef = useRef(false);
   const aliveRef = useRef(true);
   const actsRef = useRef(0);
   const statusRef = useRef('loading');
+  const answerRef = useRef(null);
+  const queueRef = useRef(Promise.resolve());
+  const waitingRef = useRef(0);
   statusRef.current = state.status;
+
+  const answer = useCallback((data) => {
+    answerRef.current = data;
+    setState({ status: 'ready', data, error: null });
+  }, []);
 
   const reload = useCallback(async ({ quiet = false } = {}) => {
     if (!quiet) setState((current) => ({ ...current, status: current.data ? 'ready' : 'loading', error: null }));
@@ -20,14 +34,14 @@ export function useRemoteView({ load, read, pulse = null }) {
     try {
       const data = read(await load());
       // A command answered while this was loading knows better.
-      if (aliveRef.current && !(quiet && (busyRef.current || acts !== actsRef.current))) setState({ status: 'ready', data, error: null });
+      if (aliveRef.current && !(quiet && (waitingRef.current || acts !== actsRef.current))) answer(data);
       return data;
     } catch (error) {
       // A failed background refresh leaves the last good view on screen.
       if (aliveRef.current && !quiet) setState({ status: 'failed', data: null, error });
       return undefined;
     }
-  }, [load, read]);
+  }, [answer, load, read]);
 
   useEffect(() => {
     aliveRef.current = true;
@@ -37,32 +51,49 @@ export function useRemoteView({ load, read, pulse = null }) {
 
   const firstPulse = useRef(pulse);
   useEffect(() => {
-    if (pulse === firstPulse.current || busyRef.current || statusRef.current !== 'ready') return;
+    if (pulse === firstPulse.current || waitingRef.current || statusRef.current !== 'ready') return;
     firstPulse.current = pulse;
     reload({ quiet: true });
   }, [pulse, reload]);
 
-  const act = useCallback(async (send) => {
-    if (busyRef.current) return null;
-    busyRef.current = true;
-    setBusy(true);
-    setNotice('');
+  const send = useCallback(async (command, guess) => {
     try {
-      const data = read(await send());
+      const data = read(await command(answerRef.current));
       actsRef.current += 1;
-      if (aliveRef.current && data !== null) setState({ status: 'ready', data, error: null });
+      if (aliveRef.current && data !== null) answer(data);
       return data;
     } catch (error) {
-      busyRef.current = false;
       const stale = error.code === 'stale_run';
       if (aliveRef.current) setNotice(stale ? 'The run had already moved on. This is where it stands now.' : error.status === undefined ? 'That did not reach the game. Check your connection and try again.' : /[<>]|^Request failed/.test(error.message) ? 'That did not work. Try again in a moment.' : error.message);
-      await reload({ quiet: true });
+      const acts = actsRef.current;
+      const latest = await load().then(read, () => undefined);
+      if (aliveRef.current && latest !== undefined && acts === actsRef.current) answer(latest);
       return null;
     } finally {
+      waitingRef.current -= 1;
+      if (guess && aliveRef.current) setGuesses((current) => current.filter((entry) => entry !== guess));
+    }
+  }, [answer, load, read]);
+
+  const act = useCallback(async (command, { guess = null } = {}) => {
+    if (busyRef.current) return null;
+    setNotice('');
+    waitingRef.current += 1;
+    if (guess) setGuesses((current) => [...current, guess]);
+    else {
+      busyRef.current = true;
+      setBusy(true);
+    }
+    const result = queueRef.current.then(() => send(command, guess));
+    queueRef.current = result;
+    const data = await result;
+    if (!guess) {
       busyRef.current = false;
       if (aliveRef.current) setBusy(false);
     }
-  }, [read, reload]);
+    return data;
+  }, [send]);
 
-  return { ...state, busy, notice, clearNotice: () => setNotice(''), reload, act, set: (data) => setState({ status: 'ready', data, error: null }) };
+  const data = useMemo(() => withGuesses(state.data, guesses), [state.data, guesses]);
+  return { ...state, data, busy, notice, clearNotice: () => setNotice(''), reload, act, set: answer };
 }

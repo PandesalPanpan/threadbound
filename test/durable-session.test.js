@@ -61,6 +61,30 @@ test('SQLiteSessionStore expires stale rows instead of reviving dead sessions', 
   }
 });
 
+test('a busy session is saved again only once its expiry has moved noticeably', () => {
+  const repository = new SQLiteGameRepository({ filename: ':memory:' });
+  const day = 24 * 60 * 60 * 1000;
+  let now = Date.parse('2026-09-09T02:00:00.000Z');
+  try {
+    const store = new SQLiteSessionStore({ database: repository.db, now: () => now });
+    const session = () => ({ cookie: { expires: new Date(now + 7 * day).toISOString() }, threaded: { playerId: 'player-a' } });
+    const savedExpiry = () => repository.db.prepare('SELECT expires_at FROM http_sessions').get().expires_at;
+    const fail = (error) => assert.ifError(error);
+    store.set('sid-a', session(), fail);
+    const first = savedExpiry();
+
+    now += 60_000;
+    store.touch('sid-a', session(), fail);
+    assert.equal(savedExpiry(), first);
+
+    now += day;
+    store.touch('sid-a', session(), fail);
+    assert.equal(savedExpiry(), now + 7 * day);
+  } finally {
+    repository.close();
+  }
+});
+
 test('authenticated browser session survives app and repository restart with the same cookie', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'threadbound-session-restart-'));
   const filename = join(directory, 'threadbound.sqlite');

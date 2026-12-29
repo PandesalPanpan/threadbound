@@ -19,7 +19,7 @@ The store enables SQLite WAL and a bounded busy timeout so independent Node proc
 
 ## Security and lifecycle
 
-`SESSION_SECRET` remains required and changing it intentionally invalidates existing signed cookies. The store respects the session cookie expiry and prunes expired rows during normal traffic. `/disconnect` destroys the durable row through the standard `express-session` Store API.
+`SESSION_SECRET` remains required and changing it intentionally invalidates existing signed cookies. The store respects the session cookie expiry and prunes expired rows whenever it saves a session. A request that changes nothing saves the session only once its expiry has moved by 1% of its lifetime (about 1.7 hours of a 7-day session), so ordinary reads do not write to disk. `/disconnect` destroys the durable row through the standard `express-session` Store API.
 
 ## Acceptance
 

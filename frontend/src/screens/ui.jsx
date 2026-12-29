@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { resolveShellAsset } from '../shell/presentation.js';
 import { Glyph } from '../components/common/Glyph.jsx';
 import { usePending } from '../components/common/usePending.js';
@@ -32,9 +32,28 @@ export function Figure({ entity, side = 'ally', size = 96, base = true, flip = f
   </span>;
 }
 
-export function Meter({ value, max, tone = 'hp', label }) {
-  const ratio = Math.max(0, Math.min(1, Number(value || 0) / Math.max(1, Number(max || 1))));
-  return <span className={`play-meter is-${tone}${tone === 'hp' && ratio < 0.35 ? ' is-low' : ''}`} role="img" aria-label={label || `${value} of ${max}`}><i style={{ transform: `scaleX(${ratio})` }} /></span>;
+/** `lost` draws what was just taken as a paler stretch after the bar. A rise in `value` floats up as a gain. */
+export function Meter({ value, max, tone = 'hp', label, lost = 0 }) {
+  const top = Math.max(1, Number(max || 1));
+  const ratio = Math.max(0, Math.min(1, Number(value || 0) / top));
+  const before = Math.max(ratio, Math.min(1, (Number(value || 0) + Number(lost || 0)) / top));
+  const gain = useGain(tone === 'hp' ? Number(value || 0) : 0);
+  return <span className="play-meter-wrap"><span className={`play-meter is-${tone}${tone === 'hp' && ratio < 0.35 ? ' is-low' : ''}`} role="img" aria-label={label || `${value} of ${max}`}>{lost ? <em style={{ transform: `scaleX(${before})` }} /> : null}<i style={{ transform: `scaleX(${ratio})` }} /></span>{gain ? <b key={gain.id} className="play-gain" aria-hidden="true">+{gain.amount}</b> : null}</span>;
+}
+
+/** The latest rise in a number, for a short floating "+8". Cleared so it never replays on a later render. */
+export function useGain(value) {
+  const last = useRef(value);
+  const [gain, setGain] = useState(null);
+  useEffect(() => {
+    const amount = value - last.current;
+    last.current = value;
+    if (!(amount > 0)) return undefined;
+    setGain({ id: performance.now(), amount });
+    const timer = window.setTimeout(() => setGain(null), 900);
+    return () => window.clearTimeout(timer);
+  }, [value]);
+  return gain;
 }
 
 export function Button({ tone = 'plain', wide = false, children, testId, onClick, ...props }) {

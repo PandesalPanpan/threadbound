@@ -3,8 +3,9 @@ import gsap from 'gsap';
 import { BattleTheater } from '../battle/BattleTheater.jsx';
 import { getActiveRun, getRun, getRunPreview, runCommand, runFrom, startRun } from '../api/play.js';
 import { FormationBoard } from './FormationBoard.jsx';
+import { guessRunCommand } from '../shell/optimistic.js';
 import { usePlay } from './playContext.js';
-import { NODE_KINDS, canFight, itemStats, itemSummary, joinNames, layoutMap, placeFighter, placementsFor, riskLines, runEnding, runStage, sameRoom, groupThreat } from './presentation.js';
+import { NODE_KINDS, battleCost, canFight, itemStats, itemSummary, joinNames, layoutMap, nextRooms, placeFighter, placementsFor, riskLines, runEnding, runStage, sameRoom, groupThreat } from './presentation.js';
 import { Traits } from './TeamScreen.jsx';
 import { Button, Candle, Confirm, Failure, Figure, Gold, Icon, ItemArt, Loading, Meter, Notice, ScreenHead, Sheet } from './ui.jsx';
 import { useRemoteView } from './useRemoteView.js';
@@ -40,14 +41,21 @@ function storedSeen() {
   try { return window.localStorage.getItem(SEEN_KEY); } catch { return null; }
 }
 
-/** Partners often tap Ready together. The later tap still counts if nothing they saw has changed. */
+/** Partners often tap at the same moment. The later tap still counts if it means the same thing now. */
+function stillMeant(run, latest, action, body) {
+  if (action === 'ready') return sameRoom(run, latest);
+  if (action !== 'potion' || latest?.id !== run.id || latest.phase !== run.phase) return false;
+  const fighter = latest.team.find((entry) => entry.id === body.fighterId);
+  return Boolean(fighter) && fighter.hp < fighter.maxHp;
+}
+
 async function sendCommand(run, action, body) {
   try {
     return await runCommand(run, action, body);
   } catch (error) {
-    if (action !== 'ready' || error.code !== 'stale_run') throw error;
+    if (error.code !== 'stale_run') throw error;
     const latest = runFrom(await getActiveRun());
-    if (!sameRoom(run, latest)) throw error;
+    if (!stillMeant(run, latest, action, body)) throw error;
     return runCommand(latest, action, body);
   }
 }
@@ -61,6 +69,34 @@ export function CandleRow({ team = [], fallen = [], viewerId }) {
     const ratio = fighter.hp / Math.max(1, fighter.maxHp);
     return <li key={fighter.id} className={out ? 'is-out' : ''} data-testid={`candle-${fighter.id}`}><Candle lit={!out} low={ratio < 0.35} /><span><b>{fighter.kind === 'hero' && fighter.ownerPlayerId === viewerId ? 'You' : fighter.name}</b><small>{out ? 'Dead' : `${fighter.hp}/${fighter.maxHp}`}</small></span></li>;
   })}</ul>;
+}
+
+const usablePotions = (run) => (run.potions || []).filter((potion) => potion.quantity > 0);
+const hurtFighters = (run) => run.team.filter((fighter) => fighter.hp > 0 && fighter.hp < fighter.maxHp);
+const nameFor = (fighter, viewerId) => (fighter.kind === 'hero' && fighter.ownerPlayerId === viewerId ? 'You' : fighter.name);
+
+function PotionSheet({ run, open, busy, act, onClose }) {
+  return <Sheet open={open} title="Use a potion" onClose={onClose} testId="potion-sheet"><p className="play-muted">Each player can use 3 potions in one run.</p>{usablePotions(run).map((potion) => <section key={potion.id} className="run-potion"><h3>{potion.name} <small>+{potion.heal} HP, {potion.quantity} to use</small></h3><ul className="play-list">{hurtFighters(run).map((fighter) => <li key={fighter.id}><Figure entity={fighter} size={52} base={false} /><div><strong>{fighter.name}</strong><Meter value={fighter.hp} max={fighter.maxHp} /><small>{fighter.hp}/{fighter.maxHp} HP</small></div><Button tone="primary" disabled={busy} onClick={() => { act('potion', { fighterId: fighter.id, potionId: potion.id }); onClose(); }} aria-label={`Give ${potion.name} to ${fighter.name}`}>Heal</Button></li>)}</ul></section>)}</Sheet>;
+}
+
+/** Who is left, how hurt they are, and what the last fight took from each of them. */
+function TeamHealth({ run, viewerId, busy, act, cost }) {
+  const [choosing, setChoosing] = useState(false);
+  const potions = usablePotions(run);
+  const left = potions.reduce((sum, potion) => sum + potion.quantity, 0);
+  const only = potions.length === 1 ? potions[0] : null;
+  return <section className="run-team" data-testid="run-team"><header><h3>Your team</h3><span>{left ? `${left} potion${left === 1 ? '' : 's'} left` : 'No potions left'}</span></header>
+    <ul>{run.team.filter((fighter) => fighter.hp > 0).map((fighter) => { const lost = cost.get(fighter.id) || 0; const hurt = fighter.hp < fighter.maxHp; return <li key={fighter.id} data-testid={`run-team-${fighter.id}`}><Figure entity={fighter} size={58} base={false} />
+      <div><p><b>{nameFor(fighter, viewerId)}</b><span>{fighter.hp}/{fighter.maxHp}</span></p><Meter value={fighter.hp} max={fighter.maxHp} lost={lost} label={`${fighter.hp} of ${fighter.maxHp} HP`} />{lost ? <small className="run-team__lost">−{lost} in that fight</small> : <small>Not a scratch</small>}</div>
+      {hurt && left ? <Button tone="primary" disabled={busy} onClick={() => { if (only) act('potion', { fighterId: fighter.id, potionId: only.id }); else setChoosing(true); }} aria-label={only ? `Give ${only.name} to ${fighter.name}` : `Choose a potion for ${fighter.name}`}>{only ? `+${Math.min(only.heal, fighter.maxHp - fighter.hp)} HP` : 'Heal'}</Button> : null}</li>; })}</ul>
+    <PotionSheet run={run} open={choosing} busy={busy} act={act} onClose={() => setChoosing(false)} />
+  </section>;
+}
+
+function NextRooms({ run }) {
+  const rooms = nextRooms(run);
+  if (!rooms.length) return null;
+  return <section className="run-ahead" data-testid="run-ahead"><h3>{rooms.length === 1 ? 'Next room' : 'Next rooms'}</h3><ul>{rooms.map((room) => { const kind = NODE_KINDS[room.type] || NODE_KINDS.fight; const enemies = groupThreat(room.threat); return <li key={room.id} className={`is-${room.type}`}><Icon id={kind.icon} size={34} /><div><b>{kind.name}</b>{enemies.length ? enemies.map((enemy) => <small key={enemy.name}><strong>{enemy.count > 1 ? `${enemy.count} × ` : ''}{enemy.name}</strong> {enemy.maxHp} HP, {enemy.attack} Attack</small>) : <small>{kind.note}</small>}</div></li>; })}</ul></section>;
 }
 
 function RiskList({ risk, team, title = 'If everyone falls' }) {
@@ -141,23 +177,19 @@ function RunMap({ run, leader, busy, act, onLeave, hero }) {
 }
 
 function Prepare({ run, viewerId, busy, act }) {
-  const [draft, setDraft] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [healing, setHealing] = useState(false);
-  const team = draft || run.team;
+  const { team } = run;
   const party = run.players.length > 1;
   const me = run.players.find((player) => player.playerId === viewerId);
   const ownHero = run.team.find((fighter) => fighter.kind === 'hero' && fighter.ownerPlayerId === viewerId);
   const start = canFight(run, viewerId);
   const enemies = run.enemies.flatMap((enemy) => enemy.position ? [enemy] : []);
-  const potions = (run.potions || []).filter((potion) => potion.quantity > 0);
-  const hurt = run.team.filter((fighter) => fighter.hp > 0 && fighter.hp < fighter.maxHp);
-  const place = async (fighterId, x, y) => {
+  const potions = usablePotions(run);
+  const hurt = hurtFighters(run);
+  const place = (fighterId, x, y) => {
     const next = placeFighter(team, fighterId, x, y);
-    if (!next) return;
-    setDraft(next);
-    await act('formation', { placements: placementsFor(next, viewerId) });
-    setDraft(null);
+    if (next) act('formation', { placements: placementsFor(next, viewerId) });
   };
   return <div className="run-prepare">
         <FormationBoard fighters={team} enemies={enemies} ownerPlayerId={viewerId} selectedId={selectedId} onSelect={setSelectedId} onPlace={place} disabled={busy || (party && me?.ready)} label="The room. Enemies at the top, your team at the bottom." />
@@ -171,7 +203,7 @@ function Prepare({ run, viewerId, busy, act }) {
       {party && !start.ok ? <p className="play-dock__note">{start.reason}</p> : null}
       <div className="play-actions">{potions.length && hurt.length ? <Button disabled={busy} onClick={() => setHealing(true)} testId="run-potions">Use a potion</Button> : null}{party ? <Button tone={me?.ready ? 'plain' : 'primary'} disabled={busy} onClick={() => act('ready', { ready: !me?.ready })} testId="run-ready">{me?.ready ? 'Not ready' : "I'm ready"}</Button> : null}{!party || me?.leader ? <Button tone="danger" disabled={busy || !start.ok} onClick={() => act('fight')} testId="run-fight">Fight</Button> : null}</div>
     </div>
-    <Sheet open={healing} title="Use a potion" onClose={() => setHealing(false)} testId="potion-sheet"><p className="play-muted">Each player can use 3 potions in one run.</p>{potions.map((potion) => <section key={potion.id} className="run-potion"><h3>{potion.name} <small>+{potion.heal} HP, {potion.quantity} to use</small></h3><ul className="play-list">{hurt.map((fighter) => <li key={fighter.id}><Figure entity={fighter} size={52} base={false} /><div><strong>{fighter.name}</strong><Meter value={fighter.hp} max={fighter.maxHp} /><small>{fighter.hp}/{fighter.maxHp} HP</small></div><Button tone="primary" disabled={busy} onClick={async () => { await act('potion', { fighterId: fighter.id, potionId: potion.id }); setHealing(false); }} aria-label={`Give ${potion.name} to ${fighter.name}`}>Heal</Button></li>)}</ul></section>)}</Sheet>
+    <PotionSheet run={run} open={healing} busy={busy} act={act} onClose={() => setHealing(false)} />
   </div>;
 }
 
@@ -215,19 +247,25 @@ function Loot({ gold, items = [] }) {
   return <ul className="run-loot">{gold ? <li><Icon id="icon.gold.v1" size={40} /><span><strong>{gold} Gold</strong></span></li> : null}{items.map((item, index) => <li key={item.id || index}><ItemArt item={item} size={44} /><span><strong>{item.name}</strong><small>{itemStats(item).map((stat) => `${stat.text} ${stat.label}`).join(', ')}</small></span></li>)}{!gold && !items.length ? <li><span>Nothing yet.</span></li> : null}</ul>;
 }
 
-function Aftermath({ run, leader, busy, onContinue, onLeave }) {
+/** The decision the whole run turns on: who is still standing, what waits, and what is at stake. */
+function Aftermath({ run, busy, act, viewerId, onContinue, onLeave }) {
   const battle = run.lastBattle;
   const dead = (run.fallen || []).filter((fighter) => (battle.deaths || []).includes(fighter.id));
   const rewards = battle.rewards || {};
   const gold = Number(rewards.gold || 0); const items = rewards.items || (rewards.item ? [rewards.item] : []);
   const xp = Number(rewards.xp ?? rewards.experience ?? 0);
+  const cost = useMemo(() => battleCost(battle), [battle.id]);
+  const standing = run.team.filter((fighter) => fighter.hp > 0);
+  const hp = standing.reduce((sum, fighter) => sum + fighter.hp, 0);
+  const maxHp = standing.reduce((sum, fighter) => sum + fighter.maxHp, 0);
+  const found = run.loot?.items?.length || 0;
   return <div className="run-aftermath">
     <h2 className="run-title">{dead.length ? `You won. ${joinNames(dead.map((fighter) => fighter.name))} did not make it.` : 'You won, and everyone is still standing'}</h2>
-    <div className="run-survivors" aria-hidden="true">{run.team.filter((fighter) => fighter.hp > 0).map((fighter, index) => <Figure key={fighter.id} entity={fighter} size={dead.length ? 84 : 116} flip={index % 2 === 1} />)}</div>
-    {dead.length ? <ul className="run-dead">{dead.map((fighter) => <li key={fighter.id}><Figure entity={fighter} size={104} base={false} /><Candle lit={false} size={52} /><span><b>{fighter.name}</b><small>Level {fighter.level} {fighter.roleLabel || fighter.role}.{Object.values(fighter.equipment || {}).some(Boolean) ? ' What they wore is in the loot.' : ''}</small></span></li>)}</ul> : null}
+    {dead.length ? <ul className="run-dead">{dead.map((fighter) => <li key={fighter.id}><Figure entity={fighter} size={84} base={false} /><Candle lit={false} size={44} /><span><b>{fighter.name}</b><small>Level {fighter.level} {fighter.roleLabel || fighter.role}.{Object.values(fighter.equipment || {}).some(Boolean) ? ' What they wore is in the loot.' : ''}</small></span></li>)}</ul> : null}
+    <TeamHealth run={run} viewerId={viewerId} busy={busy} act={act} cost={cost} />
+    <NextRooms run={run} />
     <section><h3>From this fight</h3><Loot gold={gold} items={items} />{xp ? <p className="play-muted">+{xp} XP, paid when the run ends</p> : null}</section>
-    <section><h3>All your loot so far</h3><p className="run-purse"><Gold amount={run.loot?.gold} /> <span>and {run.loot?.items?.length || 0} item{run.loot?.items?.length === 1 ? '' : 's'}. It is yours only if you get out.</span></p></section>
-    <div className="play-dock"><div className="play-actions"><Button disabled={busy} onClick={onLeave} testId="run-leave">Leave with loot</Button><Button tone="danger" disabled={busy} onClick={onContinue} testId="run-deeper">{run.phase === 'card' ? 'Pick your card' : 'Go deeper'}</Button></div></div>
+    <div className="play-dock"><p className="run-stakes" data-testid="run-stakes"><span className={hp / Math.max(1, maxHp) < 0.35 ? 'is-low' : ''}><Icon id="icon.health.v1" size={22} /><b>{hp}/{maxHp}</b> team HP</span><span><Icon id="icon.chest.v1" size={22} /><b>{run.loot?.gold || 0} Gold</b>{found ? ` and ${found} item${found === 1 ? '' : 's'}` : ''} to lose</span></p><div className="play-actions"><Button disabled={busy} onClick={onLeave} testId="run-leave">Leave with loot</Button><Button tone="danger" disabled={busy} onClick={onContinue} testId="run-deeper">{run.phase === 'card' ? 'Pick your card' : 'Go deeper'}</Button></div></div>
   </div>;
 }
 
@@ -269,7 +307,7 @@ export function DungeonScreen() {
 
   const stage = runStage(run, { seenBattleId: seen, aftermathId: aftermath });
   const leader = run.players.length < 2 || run.players.some((player) => player.playerId === viewerId && player.leader);
-  const act = async (action, body) => { const result = await view.act(() => sendCommand(run, action, body)); if (result) shell.refresh(); return result; };
+  const act = async (action, body) => { const result = await view.act((latest) => sendCommand(latest, action, body), { guess: guessRunCommand(action, body, viewerId) }); if (result) shell.refresh(); return result; };
   const battle = run.lastBattle;
 
   if (stage === 'fight') {
@@ -289,7 +327,7 @@ export function DungeonScreen() {
   const props = { run, leader, busy: view.busy, act, viewerId };
   return <div className={`run is-${stage}`} data-testid={`run-${stage}`}>
     <header className="run-head"><div><h1>{run.name}</h1><p>{here ? `Room ${here.step + 1} of ${rooms.rows}` : 'At the entrance'}</p></div><div className="run-head__loot"><Gold amount={run.loot?.gold} label="Gold found" /><span><Icon id="icon.chest.v1" size={24} /><b>{run.loot?.items?.length || 0}</b><span className="sr-only"> items found</span></span>{['map', 'aftermath'].includes(stage) ? null : <Button disabled={view.busy} onClick={() => setLeaving(true)} testId="run-leave">Leave</Button>}</div></header>
-    <CandleRow team={run.team} fallen={run.fallen} viewerId={viewerId} />
+    {stage === 'aftermath' ? null : <CandleRow team={run.team} fallen={run.fallen} viewerId={viewerId} />}
     {view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="run-error">{view.notice}</Notice> : null}
     {run.cards?.length && stage !== 'card' ? <details className="run-held"><summary>{run.cards.length} card{run.cards.length === 1 ? '' : 's'} in play</summary><ul>{run.cards.map((card) => <li key={card.id}><Icon id={cardIcon(card)} size={26} /><span><b>{card.name}</b> {card.description}</span></li>)}</ul></details> : null}
     {stage === 'map' ? <RunMap {...props} hero={hero} onLeave={() => setLeaving(true)} /> : null}

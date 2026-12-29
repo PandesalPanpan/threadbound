@@ -2,7 +2,9 @@ import { DUNGEONS } from '../domain/DungeonRun.js';
 import { HUNT_ENEMIES } from '../domain/HuntEncounter.js';
 import { prepareSimpleDungeon } from '../domain/SimpleDungeonPolicy.js';
 import { ACHIEVEMENTS } from './AchievementProjector.js';
+import { AREA_CONTENT } from '../content/AreaContentCatalog.js';
 import { allCanonicalNarrativeEntries } from '../content/CanonicalContent.js';
+import { SQLiteBestiaryRepository } from '../infrastructure/SQLiteBestiaryRepository.js';
 import { resolveVisualAssetId } from '../content/VisualAssetCatalog.js';
 
 function normalize(text) {
@@ -31,8 +33,9 @@ function enemyEntries(dungeons) {
         id: enemy.id,
         category: 'enemies',
         title: enemy.name,
-        summary: `Dungeon enemy encountered in ${dungeon.name}.`,
-        body: `${enemy.name} is encountered in ${dungeon.name}. Its hardened dungeon values are ${enemy.hp} HP and ${enemy.retaliation} retaliation before party-size scaling. Dungeons use permanent character stats rather than temporary combat buffs.`,
+        summary: `Guards ${dungeon.name}.`,
+        body: `${enemy.name} guards the rooms of ${dungeon.name}. It has ${enemy.hp} HP and hits for about ${enemy.retaliation}. Bigger teams meet tougher ones.`,
+        foundIn: [dungeon.name],
         mechanics: { hp: enemy.hp, retaliation: enemy.retaliation, dungeonId: dungeon.id, recommendedAttack: dungeon.recommendedAttack || 9 },
         source: dungeon.sourceManifestId ? 'arc-manifest' : 'domain-model',
         tags: [dungeon.id, dungeon.arcId, 'enemy', 'dungeon'].filter(Boolean),
@@ -48,8 +51,8 @@ function huntEnemyEntries() {
     id: enemy.id,
     category: 'enemies',
     title: enemy.name,
-    summary: 'A creature that can appear during /hunt.',
-    body: `${enemy.name} is a Hunt enemy. A Hunt resolves the entire battle in one command using your permanent Attack and Health. It has ${enemy.hp} HP, deals ${enemy.retaliation} damage per exchange, and awards ${enemy.gold} Gold when defeated.`,
+    summary: 'You can meet it on a Hunt.',
+    body: `You can meet ${enemy.name} on a Hunt. It has ${enemy.hp} HP and hits for about ${enemy.retaliation}.`,
     mechanics: {
       hp: enemy.hp,
       retaliation: enemy.retaliation,
@@ -62,13 +65,59 @@ function huntEnemyEntries() {
   }));
 }
 
+/** Enemies out in the open Areas, so everything a Hunt or Adventure can meet has a page. */
+function areaEnemyEntries() {
+  const found = new Map();
+  for (const area of AREA_CONTENT) {
+    for (const enemy of [...area.huntEncounters, ...area.adventureEncounters]) {
+      const known = found.get(enemy.id);
+      if (known) known.areas.add(area.name);
+      else found.set(enemy.id, { enemy, areas: new Set([area.name]) });
+    }
+  }
+  return [...found.values()].map(({ enemy, areas }) => {
+    const places = [...areas].join(' and ');
+    return {
+      id: enemy.id,
+      category: 'enemies',
+      title: enemy.name,
+      summary: `Roams ${places}.`,
+      foundIn: [...areas],
+      body: `You can meet ${enemy.name} while hunting or adventuring in ${places}. It has ${enemy.hp} HP and ${enemy.attack} Attack.`,
+      mechanics: {
+        hp: enemy.hp,
+        attack: enemy.attack,
+        defense: enemy.defense || 0,
+        speed: enemy.speed,
+        ...(enemy.gold ? { gold: enemy.gold } : {}),
+        ...(enemy.dropChance ? { dropChance: `${Math.round(enemy.dropChance * 100)}%` } : {}),
+      },
+      source: 'area-catalog',
+      tags: ['enemy', 'hunt', ...areas],
+      ...visualAssetField(enemy, 'mob'),
+    };
+  });
+}
+
+/** One page per enemy: a Hunt or Dungeon page is kept, and learns which Areas it also roams. */
+function mergeEnemies(groups) {
+  const byId = new Map();
+  for (const entry of groups.flat()) {
+    const known = byId.get(entry.id);
+    if (!known) byId.set(entry.id, entry);
+    else byId.set(entry.id, { ...known, mechanics: { ...entry.mechanics, ...known.mechanics }, tags: [...new Set([...known.tags, ...entry.tags])], foundIn: [...new Set([...(known.foundIn || []), ...(entry.foundIn || [])])] });
+  }
+  return [...byId.values()];
+}
+
 function bossEntries(dungeons) {
   return dungeons.map((dungeon) => ({
     id: dungeon.boss.id,
     category: 'bosses',
     title: dungeon.boss.name,
     summary: `Boss of ${dungeon.name}.`,
-    body: `${dungeon.boss.name} is the final stat check of ${dungeon.name}. Its hardened values are ${dungeon.boss.hp} HP and ${dungeon.boss.retaliation} retaliation before party-size scaling. The dungeon recommends ${dungeon.recommendedAttack || 9}+ Attack.`,
+    body: `${dungeon.boss.name} waits in the last room of ${dungeon.name}. It has ${dungeon.boss.hp} HP and hits for about ${dungeon.boss.retaliation}. Bring at least ${dungeon.recommendedAttack || 9} Attack.`,
+    foundIn: [dungeon.name],
     mechanics: { hp: dungeon.boss.hp, retaliation: dungeon.boss.retaliation, dungeonId: dungeon.id, recommendedAttack: dungeon.recommendedAttack || 9 },
     source: dungeon.sourceManifestId ? 'arc-manifest' : 'domain-model',
     tags: [dungeon.id, dungeon.arcId, 'boss', 'dungeon'].filter(Boolean),
@@ -176,21 +225,26 @@ function historyEntries(codexRepository) {
   }));
 }
 
+const collected = (entries, isFound) => ({ found: entries.filter(isFound).length, total: entries.length });
+
 export class CodexService {
   constructor({ gameRepository, codexRepository, arcManifestService = null }) {
     this.gameRepository = gameRepository;
     this.codexRepository = codexRepository;
     this.arcManifestService = arcManifestService;
+    this.bestiary = new SQLiteBestiaryRepository({ database: gameRepository.db });
   }
 
   browse(playerId, { category = 'all', query = '' } = {}) {
     const q = normalize(query);
     const sourceDungeons = [...Object.values(DUNGEONS), ...(this.arcManifestService?.runtimeDungeons() || [])];
     const dungeons = sourceDungeons.map((dungeon) => prepareSimpleDungeon(dungeon));
+    const defeated = this.bestiary.forPlayer(playerId);
+    const withDefeats = (entry) => ({ ...entry, defeated: defeated.get(entry.id) || 0 });
     const groups = {
       items: itemEntries(this.codexRepository),
-      enemies: [...huntEnemyEntries(), ...enemyEntries(dungeons)],
-      bosses: bossEntries(dungeons),
+      enemies: mergeEnemies([areaEnemyEntries(), huntEnemyEntries(), enemyEntries(dungeons)]).map(withDefeats),
+      bosses: bossEntries(dungeons).map(withDefeats),
       lore: narrativeEntries(this.gameRepository, this.codexRepository),
       achievements: achievementEntries(this.gameRepository, playerId, this.arcManifestService),
       history: historyEntries(this.codexRepository),
@@ -207,6 +261,12 @@ export class CodexService {
       query,
       counts: Object.fromEntries(Object.entries(groups).map(([key, value]) => [key, value.length])),
       total: filtered.length,
+      // What this player has collected so far, for the categories that can be completed.
+      progress: {
+        enemies: collected(groups.enemies, (entry) => entry.defeated > 0),
+        bosses: collected(groups.bosses, (entry) => entry.defeated > 0),
+        achievements: collected(groups.achievements, (entry) => entry.unlocked),
+      },
       entries: filtered,
     };
   }

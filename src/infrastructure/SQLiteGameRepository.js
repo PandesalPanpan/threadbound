@@ -15,6 +15,13 @@ export class SQLiteGameRepository {
     this.db = new DatabaseSync(filename);
     this.idFactory = idFactory;
     this.db.exec('PRAGMA foreign_keys = ON;');
+    // Every query blocks the one server thread, so waiting for the disk makes everyone wait.
+    // With WAL, NORMAL waits for the disk at checkpoints instead of on every save. A crashed or
+    // restarted server loses nothing; a power cut can undo the last moments but not corrupt the file.
+    this.db.exec('PRAGMA journal_mode = WAL;');
+    this.db.exec('PRAGMA synchronous = NORMAL;');
+    // Keep up to 32 MB of recently used data in memory instead of SQLite's default 2 MB.
+    this.db.exec('PRAGMA cache_size = -32000;');
     this.#migrate();
     this.#migrateCombatResults();
     this.activityLocks = new SQLiteActivityLockRepository({ database: this.db });

@@ -58,6 +58,12 @@ test('a run: honest risk, fight, elite card, shop, rest, and out with the loot',
   await expect(page.getByTestId('formation-0-7')).toHaveAttribute('aria-label', /Tomas Reed/);
   await fightAndSkip(page);
   await expect(page.getByTestId('run-aftermath')).toContainText('14 Gold');
+  // Leaving or going on is decided here, so everything that decision needs is here.
+  await expect(page.getByTestId('run-team')).toContainText('Tomas Reed');
+  for (const line of await page.getByTestId('run-team').locator('li').allInnerTexts()) expect(line).toMatch(/\d+\/\d+/);
+  await expect(page.getByTestId('run-stakes')).toContainText(/\d+\/\d+ team HP/);
+  await expect(page.getByTestId('run-ahead').locator('li').first()).toBeVisible();
+  await expectPhoneReady(page, expect);
   await page.getByTestId('run-deeper').click();
 
   await goTo(page, 'b1');
@@ -84,6 +90,50 @@ test('a run: honest risk, fight, elite card, shop, rest, and out with the loot',
   await expect(page.getByTestId('screen-town')).toBeVisible();
   const versions = server.state.requests.filter((request) => /dungeon-runs\/run-1\//.test(request.path));
   expect(versions.every((request) => request.key && Number.isInteger(request.body.version))).toBe(true);
+});
+
+test('a potion after the fight heals on the tap, and a refusal takes it back', async ({ page }) => {
+  const { server } = await enter(page);
+  await page.getByTestId('enter-dungeon').click();
+  await goTo(page, 'a2');
+  // The fight is simulated and its healer may mend everyone, so the wound is made as it ends.
+  const handle = server.handle;
+  server.handle = (method, path, ...rest) => {
+    const reply = handle(method, path, ...rest);
+    if (path.endsWith('/fight')) {
+      const team = server.state.run.team.map((fighter, index) => index === 1 ? { ...fighter, hp: fighter.maxHp - 20 } : fighter);
+      server.state.run.team = team;
+      reply.body.team = team;
+    }
+    return reply;
+  };
+  await fightAndSkip(page);
+  const row = page.getByTestId('run-team').locator('li').filter({ has: page.getByRole('button') }).first();
+  const read = async () => Number((await row.locator('p span').innerText()).split('/')[0]);
+  const before = await read();
+  let refuse = true;
+  let answer;
+  let answered = new Promise((resolve) => { answer = resolve; });
+  await page.route(/\/api\/dungeon-runs\/run-1\/potion/, async (route) => {
+    await answered;
+    if (refuse) return route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ error: 'potion_unavailable', message: 'That potion is gone.' }) });
+    return route.fallback();
+  });
+  await row.getByRole('button').click();
+  await expect.poll(read, { timeout: 1000 }).toBeGreaterThan(before);
+  answer();
+  await expect.poll(read).toBe(before);
+  await expect(page.getByTestId('run-error')).toBeVisible();
+
+  refuse = false;
+  answered = new Promise((resolve) => { answer = resolve; });
+  await row.getByRole('button').click();
+  await expect.poll(read, { timeout: 1000 }).toBeGreaterThan(before);
+  const healed = await read();
+  answer();
+  await page.waitForResponse(/\/api\/dungeon-runs\/run-1\/potion/);
+  await page.waitForTimeout(200);
+  expect(await read()).toBe(healed);
 });
 
 test('losing names the dead and what is gone, only after the fight has played', async ({ page }) => {

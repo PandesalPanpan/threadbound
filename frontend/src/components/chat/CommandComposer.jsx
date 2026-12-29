@@ -5,7 +5,7 @@ import { COMMAND_SUGGESTIONS } from '../../shell/presentation.js';
 function QuickAction({ action, onSubmit, busy }) {
   const [pending, run] = usePending(() => (action.onOpen ? action.onOpen() : onSubmit(action.command)));
   return <button type="button" className={`shell-suggestion-button${pending ? ' is-pending' : ''}`} onClick={run} disabled={busy} aria-busy={pending || undefined} data-testid={`stream-context-${action.command}`}>
-    <span>{action.label}</span><small>{action.hint}</small>
+    <span>{action.label}</span><small>{action.hint}</small>{action.streak ? <i className="streak-pips" aria-hidden="true">{Array.from({ length: action.streak.winsPerChest }, (_, index) => <b key={index} className={index < action.streak.winsPerChest - action.streak.winsToChest ? 'is-won' : ''} />)}</i> : null}
   </button>;
 }
 

@@ -1,3 +1,5 @@
+import { BestiaryProjector } from './application/BestiaryProjector.js';
+import { SQLiteBestiaryRepository } from './infrastructure/SQLiteBestiaryRepository.js';
 import { readFile } from 'node:fs/promises';
 import compression from 'compression';
 import express from 'express';
@@ -57,6 +59,12 @@ const LOCAL_PROFILES = Object.freeze({
     p: Object.freeze({ id: 'local:p', name: 'Local Weaver P', username: 'local-p', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     q: Object.freeze({ id: 'local:q', name: 'Local Weaver Q', username: 'local-q', capabilities: Object.freeze({ arcWorkshop: false }) }),
     r: Object.freeze({ id: 'local:r', name: 'Local Weaver R', username: 'local-r', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    s: Object.freeze({ id: 'local:s', name: 'Local Weaver S', username: 'local-s', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    t: Object.freeze({ id: 'local:t', name: 'Local Weaver T', username: 'local-t', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    u: Object.freeze({ id: 'local:u', name: 'Local Weaver U', username: 'local-u', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    v: Object.freeze({ id: 'local:v', name: 'Local Weaver V', username: 'local-v', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    w: Object.freeze({ id: 'local:w', name: 'Local Weaver W', username: 'local-w', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    x: Object.freeze({ id: 'local:x', name: 'Local Weaver X', username: 'local-x', capabilities: Object.freeze({ arcWorkshop: false }) }),
   } : {}),
 });
 const INITIAL_STREAM_LIMIT = 30;
@@ -95,10 +103,13 @@ function localLoginForms() {
   return `<h2>Local development login</h2><p>No Threaded server is required. Open another private/incognito window and choose a different Weaver to test co-op locally.</p><div>${Object.entries(LOCAL_PROFILES).map(([slot, profile]) => `<form method="post" action="/auth/local" style="display:inline"><input type="hidden" name="slot" value="${slot}"><button type="submit" data-testid="local-login-${slot}">Enter as ${profile.name}</button></form>`).join('')}</div><p><small>Local auth is rejected when NODE_ENV=production. Honey purchases are unavailable because Threaded remains the authoritative wallet owner.</small></p>`;
 }
 
+// Signing out always passes this page. Signing in from Threaded does not: see /oauth/callback.
+const FORGET_LAST_SCREEN = "<script>try{localStorage.removeItem('threadbound.snapshot')}catch{}</script>";
+
 function homePage({ connected, authMode, capabilities = {} }) {
   const login = authMode === 'local' ? localLoginForms() : '<p><a data-testid="threaded-login" class="primary-link" href="/auth/threaded">Connect with Threaded</a></p>';
   const workshop = capabilities.arcWorkshop === true ? ' · <a href="/arc-workshop">Arc Workshop</a>' : '';
-  return `<!doctype html><html lang="en"><head>${sharedHead('Threadbound')}</head><body><main class="threadbound-page home-shell"><header class="page-hero"><div><span class="eyebrow">PERSISTENT CO-OP ROGUELITE</span><h1>Threadbound</h1><p>Enter an evolving world tied to your Threaded identity and Honey wallet.</p></div></header><section class="panel">${connected ? `<p>Connected successfully. <a data-testid="enter-game" href="/game">Enter Threadbound</a> · <a href="/codex">Open Codex</a>${workshop}</p>` : login}</section></main></body></html>`;
+  return `<!doctype html><html lang="en"><head>${sharedHead('Threadbound')}</head><body>${FORGET_LAST_SCREEN}<main class="threadbound-page home-shell"><header class="page-hero"><div><span class="eyebrow">PERSISTENT CO-OP ROGUELITE</span><h1>Threadbound</h1><p>Enter an evolving world tied to your Threaded identity and Honey wallet.</p></div></header><section class="panel">${connected ? `<p>Connected successfully. <a data-testid="enter-game" href="/game">Enter Threadbound</a> · <a href="/codex">Open Codex</a>${workshop}</p>` : login}</section></main></body></html>`;
 }
 
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -120,6 +131,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   const activityStream = new ActivityStreamService({ streamRepository, gameRepository: repository });
   const arcManifestService = new ArcManifestService({ gameRepository: repository, codexRepository, manifestRepository });
   const achievements = new AchievementProjector(repository);
+  const bestiary = new BestiaryProjector(new SQLiteBestiaryRepository({ database: repository.db }));
   const arcAchievements = new ArcAchievementProjector({ gameRepository: repository, manifestRepository, arcManifestService });
   const history = new WorldHistoryProjector({ gameRepository: repository, codexRepository });
 
@@ -139,6 +151,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   };
 
   eventBus.subscribe((event) => achievements.handle(event));
+  eventBus.subscribe((event) => bestiary.handle(event));
   eventBus.subscribe((event) => arcAchievements.handle(event));
   eventBus.subscribe((event) => history.handle(event));
   eventBus.subscribe((event) => {
@@ -183,6 +196,8 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   }));
   // Vite puts a content hash in these file names, so a new build is a new URL.
   app.use('/react-battle/assets', express.static('public/react-battle/assets', { immutable: true, maxAge: '1y' }));
+  // Names every other file the phone keeps, so it is checked on each visit.
+  app.use('/sw.js', express.static('public/sw.js', { setHeaders: (response) => response.setHeader('Cache-Control', 'no-cache') }));
   app.use(express.static('public'));
   app.use(session({ store: sessionStore, name: 'threadbound.sid', secret: config.sessionSecret, resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: 'lax', secure: Boolean(config.secureCookies), maxAge: SESSION_MAX_AGE_MS }, rolling: true }));
 
@@ -291,7 +306,8 @@ export function createApp({ config, threadedGateway, repository, codexRepository
       const player = gameService.ensurePlayer(profile);
       request.session.threaded = { source: 'threaded', accessToken: token.access_token, profile, wallet, playerId: player.id, connectedAt: new Date().toISOString() };
       delete request.session.oauth;
-      return response.redirect('/game');
+      // The phone may hold another player's last screen. The id tells the page whose may stay.
+      return response.redirect(config.legacyGameRoute ? '/game' : `/game?player=${encodeURIComponent(player.id)}`);
     } catch (caught) {
       delete request.session.oauth;
       if (caught instanceof ThreadedApiError) return response.status(caught.status || 502).json({ error: caught.code || 'threaded_api_error', message: caught.message });

@@ -8,6 +8,9 @@ export function syncServerClock(serverTime) {
   if (Number.isFinite(parsed)) serverOffsetMs = parsed - Date.now();
 }
 
+/** Now, by the server's clock. */
+export const serverNow = () => Date.now() + serverOffsetMs;
+
 export function formatDuration(seconds) {
   const whole = Math.max(0, Math.ceil(seconds));
   const two = (value) => String(value).padStart(2, '0');

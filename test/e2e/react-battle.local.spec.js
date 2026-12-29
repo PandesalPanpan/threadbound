@@ -99,7 +99,6 @@ test('Hunt replays the committed roster inline without browser-side simulation',
   const sharedHunt = page.getByTestId('stream-hunt-rich-card').last();
   await expect(sharedHunt).toBeVisible();
   await expect(sharedHunt).toContainText(hunt.enemy.name);
-  await expect(sharedHunt).toContainText(`${hunt.battle.turns.length}`);
   await expect(sharedHunt.getByTestId('shared-battle-surface')).toBeVisible();
   await expect(sharedHunt.getByTestId('shared-battle-enemy')).toContainText(hunt.enemy.name);
   const replay = sharedHunt.getByTestId('shared-battle-surface');
@@ -183,6 +182,7 @@ test('Hunt replays the committed roster inline without browser-side simulation',
   expect(huntRequests).toEqual([]);
   await expect(replay).toHaveAttribute('data-replay-state', 'complete', { timeout: 10000 });
   await expect(sharedHunt.getByTestId('hunt-final-facts')).toBeVisible();
+  await expect(sharedHunt.getByTestId('hunt-final-facts').locator('span').filter({ hasText: /turns/i }).locator('strong')).toHaveText(String(hunt.battle.turns.length));
   await page.reload();
   const restoredReplay = page.getByTestId('stream-hunt-rich-card').last().getByTestId('shared-battle-surface');
   await expect(restoredReplay).toHaveAttribute('data-replay-speed', '2');

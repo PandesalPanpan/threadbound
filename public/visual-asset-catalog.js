@@ -3003,7 +3003,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "wood",
       "sword"
     ],
-    "src": "/assets/runtime/item-wood-sword.1a9341e6e37a.webp",
+    "src": "/assets/runtime/item-wood-sword.c261578357bf.webp",
     "width": 88,
     "height": 98,
     "provenance": {
@@ -3026,7 +3026,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "sword"
     ],
-    "src": "/assets/runtime/item-iron-sword.6dcf99d79836.webp",
+    "src": "/assets/runtime/item-iron-sword.8ae034187076.webp",
     "width": 91,
     "height": 102,
     "provenance": {
@@ -3049,7 +3049,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "steel",
       "sword"
     ],
-    "src": "/assets/runtime/item-steel-sword.768381a3a841.webp",
+    "src": "/assets/runtime/item-steel-sword.43ee58b9f6c8.webp",
     "width": 98,
     "height": 106,
     "provenance": {
@@ -3072,7 +3072,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "sword"
     ],
-    "src": "/assets/runtime/item-gold-sword.b36e16340666.webp",
+    "src": "/assets/runtime/item-gold-sword.033a00c6d265.webp",
     "width": 98,
     "height": 108,
     "provenance": {
@@ -3095,7 +3095,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "sword"
     ],
-    "src": "/assets/runtime/item-ice-sword.cecf89c84a67.webp",
+    "src": "/assets/runtime/item-ice-sword.5e6960fed05a.webp",
     "width": 94,
     "height": 110,
     "provenance": {
@@ -3118,7 +3118,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "sword"
     ],
-    "src": "/assets/runtime/item-void-sword.362ce8475b0d.webp",
+    "src": "/assets/runtime/item-void-sword.9bf6b81c26ca.webp",
     "width": 92,
     "height": 111,
     "provenance": {
@@ -3141,7 +3141,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "sword"
     ],
-    "src": "/assets/runtime/item-holy-sword.ab8b23dd9080.webp",
+    "src": "/assets/runtime/item-holy-sword.e0a8a8286301.webp",
     "width": 70,
     "height": 102,
     "provenance": {
@@ -3164,7 +3164,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "sword"
     ],
-    "src": "/assets/runtime/item-fire-sword.bd767af80565.webp",
+    "src": "/assets/runtime/item-fire-sword.e81d205ade65.webp",
     "width": 62,
     "height": 112,
     "provenance": {
@@ -3187,7 +3187,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "wood",
       "dagger"
     ],
-    "src": "/assets/runtime/item-wood-dagger.3951870c4f89.webp",
+    "src": "/assets/runtime/item-wood-dagger.82bbeb7c0806.webp",
     "width": 69,
     "height": 105,
     "provenance": {
@@ -3210,7 +3210,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "dagger"
     ],
-    "src": "/assets/runtime/item-iron-dagger.3ede7f7ccb81.webp",
+    "src": "/assets/runtime/item-iron-dagger.eeb221308be8.webp",
     "width": 78,
     "height": 89,
     "provenance": {
@@ -3233,7 +3233,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "dagger"
     ],
-    "src": "/assets/runtime/item-gold-dagger.fb4f3ce7a41c.webp",
+    "src": "/assets/runtime/item-gold-dagger.8a08e02b2f9d.webp",
     "width": 72,
     "height": 85,
     "provenance": {
@@ -3256,7 +3256,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "dagger"
     ],
-    "src": "/assets/runtime/item-ice-dagger.9991c85b0a5c.webp",
+    "src": "/assets/runtime/item-ice-dagger.298cd3ec8c7c.webp",
     "width": 69,
     "height": 94,
     "provenance": {
@@ -3279,7 +3279,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "dagger"
     ],
-    "src": "/assets/runtime/item-void-dagger.8e8bb7772aa0.webp",
+    "src": "/assets/runtime/item-void-dagger.508e7cc56c65.webp",
     "width": 73,
     "height": 95,
     "provenance": {
@@ -3302,7 +3302,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "dagger"
     ],
-    "src": "/assets/runtime/item-fire-dagger.926b72dd9f53.webp",
+    "src": "/assets/runtime/item-fire-dagger.8cd9d0a47bef.webp",
     "width": 78,
     "height": 100,
     "provenance": {
@@ -3325,7 +3325,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "crimson",
       "dagger"
     ],
-    "src": "/assets/runtime/item-crimson-dagger.c384d06f2ff9.webp",
+    "src": "/assets/runtime/item-crimson-dagger.b63cf827302f.webp",
     "width": 80,
     "height": 99,
     "provenance": {
@@ -3348,7 +3348,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "wood",
       "spear"
     ],
-    "src": "/assets/runtime/item-wood-spear.ec180a01f529.webp",
+    "src": "/assets/runtime/item-wood-spear.cc31c956ace1.webp",
     "width": 97,
     "height": 112,
     "provenance": {
@@ -3371,7 +3371,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "spear"
     ],
-    "src": "/assets/runtime/item-iron-spear.78f8411eb8bf.webp",
+    "src": "/assets/runtime/item-iron-spear.60f84ca5fa94.webp",
     "width": 98,
     "height": 112,
     "provenance": {
@@ -3394,7 +3394,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "steel",
       "spear"
     ],
-    "src": "/assets/runtime/item-steel-spear.a0c1c46ea298.webp",
+    "src": "/assets/runtime/item-steel-spear.b4666d0dd0f9.webp",
     "width": 99,
     "height": 112,
     "provenance": {
@@ -3417,7 +3417,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "spear"
     ],
-    "src": "/assets/runtime/item-gold-spear.072afaab3d65.webp",
+    "src": "/assets/runtime/item-gold-spear.96e88e17f4b3.webp",
     "width": 100,
     "height": 113,
     "provenance": {
@@ -3440,7 +3440,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "spear"
     ],
-    "src": "/assets/runtime/item-ice-spear.849b68fc4c08.webp",
+    "src": "/assets/runtime/item-ice-spear.111047dc0451.webp",
     "width": 103,
     "height": 115,
     "provenance": {
@@ -3463,7 +3463,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "spear"
     ],
-    "src": "/assets/runtime/item-void-spear.7c37fd6f4479.webp",
+    "src": "/assets/runtime/item-void-spear.84127245009c.webp",
     "width": 102,
     "height": 114,
     "provenance": {
@@ -3486,7 +3486,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "spear"
     ],
-    "src": "/assets/runtime/item-holy-spear.19829fd19754.webp",
+    "src": "/assets/runtime/item-holy-spear.8c28eb540c69.webp",
     "width": 100,
     "height": 114,
     "provenance": {
@@ -3509,7 +3509,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "spear"
     ],
-    "src": "/assets/runtime/item-fire-spear.528f75d65f42.webp",
+    "src": "/assets/runtime/item-fire-spear.a14a718b9f9c.webp",
     "width": 90,
     "height": 109,
     "provenance": {
@@ -3532,7 +3532,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "wood",
       "axe"
     ],
-    "src": "/assets/runtime/item-wood-axe.c7e9e1ba0924.webp",
+    "src": "/assets/runtime/item-wood-axe.a63eaaaab35a.webp",
     "width": 81,
     "height": 102,
     "provenance": {
@@ -3555,7 +3555,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "axe"
     ],
-    "src": "/assets/runtime/item-iron-axe.89a6867061f7.webp",
+    "src": "/assets/runtime/item-iron-axe.01457b5e16f7.webp",
     "width": 85,
     "height": 103,
     "provenance": {
@@ -3578,7 +3578,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "steel",
       "axe"
     ],
-    "src": "/assets/runtime/item-steel-axe.b5eebde9f7c3.webp",
+    "src": "/assets/runtime/item-steel-axe.d793fd7096de.webp",
     "width": 81,
     "height": 99,
     "provenance": {
@@ -3601,7 +3601,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "axe"
     ],
-    "src": "/assets/runtime/item-gold-axe.c0abc23c3b0c.webp",
+    "src": "/assets/runtime/item-gold-axe.a1f88baab19b.webp",
     "width": 79,
     "height": 104,
     "provenance": {
@@ -3624,7 +3624,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "axe"
     ],
-    "src": "/assets/runtime/item-ice-axe.4c9e1f45b610.webp",
+    "src": "/assets/runtime/item-ice-axe.d4028ec0e642.webp",
     "width": 81,
     "height": 104,
     "provenance": {
@@ -3647,7 +3647,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "axe"
     ],
-    "src": "/assets/runtime/item-void-axe.4b123752a32a.webp",
+    "src": "/assets/runtime/item-void-axe.a39c4fe3e4bd.webp",
     "width": 81,
     "height": 104,
     "provenance": {
@@ -3670,7 +3670,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "axe"
     ],
-    "src": "/assets/runtime/item-fire-axe.47f0f67cf915.webp",
+    "src": "/assets/runtime/item-fire-axe.cc577ba09237.webp",
     "width": 89,
     "height": 107,
     "provenance": {
@@ -3693,7 +3693,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "wood",
       "bow"
     ],
-    "src": "/assets/runtime/item-wood-bow.7c696a3ba55d.webp",
+    "src": "/assets/runtime/item-wood-bow.4dd028d6e66a.webp",
     "width": 78,
     "height": 112,
     "provenance": {
@@ -3716,7 +3716,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "bow"
     ],
-    "src": "/assets/runtime/item-iron-bow.070459f4bfda.webp",
+    "src": "/assets/runtime/item-iron-bow.983426123a05.webp",
     "width": 106,
     "height": 121,
     "provenance": {
@@ -3739,7 +3739,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "steel",
       "bow"
     ],
-    "src": "/assets/runtime/item-steel-bow.2b5a48aa67a2.webp",
+    "src": "/assets/runtime/item-steel-bow.963bf82a03bb.webp",
     "width": 100,
     "height": 119,
     "provenance": {
@@ -3762,7 +3762,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "bow"
     ],
-    "src": "/assets/runtime/item-gold-bow.d243c4a5759f.webp",
+    "src": "/assets/runtime/item-gold-bow.6e65e5afaaf2.webp",
     "width": 92,
     "height": 121,
     "provenance": {
@@ -3785,7 +3785,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "nature",
       "bow"
     ],
-    "src": "/assets/runtime/item-nature-bow.4d6a79c4764a.webp",
+    "src": "/assets/runtime/item-nature-bow.254571ea435e.webp",
     "width": 91,
     "height": 121,
     "provenance": {
@@ -3808,7 +3808,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "bow"
     ],
-    "src": "/assets/runtime/item-void-bow.f2cee71e4f58.webp",
+    "src": "/assets/runtime/item-void-bow.c45fb02a223c.webp",
     "width": 89,
     "height": 121,
     "provenance": {
@@ -3831,7 +3831,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "bow"
     ],
-    "src": "/assets/runtime/item-holy-bow.dc8199376be2.webp",
+    "src": "/assets/runtime/item-holy-bow.732d5312fdc2.webp",
     "width": 84,
     "height": 109,
     "provenance": {
@@ -3854,7 +3854,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "bow"
     ],
-    "src": "/assets/runtime/item-fire-bow.f4cea41b0409.webp",
+    "src": "/assets/runtime/item-fire-bow.fe4e04f8e2c9.webp",
     "width": 75,
     "height": 80,
     "provenance": {
@@ -3877,7 +3877,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "wood",
       "crossbow"
     ],
-    "src": "/assets/runtime/item-wood-crossbow.6db3c776150f.webp",
+    "src": "/assets/runtime/item-wood-crossbow.ab02b31b8490.webp",
     "width": 75,
     "height": 84,
     "provenance": {
@@ -3900,7 +3900,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "crossbow"
     ],
-    "src": "/assets/runtime/item-iron-crossbow.6f8cd52c9e53.webp",
+    "src": "/assets/runtime/item-iron-crossbow.4c95ed77139f.webp",
     "width": 79,
     "height": 88,
     "provenance": {
@@ -3923,7 +3923,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "steel",
       "crossbow"
     ],
-    "src": "/assets/runtime/item-steel-crossbow.2821dfec31c0.webp",
+    "src": "/assets/runtime/item-steel-crossbow.772cf47ec24a.webp",
     "width": 83,
     "height": 89,
     "provenance": {
@@ -3946,7 +3946,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "crossbow"
     ],
-    "src": "/assets/runtime/item-fire-crossbow.af87baa8877a.webp",
+    "src": "/assets/runtime/item-fire-crossbow.2a7acff4cd16.webp",
     "width": 108,
     "height": 115,
     "provenance": {
@@ -3969,7 +3969,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "nature",
       "staff"
     ],
-    "src": "/assets/runtime/item-nature-staff.300d0748350d.webp",
+    "src": "/assets/runtime/item-nature-staff.67501424f574.webp",
     "width": 69,
     "height": 113,
     "provenance": {
@@ -3992,7 +3992,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "arcane",
       "staff"
     ],
-    "src": "/assets/runtime/item-arcane-staff.5b0ac1c563cd.webp",
+    "src": "/assets/runtime/item-arcane-staff.94060f244734.webp",
     "width": 98,
     "height": 108,
     "provenance": {
@@ -4015,7 +4015,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "staff"
     ],
-    "src": "/assets/runtime/item-ice-staff.28ab8f6c5c0b.webp",
+    "src": "/assets/runtime/item-ice-staff.b9456ef061f0.webp",
     "width": 66,
     "height": 114,
     "provenance": {
@@ -4038,7 +4038,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "wood",
       "shield"
     ],
-    "src": "/assets/runtime/item-wood-shield.c833a0f31283.webp",
+    "src": "/assets/runtime/item-wood-shield.c08b020d4238.webp",
     "width": 81,
     "height": 90,
     "provenance": {
@@ -4061,7 +4061,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "shield"
     ],
-    "src": "/assets/runtime/item-iron-shield.50ecd43f9dc2.webp",
+    "src": "/assets/runtime/item-iron-shield.a6bae74738ce.webp",
     "width": 77,
     "height": 94,
     "provenance": {
@@ -4084,7 +4084,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "steel",
       "shield"
     ],
-    "src": "/assets/runtime/item-steel-shield.94107aa7a298.webp",
+    "src": "/assets/runtime/item-steel-shield.737e466b0712.webp",
     "width": 75,
     "height": 99,
     "provenance": {
@@ -4107,7 +4107,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "shield"
     ],
-    "src": "/assets/runtime/item-gold-shield.dc196b45ba8f.webp",
+    "src": "/assets/runtime/item-gold-shield.d766d30f5502.webp",
     "width": 72,
     "height": 99,
     "provenance": {
@@ -4130,7 +4130,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "shield"
     ],
-    "src": "/assets/runtime/item-ice-shield.7c8c13d2a224.webp",
+    "src": "/assets/runtime/item-ice-shield.98f9f622f7d8.webp",
     "width": 74,
     "height": 102,
     "provenance": {
@@ -4153,7 +4153,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "shield"
     ],
-    "src": "/assets/runtime/item-void-shield.0b88f4c1d8bb.webp",
+    "src": "/assets/runtime/item-void-shield.683ec9750be7.webp",
     "width": 79,
     "height": 108,
     "provenance": {
@@ -4176,7 +4176,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "shield"
     ],
-    "src": "/assets/runtime/item-holy-shield.0663e3f11467.webp",
+    "src": "/assets/runtime/item-holy-shield.773a929d3315.webp",
     "width": 73,
     "height": 105,
     "provenance": {
@@ -4199,7 +4199,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "shield"
     ],
-    "src": "/assets/runtime/item-fire-shield.66b984e41bcd.webp",
+    "src": "/assets/runtime/item-fire-shield.0d01552a27e7.webp",
     "width": 81,
     "height": 110,
     "provenance": {
@@ -4222,7 +4222,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "leather",
       "hood"
     ],
-    "src": "/assets/runtime/item-leather-hood.003b7857f0b8.webp",
+    "src": "/assets/runtime/item-leather-hood.0cda28cd6011.webp",
     "width": 76,
     "height": 81,
     "provenance": {
@@ -4245,7 +4245,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "helmet"
     ],
-    "src": "/assets/runtime/item-iron-helmet.57f93b3af147.webp",
+    "src": "/assets/runtime/item-iron-helmet.f3f9ce963550.webp",
     "width": 69,
     "height": 80,
     "provenance": {
@@ -4268,7 +4268,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "steel",
       "helmet"
     ],
-    "src": "/assets/runtime/item-steel-helmet.9b3226bf342a.webp",
+    "src": "/assets/runtime/item-steel-helmet.730d5ab909e4.webp",
     "width": 87,
     "height": 110,
     "provenance": {
@@ -4291,7 +4291,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "helmet"
     ],
-    "src": "/assets/runtime/item-gold-helmet.59dea7212fde.webp",
+    "src": "/assets/runtime/item-gold-helmet.ab97efce75ff.webp",
     "width": 86,
     "height": 109,
     "provenance": {
@@ -4314,7 +4314,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "helmet"
     ],
-    "src": "/assets/runtime/item-ice-helmet.04b0b04b3c17.webp",
+    "src": "/assets/runtime/item-ice-helmet.54b1c6ed0dbc.webp",
     "width": 68,
     "height": 92,
     "provenance": {
@@ -4337,7 +4337,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "helmet"
     ],
-    "src": "/assets/runtime/item-void-helmet.c337fef2edde.webp",
+    "src": "/assets/runtime/item-void-helmet.e9e636aa309f.webp",
     "width": 89,
     "height": 101,
     "provenance": {
@@ -4360,7 +4360,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "helmet"
     ],
-    "src": "/assets/runtime/item-holy-helmet.a4bcf69c2647.webp",
+    "src": "/assets/runtime/item-holy-helmet.9ae86a918b17.webp",
     "width": 91,
     "height": 101,
     "provenance": {
@@ -4383,7 +4383,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "helmet"
     ],
-    "src": "/assets/runtime/item-fire-helmet.d4f980a0556a.webp",
+    "src": "/assets/runtime/item-fire-helmet.231f50a4f59a.webp",
     "width": 81,
     "height": 101,
     "provenance": {
@@ -4406,7 +4406,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "wood",
       "armor"
     ],
-    "src": "/assets/runtime/item-wood-armor.af4a04625068.webp",
+    "src": "/assets/runtime/item-wood-armor.0536314c0bb1.webp",
     "width": 84,
     "height": 97,
     "provenance": {
@@ -4429,7 +4429,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "armor"
     ],
-    "src": "/assets/runtime/item-iron-armor.65a2ff1eac87.webp",
+    "src": "/assets/runtime/item-iron-armor.342cfed4dbad.webp",
     "width": 87,
     "height": 97,
     "provenance": {
@@ -4452,7 +4452,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "steel",
       "armor"
     ],
-    "src": "/assets/runtime/item-steel-armor.d0c142a0cac1.webp",
+    "src": "/assets/runtime/item-steel-armor.8df8b5d190e1.webp",
     "width": 88,
     "height": 103,
     "provenance": {
@@ -4475,7 +4475,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "armor"
     ],
-    "src": "/assets/runtime/item-gold-armor.ab899f427406.webp",
+    "src": "/assets/runtime/item-gold-armor.193a5c98d153.webp",
     "width": 86,
     "height": 101,
     "provenance": {
@@ -4498,7 +4498,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "armor"
     ],
-    "src": "/assets/runtime/item-ice-armor.9414f8a664ee.webp",
+    "src": "/assets/runtime/item-ice-armor.3ace1aec7ce1.webp",
     "width": 86,
     "height": 104,
     "provenance": {
@@ -4521,7 +4521,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "armor"
     ],
-    "src": "/assets/runtime/item-void-armor.a7492c30f303.webp",
+    "src": "/assets/runtime/item-void-armor.b98c20b7dbaf.webp",
     "width": 86,
     "height": 107,
     "provenance": {
@@ -4544,7 +4544,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "armor"
     ],
-    "src": "/assets/runtime/item-holy-armor.f3977af9f611.webp",
+    "src": "/assets/runtime/item-holy-armor.d5c1d2b0aba8.webp",
     "width": 88,
     "height": 106,
     "provenance": {
@@ -4567,7 +4567,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "armor"
     ],
-    "src": "/assets/runtime/item-fire-armor.4cc8aff3b719.webp",
+    "src": "/assets/runtime/item-fire-armor.19347f6f626e.webp",
     "width": 88,
     "height": 103,
     "provenance": {
@@ -4590,7 +4590,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "nature",
       "robe"
     ],
-    "src": "/assets/runtime/item-nature-robe.7c9372ab8a92.webp",
+    "src": "/assets/runtime/item-nature-robe.9a4eb9715847.webp",
     "width": 87,
     "height": 114,
     "provenance": {
@@ -4613,7 +4613,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "arcane",
       "robe"
     ],
-    "src": "/assets/runtime/item-arcane-robe.d32fe65627d3.webp",
+    "src": "/assets/runtime/item-arcane-robe.a82331d0cc6c.webp",
     "width": 85,
     "height": 113,
     "provenance": {
@@ -4636,7 +4636,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "robe"
     ],
-    "src": "/assets/runtime/item-fire-robe.cb19fb2b20a0.webp",
+    "src": "/assets/runtime/item-fire-robe.ebc43730d17a.webp",
     "width": 89,
     "height": 113,
     "provenance": {
@@ -4659,7 +4659,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "robe"
     ],
-    "src": "/assets/runtime/item-holy-robe.9d3dc89a8f3c.webp",
+    "src": "/assets/runtime/item-holy-robe.e15eb4340820.webp",
     "width": 90,
     "height": 112,
     "provenance": {
@@ -4682,7 +4682,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "royal",
       "robe"
     ],
-    "src": "/assets/runtime/item-royal-robe.225f1d2bb3f4.webp",
+    "src": "/assets/runtime/item-royal-robe.0d00ff91a84d.webp",
     "width": 89,
     "height": 113,
     "provenance": {
@@ -4705,7 +4705,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "robe"
     ],
-    "src": "/assets/runtime/item-void-robe.c87aa35da00b.webp",
+    "src": "/assets/runtime/item-void-robe.96c9c2568da7.webp",
     "width": 88,
     "height": 111,
     "provenance": {
@@ -4728,7 +4728,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "shadow",
       "robe"
     ],
-    "src": "/assets/runtime/item-shadow-robe.21f0ab745e2f.webp",
+    "src": "/assets/runtime/item-shadow-robe.49baa3c7c57f.webp",
     "width": 84,
     "height": 110,
     "provenance": {
@@ -4751,7 +4751,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "crimson",
       "robe"
     ],
-    "src": "/assets/runtime/item-crimson-robe.7cce20394521.webp",
+    "src": "/assets/runtime/item-crimson-robe.40a830bd9e2f.webp",
     "width": 90,
     "height": 112,
     "provenance": {
@@ -4774,7 +4774,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "wood",
       "cloak"
     ],
-    "src": "/assets/runtime/item-wood-cloak.0f37db15311c.webp",
+    "src": "/assets/runtime/item-wood-cloak.1774cbe6ef16.webp",
     "width": 79,
     "height": 99,
     "provenance": {
@@ -4797,7 +4797,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "cloak"
     ],
-    "src": "/assets/runtime/item-iron-cloak.0e3e663017cb.webp",
+    "src": "/assets/runtime/item-iron-cloak.a4cb95da3b1e.webp",
     "width": 85,
     "height": 99,
     "provenance": {
@@ -4820,7 +4820,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "steel",
       "cloak"
     ],
-    "src": "/assets/runtime/item-steel-cloak.fde04a3681e5.webp",
+    "src": "/assets/runtime/item-steel-cloak.48f89726832d.webp",
     "width": 87,
     "height": 100,
     "provenance": {
@@ -4843,7 +4843,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "cloak"
     ],
-    "src": "/assets/runtime/item-gold-cloak.d075b9e65d62.webp",
+    "src": "/assets/runtime/item-gold-cloak.5a588ab69bbf.webp",
     "width": 83,
     "height": 101,
     "provenance": {
@@ -4866,7 +4866,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "cloak"
     ],
-    "src": "/assets/runtime/item-ice-cloak.d76bfe736c2f.webp",
+    "src": "/assets/runtime/item-ice-cloak.646f4c9cd1ae.webp",
     "width": 85,
     "height": 101,
     "provenance": {
@@ -4889,7 +4889,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "cloak"
     ],
-    "src": "/assets/runtime/item-void-cloak.1ad381c87e8a.webp",
+    "src": "/assets/runtime/item-void-cloak.342288b144b5.webp",
     "width": 83,
     "height": 100,
     "provenance": {
@@ -4912,7 +4912,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "cloak"
     ],
-    "src": "/assets/runtime/item-holy-cloak.93b2e68f1dcb.webp",
+    "src": "/assets/runtime/item-holy-cloak.8e0f0269fc3c.webp",
     "width": 84,
     "height": 97,
     "provenance": {
@@ -4935,7 +4935,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "cloak"
     ],
-    "src": "/assets/runtime/item-fire-cloak.f4ab81a7c3c9.webp",
+    "src": "/assets/runtime/item-fire-cloak.ce3b249a0c7f.webp",
     "width": 87,
     "height": 100,
     "provenance": {
@@ -4958,7 +4958,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "leather",
       "boots"
     ],
-    "src": "/assets/runtime/item-leather-boots.a1d092336191.webp",
+    "src": "/assets/runtime/item-leather-boots.7a0ef2af6c3e.webp",
     "width": 81,
     "height": 79,
     "provenance": {
@@ -4981,7 +4981,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "boots"
     ],
-    "src": "/assets/runtime/item-iron-boots.0c5ba6d736a4.webp",
+    "src": "/assets/runtime/item-iron-boots.a105909ef952.webp",
     "width": 80,
     "height": 81,
     "provenance": {
@@ -5004,7 +5004,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "royal",
       "boots"
     ],
-    "src": "/assets/runtime/item-royal-boots.d56dc703456f.webp",
+    "src": "/assets/runtime/item-royal-boots.e1b927440063.webp",
     "width": 80,
     "height": 81,
     "provenance": {
@@ -5027,7 +5027,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "boots"
     ],
-    "src": "/assets/runtime/item-gold-boots.823a30e3b1d9.webp",
+    "src": "/assets/runtime/item-gold-boots.fe269dbf541e.webp",
     "width": 81,
     "height": 84,
     "provenance": {
@@ -5050,7 +5050,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "boots"
     ],
-    "src": "/assets/runtime/item-ice-boots.0bda8b5791a8.webp",
+    "src": "/assets/runtime/item-ice-boots.2bd9f94ac0bd.webp",
     "width": 81,
     "height": 80,
     "provenance": {
@@ -5073,7 +5073,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "boots"
     ],
-    "src": "/assets/runtime/item-void-boots.3bfff3fc5999.webp",
+    "src": "/assets/runtime/item-void-boots.354f15458944.webp",
     "width": 80,
     "height": 82,
     "provenance": {
@@ -5096,7 +5096,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "boots"
     ],
-    "src": "/assets/runtime/item-holy-boots.9a87b585995e.webp",
+    "src": "/assets/runtime/item-holy-boots.d0672ac08027.webp",
     "width": 79,
     "height": 82,
     "provenance": {
@@ -5119,7 +5119,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "boots"
     ],
-    "src": "/assets/runtime/item-fire-boots.c9a30dc2c36b.webp",
+    "src": "/assets/runtime/item-fire-boots.c8ea98a50c91.webp",
     "width": 80,
     "height": 78,
     "provenance": {
@@ -5142,7 +5142,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "wood",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-wood-gauntlets.9f2d9c10ae04.webp",
+    "src": "/assets/runtime/item-wood-gauntlets.34e2f11c615d.webp",
     "width": 76,
     "height": 73,
     "provenance": {
@@ -5165,7 +5165,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-iron-gauntlets.f0bad6709e6f.webp",
+    "src": "/assets/runtime/item-iron-gauntlets.9f7dbd05ede3.webp",
     "width": 79,
     "height": 78,
     "provenance": {
@@ -5188,7 +5188,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "steel",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-steel-gauntlets.0097b510291b.webp",
+    "src": "/assets/runtime/item-steel-gauntlets.b4f9eade39b0.webp",
     "width": 81,
     "height": 79,
     "provenance": {
@@ -5211,7 +5211,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-gold-gauntlets.8898d8ac08e9.webp",
+    "src": "/assets/runtime/item-gold-gauntlets.5d81969f942f.webp",
     "width": 81,
     "height": 91,
     "provenance": {
@@ -5234,7 +5234,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-ice-gauntlets.56d699e94ce3.webp",
+    "src": "/assets/runtime/item-ice-gauntlets.7801cf6ae581.webp",
     "width": 87,
     "height": 91,
     "provenance": {
@@ -5257,7 +5257,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-void-gauntlets.b001a388f92f.webp",
+    "src": "/assets/runtime/item-void-gauntlets.bdc8b39574c9.webp",
     "width": 84,
     "height": 91,
     "provenance": {
@@ -5280,7 +5280,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-holy-gauntlets.c07dbbf84778.webp",
+    "src": "/assets/runtime/item-holy-gauntlets.00fa2e251f02.webp",
     "width": 81,
     "height": 91,
     "provenance": {
@@ -5303,7 +5303,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-fire-gauntlets.ac12ed6418c4.webp",
+    "src": "/assets/runtime/item-fire-gauntlets.fe81295049c5.webp",
     "width": 87,
     "height": 91,
     "provenance": {
@@ -5326,7 +5326,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "leather",
       "belt"
     ],
-    "src": "/assets/runtime/item-leather-belt.aa6e3c4f0e55.webp",
+    "src": "/assets/runtime/item-leather-belt.87d18e4bbb0f.webp",
     "width": 75,
     "height": 51,
     "provenance": {
@@ -5349,7 +5349,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "belt"
     ],
-    "src": "/assets/runtime/item-iron-belt.026064f60417.webp",
+    "src": "/assets/runtime/item-iron-belt.934d7e2a81a1.webp",
     "width": 77,
     "height": 49,
     "provenance": {
@@ -5372,7 +5372,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "royal",
       "belt"
     ],
-    "src": "/assets/runtime/item-royal-belt.526541031c1c.webp",
+    "src": "/assets/runtime/item-royal-belt.8c71cd7ef4bb.webp",
     "width": 78,
     "height": 53,
     "provenance": {
@@ -5395,7 +5395,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "belt"
     ],
-    "src": "/assets/runtime/item-gold-belt.2e90055cf5f5.webp",
+    "src": "/assets/runtime/item-gold-belt.1b9a3156bb8c.webp",
     "width": 87,
     "height": 55,
     "provenance": {
@@ -5418,7 +5418,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "belt"
     ],
-    "src": "/assets/runtime/item-ice-belt.0787f069a82b.webp",
+    "src": "/assets/runtime/item-ice-belt.7579a199ef98.webp",
     "width": 86,
     "height": 65,
     "provenance": {
@@ -5441,7 +5441,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "belt"
     ],
-    "src": "/assets/runtime/item-void-belt.c372c7ae0d60.webp",
+    "src": "/assets/runtime/item-void-belt.a01f3fdede9b.webp",
     "width": 79,
     "height": 58,
     "provenance": {
@@ -5464,7 +5464,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "belt"
     ],
-    "src": "/assets/runtime/item-holy-belt.89b7e2195d80.webp",
+    "src": "/assets/runtime/item-holy-belt.4de91009aaf4.webp",
     "width": 85,
     "height": 63,
     "provenance": {
@@ -5487,7 +5487,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "belt"
     ],
-    "src": "/assets/runtime/item-fire-belt.2a2482c66a5b.webp",
+    "src": "/assets/runtime/item-fire-belt.c0e4b0fbb198.webp",
     "width": 81,
     "height": 62,
     "provenance": {
@@ -5510,7 +5510,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "wood",
       "ring"
     ],
-    "src": "/assets/runtime/item-wood-ring.c933bbb824e6.webp",
+    "src": "/assets/runtime/item-wood-ring.d3f8efdf817a.webp",
     "width": 65,
     "height": 68,
     "provenance": {
@@ -5533,7 +5533,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "ring"
     ],
-    "src": "/assets/runtime/item-iron-ring.d0e016e022f8.webp",
+    "src": "/assets/runtime/item-iron-ring.ef3a1c30558c.webp",
     "width": 65,
     "height": 67,
     "provenance": {
@@ -5556,7 +5556,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "steel",
       "ring"
     ],
-    "src": "/assets/runtime/item-steel-ring.8de58c4d39b2.webp",
+    "src": "/assets/runtime/item-steel-ring.a244117ec6d4.webp",
     "width": 67,
     "height": 71,
     "provenance": {
@@ -5579,7 +5579,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "ring"
     ],
-    "src": "/assets/runtime/item-gold-ring.6d91e9b869e3.webp",
+    "src": "/assets/runtime/item-gold-ring.34e515af4ef7.webp",
     "width": 67,
     "height": 71,
     "provenance": {
@@ -5602,7 +5602,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "ring"
     ],
-    "src": "/assets/runtime/item-ice-ring.dbcbb14c66cc.webp",
+    "src": "/assets/runtime/item-ice-ring.030000cbff62.webp",
     "width": 65,
     "height": 71,
     "provenance": {
@@ -5625,7 +5625,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "ring"
     ],
-    "src": "/assets/runtime/item-void-ring.a9f85980ad9b.webp",
+    "src": "/assets/runtime/item-void-ring.204ea6ea5908.webp",
     "width": 66,
     "height": 70,
     "provenance": {
@@ -5648,7 +5648,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "ring"
     ],
-    "src": "/assets/runtime/item-holy-ring.39709f671470.webp",
+    "src": "/assets/runtime/item-holy-ring.3596b15cc3e4.webp",
     "width": 70,
     "height": 71,
     "provenance": {
@@ -5671,7 +5671,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "ring"
     ],
-    "src": "/assets/runtime/item-fire-ring.0d86b7394627.webp",
+    "src": "/assets/runtime/item-fire-ring.090dfa7b4b4f.webp",
     "width": 70,
     "height": 73,
     "provenance": {
@@ -5694,7 +5694,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "leather",
       "bracer"
     ],
-    "src": "/assets/runtime/item-leather-bracer.240cb060cffb.webp",
+    "src": "/assets/runtime/item-leather-bracer.5a9903979bc1.webp",
     "width": 74,
     "height": 63,
     "provenance": {
@@ -5717,7 +5717,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "iron",
       "bracer"
     ],
-    "src": "/assets/runtime/item-iron-bracer.75480fe516cd.webp",
+    "src": "/assets/runtime/item-iron-bracer.f7f2556e5d0b.webp",
     "width": 69,
     "height": 67,
     "provenance": {
@@ -5740,7 +5740,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "royal",
       "bracer"
     ],
-    "src": "/assets/runtime/item-royal-bracer.b50dac0f5d61.webp",
+    "src": "/assets/runtime/item-royal-bracer.dcfad31e4c34.webp",
     "width": 75,
     "height": 65,
     "provenance": {
@@ -5763,7 +5763,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "bracer"
     ],
-    "src": "/assets/runtime/item-gold-bracer.04daf4a10928.webp",
+    "src": "/assets/runtime/item-gold-bracer.b3856fbf4fd9.webp",
     "width": 73,
     "height": 65,
     "provenance": {
@@ -5786,7 +5786,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "bracer"
     ],
-    "src": "/assets/runtime/item-ice-bracer.10ade414aff8.webp",
+    "src": "/assets/runtime/item-ice-bracer.363de5271eb0.webp",
     "width": 73,
     "height": 61,
     "provenance": {
@@ -5809,7 +5809,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "void",
       "bracer"
     ],
-    "src": "/assets/runtime/item-void-bracer.c87c497eaa10.webp",
+    "src": "/assets/runtime/item-void-bracer.3491351853f6.webp",
     "width": 73,
     "height": 67,
     "provenance": {
@@ -5832,7 +5832,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "bracer"
     ],
-    "src": "/assets/runtime/item-holy-bracer.d34db1fa3ab7.webp",
+    "src": "/assets/runtime/item-holy-bracer.426a07d837f5.webp",
     "width": 80,
     "height": 67,
     "provenance": {
@@ -5855,7 +5855,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "bracer"
     ],
-    "src": "/assets/runtime/item-fire-bracer.67bee28be091.webp",
+    "src": "/assets/runtime/item-fire-bracer.ebcba05e6a6a.webp",
     "width": 83,
     "height": 67,
     "provenance": {
@@ -5878,7 +5878,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fang",
       "necklace"
     ],
-    "src": "/assets/runtime/item-fang-necklace.6e0c73980f19.webp",
+    "src": "/assets/runtime/item-fang-necklace.712d5e6ba6b5.webp",
     "width": 68,
     "height": 86,
     "provenance": {
@@ -5901,7 +5901,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "silver",
       "medallion"
     ],
-    "src": "/assets/runtime/item-silver-medallion.0eb0e26c15cb.webp",
+    "src": "/assets/runtime/item-silver-medallion.fb01bf7d4611.webp",
     "width": 64,
     "height": 88,
     "provenance": {
@@ -5924,7 +5924,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "water",
       "pendant"
     ],
-    "src": "/assets/runtime/item-water-pendant.f9d86f45e9ff.webp",
+    "src": "/assets/runtime/item-water-pendant.b9e21b84ad4f.webp",
     "width": 58,
     "height": 84,
     "provenance": {
@@ -5947,7 +5947,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "pendant"
     ],
-    "src": "/assets/runtime/item-fire-pendant.cac3a34632f1.webp",
+    "src": "/assets/runtime/item-fire-pendant.4d518ce5c0a5.webp",
     "width": 62,
     "height": 83,
     "provenance": {
@@ -5970,7 +5970,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "nature",
       "pendant"
     ],
-    "src": "/assets/runtime/item-nature-pendant.53aab9c60907.webp",
+    "src": "/assets/runtime/item-nature-pendant.c3d663728c89.webp",
     "width": 66,
     "height": 88,
     "provenance": {
@@ -5993,7 +5993,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "moon",
       "pendant"
     ],
-    "src": "/assets/runtime/item-moon-pendant.c958d958b114.webp",
+    "src": "/assets/runtime/item-moon-pendant.87cda268d02c.webp",
     "width": 57,
     "height": 88,
     "provenance": {
@@ -6016,7 +6016,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "sun",
       "pendant"
     ],
-    "src": "/assets/runtime/item-sun-pendant.edbcf766df45.webp",
+    "src": "/assets/runtime/item-sun-pendant.f96f1f24b2e0.webp",
     "width": 61,
     "height": 91,
     "provenance": {
@@ -6039,7 +6039,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "demon",
       "pendant"
     ],
-    "src": "/assets/runtime/item-demon-pendant.6ff98cc66649.webp",
+    "src": "/assets/runtime/item-demon-pendant.d6c3c960938c.webp",
     "width": 84,
     "height": 89,
     "provenance": {
@@ -6062,7 +6062,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "lucky",
       "clover"
     ],
-    "src": "/assets/runtime/item-lucky-clover.0c6c44e681bc.webp",
+    "src": "/assets/runtime/item-lucky-clover.790fe7101e45.webp",
     "width": 60,
     "height": 83,
     "provenance": {
@@ -6085,7 +6085,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "white",
       "feather"
     ],
-    "src": "/assets/runtime/item-white-feather.374a76d362e1.webp",
+    "src": "/assets/runtime/item-white-feather.a491b947a2bc.webp",
     "width": 82,
     "height": 87,
     "provenance": {
@@ -6108,7 +6108,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "angel",
       "feather"
     ],
-    "src": "/assets/runtime/item-angel-feather.1d92384ccb02.webp",
+    "src": "/assets/runtime/item-angel-feather.f78074d19d5c.webp",
     "width": 78,
     "height": 88,
     "provenance": {
@@ -6131,7 +6131,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "arcane",
       "potion"
     ],
-    "src": "/assets/runtime/item-arcane-potion.e23feec8235d.webp",
+    "src": "/assets/runtime/item-arcane-potion.8f905e54dc99.webp",
     "width": 74,
     "height": 76,
     "provenance": {
@@ -6154,7 +6154,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "crystal"
     ],
-    "src": "/assets/runtime/item-fire-crystal.4628da9ec5d9.webp",
+    "src": "/assets/runtime/item-fire-crystal.3ab608d75c07.webp",
     "width": 43,
     "height": 82,
     "provenance": {
@@ -6177,7 +6177,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "crystal"
     ],
-    "src": "/assets/runtime/item-ice-crystal.ef7032ae8da4.webp",
+    "src": "/assets/runtime/item-ice-crystal.261fe41f690a.webp",
     "width": 54,
     "height": 86,
     "provenance": {
@@ -6199,7 +6199,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "item",
       "hourglass"
     ],
-    "src": "/assets/runtime/item-hourglass.2c1413846182.webp",
+    "src": "/assets/runtime/item-hourglass.cf176413e90f.webp",
     "width": 53,
     "height": 85,
     "provenance": {
@@ -6221,7 +6221,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "item",
       "compass"
     ],
-    "src": "/assets/runtime/item-compass.b93552aaab1a.webp",
+    "src": "/assets/runtime/item-compass.0e43ea6dab4e.webp",
     "width": 62,
     "height": 83,
     "provenance": {
@@ -6244,7 +6244,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "health",
       "potion"
     ],
-    "src": "/assets/runtime/item-health-potion.f5d5f49972e0.webp",
+    "src": "/assets/runtime/item-health-potion.80f1e06df10c.webp",
     "width": 56,
     "height": 77,
     "provenance": {
@@ -6267,7 +6267,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "mana",
       "potion"
     ],
-    "src": "/assets/runtime/item-mana-potion.2c35021173f5.webp",
+    "src": "/assets/runtime/item-mana-potion.6515cb3633cb.webp",
     "width": 55,
     "height": 76,
     "provenance": {
@@ -6290,7 +6290,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "nature",
       "potion"
     ],
-    "src": "/assets/runtime/item-nature-potion.69537a9260c9.webp",
+    "src": "/assets/runtime/item-nature-potion.d10b75d965b8.webp",
     "width": 55,
     "height": 76,
     "provenance": {
@@ -6313,7 +6313,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "arcane",
       "potion"
     ],
-    "src": "/assets/runtime/item-arcane-potion-2.79e005018f9d.webp",
+    "src": "/assets/runtime/item-arcane-potion-2.4905b5e6fce4.webp",
     "width": 54,
     "height": 76,
     "provenance": {
@@ -6336,7 +6336,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "stamina",
       "potion"
     ],
-    "src": "/assets/runtime/item-stamina-potion.c33db1a94b3a.webp",
+    "src": "/assets/runtime/item-stamina-potion.3b2acb011e38.webp",
     "width": 54,
     "height": 78,
     "provenance": {
@@ -6359,7 +6359,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "potion"
     ],
-    "src": "/assets/runtime/item-fire-potion.279e8289fbde.webp",
+    "src": "/assets/runtime/item-fire-potion.fe44cc3be538.webp",
     "width": 53,
     "height": 75,
     "provenance": {
@@ -6382,7 +6382,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "clear",
       "potion"
     ],
-    "src": "/assets/runtime/item-clear-potion.a09d4cfc103e.webp",
+    "src": "/assets/runtime/item-clear-potion.a4a6855913e0.webp",
     "width": 53,
     "height": 74,
     "provenance": {
@@ -6406,7 +6406,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "health",
       "potion"
     ],
-    "src": "/assets/runtime/item-greater-health-potion.0b86debaf31e.webp",
+    "src": "/assets/runtime/item-greater-health-potion.b65e62fc7025.webp",
     "width": 52,
     "height": 76,
     "provenance": {
@@ -6429,7 +6429,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "gold",
       "coin"
     ],
-    "src": "/assets/runtime/item-gold-coin.d18b92fde469.webp",
+    "src": "/assets/runtime/item-gold-coin.2bd61d215aa9.webp",
     "width": 99,
     "height": 57,
     "provenance": {
@@ -6452,7 +6452,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "silver",
       "coin"
     ],
-    "src": "/assets/runtime/item-silver-coin.ef3d271e8731.webp",
+    "src": "/assets/runtime/item-silver-coin.33661c600e94.webp",
     "width": 51,
     "height": 68,
     "provenance": {
@@ -6474,7 +6474,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "item",
       "sapphire"
     ],
-    "src": "/assets/runtime/item-sapphire.4d519fa354a2.webp",
+    "src": "/assets/runtime/item-sapphire.177fbd61eb71.webp",
     "width": 49,
     "height": 67,
     "provenance": {
@@ -6496,7 +6496,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "item",
       "ruby"
     ],
-    "src": "/assets/runtime/item-ruby.68f7e13438b1.webp",
+    "src": "/assets/runtime/item-ruby.1a8d016d61c8.webp",
     "width": 49,
     "height": 68,
     "provenance": {
@@ -6518,7 +6518,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "item",
       "emerald"
     ],
-    "src": "/assets/runtime/item-emerald.d9fb9e12bcae.webp",
+    "src": "/assets/runtime/item-emerald.528ef2316240.webp",
     "width": 52,
     "height": 69,
     "provenance": {
@@ -6540,7 +6540,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "item",
       "amethyst"
     ],
-    "src": "/assets/runtime/item-amethyst.72e017e507c2.webp",
+    "src": "/assets/runtime/item-amethyst.5c73d15e6f8a.webp",
     "width": 74,
     "height": 78,
     "provenance": {
@@ -6563,7 +6563,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "quest",
       "scroll"
     ],
-    "src": "/assets/runtime/item-quest-scroll.3337dec27a26.webp",
+    "src": "/assets/runtime/item-quest-scroll.b8e3cf6f4eb6.webp",
     "width": 78,
     "height": 84,
     "provenance": {
@@ -6586,7 +6586,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "coin",
       "pouch"
     ],
-    "src": "/assets/runtime/item-coin-pouch.a6c836cf7dbb.webp",
+    "src": "/assets/runtime/item-coin-pouch.f3462e4d6859.webp",
     "width": 49,
     "height": 77,
     "provenance": {
@@ -6610,7 +6610,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "treasure",
       "chest"
     ],
-    "src": "/assets/runtime/item-iron-treasure-chest.fe436448d7fb.webp",
+    "src": "/assets/runtime/item-iron-treasure-chest.a80ae0cf47dc.webp",
     "width": 53,
     "height": 76,
     "provenance": {
@@ -6634,7 +6634,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "treasure",
       "chest"
     ],
-    "src": "/assets/runtime/item-gold-treasure-chest.3273f7b2e4a7.webp",
+    "src": "/assets/runtime/item-gold-treasure-chest.db9aba6b54f7.webp",
     "width": 66,
     "height": 75,
     "provenance": {
@@ -6658,7 +6658,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "treasure",
       "chest"
     ],
-    "src": "/assets/runtime/item-royal-treasure-chest.600c2378b1f6.webp",
+    "src": "/assets/runtime/item-royal-treasure-chest.bf049170e1a1.webp",
     "width": 78,
     "height": 75,
     "provenance": {
@@ -6681,7 +6681,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "attack",
       "sword"
     ],
-    "src": "/assets/runtime/icon-attack-sword.74ac495f676d.webp",
+    "src": "/assets/runtime/icon-attack-sword.fb02dfd7f1f8.webp",
     "width": 129,
     "height": 134,
     "provenance": {
@@ -6704,9 +6704,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "defense",
       "shield"
     ],
-    "src": "/assets/runtime/icon-defense-shield.ae2f8863c084.webp",
-    "width": 116,
-    "height": 145,
+    "src": "/assets/runtime/icon-defense-shield.ebf76d97b8cc.webp",
+    "width": 115,
+    "height": 144,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6727,9 +6727,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "armor",
       "helmet"
     ],
-    "src": "/assets/runtime/icon-armor-helmet.f8fe6ec116a5.webp",
-    "width": 116,
-    "height": 159,
+    "src": "/assets/runtime/icon-armor-helmet.2b4f6ededa33.webp",
+    "width": 105,
+    "height": 144,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6750,7 +6750,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "chest",
       "armor"
     ],
-    "src": "/assets/runtime/icon-chest-armor.49a520ac0d0d.webp",
+    "src": "/assets/runtime/icon-chest-armor.8025badd490d.webp",
     "width": 143,
     "height": 139,
     "provenance": {
@@ -6772,7 +6772,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "boots"
     ],
-    "src": "/assets/runtime/icon-boots.746ee567e718.webp",
+    "src": "/assets/runtime/icon-boots.34aeac6f0b56.webp",
     "width": 124,
     "height": 133,
     "provenance": {
@@ -6794,9 +6794,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "gauntlet"
     ],
-    "src": "/assets/runtime/icon-gauntlet.a5fa5019ce03.webp",
-    "width": 113,
-    "height": 146,
+    "src": "/assets/runtime/icon-gauntlet.d8dccd317d46.webp",
+    "width": 111,
+    "height": 144,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6817,7 +6817,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "magic",
       "ring"
     ],
-    "src": "/assets/runtime/icon-magic-ring.9bb9e1ffd771.webp",
+    "src": "/assets/runtime/icon-magic-ring.099d2fedfc53.webp",
     "width": 117,
     "height": 124,
     "provenance": {
@@ -6840,9 +6840,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "magic",
       "necklace"
     ],
-    "src": "/assets/runtime/icon-magic-necklace.541dd2c40662.webp",
-    "width": 123,
-    "height": 151,
+    "src": "/assets/runtime/icon-magic-necklace.8f7886f583e5.webp",
+    "width": 117,
+    "height": 144,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6863,7 +6863,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "health",
       "potion"
     ],
-    "src": "/assets/runtime/icon-health-potion.5a1575377570.webp",
+    "src": "/assets/runtime/icon-health-potion.fad76f6fb1db.webp",
     "width": 101,
     "height": 137,
     "provenance": {
@@ -6886,9 +6886,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "mana",
       "potion"
     ],
-    "src": "/assets/runtime/icon-mana-potion.ad64f8aae7e2.webp",
-    "width": 100,
-    "height": 145,
+    "src": "/assets/runtime/icon-mana-potion.bbd32336dfe4.webp",
+    "width": 99,
+    "height": 144,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6908,7 +6908,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "health"
     ],
-    "src": "/assets/runtime/icon-health.85f201cf39e0.webp",
+    "src": "/assets/runtime/icon-health.b10c078bf91f.webp",
     "width": 116,
     "height": 105,
     "provenance": {
@@ -6930,7 +6930,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "mana"
     ],
-    "src": "/assets/runtime/icon-mana.10b556b04296.webp",
+    "src": "/assets/runtime/icon-mana.504e496a70d0.webp",
     "width": 110,
     "height": 114,
     "provenance": {
@@ -6952,7 +6952,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "energy"
     ],
-    "src": "/assets/runtime/icon-energy.1cef1ec124b5.webp",
+    "src": "/assets/runtime/icon-energy.7391630d8b86.webp",
     "width": 88,
     "height": 119,
     "provenance": {
@@ -6974,7 +6974,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "poison"
     ],
-    "src": "/assets/runtime/icon-poison.7c976a15cf2b.webp",
+    "src": "/assets/runtime/icon-poison.d2cfafa9d9c8.webp",
     "width": 108,
     "height": 127,
     "provenance": {
@@ -6996,7 +6996,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "bleed"
     ],
-    "src": "/assets/runtime/icon-bleed.813a7d057d6e.webp",
+    "src": "/assets/runtime/icon-bleed.936e2a7d86ba.webp",
     "width": 83,
     "height": 124,
     "provenance": {
@@ -7018,7 +7018,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "burn"
     ],
-    "src": "/assets/runtime/icon-burn.0976af1d3847.webp",
+    "src": "/assets/runtime/icon-burn.9484d3e259c6.webp",
     "width": 105,
     "height": 126,
     "provenance": {
@@ -7040,7 +7040,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "freeze"
     ],
-    "src": "/assets/runtime/icon-freeze.74aa450cf574.webp",
+    "src": "/assets/runtime/icon-freeze.c4528247e605.webp",
     "width": 101,
     "height": 120,
     "provenance": {
@@ -7062,7 +7062,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "stun"
     ],
-    "src": "/assets/runtime/icon-stun.841c4541ff51.webp",
+    "src": "/assets/runtime/icon-stun.42f0e39fea9b.webp",
     "width": 110,
     "height": 120,
     "provenance": {
@@ -7084,7 +7084,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "sleep"
     ],
-    "src": "/assets/runtime/icon-sleep.2d33cf22ed98.webp",
+    "src": "/assets/runtime/icon-sleep.d74e93872c8b.webp",
     "width": 118,
     "height": 125,
     "provenance": {
@@ -7106,7 +7106,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "curse"
     ],
-    "src": "/assets/runtime/icon-curse.a87e118efd41.webp",
+    "src": "/assets/runtime/icon-curse.4beeb556a8b7.webp",
     "width": 118,
     "height": 140,
     "provenance": {
@@ -7129,7 +7129,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "damage"
     ],
-    "src": "/assets/runtime/icon-holy-damage.a3693f7e6875.webp",
+    "src": "/assets/runtime/icon-holy-damage.eebc58598431.webp",
     "width": 110,
     "height": 127,
     "provenance": {
@@ -7151,7 +7151,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "impact"
     ],
-    "src": "/assets/runtime/icon-impact.cb60dbb385e6.webp",
+    "src": "/assets/runtime/icon-impact.113e2a53be6d.webp",
     "width": 119,
     "height": 117,
     "provenance": {
@@ -7173,7 +7173,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "wind"
     ],
-    "src": "/assets/runtime/icon-wind.8080e6ae8b2b.webp",
+    "src": "/assets/runtime/icon-wind.8879aea09445.webp",
     "width": 108,
     "height": 117,
     "provenance": {
@@ -7195,7 +7195,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "target"
     ],
-    "src": "/assets/runtime/icon-target.a762a3865b44.webp",
+    "src": "/assets/runtime/icon-target.5767dc2fe3b7.webp",
     "width": 129,
     "height": 134,
     "provenance": {
@@ -7217,7 +7217,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "flight"
     ],
-    "src": "/assets/runtime/icon-flight.8242f28b11c5.webp",
+    "src": "/assets/runtime/icon-flight.6d2809496d00.webp",
     "width": 123,
     "height": 120,
     "provenance": {
@@ -7240,7 +7240,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "level",
       "up"
     ],
-    "src": "/assets/runtime/icon-level-up.892805468f29.webp",
+    "src": "/assets/runtime/icon-level-up.e84baacaf169.webp",
     "width": 104,
     "height": 114,
     "provenance": {
@@ -7263,7 +7263,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "level",
       "down"
     ],
-    "src": "/assets/runtime/icon-level-down.04bd7c3331c7.webp",
+    "src": "/assets/runtime/icon-level-down.6f5b57dc65c1.webp",
     "width": 103,
     "height": 114,
     "provenance": {
@@ -7285,7 +7285,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "healing"
     ],
-    "src": "/assets/runtime/icon-healing.4c188995fdb4.webp",
+    "src": "/assets/runtime/icon-healing.2b8001035982.webp",
     "width": 115,
     "height": 113,
     "provenance": {
@@ -7307,7 +7307,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "feather"
     ],
-    "src": "/assets/runtime/icon-feather.dde7ab86b059.webp",
+    "src": "/assets/runtime/icon-feather.16699c35d915.webp",
     "width": 101,
     "height": 127,
     "provenance": {
@@ -7329,9 +7329,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "party"
     ],
-    "src": "/assets/runtime/icon-party.acbd1316815c.webp",
-    "width": 145,
-    "height": 112,
+    "src": "/assets/runtime/icon-party.2b83e8e502de.webp",
+    "width": 144,
+    "height": 111,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7351,7 +7351,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "chest"
     ],
-    "src": "/assets/runtime/icon-chest.10bb6e00f42c.webp",
+    "src": "/assets/runtime/icon-chest.a4d78089e58d.webp",
     "width": 129,
     "height": 113,
     "provenance": {
@@ -7374,9 +7374,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "inventory",
       "bag"
     ],
-    "src": "/assets/runtime/icon-inventory-bag.fb16ff15d538.webp",
-    "width": 138,
-    "height": 149,
+    "src": "/assets/runtime/icon-inventory-bag.bde5baed0bd5.webp",
+    "width": 133,
+    "height": 144,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7396,7 +7396,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "key"
     ],
-    "src": "/assets/runtime/icon-key.38eeb547ac52.webp",
+    "src": "/assets/runtime/icon-key.a2ca55c9d045.webp",
     "width": 108,
     "height": 128,
     "provenance": {
@@ -7418,7 +7418,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "locked"
     ],
-    "src": "/assets/runtime/icon-locked.2ee458ce4dbd.webp",
+    "src": "/assets/runtime/icon-locked.86707355d5f3.webp",
     "width": 101,
     "height": 130,
     "provenance": {
@@ -7440,7 +7440,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "gold"
     ],
-    "src": "/assets/runtime/icon-gold.18e02386c6df.webp",
+    "src": "/assets/runtime/icon-gold.1a0a5d169447.webp",
     "width": 107,
     "height": 113,
     "provenance": {
@@ -7463,7 +7463,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "crystal",
       "currency"
     ],
-    "src": "/assets/runtime/icon-crystal-currency.74ab3f4d450a.webp",
+    "src": "/assets/runtime/icon-crystal-currency.d88a99e56796.webp",
     "width": 98,
     "height": 127,
     "provenance": {
@@ -7486,7 +7486,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "royal",
       "currency"
     ],
-    "src": "/assets/runtime/icon-royal-currency.bd17977156c9.webp",
+    "src": "/assets/runtime/icon-royal-currency.3f2d6a1c26bf.webp",
     "width": 122,
     "height": 123,
     "provenance": {
@@ -7509,7 +7509,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "quest",
       "scroll"
     ],
-    "src": "/assets/runtime/icon-quest-scroll.dbee3e3a12d8.webp",
+    "src": "/assets/runtime/icon-quest-scroll.ec5652b713c8.webp",
     "width": 121,
     "height": 133,
     "provenance": {
@@ -7531,7 +7531,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "map"
     ],
-    "src": "/assets/runtime/icon-map.c3346e432b62.webp",
+    "src": "/assets/runtime/icon-map.a2c5fe0fe2f1.webp",
     "width": 137,
     "height": 122,
     "provenance": {
@@ -7553,7 +7553,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "dungeon"
     ],
-    "src": "/assets/runtime/icon-dungeon.bac186e4b21a.webp",
+    "src": "/assets/runtime/icon-dungeon.112c017c2699.webp",
     "width": 142,
     "height": 140,
     "provenance": {
@@ -7576,9 +7576,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "forge",
       "anvil"
     ],
-    "src": "/assets/runtime/icon-forge-anvil.992212372982.webp",
-    "width": 149,
-    "height": 102,
+    "src": "/assets/runtime/icon-forge-anvil.8d4afa5400e8.webp",
+    "width": 144,
+    "height": 99,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7599,7 +7599,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "crafting",
       "hammer"
     ],
-    "src": "/assets/runtime/icon-crafting-hammer.69a9670ef30b.webp",
+    "src": "/assets/runtime/icon-crafting-hammer.3293eabffdc9.webp",
     "width": 120,
     "height": 143,
     "provenance": {
@@ -7621,7 +7621,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "upgrade"
     ],
-    "src": "/assets/runtime/icon-upgrade.dc32d184daa9.webp",
+    "src": "/assets/runtime/icon-upgrade.d8ced16b4130.webp",
     "width": 116,
     "height": 138,
     "provenance": {
@@ -7643,9 +7643,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "campfire"
     ],
-    "src": "/assets/runtime/icon-campfire.ee9251433ade.webp",
-    "width": 128,
-    "height": 149,
+    "src": "/assets/runtime/icon-campfire.b636ebb641f2.webp",
+    "width": 124,
+    "height": 144,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7665,7 +7665,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "camp"
     ],
-    "src": "/assets/runtime/icon-camp.0b4198431b31.webp",
+    "src": "/assets/runtime/icon-camp.44162b9cbf71.webp",
     "width": 134,
     "height": 133,
     "provenance": {
@@ -7688,9 +7688,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "enemy",
       "banner"
     ],
-    "src": "/assets/runtime/icon-enemy-banner.996bbda2923d.webp",
-    "width": 122,
-    "height": 150,
+    "src": "/assets/runtime/icon-enemy-banner.df0586d53aad.webp",
+    "width": 117,
+    "height": 144,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7710,7 +7710,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "portal"
     ],
-    "src": "/assets/runtime/icon-portal.05e0db656270.webp",
+    "src": "/assets/runtime/icon-portal.2649ec1b7d4a.webp",
     "width": 138,
     "height": 135,
     "provenance": {
@@ -7732,7 +7732,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "battle"
     ],
-    "src": "/assets/runtime/icon-battle.61e500a07396.webp",
+    "src": "/assets/runtime/icon-battle.683913f23bfc.webp",
     "width": 120,
     "height": 121,
     "provenance": {
@@ -7754,7 +7754,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "radiance"
     ],
-    "src": "/assets/runtime/icon-radiance.e7bab6975241.webp",
+    "src": "/assets/runtime/icon-radiance.ab1890955024.webp",
     "width": 125,
     "height": 110,
     "provenance": {
@@ -7777,7 +7777,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "arcane",
       "flame"
     ],
-    "src": "/assets/runtime/icon-arcane-flame.0149f149cd2e.webp",
+    "src": "/assets/runtime/icon-arcane-flame.2d45358d8932.webp",
     "width": 100,
     "height": 135,
     "provenance": {
@@ -7799,7 +7799,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "nature"
     ],
-    "src": "/assets/runtime/icon-nature.f073b62554f8.webp",
+    "src": "/assets/runtime/icon-nature.5f9c4426782b.webp",
     "width": 97,
     "height": 136,
     "provenance": {
@@ -7821,7 +7821,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "water"
     ],
-    "src": "/assets/runtime/icon-water.425cdb59735f.webp",
+    "src": "/assets/runtime/icon-water.4aea79699908.webp",
     "width": 94,
     "height": 131,
     "provenance": {
@@ -7843,7 +7843,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "fire"
     ],
-    "src": "/assets/runtime/icon-fire.4c0f1f88b37d.webp",
+    "src": "/assets/runtime/icon-fire.2c6f135292c1.webp",
     "width": 103,
     "height": 135,
     "provenance": {
@@ -7865,7 +7865,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "light"
     ],
-    "src": "/assets/runtime/icon-light.fddb152fd9f6.webp",
+    "src": "/assets/runtime/icon-light.5621420261c9.webp",
     "width": 128,
     "height": 131,
     "provenance": {
@@ -7887,7 +7887,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "earth"
     ],
-    "src": "/assets/runtime/icon-earth.3f345c497e1d.webp",
+    "src": "/assets/runtime/icon-earth.9a76d656967a.webp",
     "width": 118,
     "height": 121,
     "provenance": {
@@ -7909,7 +7909,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "wind"
     ],
-    "src": "/assets/runtime/icon-wind-2.ce4a573dbf04.webp",
+    "src": "/assets/runtime/icon-wind-2.8d4c56811345.webp",
     "width": 110,
     "height": 127,
     "provenance": {
@@ -7931,7 +7931,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "shadow"
     ],
-    "src": "/assets/runtime/icon-shadow.e95832329ca6.webp",
+    "src": "/assets/runtime/icon-shadow.03dab17c4509.webp",
     "width": 116,
     "height": 117,
     "provenance": {
@@ -7953,7 +7953,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "lightning"
     ],
-    "src": "/assets/runtime/icon-lightning.3b280ebb7367.webp",
+    "src": "/assets/runtime/icon-lightning.6a991c3cfdd7.webp",
     "width": 91,
     "height": 133,
     "provenance": {
@@ -7975,7 +7975,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "ice"
     ],
-    "src": "/assets/runtime/icon-ice.dba662e223d6.webp",
+    "src": "/assets/runtime/icon-ice.9b449c0da5a1.webp",
     "width": 116,
     "height": 131,
     "provenance": {
@@ -7997,7 +7997,7 @@ export const VISUAL_ASSETS = Object.freeze([
       "icon",
       "arcane"
     ],
-    "src": "/assets/runtime/icon-arcane.c18d9951f618.webp",
+    "src": "/assets/runtime/icon-arcane.079f313e96b8.webp",
     "width": 120,
     "height": 124,
     "provenance": {

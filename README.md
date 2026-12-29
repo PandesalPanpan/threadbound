@@ -39,6 +39,8 @@ Typed commands remain available even when they are not one of the two surfaced a
 
 ## Hunts, recovery, and Mara's shop
 
+Hunts won in a row build a streak that opens chests; a loss ends it. See `src/domain/HuntStreakPolicy.js`.
+
 `hunt` resolves a short encounter from the player's current Area. Area-authored
 enemies, rewards, and loot improve along the four-Area progression ladder.
 Hunt damage persists instead of resetting after every command. Outside active
