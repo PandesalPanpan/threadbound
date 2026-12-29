@@ -324,6 +324,7 @@ export class HuntService {
     const { fightBuffsConsumed, progression, levelsGained, remainingHp, maxHp, itemStats } = committed;
     this.eventBus.publish({
       type: 'HuntResolved',
+      resolvedAt: now.toISOString(),
       ...(auto ? { silentStream: true } : {}),
       playerId,
       enemyId: result.enemy.id,

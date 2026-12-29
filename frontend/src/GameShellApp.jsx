@@ -726,7 +726,7 @@ export function GameShellApp() {
         await openResource('quest', parsed.raw, quests, getQuests, setQuests);
         break;
       case 'hunt': {
-        setBeforeHunt({ character: dashboard?.character, huntStreak: dashboard?.huntStreak, huntId: newestHuntId(entries, dashboard?.character?.id) });
+        setBeforeHunt({ character: dashboard?.character, huntStreak: dashboard?.huntStreak, dailyGoals: dashboard?.dailyGoals, huntId: newestHuntId(entries, dashboard?.character?.id) });
         const payload = await request(parsed.raw, '/api/hunt', { method: 'POST', onError: offerRecovery('hunt') });
         if (payload) setPanel(null);
         else setBeforeHunt(null);
@@ -810,7 +810,7 @@ export function GameShellApp() {
   const presentedDashboard = dashboardBeforeDungeonReplay(withGuesses(dashboard, guesses), activePresentationReplay, completedDungeonReplayIds);
   const huntId = newestHuntId(entries, viewerId);
   const huntPlaying = Boolean(beforeHunt?.character) && (huntId === beforeHunt.huntId || !shownFightIds.has(huntId));
-  const chatDashboard = huntPlaying ? { ...presentedDashboard, character: beforeHunt.character, huntStreak: beforeHunt.huntStreak }
+  const chatDashboard = huntPlaying ? { ...presentedDashboard, character: beforeHunt.character, huntStreak: beforeHunt.huntStreak, dailyGoals: beforeHunt.dailyGoals }
     : suspenseGold !== null ? { ...presentedDashboard, character: { ...presentedDashboard.character, gold: suspenseGold, threadDust: suspenseGold } } : presentedDashboard;
   // The streak stays a surprise until its fight has played, like the HP and Gold above.
   const streak = chatDashboard.huntStreak;

@@ -44,9 +44,13 @@ export class InventoryService {
       const gold = sold.reduce((sum, item) => sum + item.gold, 0);
       if (shownGold != null && Number(shownGold) !== gold) throw refused('sale_changed', 'A price changed. Check the total and sell again.');
       result = { count: sold.length, gold };
-      return this.#receipt(playerId, 'ItemSold', `sold ${sold.length === 1 ? sold[0].name : `${sold.length} items`} · +${gold} Gold`, {
-        gold, items: sold.map(({ id, name, rarity, gold: price }) => ({ id, name, rarity, gold: price })),
-      });
+      return {
+        ...this.#receipt(playerId, 'ItemSold', `sold ${sold.length === 1 ? sold[0].name : `${sold.length} items`} · +${gold} Gold`, {
+          gold, items: sold.map(({ id, name, rarity, gold: price }) => ({ id, name, rarity, gold: price })),
+        }),
+        // One sale, however many items it holds.
+        events: [{ type: 'ItemSold', playerId, itemId: ids[0], silentStream: true }],
+      };
     });
     return { ...outcome, view: { sold: result, entry: outcome.entry } };
   }

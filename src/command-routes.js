@@ -50,7 +50,8 @@ export function commandRoutes(app) {
     command: (path, eventType, handler) => app.post(path, guarded((playerId, request) => {
       const outcome = handler(playerId, request.body || {}, request.get('Idempotency-Key'), request);
       announce(outcome, eventType);
-      return outcome.view;
+      // A view given as a function is read last, so it includes what the events changed.
+      return typeof outcome.view === 'function' ? outcome.view() : outcome.view;
     })),
   };
 }

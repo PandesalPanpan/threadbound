@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { LeaderboardPanel } from '../components/panels/GameplayPanels.jsx';
 import { activeQuest, goldValue, healthValue } from '../shell/presentation.js';
 import { AreaStrip, World } from '../world/World.jsx';
+import { DailyGoals } from './DailyGoals.jsx';
 import { usePlay } from './playContext.js';
 import { SLOT_LABELS, compareItems, itemSummary, questStory, roleCopy, serviceCopy } from './presentation.js';
 import { Button, Comparison, Figure, Gold, Icon, ItemArt, Loading, Meter, ScreenHead, Sheet } from './ui.jsx';
@@ -65,11 +66,11 @@ function Quests({ shell }) {
   const stories = sorted.map(questStory);
   const repeated = (story) => stories.filter((other) => other === story).length > 1;
   const send = (quest, verb) => verb === 'accept' ? shell.quick.acceptQuest(quest) : shell.request(`${verb} quest ${quest.title}`, `/api/quests/${encodeURIComponent(quest.id)}/${verb}`, { method: 'POST' });
-  return <ul className="town-quests" data-testid="town-quests">{sorted.map((quest) => <li key={quest.id} className={`is-${quest.state}`} data-testid={`town-quest-${quest.id}`}>
+  return <><DailyGoals /><ul className="town-quests" data-testid="town-quests">{sorted.map((quest) => <li key={quest.id} className={`is-${quest.state}`} data-testid={`town-quest-${quest.id}`}>
     <h2>{quest.title}</h2>{repeated(questStory(quest)) ? null : <p>{questStory(quest)}</p>}
     {(quest.objectives || []).map((objective) => { const have = objective.current ?? 0; const need = objective.required ?? objective.target ?? 1; return <div className="town-objective" key={objective.id}><span>{objective.label}</span><Meter value={have} max={need} tone="gold" label={`${have} of ${need}`} /><b>{have}/{need}</b></div>; })}
     <footer><span className="town-reward"><Icon id="icon.gold.v1" size={24} />{quest.reward?.gold || 0}<span className="sr-only"> Gold</span><Icon id="icon.level-up.v1" size={24} />{quest.reward?.experience || 0} XP</span>{quest.state === 'available' ? <Button tone="primary" disabled={shell.busy} onClick={() => send(quest, 'accept')}>Take it on</Button> : quest.state === 'claimable' ? <Button tone="primary" disabled={shell.busy} onClick={() => send(quest, 'claim')}>Claim reward</Button> : <small>{quest.state === 'completed' ? 'Done' : 'In progress'}</small>}</footer>
-  </li>)}{sorted.length ? null : <li><p>No Quests in this Area. Try another Area.</p></li>}</ul>;
+  </li>)}{sorted.length ? null : <li><p>No Quests in this Area. Try another Area.</p></li>}</ul></>;
 }
 
 function Healer({ shell }) {
@@ -121,10 +122,11 @@ export function TownScreen() {
   const health = healthValue(character);
   const quest = activeQuest(quests);
   const claimable = (quests?.quests || []).filter((entry) => entry.state === 'claimable').length;
+  const chests = dashboard.dailyGoals?.chests.length || 0;
   const offered = (quests?.quests || []).filter((entry) => entry.state === 'available').length;
   const tiles = [
     { place: 'shop', icon: 'icon.gold.v1', title: 'Shop', copy: `${shop?.offers?.length || 0} things for sale` },
-    { place: 'quests', icon: 'icon.quest-scroll.v1', title: 'Quests', copy: claimable ? `${claimable} reward${claimable === 1 ? '' : 's'} to claim` : quest ? quest.title : `${offered} on the board`, hot: claimable > 0 },
+    { place: 'quests', icon: 'icon.quest-scroll.v1', title: 'Quests', copy: chests ? `${chests} chest${chests === 1 ? '' : 's'} to open` : claimable ? `${claimable} reward${claimable === 1 ? '' : 's'} to claim` : quest ? quest.title : `${offered} on the board`, hot: claimable + chests > 0 },
     { place: 'heal', icon: 'icon.healing.v1', title: 'Healer', copy: `${health.current}/${health.max} HP`, hot: health.current < health.max * 0.35 },
     { place: 'bank', icon: 'icon.key.v1', title: 'Bank', copy: `${Number(shop?.bank?.bankedGold || 0)} Gold safe` },
     { place: 'travel', icon: 'icon.map.v1', title: 'Travel', copy: areas?.nextLockedArea ? `Next: ${areas.nextLockedArea.name}` : 'Every Area is open' },
@@ -148,7 +150,7 @@ export function TownScreen() {
   };
   return <>
     <ScreenHead title={town?.name || 'Town'} copy={areas?.currentArea?.name}><Gold amount={goldValue(character)} /></ScreenHead>
-    <World area={areaNumber} areaName={areas?.currentArea?.name || 'Town'} hero={character} people={people} wildlife={areas?.currentAreaContent?.wildlife || []} gates={gates} hot={{ quests: claimable > 0, heal: health.current < health.max * 0.35 }} onOpen={visit} onTalk={talk} />
+    <World area={areaNumber} areaName={areas?.currentArea?.name || 'Town'} hero={character} people={people} wildlife={areas?.currentAreaContent?.wildlife || []} gates={gates} hot={{ quests: claimable + chests > 0, heal: health.current < health.max * 0.35 }} onOpen={visit} onTalk={talk} />
     <ul className="town-places">{tiles.map((tile) => <li key={tile.place}><button type="button" className={tile.hot ? 'is-hot' : ''} onClick={() => navigate({ view: 'town', place: tile.place })} data-testid={`town-place-${tile.place}`}><Icon id={tile.icon} size={42} /><span><strong>{tile.title}</strong><small>{tile.copy}</small></span></button></li>)}
       <li><a href="/codex" data-testid="town-place-codex"><Icon id="icon.magic-necklace.v1" size={42} /><span><strong>Codex</strong><small>Everything you've met</small></span></a></li>
       <li><button type="button" onClick={() => { navigate('home'); shell.run('gambling'); }} data-testid="town-place-games"><Icon id="icon.crystal-currency.v1" size={42} /><span><strong>Games</strong><small>Blackjack and more, in chat</small></span></button></li></ul>

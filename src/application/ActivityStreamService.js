@@ -608,6 +608,14 @@ export class ActivityStreamService {
       case 'QuestProgressed':
       case 'QuestCompleted':
         return null;
+      case 'GoalChestOpened': {
+        const { name, gold, potions, item } = event.chest;
+        return {
+          actorPlayerId: event.playerId,
+          actorName: 'THREADBOUND',
+          body: `${actorName || 'Adventurer'} opened a ${name} · +${gold} Gold · +${potions} Health Potion${potions === 1 ? '' : 's'}${item ? ` · ${item.name}` : ''}.`,
+        };
+      }
       case 'ItemGenerated': {
         if (event.silentStream) return null;
         const item = this.gameRepository.getItem(event.itemId);

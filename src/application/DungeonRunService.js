@@ -271,7 +271,7 @@ export class DungeonRunService {
     if (after.lastBattle === before.lastBattle || after.lastBattle?.id === before.lastBattle?.id || after.lastBattle.outcome !== 'victory') return [];
     const enemies = enemiesAt(after, after.lastBattle.nodeId, content);
     return after.players.flatMap(({ playerId }) => enemies.map((enemy) => ({
-      type: 'EnemyDefeated', playerId, runId: after.id, enemyId: enemy.definitionId, isBoss: Boolean(enemy.isBoss), silentStream: true,
+      type: 'EnemyDefeated', playerId, runId: after.id, battleId: after.lastBattle.id, partySize: after.players.length, enemyId: enemy.definitionId, isBoss: Boolean(enemy.isBoss), silentStream: true,
     })));
   }
 
