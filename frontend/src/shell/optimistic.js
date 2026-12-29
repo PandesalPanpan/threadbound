@@ -64,4 +64,41 @@ export function guessRunCommand(action, body, playerId) {
 }
 
 /** Lays every open guess over the last answer, oldest first. */
-export const withGuesses = (answer, guesses) => (answer ? guesses.reduce((shown, guess) => guess(shown), answer) : answer);
+/** A guess is a function over one answer, or an object of them when it changes more than the dashboard. */
+export const withGuesses = (answer, guesses, part = 'dashboard') => (answer ? guesses.reduce((shown, guess) => {
+  const change = typeof guess === 'function' ? (part === 'dashboard' ? guess : null) : guess[part];
+  return change ? change(shown) : shown;
+}, answer) : answer);
+
+const carriedGold = (character) => Number(character?.gold ?? character?.threadDust ?? 0);
+const withGold = (dashboard, change) => {
+  const gold = Math.max(0, carriedGold(dashboard.character) + change);
+  return { ...dashboard, character: { ...dashboard.character, gold, threadDust: gold } };
+};
+
+/** Moving Gold in or out of the Bank. */
+export function guessBank({ dashboard, shop }, kind, amount) {
+  const available = kind === 'deposit' ? carriedGold(dashboard?.character) : Number(shop?.bank?.bankedGold || 0);
+  if (dashboard?.activeRun || !(amount > 0) || amount > available) return null;
+  const carried = kind === 'deposit' ? -amount : amount;
+  return {
+    dashboard: (current) => withGold(current, carried),
+    shop: (current) => ({ ...current, bank: { ...current.bank, bankedGold: Math.max(0, Number(current.bank?.bankedGold || 0) - carried) } }),
+  };
+}
+
+/** Paying the price on the shelf. The item itself appears with the reply. */
+export function guessPurchase({ dashboard }, offer) {
+  if (dashboard?.activeRun || offer.available === false || offer.cost > carriedGold(dashboard?.character)) return null;
+  return { dashboard: (current) => withGold(current, -offer.cost) };
+}
+
+/** Putting an item on. The new stats come with the reply. */
+export function guessEquip({ dashboard }, item) {
+  if (dashboard?.activeRun || !item?.slot || !(dashboard?.inventory || []).some((entry) => entry.id === item.id)) return null;
+  return { dashboard: (current) => ({ ...current, character: { ...current.character, equipment: { ...current.character.equipment, [item.slot]: item } } }) };
+}
+
+export function guessQuestAccepted(questId) {
+  return { quests: (current) => ({ ...current, quests: (current.quests || []).map((quest) => (quest.id === questId && quest.state === 'available' ? { ...quest, state: 'active' } : quest)) }) };
+}

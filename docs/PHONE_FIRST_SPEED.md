@@ -15,11 +15,31 @@ Owner-approved on 2026-12-28. The server is far from many players, so the game m
 
 ## Tapping
 
-`frontend/src/shell/optimistic.js` draws safe results on the tap: potions (in the Bag, in chat and in a Dungeon), moving fighters, and Ready. Each has one possible outcome, already written on the screen.
+`frontend/src/shell/optimistic.js` draws safe results on the tap: potions (in the Bag, in chat and in a Dungeon), moving fighters, Ready, buying, the Bank, equipping, and taking a Quest. Each has one possible outcome, already written on the screen.
 
 - It is an overlay on server state, never a second source of truth. The server's answer replaces it; a refusal removes it and says why.
-- Fights, loot and games of chance are never guessed.
+- Fights, loot and games of chance are never guessed, and a result is never sent to the phone before the tap that asks for it: anyone could read it and Hunt only when they win.
+- A Hunt shows the Hero setting off on the tap (`HuntWaiting.jsx`), which covers the trip and gives nothing away.
 - In co-op, a partner's update can arrive before the answer: the guess is laid over the newest server state, so neither is lost.
+
+## One trip per tap
+
+- `src/command-receipts.js` puts the chat entries a command wrote into that command's own reply. Commands with an `Idempotency-Key` are left alone, because a repeat must get exactly the first reply.
+- Quests, travel and talking answer with the dashboard, the Area and the Quests, so nothing has to be asked again. A later check still runs, but never holds the player up.
+- Cards whose data is already on the phone (Area, Quest, Bank, Leaderboard) open on the tap and refresh behind the scenes.
+
+## Ready before the tap
+
+- `frontend/src/shell/getReady.js` fetches the art of every monster in the current Area and the Team screen while the phone is idle. It does nothing when the player has Data Saver on.
+- The Dungeon list fetches the entrances the player can open.
+- `useRemoteView` with a `name` opens a screen on its last answer. Its commands wait for the new one, so nothing is ever sent about an old state.
+
+## Drawing the chat
+
+A fight has about 300 elements and the chat holds 30 of them. Two rules keep that cheap:
+
+- Every entry has `content-visibility: auto`, so a playing fight never makes the phone measure the other cards.
+- An entry whose content did not change keeps its object (`sameContent.js`) and its row is memoised. Pass a new prop to `StreamRow` only when that card needs it.
 
 ## Motion
 
@@ -44,5 +64,19 @@ From the tap in Threaded, same conditions, signed in to Threaded, median of 3. S
 | First visit, something on screen | 1.1 s | 0.4 s |
 | First visit, usable | 2.4 s | 2.0 s |
 | Return visit, usable | 0.95 s | 0.17 s |
+
+Taps, same conditions (2026-12-29). The Hunt is a median of 5 with 20 old fights in the chat; the others are one run each. Typing the command is included for cards opened in chat:
+
+| | Before | After |
+| --- | --- | --- |
+| Hunt: the fight is on screen | 0.60 s | 0.37 s |
+| Hunt: phone frozen during the first 3.5 s | 1.7 s | 0.15 s |
+| Buy from the Shop | 1.10 s | 0.18 s |
+| Put Gold in the Bank | 0.80 s | 0.21 s |
+| Equip from the Bag | 1.47 s | 0.40 s |
+| Open a Dungeon entrance | 0.97 s | 0.13 s |
+| Enter a Dungeon | 1.11 s | 0.50 s |
+| Open Team | 0.42 s | 0.17 s |
+| Area card in chat | 1.00 s | 0.35 s |
 
 Icons went from 17.0 KB to 6.6 KB on average. Items and icons are stored at 144 px, since they are drawn at 28 to 56 px.

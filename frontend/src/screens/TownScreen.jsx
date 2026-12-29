@@ -15,7 +15,8 @@ function Shop({ shell }) {
   const chosen = offers.find((offer) => offer.sku === picked);
   const groups = [['Equipment', offers.filter((offer) => offer.kind === 'equipment')], ['Potions', offers.filter((offer) => offer.kind !== 'equipment')]];
   const wornFor = (offer) => dashboard.character.equipment?.[offer.item?.slot] || null;
-  const buy = async (offer) => { if (await shell.request(`buy ${offer.name}`, `/api/shop/purchases/${encodeURIComponent(offer.sku)}`, { method: 'POST' })) setPicked(null); };
+  // The sheet closes on the tap, and comes back with the reason if the server says no.
+  const buy = async (offer) => { setPicked(null); if (!await shell.quick.buy(offer)) setPicked((open) => open ?? offer.sku); };
   return <div data-testid="town-shop">
     <div className="town-keeper"><Figure entity={shop.vendor || {}} size={120} /><p>{shop.vendor?.tagline || 'Have a look around.'}</p></div>
     {shop.available === false ? <p className="play-dock__note" role="status">{shop.unavailableReason || 'The Shop is closed right now.'}</p> : null}
@@ -33,7 +34,7 @@ function Bank({ shell }) {
   const [value, setValue] = useState('');
   const sum = Math.floor(Number(value));
   const valid = Number.isFinite(sum) && sum > 0;
-  const move = async (kind) => { if (await shell.request(`bank ${kind} ${sum}`, `/api/shop/purchases/bank-${kind}-${sum}`, { method: 'POST' })) { setValue(''); } };
+  const move = async (kind) => { setValue(''); if (!await shell.quick.bank(kind, sum)) setValue((typed) => typed || String(sum)); };
   return <div data-testid="town-bank">
     <dl className="town-balance"><div><dt>You carry</dt><dd><Gold amount={carried} /></dd><p>Lost if your team falls in a Dungeon.</p></div><div><dt>In the Bank</dt><dd><Gold amount={banked} /></dd><p>Always safe.</p></div></dl>
     <form className="town-bank-form" onSubmit={(event) => event.preventDefault()}><label htmlFor="town-bank-amount">How much Gold?</label><input id="town-bank-amount" inputMode="numeric" pattern="[0-9]*" autoComplete="off" value={value} onChange={(event) => setValue(event.target.value.replace(/\D/g, ''))} placeholder="0" />
@@ -50,7 +51,7 @@ function Quests({ shell }) {
   const sorted = [...list].sort((left, right) => (order[left.state] ?? 4) - (order[right.state] ?? 4));
   const stories = sorted.map(questStory);
   const repeated = (story) => stories.filter((other) => other === story).length > 1;
-  const send = (quest, verb) => shell.request(`${verb} quest ${quest.title}`, `/api/quests/${encodeURIComponent(quest.id)}/${verb}`, { method: 'POST' });
+  const send = (quest, verb) => verb === 'accept' ? shell.quick.acceptQuest(quest) : shell.request(`${verb} quest ${quest.title}`, `/api/quests/${encodeURIComponent(quest.id)}/${verb}`, { method: 'POST' });
   return <ul className="town-quests" data-testid="town-quests">{sorted.map((quest) => <li key={quest.id} className={`is-${quest.state}`} data-testid={`town-quest-${quest.id}`}>
     <h2>{quest.title}</h2>{repeated(questStory(quest)) ? null : <p>{questStory(quest)}</p>}
     {(quest.objectives || []).map((objective) => { const have = objective.current ?? 0; const need = objective.required ?? objective.target ?? 1; return <div className="town-objective" key={objective.id}><span>{objective.label}</span><Meter value={have} max={need} tone="gold" label={`${have} of ${need}`} /><b>{have}/{need}</b></div>; })}

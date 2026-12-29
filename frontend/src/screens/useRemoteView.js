@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { withGuesses } from '../shell/optimistic.js';
 
+/** The last answer for each view, so coming back to a screen shows it at once. A sign-out reloads the page and empties this. */
+const remembered = new Map();
+const preparing = new Set();
+
+/** Asks for a view the player is likely to open next. Its screen still checks with the server when it opens. */
+export function prepareView(name, load, read) {
+  if (remembered.has(name) || preparing.has(name)) return;
+  preparing.add(name);
+  load().then((payload) => { if (!remembered.has(name)) remembered.set(name, read(payload)); }).catch(() => {}).finally(() => preparing.delete(name));
+}
+
 /**
  * One server view: load, quietly refresh, and act. A command replaces the view
  * with the server's reply; a stale one reloads and says so.
@@ -8,9 +19,12 @@ import { withGuesses } from '../shell/optimistic.js';
  * A command with a `guess` shows its result at once and may be followed by more
  * taps. Such commands still reach the server one at a time, in order, each with
  * the version the one before it produced.
+ *
+ * A view with a `name` opens on its last answer while the new one is on its way.
+ * Commands wait for that new one, so none is ever sent about an old state.
  */
-export function useRemoteView({ load, read, pulse = null }) {
-  const [state, setState] = useState({ status: 'loading', data: null, error: null });
+export function useRemoteView({ load, read, pulse = null, name = null }) {
+  const [state, setState] = useState(() => (name && remembered.has(name) ? { status: 'ready', data: remembered.get(name), error: null } : { status: 'loading', data: null, error: null }));
   const [guesses, setGuesses] = useState([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
@@ -25,16 +39,17 @@ export function useRemoteView({ load, read, pulse = null }) {
 
   const answer = useCallback((data) => {
     answerRef.current = data;
+    if (name) remembered.set(name, data);
     setState({ status: 'ready', data, error: null });
-  }, []);
+  }, [name]);
 
-  const reload = useCallback(async ({ quiet = false } = {}) => {
+  const reload = useCallback(async ({ quiet = false, opening = false } = {}) => {
     if (!quiet) setState((current) => ({ ...current, status: current.data ? 'ready' : 'loading', error: null }));
     const acts = actsRef.current;
     try {
       const data = read(await load());
       // A command answered while this was loading knows better.
-      if (aliveRef.current && !(quiet && (waitingRef.current || acts !== actsRef.current))) answer(data);
+      if (aliveRef.current && !(quiet && !opening && (waitingRef.current || acts !== actsRef.current))) answer(data);
       return data;
     } catch (error) {
       // A failed background refresh leaves the last good view on screen.
@@ -45,9 +60,11 @@ export function useRemoteView({ load, read, pulse = null }) {
 
   useEffect(() => {
     aliveRef.current = true;
-    reload();
+    const known = name !== null && remembered.has(name);
+    const opened = reload({ quiet: known, opening: true });
+    if (known) queueRef.current = opened;
     return () => { aliveRef.current = false; };
-  }, [reload]);
+  }, [name, reload]);
 
   const firstPulse = useRef(pulse);
   useEffect(() => {

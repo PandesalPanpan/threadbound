@@ -9,7 +9,7 @@ import { NODE_KINDS, battleCost, canFight, itemStats, itemSummary, joinNames, la
 import { AreaStrip } from '../world/World.jsx';
 import { Traits } from './TeamScreen.jsx';
 import { Button, Candle, Confirm, Failure, Figure, Gold, Icon, ItemArt, Loading, Meter, Notice, ScreenHead, Sheet } from './ui.jsx';
-import { useRemoteView } from './useRemoteView.js';
+import { prepareView, useRemoteView } from './useRemoteView.js';
 
 const SEEN_KEY = 'threadbound:last-run-battle';
 const OPEN_KEY = 'threadbound:open-run';
@@ -106,6 +106,8 @@ function RiskList({ risk, team, title = 'If everyone falls' }) {
 
 const doorCopy = (door) => [door.recommendedLevel ? `From level ${door.recommendedLevel}` : null, door.players > 1 ? 'two players' : null].filter(Boolean).join(', ');
 
+const asIs = (payload) => payload;
+
 function Chooser({ shell, navigate }) {
   const here = Number(shell.areas?.currentAreaNumber || 1);
   const reached = Number(shell.areas?.highestUnlockedAreaNumber || 1);
@@ -113,6 +115,9 @@ function Chooser({ shell, navigate }) {
   const oldRun = shell.dashboard?.activeRun;
   // The Dungeons of the Area you are in come first, then the ones you can travel to.
   const dungeons = known.filter((dungeon) => dungeon.door).sort((left, right) => Number(right.door.areaNumber === here) - Number(left.door.areaNumber === here) || left.door.areaNumber - right.door.areaNumber || left.door.recommendedLevel - right.door.recommendedLevel);
+  // One of these is almost certainly the next tap.
+  const open = oldRun ? '' : dungeons.filter(({ door }) => !(door.mustBeInArea && door.areaNumber > reached)).map(({ id }) => id).join('|');
+  useEffect(() => { for (const id of open.split('|').filter(Boolean)) prepareView(`door:${id}`, () => getRunPreview(id), asIs); }, [open]);
   return <>
     <ScreenHead title="Dungeons" copy="Teammates who fall in here stay dead." />
     {oldRun ? <Notice testId="old-run">You are already in {known.find((dungeon) => dungeon.id === oldRun.dungeonId)?.name || 'a Dungeon'}. <button type="button" className="play-link" onClick={() => navigate('home')}>Carry on in chat</button></Notice> : null}
@@ -127,8 +132,7 @@ function Chooser({ shell, navigate }) {
 
 function Threshold({ dungeonId, area, shell, navigate, onEnter, busy }) {
   const load = useCallback(() => getRunPreview(dungeonId), [dungeonId]);
-  const read = useCallback((payload) => payload, []);
-  const view = useRemoteView({ load, read });
+  const view = useRemoteView({ name: `door:${dungeonId}`, load, read: asIs });
   const back = () => navigate('dungeon', { replace: true });
   if (view.status === 'loading') return <><ScreenHead title="Dungeon" onBack={back} /><Loading label="Listening at the door" /></>;
   if (view.status === 'failed') return <><ScreenHead title="Dungeon" onBack={back} /><Failure error={view.error} subject="This Dungeon" onRetry={() => view.reload()} /></>;
@@ -288,7 +292,7 @@ function RunEnd({ run, viewerId, carriedGold, busy, onDone, onTravel }) {
 
 export function DungeonScreen() {
   const { shell, route, navigate } = usePlay();
-  const view = useRemoteView({ load: loadRun, read: readRun, pulse: shell.dashboard });
+  const view = useRemoteView({ name: 'run', load: loadRun, read: readRun, pulse: shell.dashboard });
   const [seen, setSeen] = useState(storedSeen);
   const [aftermath, setAftermath] = useState(storedSeen);
   const [watched, setWatched] = useState(false);
@@ -309,7 +313,7 @@ export function DungeonScreen() {
   if (view.status === 'failed') return <><ScreenHead title="Dungeons" /><Failure error={view.error} subject="The Dungeon" onRetry={() => view.reload()}><Button onClick={() => { navigate('home'); shell.run('dungeon'); }}>Dungeons in chat</Button></Failure></>;
 
   if (!run) {
-    if (route.place) return <><Threshold dungeonId={route.place} area={areaOf(route.place)} shell={shell} navigate={navigate} busy={view.busy} onEnter={async () => { if (await view.act(() => startRun(route.place))) navigate('dungeon', { replace: true }); }} />{view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="run-error">{view.notice}</Notice> : null}</>;
+    if (route.place) return <><Threshold key={route.place} dungeonId={route.place} area={areaOf(route.place)} shell={shell} navigate={navigate} busy={view.busy} onEnter={async () => { if (await view.act(() => startRun(route.place))) navigate('dungeon', { replace: true }); }} />{view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="run-error">{view.notice}</Notice> : null}</>;
     return <Chooser shell={shell} navigate={navigate} />;
   }
 

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import compression from 'compression';
 import express from 'express';
 import session from 'express-session';
+import { createCommandReceipts } from './command-receipts.js';
 import { createSignInPage } from './threaded/signInPage.js';
 import { createCodeChallenge, createCodeVerifier, createOAuthState } from './oauth/pkce.js';
 import { ThreadedApiError } from './threaded/ThreadedGateway.js';
@@ -125,6 +126,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   app.locals.eventBus = eventBus;
   const realtimeHub = new RealtimeHub();
   app.locals.realtimeHub = realtimeHub;
+  const receipts = createCommandReceipts();
   const resumeService = new ResumeService();
   app.locals.resumeService = resumeService;
   const streamRepository = new SQLiteActivityStreamRepository({ database: repository.db });
@@ -168,6 +170,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     try {
       const entry = activityStream.recordDomainEvent(event);
       if (entry) realtimeHub.broadcast({ type: 'stream_entry', entry });
+      receipts.collect(entry);
     } catch (error) {
       console.error('Activity stream projection failed:', error);
     }
@@ -195,6 +198,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   app.use(compression());
   app.use(express.urlencoded({ extended: false, limit: '4kb' }));
   app.use(express.json({ limit: '512kb' }));
+  app.use('/api', receipts.middleware);
   app.use('/assets/runtime', express.static('public/assets/runtime', {
     immutable: true,
     maxAge: '1y',
@@ -500,17 +504,25 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     return response.json({ formation, dashboard: gameService.dashboard(request.session.threaded.playerId) });
   });
 
+  // Everything a change of place, person or Quest can alter, so the reply needs no follow-up.
+  const placesOf = (playerId) => ({
+    dashboard: gameService.dashboard(playerId),
+    area: areaService.browse(playerId),
+    quests: questService.browse(playerId),
+  });
   app.get('/api/areas', requireConnection, (request, response) => {
     response.setHeader('Cache-Control', 'no-store');
     return response.json({ area: areaService.browse(request.session.threaded.playerId) });
   });
   app.post('/api/areas/:areaNumber/travel', requireConnection, (request, response) => {
-    const area = areaService.travel(request.session.threaded.playerId, request.params.areaNumber);
-    return response.json({ area });
+    const playerId = request.session.threaded.playerId;
+    areaService.travel(playerId, request.params.areaNumber);
+    return response.json({ ...placesOf(playerId), shop: shopService.browse(playerId) });
   });
   app.post('/api/towns/:townId/npcs/:npcId/interact', requireConnection, (request, response) => {
-    const interaction = townService.interact(request.session.threaded.playerId, request.params.townId, request.params.npcId);
-    return response.json({ interaction });
+    const playerId = request.session.threaded.playerId;
+    const interaction = townService.interact(playerId, request.params.townId, request.params.npcId);
+    return response.json({ interaction, ...placesOf(playerId) });
   });
   app.get('/api/quests', requireConnection, (request, response) => {
     response.setHeader('Cache-Control', 'no-store');
@@ -519,12 +531,12 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   app.post('/api/quests/:questId/accept', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;
     const accepted = questService.accept(playerId, request.params.questId);
-    return response.status(201).json({ accepted, quests: questService.browse(playerId) });
+    return response.status(201).json({ accepted, ...placesOf(playerId) });
   });
   app.post('/api/quests/:questId/claim', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;
     const claimed = questService.claim(playerId, request.params.questId);
-    return response.json({ claimed, quests: questService.browse(playerId) });
+    return response.json({ claimed, ...placesOf(playerId) });
   });
 
   app.post('/api/hunt', requireConnection, (request, response) => {

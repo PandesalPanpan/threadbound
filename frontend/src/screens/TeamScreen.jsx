@@ -48,7 +48,7 @@ const traitName = (names, id) => names.get(id) || String(id).replace(/-/g, ' ').
 
 export function TeamScreen() {
   const { shell, navigate } = usePlay();
-  const view = useRemoteView({ load: getTeam, read: readTeam, pulse: shell.dashboard });
+  const view = useRemoteView({ name: 'team', load: getTeam, read: readTeam, pulse: shell.dashboard });
   const [selectedId, setSelectedId] = useState(null);
   const [draft, setDraft] = useState(null);
   const [slot, setSlot] = useState(null);

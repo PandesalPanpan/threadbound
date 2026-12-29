@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { guessPotion, guessRunCommand, withGuesses } from '../frontend/src/shell/optimistic.js';
+import { sameContent } from '../frontend/src/shell/sameContent.js';
+import { guessBank, guessEquip, guessPotion, guessPurchase, guessQuestAccepted, guessRunCommand, withGuesses } from '../frontend/src/shell/optimistic.js';
 import { battleCost, nextRooms } from '../frontend/src/screens/presentation.js';
 import { createPlayServer } from './fixtures/play-contract.js';
 
@@ -60,4 +61,42 @@ test('after a fight the player sees what it took and every room ahead, even befo
   assert.equal(battleCost(null).size, 0);
   assert.deepEqual(nextRooms(run).map((room) => room.id), ['b1', 'b2']);
   assert.deepEqual(nextRooms({ ...run, phase: 'card' }).map((room) => room.id), ['b1', 'b2']);
+});
+
+const purse = (gold, bankedGold = 0) => ({ dashboard: { character: { gold, equipment: {} }, inventory: [{ id: 'helm', slot: 'helmet' }] }, shop: { bank: { bankedGold }, offers: [] } });
+
+test('Bank taps move Gold between the two balances and stack', () => {
+  const seen = purse(10, 5);
+  const taps = [guessBank(seen, 'deposit', 4), guessBank(seen, 'withdraw', 1)];
+  assert.equal(withGuesses(seen.dashboard, taps).character.gold, 7);
+  assert.equal(withGuesses(seen.shop, taps, 'shop').bank.bankedGold, 8);
+  assert.equal(guessBank(seen, 'deposit', 11), null);
+  assert.equal(guessBank(seen, 'withdraw', 6), null);
+});
+
+test('buying takes only the price on the shelf, and only what the player can pay', () => {
+  const seen = purse(10);
+  const shown = withGuesses(seen.dashboard, [guessPurchase(seen, { cost: 8 })]);
+  assert.equal(shown.character.gold, 2);
+  assert.equal(shown.inventory.length, 1);
+  assert.equal(guessPurchase(seen, { cost: 11 }), null);
+  assert.equal(guessPurchase(seen, { cost: 1, available: false }), null);
+  assert.equal(guessPurchase({ dashboard: { ...seen.dashboard, activeRun: { id: 'run' } } }, { cost: 1 }), null);
+});
+
+test('equipping shows an owned item in its slot, and a Quest only leaves the board once', () => {
+  const seen = purse(0);
+  assert.equal(withGuesses(seen.dashboard, [guessEquip(seen, { id: 'helm', slot: 'helmet' })]).character.equipment.helmet.id, 'helm');
+  assert.equal(guessEquip(seen, { id: 'someone-elses', slot: 'helmet' }), null);
+  const board = { quests: [{ id: 'a', state: 'available' }, { id: 'b', state: 'completed' }] };
+  assert.deepEqual(withGuesses(board, [guessQuestAccepted('a'), guessQuestAccepted('b')], 'quests').quests.map((quest) => quest.state), ['active', 'completed']);
+});
+
+test('an unchanged chat entry is recognised, and any difference is not', () => {
+  const entry = () => ({ id: 'e', metadata: { turns: [{ hp: 3 }, null], gold: 0 } });
+  assert.equal(sameContent(entry(), entry()), true);
+  assert.equal(sameContent(entry(), { ...entry(), metadata: { turns: [{ hp: 2 }, null], gold: 0 } }), false);
+  assert.equal(sameContent({ a: undefined }, { b: undefined }), false);
+  assert.equal(sameContent({ a: [] }, { a: {} }), false);
+  assert.equal(sameContent(undefined, entry()), false);
 });

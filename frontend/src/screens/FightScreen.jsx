@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BattleTheater } from '../battle/BattleTheater.jsx';
+import { HuntWaiting } from '../components/chat/HuntWaiting.jsx';
 import { Glyph } from '../components/common/Glyph.jsx';
 import { healthValue } from '../shell/presentation.js';
 import { useFight, usePlay } from './playContext.js';
@@ -31,6 +32,7 @@ export function FightScreen() {
     setAgain(true);
     if (!await shell.request('hunt', '/api/hunt', { method: 'POST' })) setAgain(false);
   };
+  if (again) return <div className="fight-screen" data-testid="fight-screen"><header className="fight-head"><h1>Hunt</h1></header><HuntWaiting hero={character} full /></div>;
   return <div className="fight-screen" data-testid="fight-screen"><header className="fight-head"><h1>{fight.label || 'Fight'}</h1><button type="button" className="play-back" onClick={() => back()} aria-label="Back to chat"><Glyph name="close" /></button></header>
     <BattleTheater key={route.id} replay={fight.replay} legacyReplay={fight.legacyReplay} assets={shell.assets} variant="full" playheadKey={route.id} finalTitle={fight.finalTitle} finalDetail={fight.finalDetail} onComplete={() => setComplete(true)}>
       <div className="fight-next">{complete ? <div className="play-actions"><Button onClick={() => back()}>Back to chat</Button>{hunt && down ? <Button tone="primary" disabled={shell.busy} onClick={heal} testId="fight-heal">{potion ? `Drink ${potion.shortName || potion.name}` : 'Go to the Healer'}</Button> : hunt ? <Button tone="primary" disabled={shell.busy || again} onClick={huntAgain} testId="hunt-again">Hunt again</Button> : null}</div> : null}</div>
