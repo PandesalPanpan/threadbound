@@ -42,7 +42,8 @@ function stableIndex(value, length) {
   return (hash >>> 0) % length;
 }
 
-function playerVisualAssetId(playerId) {
+/** How a Hero looks, on their own screen and on everyone else's. */
+export function playerVisualAssetId(playerId) {
   return SIMPLE_PLAYER_VISUALS[stableIndex(playerId, SIMPLE_PLAYER_VISUALS.length)] || resolveVisualAssetId({ id: playerId }, 'character');
 }
 

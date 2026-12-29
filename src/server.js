@@ -4,6 +4,7 @@ import { installGamblingRoutes } from './gambling-routes.js';
 import { installTeamRoutes } from './team-routes.js';
 import { installDungeonRunRoutes } from './dungeon-run-routes.js';
 import { installAutoHuntRoutes } from './auto-hunt-routes.js';
+import { installStreetRoutes } from './street-routes.js';
 import { SQLiteGameRepository } from './infrastructure/SQLiteGameRepository.js';
 import { SQLiteCodexRepository } from './infrastructure/SQLiteCodexRepository.js';
 import { SQLiteArcManifestRepository } from './infrastructure/SQLiteArcManifestRepository.js';
@@ -18,6 +19,7 @@ const gambling = installGamblingRoutes(app, { repository });
 installTeamRoutes(app, { repository });
 installDungeonRunRoutes(app, { repository });
 const autoHunt = installAutoHuntRoutes(app, { repository });
+installStreetRoutes(app, { repository });
 
 // Finishes idle Blackjack hands for players who never come back.
 function sweepIdleHands() {

@@ -9,6 +9,26 @@ export class RealtimeHub {
     this.tokenTtlMs = tokenTtlMs;
     this.tokens = new Map();
     this.webSocketServer = null;
+    this.watcher = null;
+  }
+
+  /** Tells `watcher` when a player's connection opens, with a way to reach only that one, and when it closes. */
+  watchConnections(watcher) {
+    this.watcher = watcher;
+  }
+
+  /** Returns what to call when the connection ends. Calling it again does nothing. */
+  #watch(playerId, send) {
+    if (!playerId || !this.watcher) return () => {};
+    const { watcher } = this;
+    // Who is watching must never cost a player their connection.
+    const tell = (what, ...rest) => { try { watcher[what](playerId, ...rest); } catch (error) { console.error('Connection watcher failed:', error); } };
+    let open = true;
+    tell('opened', (payload) => send(JSON.stringify(payload)));
+    return () => {
+      if (open) tell('closed');
+      open = false;
+    };
   }
 
   attach(response, { playerId = null } = {}) {
@@ -21,6 +41,7 @@ export class RealtimeHub {
     response.write('retry: 1500\n');
     response.write(`data: ${JSON.stringify({ type: 'connected', transport: 'sse' })}\n\n`);
     this.sseClients.set(response, playerId);
+    const ended = this.#watch(playerId, (text) => response.write(`data: ${text}\n\n`));
 
     const heartbeat = setInterval(() => {
       if (!response.writableEnded) response.write(': heartbeat\n\n');
@@ -29,6 +50,7 @@ export class RealtimeHub {
     const cleanup = () => {
       clearInterval(heartbeat);
       this.sseClients.delete(response);
+      ended();
     };
     response.on('close', cleanup);
     response.on('error', cleanup);
@@ -70,6 +92,7 @@ export class RealtimeHub {
     socketServer.on('connection', (webSocket) => {
       this.webSocketClients.add(webSocket);
       webSocket.send(JSON.stringify({ type: 'connected', transport: 'websocket' }));
+      webSocket.on('close', this.#watch(webSocket.threadboundPlayerId, (text) => webSocket.send(text)));
       // Same heartbeat as SSE: keeps quiet phone connections open and drops dead ones.
       let alive = true;
       webSocket.on('pong', () => { alive = true; });

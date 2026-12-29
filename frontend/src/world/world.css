@@ -45,6 +45,26 @@
 .world__hero .is-running { animation: world-run linear; }
 @keyframes world-run { 0%, 50%, 100% { transform: none; } 25%, 75% { transform: translateY(-12px) rotate(4deg); } }
 
+/* Other players. They stand below the signs, and only their transform moves. */
+.world__other { position: absolute; z-index: 2; bottom: 6px; left: -32px; display: grid; justify-items: center; width: 64px; padding: 0; color: var(--bone); background: none; border: 0; font: inherit; transition: transform linear; animation: world-arrive .3s; }
+.world__other > span { display: block; margin-inline: -10px; }
+.world__other > b { position: relative; max-width: 86px; margin: -6px -11px 0; padding: 1px 6px; overflow: hidden; background: rgba(23, 28, 34, .82); border-radius: 4px; font-size: 13px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.world__other.is-mate > b { color: var(--paper-ink); background: var(--moss); }
+.world__other.is-left .play-figure { scale: -1 1; }
+/* Two names for one motion: a new walk starts it again without drawing the Hero anew. Heroes who stand still cost nothing. */
+.world__other .is-running { animation: world-run .9s linear; }
+.world__other .is-running.step-1 { animation-name: world-run-again; }
+@keyframes world-run-again { 0%, 50%, 100% { transform: none; } 25%, 75% { transform: translateY(-12px) rotate(4deg); } }
+.world .world__other .play-figure img { animation: none; }
+@keyframes world-arrive { from { opacity: 0; } }
+.world__count { position: absolute; z-index: 4; top: 8px; left: 8px; }
+.world__count button { min-height: 44px; padding: 0 14px; color: var(--bone); background: rgba(23, 28, 34, .82); border: 0; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 700; }
+.neighbour-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+.neighbour-hero h3 { margin: 0; font-size: 20px; }
+.neighbour-gear { min-height: 72px; margin-block: 10px; }
+.neighbour-party { display: grid; gap: 10px; }
+.neighbour-party b { padding: 2px 8px; color: var(--paper-ink); background: var(--paper); border-radius: 4px; font-size: 18px; letter-spacing: .06em; user-select: all; }
+
 /* The drawings. */
 .world :is(path, rect, circle, ellipse) { stroke: #1c1716; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
 .world .w-far { fill: var(--far); stroke-width: 3; vector-effect: non-scaling-stroke; }
