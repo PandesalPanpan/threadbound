@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LeaderboardPanel } from '../components/panels/GameplayPanels.jsx';
 import { activeQuest, goldValue, healthValue } from '../shell/presentation.js';
+import { RaidBanner } from '../world/Raid.jsx';
 import { AreaStrip, World } from '../world/World.jsx';
 import { DailyGoals } from './DailyGoals.jsx';
 import { usePlay } from './playContext.js';
@@ -137,6 +138,7 @@ export function TownScreen() {
   const visit = (spot) => {
     if (spot.dungeonId) navigate({ view: 'dungeon', place: spot.dungeonId });
     else if (spot.id === 'smith') navigate('bag');
+    else if (spot.id === 'raid') navigate('raid');
     else if (spot.id === 'codex') window.location.assign('/codex');
     else if (spot.id === 'games' || spot.id === 'field') { navigate('home'); shell.run(spot.id === 'games' ? 'gambling' : 'hunt'); }
     else navigate({ view: 'town', place: spot.id });
@@ -149,7 +151,8 @@ export function TownScreen() {
   };
   return <>
     <ScreenHead title={town?.name || 'Town'} copy={areas?.currentArea?.name}><Gold amount={goldValue(character)} /></ScreenHead>
-    <World area={areaNumber} areaName={areas?.currentArea?.name || 'Town'} hero={character} people={people} wildlife={areas?.currentAreaContent?.wildlife || []} gates={gates} hot={{ quests: claimable + chests > 0, heal: health.current < health.max * 0.35 }} onOpen={visit} onTalk={talk} />
+    <World area={areaNumber} areaName={areas?.currentArea?.name || 'Town'} hero={character} people={people} wildlife={areas?.currentAreaContent?.wildlife || []} gates={gates} raid={dashboard.raid} hot={{ quests: claimable + chests > 0, heal: health.current < health.max * 0.35 }} onOpen={visit} onTalk={talk} />
+    {dashboard.raid ? <RaidBanner raid={dashboard.raid} onOpen={() => navigate('raid')} /> : null}
     <ul className="town-places">{tiles.map((tile) => <li key={tile.place}><button type="button" className={tile.hot ? 'is-hot' : ''} onClick={() => navigate({ view: 'town', place: tile.place })} data-testid={`town-place-${tile.place}`}><Icon id={tile.icon} size={42} /><span><strong>{tile.title}</strong><small>{tile.copy}</small></span></button></li>)}
       <li><a href="/codex" data-testid="town-place-codex"><Icon id="icon.magic-necklace.v1" size={42} /><span><strong>Codex</strong><small>Everything you've met</small></span></a></li>
       <li><button type="button" onClick={() => { navigate('home'); shell.run('gambling'); }} data-testid="town-place-games"><Icon id="icon.crystal-currency.v1" size={42} /><span><strong>Games</strong><small>Blackjack and more, in chat</small></span></button></li></ul>

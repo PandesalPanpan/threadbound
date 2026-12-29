@@ -5,6 +5,7 @@ import { NewsCall, NewsScreen } from './News.jsx';
 import { DungeonScreen } from './DungeonScreen.jsx';
 import { FightScreen } from './FightScreen.jsx';
 import { ProfileScreen } from './ProfileScreen.jsx';
+import { RaidScreen } from './RaidScreen.jsx';
 import { RunNotice } from './RunNotice.jsx';
 import { TeamScreen } from './TeamScreen.jsx';
 import { TownScreen } from './TownScreen.jsx';
@@ -15,7 +16,7 @@ import { DuelCalls } from '../world/Duels.jsx';
 import './theme.css';
 import './screens.css';
 
-const SCREENS = Object.freeze({ team: TeamScreen, dungeon: DungeonScreen, town: TownScreen, bag: BagScreen, profile: ProfileScreen, fight: FightScreen, 'auto-hunt': AutoHuntScreen, news: NewsScreen });
+const SCREENS = Object.freeze({ team: TeamScreen, dungeon: DungeonScreen, town: TownScreen, bag: BagScreen, profile: ProfileScreen, fight: FightScreen, 'auto-hunt': AutoHuntScreen, news: NewsScreen, raid: RaidScreen });
 const TABS = Object.freeze([
   { view: 'home', label: 'Home', icon: 'icon.campfire.v1' },
   { view: 'team', label: 'Team', icon: 'icon.party.v1' },
@@ -45,7 +46,7 @@ export function PlayFrame({ shell, children }) {
         <Screen />
       </main> : null}
       <DuelCalls fallback={<NewsCall />} />
-      <nav className="play-nav" aria-label="Main">{TABS.map((tab) => { const here = tab.view === route.view || (tab.view === 'home' && ['fight', 'auto-hunt'].includes(route.view)) || (tab.view === 'team' && route.view === 'profile'); return <a key={tab.view} href={tab.view === 'home' ? window.location.pathname : `${window.location.pathname}?view=${tab.view}`} aria-current={here ? 'page' : undefined} data-testid={`nav-${tab.view}`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); navigate(tab.view); }}><Icon id={tab.icon} size={30} /><span>{tab.label}</span></a>; })}</nav>
+      <nav className="play-nav" aria-label="Main">{TABS.map((tab) => { const here = tab.view === route.view || (tab.view === 'home' && ['fight', 'auto-hunt'].includes(route.view)) || (tab.view === 'team' && route.view === 'profile') || (tab.view === 'town' && route.view === 'raid'); return <a key={tab.view} href={tab.view === 'home' ? window.location.pathname : `${window.location.pathname}?view=${tab.view}`} aria-current={here ? 'page' : undefined} data-testid={`nav-${tab.view}`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); navigate(tab.view); }}><Icon id={tab.icon} size={30} /><span>{tab.label}</span></a>; })}</nav>
     </div>
   </PlayContext.Provider>;
 }

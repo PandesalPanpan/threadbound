@@ -18,6 +18,8 @@ export const ARENA_COMBAT_RULES = Object.freeze({
   supportDistance: 2.6,
   supportNeedRatio: 0.82,
   maxUnitStat: 10_000,
+  /** A raid boss carries one HP bar for the whole server. */
+  maxUnitHp: 10_000_000,
 });
 
 const X_SLOTS = Object.freeze([3, 4, 2, 5]);

@@ -101,10 +101,11 @@ function Chip({ unit, assets, showGear }) {
  * `variant="full"` fills the screen; both are driven by one GSAP clock that
  * runs over the committed replay.
  *
+ * `resultTitle` replaces Victory or Defeat where neither says what mattered.
  * `waiting` stands both sides in their places before the server has answered.
  * No clock runs and nothing about the fight is known yet.
  */
-export function BattleTheater({ replay, legacyReplay = null, createdAt, assets = [], className = '', finalTitle = '', finalDetail = '', battleLabel = null, onComplete = null, onExpand = null, variant = 'inline', active = true, mortalIds = [], playheadKey = null, waiting = false, children = null }) {
+export function BattleTheater({ replay, legacyReplay = null, createdAt, assets = [], className = '', finalTitle = '', finalDetail = '', resultTitle = '', battleLabel = null, onComplete = null, onExpand = null, variant = 'inline', active = true, mortalIds = [], playheadKey = null, waiting = false, children = null }) {
   const reduced = useReducedMotion();
   const mortalKey = mortalIds.join('|');
   const plan = useMemo(() => planBattle(replay, { mortalIds }), [replay, mortalKey]);
@@ -393,7 +394,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
       </div>
       <span className="theater-progress"><i ref={progressRef} /></span>
       {onExpand ? <button type="button" className="theater-expand" onClick={() => { playheads.set(headKey, clockRef.current); onExpand(headKey); }} aria-label="Watch full screen"><Glyph name="expand" /></button> : null}
-      {complete ? <div className={`theater-result is-${good ? 'good' : status === 'draw' ? 'draw' : 'bad'}`} style={{ animationDelay: `${(500 + Math.max(0, lastDeath)) / speed}ms` }} role="status" data-testid="shared-battle-result"><strong>{OUTCOME_TITLES[status] || 'Draw'}</strong>{finalTitle ? <b>{finalTitle}</b> : null}<span>{finalDetail || (battleLabel ?? '')}</span></div> : null}
+      {complete ? <div className={`theater-result is-${good || resultTitle ? 'good' : status === 'draw' ? 'draw' : 'bad'}`} style={{ animationDelay: `${(500 + Math.max(0, lastDeath)) / speed}ms` }} role="status" data-testid="shared-battle-result"><strong>{resultTitle || OUTCOME_TITLES[status] || 'Draw'}</strong>{finalTitle ? <b>{finalTitle}</b> : null}<span>{finalDetail || (battleLabel ?? '')}</span></div> : null}
     </div>
     <ul className="theater-strip is-players" data-count={players.length} aria-label="Your side">{players.map((unit) => <Chip key={unit.id} unit={unit} assets={assets} showGear={showGear} />)}</ul>
     {children}

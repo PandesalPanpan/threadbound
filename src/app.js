@@ -6,6 +6,8 @@ import express from 'express';
 import session from 'express-session';
 import { commandRoutes } from './command-routes.js';
 import { installDuelRoutes } from './duel-routes.js';
+import { installRaidRoutes } from './raid-routes.js';
+import { RaidService } from './application/RaidService.js';
 import { createCommandReceipts } from './command-receipts.js';
 import { createSignInPage } from './threaded/signInPage.js';
 import { createCodeChallenge, createCodeVerifier, createOAuthState } from './oauth/pkce.js';
@@ -65,6 +67,8 @@ const LOCAL_PROFILES = Object.freeze({
     o: Object.freeze({ id: 'local:o', name: 'Local Weaver O', username: 'local-o', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     p: Object.freeze({ id: 'local:p', name: 'Local Weaver P', username: 'local-p', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     goals: Object.freeze({ id: 'local:goals', name: 'Goal Chaser', username: 'local-goals', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    raid: Object.freeze({ id: 'local:raid', name: 'Ada Stormfield', username: 'local-raid', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    raidmate: Object.freeze({ id: 'local:raidmate', name: 'Ben Oakhollow', username: 'local-raidmate', capabilities: Object.freeze({ arcWorkshop: false }) }),
     q: Object.freeze({ id: 'local:q', name: 'Local Weaver Q', username: 'local-q', capabilities: Object.freeze({ arcWorkshop: false }) }),
     r: Object.freeze({ id: 'local:r', name: 'Local Weaver R', username: 'local-r', capabilities: Object.freeze({ arcWorkshop: false }) }),
     s: Object.freeze({ id: 'local:s', name: 'Local Weaver S', username: 'local-s', capabilities: Object.freeze({ arcWorkshop: false }) }),
@@ -194,7 +198,9 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   const dailyGoalService = new DailyGoalService({ repository, eventBus, progressionRepository });
   const duelService = new DuelService({ repository, eventBus });
   const duelChallengeService = new DuelChallengeService({ repository, duelService, describe: playerLooks({ repository, progressionRepository }) });
-  const gameService = new GameService({ repository, eventBus, arcManifestService, progressionRepository, dailyGoalService, duelChallengeService });
+  const raidService = new RaidService({ repository, describe: playerLooks({ repository, progressionRepository }), send: (message) => realtimeHub.broadcast(message) });
+  app.locals.raidService = raidService;
+  const gameService = new GameService({ repository, eventBus, arcManifestService, progressionRepository, dailyGoalService, duelChallengeService, raidService });
   const huntService = new HuntService({ repository, eventBus, progressionRepository });
   app.locals.huntService = huntService;
   const adventureService = new AdventureService({ repository, eventBus, progressionRepository });
@@ -577,6 +583,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     const duel = duelService.duel(playerId, request.params.opponentId);
     return response.status(201).json({ duel });
   });
+  installRaidRoutes(app, { raids: raidService });
   installDuelRoutes(app, { challenges: duelChallengeService, dashboard: (playerId) => gameService.dashboard(playerId) });
   app.post('/api/recovery/potion', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;

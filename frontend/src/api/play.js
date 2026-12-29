@@ -48,6 +48,10 @@ export const getAutoHunt = () => api('/api/auto-hunt');
 export const startAutoHunt = (settings) => mutate('/api/auto-hunt', settings);
 export const stopAutoHunt = () => mutate('/api/auto-hunt/stop');
 
+export const getRaid = () => api('/api/raid');
+export const attackRaid = (raidId) => mutate(`/api/raid/${segment(raidId)}/attack`);
+export const openRaidChest = (raidId) => mutate(`/api/raid/${segment(raidId)}/chest`);
+
 /** The view inside a reply, whether the server sends it bare or under a name. */
 export const teamFrom = (payload) => payload?.team?.fighters ? payload.team : payload?.fighters ? payload : null;
 export const runFrom = (payload) => (payload && 'run' in payload ? payload.run : payload?.id && payload?.map ? payload : null);

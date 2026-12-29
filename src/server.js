@@ -34,6 +34,13 @@ function sweepAutoHunts() {
 }
 const autoHuntSweep = setInterval(sweepAutoHunts, 5_000);
 
+// The old boss leaves and the next one arrives on time, also when nobody is looking.
+function turnRaid() {
+  try { app.locals.raidService.turn(); } catch (error) { console.error('Raid boss sweep failed:', error); }
+}
+turnRaid();
+const raidSweep = setInterval(turnRaid, 20_000);
+
 const server = app.listen(config.port, config.host, () => {
   console.log(`Threadbound listening on http://${config.host}:${config.port} (${config.authMode} auth)`);
 });
@@ -42,6 +49,7 @@ app.locals.realtimeHub.attachWebSocketServer(server);
 function shutdown() {
   clearInterval(idleHandSweep);
   clearInterval(autoHuntSweep);
+  clearInterval(raidSweep);
   app.locals.realtimeHub.close();
   server.close(() => {
     repository.close();

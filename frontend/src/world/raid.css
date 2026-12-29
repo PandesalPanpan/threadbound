@@ -1,0 +1,59 @@
+/* The boss everyone fights: over the roofs, on the list of places, and on its own screen. */
+.play-meter.is-boss { height: 14px; }
+.play-meter.is-boss i { background: var(--brick); }
+
+.world__giant { position: absolute; z-index: 0; bottom: 158px; width: 230px; padding: 0; color: var(--bone); font: inherit; background: none; border: 0; transform: translateX(-50%); }
+.world__giant-body { display: block; }
+.world__giant:active .world__giant-body { transform: scale(.97); }
+.world__giant.is-down .world__giant-body { filter: grayscale(1) brightness(.6); transform: rotate(8deg) translateY(16px); }
+.world__giant.is-down .play-figure img { animation: none; }
+/* The bar with its name in it keeps clear of the head below. */
+.world__giant-sign { position: absolute; z-index: 1; top: 20px; left: 50%; width: 172px; transform: translateX(-50%); font-size: 15px; line-height: 28px; }
+.world__giant-sign .play-meter { height: 28px; }
+.world__giant-sign strong { position: relative; display: block; text-shadow: 0 0 3px var(--ink), 0 1px 2px var(--ink); }
+.world__giant-sign .play-meter-wrap + strong { position: absolute; inset: 0; }
+.world__giant.is-down .world__giant-sign { background: rgba(23, 28, 34, .88); border-radius: 4px; }
+.world__giant.is-hot .world__giant-sign { color: var(--paper-ink); background: var(--gold); border: 2px solid var(--ink); }
+.world__giant.is-hot strong { text-shadow: none; }
+@media (max-height: 700px) { .world__giant { bottom: 138px; } .world__giant-sign { top: 40px; } }
+
+.raid-hit { position: absolute; z-index: 5; top: 34%; left: 50%; padding: 2px 10px; color: var(--bone); background: rgba(23, 28, 34, .88); border-radius: 4px; font-size: 19px; white-space: nowrap; pointer-events: none; opacity: 0; animation: raid-hit 1.8s ease-out; }
+.raid-hit span { font-size: 15px; font-weight: 650; }
+@keyframes raid-hit { 0% { opacity: 0; transform: translate(-50%, 16px) scale(.7); } 12%, 70% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -34px); } }
+[data-hit]:is(.world__giant-body, .raid-stage__boss) { animation: raid-shake .36s ease-out; }
+@keyframes raid-shake { 20% { transform: translateX(-9px) rotate(-2deg); } 55% { transform: translateX(7px) rotate(1.5deg); } }
+
+.raid-banner { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 84px; margin-top: 16px; padding: 8px 14px 8px 8px; color: inherit; font: inherit; text-align: left; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 3px 0 var(--ink); }
+.raid-banner:active { transform: translateY(3px); box-shadow: none; }
+.raid-banner strong, .raid-banner small { display: block; }
+.raid-banner strong { font-size: 18px; }
+.raid-banner .play-meter { margin-block: 5px 4px; }
+.raid-banner.is-hot { color: var(--paper-ink); background: var(--gold); }
+.raid-banner.is-hot small { color: #4a3417; }
+.raid-banner + .town-places { margin-top: 10px !important; }
+
+.play-screen > .raid-stage { position: relative; display: grid; justify-items: center; margin-inline: -16px !important; max-width: none !important; padding: 6px 16px 14px; overflow: hidden; background: linear-gradient(#54434c, #8a5a49 58%, #6b5a45 58%, #54493c); border-block: 3px solid var(--ink); }
+.raid-stage__boss { display: block; }
+.raid-stage.is-down .raid-stage__boss { filter: grayscale(1) brightness(.65); transform: rotate(8deg) translateY(14px); }
+.raid-stage__hp { position: relative; width: 100%; margin-top: 6px; }
+.raid-stage__hp .play-meter { height: 30px; border-width: 3px; }
+.raid-stage__hp > b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; text-shadow: 0 0 3px var(--ink), 0 1px 2px var(--ink); }
+.raid-stage + .goals-chest, .goals-chest + .goals-chest { margin-top: 12px; }
+.is-raid .goals-chest { color: var(--paper-ink); }
+.is-raid .goals-chest small { color: #4a3417; }
+.play-screen > .raid-dock { max-width: none !important; margin-inline: -16px !important; }
+
+.raid-tiers, .raid-helpers { margin: 0; padding: 0; list-style: none; }
+.raid-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.raid-tiers li { display: grid; justify-items: center; align-content: end; gap: 1px; padding: 8px 4px; text-align: center; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
+.raid-tiers strong { font-size: 15px; }
+.raid-tiers .is-yours { color: var(--paper-ink); background: var(--gold); }
+.raid-tiers .is-behind { opacity: .55; }
+.raid-tiers .is-yours small { color: #4a3417; }
+.raid-you > .play-muted { margin-top: 10px !important; }
+.raid-helpers { display: grid; gap: 6px; }
+.raid-helpers li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 2px 14px 2px 6px; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
+.raid-helpers strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.raid-helpers span:last-child { font-weight: 800; font-variant-numeric: tabular-nums; }
+.raid-helpers .is-you { border-color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { [data-hit]:is(.world__giant-body, .raid-stage__boss) { animation: none; } .raid-hit { animation-timing-function: step-end; } }

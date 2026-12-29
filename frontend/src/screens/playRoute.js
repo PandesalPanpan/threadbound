@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export const PLAY_VIEWS = Object.freeze(['home', 'team', 'dungeon', 'town', 'bag', 'profile', 'fight', 'auto-hunt', 'news']);
+export const PLAY_VIEWS = Object.freeze(['home', 'team', 'dungeon', 'town', 'bag', 'profile', 'fight', 'auto-hunt', 'news', 'raid']);
 
 /** Reads the open screen from the address. Unknown views fall back to Home. */
 export function parseRoute(search = '') {

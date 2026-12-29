@@ -17,6 +17,7 @@ import { openAutoHunt, openDungeonRun, openPlayView } from './screens/playRoute.
 import { sameContent } from './shell/sameContent.js';
 import { getReady } from './shell/getReady.js';
 import { street } from './world/street.js';
+import { raidLive } from './world/raid.js';
 import { tellLiveChange, useQuietCheck } from './shell/liveChanges.js';
 import { lookForNewVersion } from './shell/installedApp.js';
 import { commandLabel, isPlainChat, normalizeCommand, pendingCopy } from './shell/presentation.js';
@@ -404,6 +405,7 @@ export function GameShellApp() {
     closeSocket = connectRealtime((message) => {
       if (closed) return;
       if (message.type === 'street') street.receive(message);
+      if (message.type === 'raid') raidLive.receive(message);
       if (message.type === 'stream_entry') mergeEntry(message.entry);
       if (message.type === 'state_changed' && tellLiveChange(message)) {
         if (busyRef.current || guessesRef.current.length) {

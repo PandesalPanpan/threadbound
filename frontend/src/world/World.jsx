@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Figure } from '../screens/ui.jsx';
 import { Neighbours, StreetCount, StreetSheets } from './Neighbours.jsx';
+import { RaidGiant } from './Raid.jsx';
 import { LAND, landFor, runTime, standingSpots } from './places.js';
 import { Building, FarHills, Ground } from './scenery.jsx';
 import { street } from './street.js';
@@ -16,7 +17,7 @@ const lastSpot = new Map();
  * answers at once. The street scrolls natively, and the Hero runs with one
  * transform, so neither costs the page any layout.
  */
-export function World({ area, areaName, hero, people, wildlife, gates, hot = {}, onOpen, onTalk }) {
+export function World({ area, areaName, hero, people, wildlife, gates, raid = null, hot = {}, onOpen, onTalk }) {
   const spots = landFor({ gates, people });
   const standing = useMemo(() => standingSpots(landFor({ people })), [people]);
   const [meeting, setMeeting] = useState(null);
@@ -49,6 +50,7 @@ export function World({ area, areaName, hero, people, wildlife, gates, hot = {},
       <FarHills area={area} />
       <div className="world__land" style={{ width: LAND.width }} onClick={walk}>
         <Ground area={area} width={LAND.width} height={LAND.height} />
+        {raid ? <RaidGiant raid={raid} onOpen={(spot) => run(spot.x, () => onOpen(spot))} /> : null}
         {spots.map((spot) => <button type="button" key={spot.id} className={`world__spot is-${spot.kind}${hot[spot.id] ? ' is-hot' : ''}`} style={{ left: spot.x, bottom: spot.up }} data-testid={`world-${spot.id}`} aria-label={spot.npc ? `Talk to ${spot.name}` : `Go to ${spot.name}`} onClick={() => run(spot.x + (spot.npc ? (at.x < spot.x ? -46 : 46) : 0), () => (spot.npc ? onTalk(spot.npc) : onOpen(spot)))}>
           {spot.npc ? <Figure entity={spot.npc} size={92} flip={at.x < spot.x} /> : spot.kind === 'field' ? <span className="world__beasts">{wildlife.slice(0, 4).map((beast, index) => <Figure key={beast.id} entity={beast} side="foe" size={[96, 82, 90, 78][index]} />)}</span> : <Building kind={spot.kind} />}
           <b className="world__sign">{spot.sign}{hot[spot.id] ? <i aria-hidden="true">!</i> : null}</b>

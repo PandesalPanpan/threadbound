@@ -44,6 +44,11 @@ export class SQLiteDailyGoalRepository {
     return row ? { day: row.day, areaNumber: Number(row.area_number), goals: JSON.parse(row.goals_json) } : null;
   }
 
+  /** Who opened the game on this day or later. Reads the whole table, so it is not for a tap. */
+  playersSince(day, limit) {
+    return this.db.prepare('SELECT player_id FROM player_daily_goals WHERE day >= ? ORDER BY day DESC, player_id LIMIT ?').all(day, limit).map((row) => row.player_id);
+  }
+
   save(playerId, { day, areaNumber, goals }) {
     this.db.prepare(`
       INSERT INTO player_daily_goals (player_id, day, area_number, goals_json) VALUES (?, ?, ?, ?)
