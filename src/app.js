@@ -69,6 +69,7 @@ const LOCAL_PROFILES = Object.freeze({
     x: Object.freeze({ id: 'local:x', name: 'Local Weaver X', username: 'local-x', capabilities: Object.freeze({ arcWorkshop: false }) }),
     y: Object.freeze({ id: 'local:y', name: 'Local Weaver Y', username: 'local-y', capabilities: Object.freeze({ arcWorkshop: false }) }),
     z: Object.freeze({ id: 'local:z', name: 'Local Weaver Z', username: 'local-z', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    games: Object.freeze({ id: 'local:games', name: 'Local Weaver Games', username: 'local-games', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
   } : {}),
 });
 const INITIAL_STREAM_LIMIT = 30;
@@ -108,7 +109,7 @@ function localLoginForms() {
 }
 
 // Signing out always passes this page. Signing in from Threaded does not: see /oauth/callback.
-const FORGET_LAST_SCREEN = "<script>try{localStorage.removeItem('threadbound.snapshot');caches.open('threadbound-v1').then((kept)=>kept.delete('/signed-in')).catch(()=>{})}catch{}</script>";
+const FORGET_LAST_SCREEN = "<script>try{localStorage.removeItem('threadbound.snapshot');localStorage.removeItem('threadbound.codex');caches.open('threadbound-v1').then((kept)=>kept.delete('/signed-in')).catch(()=>{})}catch{}</script>";
 
 function homePage({ connected, authMode, capabilities = {} }) {
   const login = authMode === 'local' ? localLoginForms() : '<p><a data-testid="threaded-login" class="primary-link" href="/auth/threaded">Connect with Threaded</a></p>';

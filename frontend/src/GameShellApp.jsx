@@ -160,6 +160,9 @@ export function GameShellApp() {
   const [shownFightIds, setShownFightIds] = useState(() => new Set());
   const markFightShown = useCallback((id) => setShownFightIds((current) => current.has(id) ? current : new Set([...current, id])), []);
   const [blackjack, setBlackjack] = useState(null);
+  const blackjackRef = useRef(null);
+  blackjackRef.current = blackjack;
+  const [suspenseGold, setSuspenseGold] = useState(null);
   const [completedDungeonReplayIds, setCompletedDungeonReplayIds] = useState(() => new Set());
   const [presentationReplay, setPresentationReplay] = useState(null);
   const [pendingReplayAreaUnlock, setPendingReplayAreaUnlock] = useState(null);
@@ -238,6 +241,14 @@ export function GameShellApp() {
     }
     payload.entries?.forEach?.(mergeEntry);
     if (payload.entry?.id) mergeEntry(payload.entry);
+    if (payload.blackjack) setBlackjack(payload.blackjack);
+    const carried = (payload.blackjack || payload.coinflip || payload.slots)?.carriedGold;
+    if (Number.isFinite(carried) && !nextDashboard) {
+      const paid = (current) => (current ? { ...current, character: { ...current.character, gold: carried, threadDust: carried } } : current);
+      shownTurnRef.current = ++turnRef.current;
+      dashboardRef.current = paid(dashboardRef.current);
+      setDashboard(paid);
+    }
     if (payload.shop) setShop(payload.shop);
     if (payload.quests) setQuests(payload.quests);
     if (payload.area) setAreas(payload.area);
@@ -248,10 +259,13 @@ export function GameShellApp() {
 
   // Unfinished activities. An open Gold games card also follows hands played in another tab.
   const refreshResume = useCallback(async () => {
-    const [resume, gambling] = await Promise.all([getResume(), panelRef.current?.kind === 'gambling' ? getGambling() : null]);
+    const [resume, seen] = await Promise.all([getResume(), panelRef.current?.kind === 'gambling' ? getGambling() : null]);
     syncServerClock(resume.serverTime);
     setResumeItems(resume.items || []);
     activityRef.current = (resume.items || []).some((item) => ['dungeon-run', 'auto-hunt'].includes(item.kind));
+    // An open hand is fetched before it is asked for, so its card and buttons answer on the tap.
+    const hand = (resume.items || []).find((item) => item.kind === 'blackjack');
+    const gambling = seen || (hand && blackjackRef.current?.round?.id !== hand.id ? await getGambling() : null);
     if (gambling) setBlackjack(gambling.blackjack);
   }, []);
 
@@ -540,11 +554,8 @@ export function GameShellApp() {
   }, [request]);
 
   const openGambling = useCallback(async (game = null) => {
-    try {
-      const payload = await getGambling();
-      setBlackjack(payload.blackjack);
-      setPanel({ kind: 'gambling', data: { game, key: commandKey('games') } });
-    } catch (caught) { setError(caught.message); }
+    setPanel({ kind: 'gambling', data: { game, key: commandKey('games') } });
+    try { setBlackjack((await getGambling()).blackjack); } catch (caught) { setError(caught.message); }
   }, []);
 
   const offerRecovery = useCallback((command) => (caught) => {
@@ -554,7 +565,7 @@ export function GameShellApp() {
   }, []);
 
   // What the phone already knows opens on the tap. The server's copy replaces it a moment later.
-  const openResource = useCallback(async (kind, command, known, loader, setter) => {
+  const openResource = useCallback(async (kind, command, known, loader, setter, { data, note = true } = {}) => {
     if (busyRef.current) return;
     setError('');
     const load = async () => {
@@ -562,8 +573,8 @@ export function GameShellApp() {
       setter(payload?.area || payload?.shop || payload);
     };
     if (known) {
-      setPanel({ kind });
-      noteCommand(command);
+      setPanel({ kind, data });
+      if (note) noteCommand(command);
       load().catch(() => {});
       return;
     }
@@ -571,9 +582,9 @@ export function GameShellApp() {
     setBusy(true);
     setPendingCommand(command);
     try {
-      noteCommand(command);
+      if (note) noteCommand(command);
       await load();
-      setPanel({ kind });
+      setPanel({ kind, data });
     } catch (caught) {
       setError(caught.message);
     } finally {
@@ -618,8 +629,10 @@ export function GameShellApp() {
         }
         const post = (path, body, { onError, key = commandKey(`shell-${parsed.name}`) } = {}) => request(parsed.raw, `/api/gambling/${path}`, { method: 'POST', headers: { 'Idempotency-Key': key }, ...(body ? { body: JSON.stringify(body) } : {}), onError });
         if (parsed.name === 'hit' || parsed.name === 'stand') {
-          let round = null;
-          try { round = (await getGambling()).blackjack?.round || null; } catch (caught) { setError(caught.message); break; }
+          let round = blackjackRef.current?.round;
+          if (round?.status !== 'active') {
+            try { round = (await getGambling()).blackjack?.round || null; } catch (caught) { setError(caught.message); break; }
+          }
           if (!round) {
             await refresh().catch(() => {});
             await openGambling('blackjack');
@@ -627,8 +640,12 @@ export function GameShellApp() {
             break;
           }
           // Keyed by the cards on the table, so racing taps or tabs replay one action.
-          await post(`blackjack/${encodeURIComponent(round.id)}/${parsed.name}`, null, { key: `shell-${parsed.name}-${round.id}-${round.playerHand.length}` });
-          setPanel(null);
+          let over = false;
+          await post(`blackjack/${encodeURIComponent(round.id)}/${parsed.name}`, null, { key: `shell-${parsed.name}-${round.id}-${round.playerHand.length}`, onError: (caught) => { over = /^blackjack_round_/.test(caught.code || ''); return over; } });
+          if (over) {
+            await openGambling('blackjack');
+            setError('That hand is already over. Choose a wager to deal.');
+          } else setPanel(null);
           break;
         }
         if (parsed.name === 'blackjack') {
@@ -652,11 +669,7 @@ export function GameShellApp() {
         await openResource('leaderboard', parsed.raw, areas, getAreas, setAreas);
         break;
       case 'profile': {
-        const payload = await request(parsed.raw, '/api/areas');
-        if (payload) {
-          setAreas(payload.area || payload);
-          setPanel({ kind: 'leaderboard', data: { profileQuery: parsed.args.join(' ') } });
-        }
+        await openResource('leaderboard', parsed.raw, areas, getAreas, setAreas, { data: { profileQuery: parsed.args.join(' ') }, note: false });
         break;
       }
       case 'shop':
@@ -790,7 +803,8 @@ export function GameShellApp() {
   const presentedDashboard = dashboardBeforeDungeonReplay(withGuesses(dashboard, guesses), activePresentationReplay, completedDungeonReplayIds);
   const huntId = newestHuntId(entries, viewerId);
   const huntPlaying = Boolean(beforeHunt?.character) && (huntId === beforeHunt.huntId || !shownFightIds.has(huntId));
-  const chatDashboard = huntPlaying ? { ...presentedDashboard, character: beforeHunt.character, huntStreak: beforeHunt.huntStreak } : presentedDashboard;
+  const chatDashboard = huntPlaying ? { ...presentedDashboard, character: beforeHunt.character, huntStreak: beforeHunt.huntStreak }
+    : suspenseGold !== null ? { ...presentedDashboard, character: { ...presentedDashboard.character, gold: suspenseGold, threadDust: suspenseGold } } : presentedDashboard;
   // The streak stays a surprise until its fight has played, like the HP and Gold above.
   const streak = chatDashboard.huntStreak;
   const composerActions = contextualActions.map((action) => action.command === 'hunt' && streak?.current > 0
@@ -803,8 +817,9 @@ export function GameShellApp() {
   const presentedAreas = areaProjectionBeforeReplay(areas, replayUnlock?.areaNumber);
   const shownShop = withGuesses(shop, guesses, 'shop');
   const shownQuests = withGuesses(quests, guesses, 'quests');
-  const hunting = busy && pendingCommand === 'hunt';
-  const ephemeralCard = hunting ? <HuntWaiting hero={presentedDashboard.character} /> : renderGameplayPanel({ panel, blackjack, dashboard: presentedDashboard, assets, areas: presentedAreas, quests, shop, onRequest: requestFromView, onCommand: handleCommand, onPlay: (command) => handleCommand(command, { keepPanel: true }), onClose: () => setPanel(null), dungeonChooserDisabled: terminalReplayPending || dungeonReplayPending, busy });
+  // A fight on its way. The scene covers the trip, and the screen reader still hears the wait.
+  const hunting = busy ? { hunt: 'hunt', adventure: 'adventure', adv: 'adventure', duel: 'duel' }[pendingCommand.replace(/^\//, '').split(' ')[0].toLowerCase()] || null : null;
+  const ephemeralCard = hunting ? <HuntWaiting hero={presentedDashboard.character} kind={hunting} /> : renderGameplayPanel({ panel, blackjack, dashboard: presentedDashboard, assets, areas: presentedAreas, quests, shop, onRequest: requestFromView, onCommand: handleCommand, onPlay: (command) => handleCommand(command, { keepPanel: true }), onSuspense: setSuspenseGold, onClose: () => setPanel(null), dungeonChooserDisabled: terminalReplayPending || dungeonReplayPending, busy });
   const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests: shownQuests, shop: shownShop, busy, hunting, quick, error, clearError: () => setError(''), request, heal, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}), refreshWorld: () => refreshWorld().catch(() => {}) };
   return (
     <PlayFrame shell={shell}>

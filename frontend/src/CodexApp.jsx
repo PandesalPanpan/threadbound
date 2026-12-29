@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getCodex, getVisualAssets } from './api/client.js';
+import { readCodex, writeCodex } from './shell/codexKept.js';
 import { groupCodexEntries, mechanicFacts, searchCodex } from './shell/codex.js';
 import { resolveShellAsset } from './shell/presentation.js';
 import './screens/theme.css';
@@ -115,7 +116,7 @@ export function CodexApp() {
   const [openKey, setOpenKey] = useState(readHash);
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState(readCodex);
   const [assets, setAssets] = useState([]);
   const [error, setError] = useState('');
   const wide = useWide();
@@ -124,7 +125,7 @@ export function CodexApp() {
   useEffect(() => {
     let cancelled = false;
     getVisualAssets().then((payload) => { if (!cancelled) setAssets(payload.assets || []); }).catch(() => {});
-    const load = () => getCodex().then((payload) => { if (!cancelled) { setResult(payload); setError(''); } }).catch((caught) => {
+    const load = () => getCodex().then((payload) => { if (!cancelled) { setResult(payload); setError(''); writeCodex(payload); } }).catch((caught) => {
       if (cancelled) return;
       if (caught.status === 401) { window.location.replace('/'); return; }
       setError('The Codex did not answer. Trying again…');

@@ -42,6 +42,10 @@
 
 .shell-playing-card.is-dealt { animation: card-deal .3s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--deal, 0) * 110ms); }
 @keyframes card-deal { from { opacity: 0; transform: translate(70px, -46px) rotate(14deg); } to { opacity: 1; transform: none; } }
+.shell-playing-card.is-turned { animation: card-turn .26s ease-out both; }
+@keyframes card-turn { from { transform: scaleX(0); } to { transform: none; } }
+.shell-playing-card.is-waiting { animation: card-lift .5s ease-in-out infinite alternate; }
+@keyframes card-lift { to { transform: translateY(-6px) rotate(-3deg); } }
 .shell-gambling-outcome { position: relative; }
 
 /* The chest a Hunt streak opens. */
@@ -53,5 +57,7 @@
 @keyframes chest-open { 0%, 60% { transform: none; } 15%, 45% { transform: rotate(-7deg); } 30% { transform: rotate(7deg); } 78% { transform: scale(1.22); } 100% { transform: scale(1); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .game-stage *, .hunt-chest img, .shell-playing-card.is-dealt { animation: none !important; }
+  .game-stage *, .hunt-chest img, .shell-playing-card:is(.is-dealt, .is-turned, .is-waiting) { animation: none !important; }
 }
+/* A table in motion already says it is waiting, so the pill would only cover it. Screen readers still hear it. */
+.game-shell:has(.is-dealing, .is-waiting, [data-testid$='-drawing'], .is-turning) .game-shell-busy { opacity: 0; }

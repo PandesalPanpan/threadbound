@@ -34,6 +34,13 @@ Owner-approved on 2026-12-28. The server is far from many players, so the game m
 - The Dungeon list fetches the entrances the player can open.
 - `useRemoteView` with a `name` opens a screen on its last answer. Its commands wait for the new one, so nothing is ever sent about an old state.
 
+## Games of chance
+
+- The games card opens on the tap. An open Blackjack hand is fetched when it appears in Resume, so its card and buttons need no trip.
+- Coin, reels and cards start moving on the tap. A drawn card slides in face down, and only the server's answer turns it over. Nothing is guessed or sent early.
+- Hit and Stand are one trip: the phone uses the hand it already shows. If that hand ended elsewhere, the server refuses and the games card opens.
+- The purse waits for the table. The Gold total in the bar holds its old value until the coin or reels stop, so it cannot give the result away.
+
 ## Drawing the chat
 
 A fight has about 300 elements and the chat holds 30 of them. Two rules keep that cheap:
@@ -78,5 +85,10 @@ Taps, same conditions (2026-12-29). The Hunt is a median of 5 with 20 old fights
 | Enter a Dungeon | 1.11 s | 0.50 s |
 | Open Team | 0.42 s | 0.17 s |
 | Area card in chat | 1.00 s | 0.35 s |
+| Open the games | 1.48 s | 0.76 s |
+| Open a waiting Blackjack hand | 1.20 s | 0.28 s |
+| Blackjack Hit: a card moves | 0.58 s | 0.07 s |
+| Blackjack Hit: the real card | 0.58 s | 0.33 s |
+| Open the Codex | 0.65 s | 0.25 s |
 
 Icons went from 17.0 KB to 6.6 KB on average. Items and icons are stored at 144 px, since they are drawn at 28 to 56 px.

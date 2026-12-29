@@ -37,5 +37,5 @@ export function keepSnapshotFor(playerId, storage = globalThis.localStorage) {
 }
 
 export function clearSnapshot(storage = globalThis.localStorage) {
-  try { storage.removeItem(KEY); } catch { /* Nothing was kept. */ }
+  try { storage.removeItem(KEY); storage.removeItem('threadbound.codex'); } catch { /* Nothing was kept. */ }
 }
