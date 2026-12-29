@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { LeaderboardPanel } from '../components/panels/GameplayPanels.jsx';
 import { activeQuest, goldValue, healthValue } from '../shell/presentation.js';
 import { RaidBanner } from '../world/Raid.jsx';
@@ -9,6 +9,7 @@ import { SLOT_LABELS, compareItems, itemSummary, questStory, roleCopy, serviceCo
 import { Button, Comparison, Figure, Gold, Icon, ItemArt, Loading, Meter, ScreenHead, Sheet } from './ui.jsx';
 
 const MOST_POTIONS = 20;
+const NOBODY = Object.freeze([]);
 
 /** How many to buy, with the whole price on the button below. */
 function Amount({ value, max, onChange }) {
@@ -114,6 +115,12 @@ export function TownScreen() {
   const { shell, route, navigate, back } = usePlay();
   const [speech, setSpeech] = useState(null);
   const { dashboard, areas, quests, shop } = shell;
+  // The street keeps the same props until something in it changes.
+  const areaNumber = Number(areas?.currentAreaNumber || 1);
+  const gates = useMemo(() => (dashboard.dungeons || []).filter((dungeon) => dungeon.door?.areaNumber === areaNumber), [dashboard.dungeons, areaNumber]);
+  const latest = useRef({});
+  const onOpen = useCallback((spot) => latest.current.visit(spot), []);
+  const onTalk = useCallback((npc) => latest.current.talk(npc), []);
   const character = dashboard.character;
   const place = PLACES[route.place];
   if (place) return <><ScreenHead title={place.title} onBack={() => back('town')} backLabel="Back to Town">{['shop', 'bank'].includes(route.place) ? <Gold amount={goldValue(character)} /> : null}</ScreenHead><place.View shell={shell} /></>;
@@ -132,9 +139,7 @@ export function TownScreen() {
     { place: 'travel', icon: 'icon.map.v1', title: 'Travel', copy: areas?.nextLockedArea ? `Next: ${areas.nextLockedArea.name}` : 'Every Area is open' },
     { place: 'leaderboard', icon: 'icon.royal-currency.v1', title: 'Leaderboard', copy: 'Find someone to Duel' },
   ];
-  const people = town?.npcs || [];
-  const areaNumber = Number(areas?.currentAreaNumber || 1);
-  const gates = (dashboard.dungeons || []).filter((dungeon) => dungeon.door?.areaNumber === areaNumber);
+  const people = town?.npcs || NOBODY;
   const visit = (spot) => {
     if (spot.dungeonId) navigate({ view: 'dungeon', place: spot.dungeonId });
     else if (spot.id === 'smith') navigate('bag');
@@ -149,9 +154,10 @@ export function TownScreen() {
     const reply = await shell.request(`talk ${npc.name}`, `/api/towns/${encodeURIComponent(town.id)}/npcs/${encodeURIComponent(npc.id)}/interact`, { method: 'POST' });
     if (reply?.interaction) setSpeech((open) => (open?.npc.id === npc.id ? { npc, line: reply.interaction.dialogue } : open));
   };
+  latest.current = { visit, talk };
   return <>
     <ScreenHead title={town?.name || 'Town'} copy={areas?.currentArea?.name}><Gold amount={goldValue(character)} /></ScreenHead>
-    <World area={areaNumber} areaName={areas?.currentArea?.name || 'Town'} hero={character} people={people} wildlife={areas?.currentAreaContent?.wildlife || []} gates={gates} raid={dashboard.raid} hot={{ quests: claimable + chests > 0, heal: health.current < health.max * 0.35 }} onOpen={visit} onTalk={talk} />
+    <World area={areaNumber} areaName={areas?.currentArea?.name || 'Town'} hero={character} people={people} wildlife={areas?.currentAreaContent?.wildlife || NOBODY} gates={gates} raid={dashboard.raid} hotQuests={claimable + chests > 0} hotHeal={health.current < health.max * 0.35} onOpen={onOpen} onTalk={onTalk} />
     {dashboard.raid ? <RaidBanner raid={dashboard.raid} onOpen={() => navigate('raid')} /> : null}
     <ul className="town-places">{tiles.map((tile) => <li key={tile.place}><button type="button" className={tile.hot ? 'is-hot' : ''} onClick={() => navigate({ view: 'town', place: tile.place })} data-testid={`town-place-${tile.place}`}><Icon id={tile.icon} size={42} /><span><strong>{tile.title}</strong><small>{tile.copy}</small></span></button></li>)}
       <li><a href="/codex" data-testid="town-place-codex"><Icon id="icon.magic-necklace.v1" size={42} /><span><strong>Codex</strong><small>Everything you've met</small></span></a></li>

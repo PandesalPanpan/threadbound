@@ -39,7 +39,7 @@
 .world .world__spot:nth-child(even) .play-figure img { animation-delay: -.9s; }
 
 .world__hero { position: absolute; z-index: 3; bottom: 22px; left: -52px; width: 104px; pointer-events: none; transition: transform linear; }
-.world__hero > span { display: block; }
+.world__hero > span, .act__body > span { display: block; }
 .world__hero > b { position: absolute; bottom: -16px; left: 50%; padding: 1px 8px; color: var(--paper-ink); background: var(--gold); border: 2px solid var(--ink); border-radius: 4px; font-size: 13px; transform: translateX(-50%); }
 .world :is(.world__hero, .world__other) > small { position: absolute; left: 50%; width: max-content; max-width: 108px; padding: 0 5px; overflow: hidden; color: var(--gold); background: rgba(23, 28, 34, .82); border-radius: 4px; font-size: 13px; font-weight: 700; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; transform: translateX(-50%); }
 .world__hero > small { top: calc(100% + 17px); }

@@ -3,7 +3,7 @@ import { playerLooks } from './application/PlayerLooks.js';
 import { SQLiteAreaRepository } from './infrastructure/SQLiteAreaRepository.js';
 import { SQLiteEquipmentRepository } from './infrastructure/SQLiteEquipmentRepository.js';
 
-const STATUS = Object.freeze({ invalid_spot: 422, walking_too_fast: 429, player_not_here: 404 });
+const STATUS = Object.freeze({ invalid_spot: 422, walking_too_fast: 429, invalid_emote: 422, emoting_too_fast: 429, player_not_here: 404 });
 
 /** Other players in the street of your Area. See docs/WORLD.md. */
 export function installStreetRoutes(app, { repository, ...options }) {
@@ -40,6 +40,11 @@ export function installStreetRoutes(app, { repository, ...options }) {
 
   app.post('/api/street/walk', answer((playerId, request, response) => {
     street.walk(playerId, request.body?.x);
+    return response.status(204).end();
+  }));
+
+  app.post('/api/street/emote', answer((playerId, request, response) => {
+    street.emote(playerId, request.body?.emote, request.body?.at);
     return response.status(204).end();
   }));
 

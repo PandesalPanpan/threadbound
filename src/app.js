@@ -81,6 +81,8 @@ const LOCAL_PROFILES = Object.freeze({
     x: Object.freeze({ id: 'local:x', name: 'Local Weaver X', username: 'local-x', capabilities: Object.freeze({ arcWorkshop: false }) }),
     y: Object.freeze({ id: 'local:y', name: 'Local Weaver Y', username: 'local-y', capabilities: Object.freeze({ arcWorkshop: false }) }),
     z: Object.freeze({ id: 'local:z', name: 'Local Weaver Z', username: 'local-z', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    social: Object.freeze({ id: 'local:social', name: 'Wren Alder', username: 'local-social', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    socialmate: Object.freeze({ id: 'local:socialmate', name: 'Finn Marlow', username: 'local-socialmate', capabilities: Object.freeze({ arcWorkshop: false }) }),
     games: Object.freeze({ id: 'local:games', name: 'Local Weaver Games', username: 'local-games', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     bag: Object.freeze({ id: 'local:bag', name: 'Local Weaver Bag', username: 'local-bag', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     hunter: Object.freeze({ id: 'local:hunter', name: 'Local Weaver Hunter', username: 'local-hunter', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
@@ -426,7 +428,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   });
   app.post('/api/stream/messages', requireConnection, (request, response) => {
     try {
-      const entry = activityStream.postChat({ playerId: request.session.threaded.playerId, body: request.body?.body });
+      const entry = activityStream.postChat({ playerId: request.session.threaded.playerId, body: request.body?.body, said: request.body?.said === true });
       realtimeHub.broadcast({ type: 'stream_entry', entry });
       return response.status(201).json({ entry });
     } catch (error) {

@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { usePlay } from '../screens/playContext.js';
+import { useOwnHero } from '../screens/playContext.js';
 import { Figure, Icon, Meter } from '../screens/ui.jsx';
 import { useRaid } from './raid.js';
 import './raid.css';
@@ -19,15 +19,15 @@ const stateOf = (raid) => (raid.down ? 'It fell' : `${raid.hp} of ${raid.maxHp} 
 
 /** The boss itself, standing over the roofs of every Area. */
 export const RaidGiant = memo(function RaidGiant({ raid: known, onOpen }) {
-  const { shell } = usePlay();
+  const own = useOwnHero();
   const { raid, hit } = useRaid(known);
   const waiting = chestWaits(known, raid);
   return <button type="button" className={`world__giant${raid.down ? ' is-down' : ''}${waiting ? ' is-hot' : ''}`} style={{ left: SPOT.x }} onClick={() => onOpen(SPOT)} data-testid="world-raid" aria-label={`${raid.name}, the boss everyone fights. ${stateOf(raid)}`}>
     <span className="world__giant-body" key={hit?.count || 0} data-hit={hit ? '' : undefined}><Figure entity={{ ...raid, isBoss: true }} side="foe" size={230} base={false} /></span>
     <span className="world__giant-sign">{raid.down || waiting ? null : <Meter tone="boss" value={raid.hp} max={raid.maxHp} label={stateOf(raid)} />}<strong>{waiting ? 'Open your chest' : raid.down ? `${raid.name} fell` : raid.name}</strong></span>
-    <HitFloat hit={hit} own={shell.dashboard.character.id} />
+    <HitFloat hit={hit} own={own.id} />
   </button>;
-}, (before, after) => before.raid === after.raid);
+});
 
 /** The same boss at the top of the list of places. */
 export const RaidBanner = memo(function RaidBanner({ raid: known, onOpen }) {

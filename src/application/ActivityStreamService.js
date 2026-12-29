@@ -100,7 +100,8 @@ export class ActivityStreamService {
     return this.streamRepository.listPage({ limit, beforeId: before || null });
   }
 
-  postChat({ playerId, body }) {
+  /** `said` marks words spoken in the street, so "help" there is something to say and never a command. */
+  postChat({ playerId, body, said = false }) {
     const player = this.gameRepository.getPlayer(playerId);
     if (!player) throw new Error('Player not found.');
     const message = String(body ?? '').trim();
@@ -119,7 +120,7 @@ export class ActivityStreamService {
       actorPlayerId: player.id,
       actorName: player.displayName,
       body: message,
-      metadata: { source: 'player_chat' },
+      metadata: { source: said ? 'street' : 'player_chat' },
     });
   }
 

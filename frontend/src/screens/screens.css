@@ -474,3 +474,5 @@
 :is(.play-home, .play-screen) .stream-item-tile__actions .shell-button { min-height: 40px; flex: 1 1 auto; }
 :is(.play-home, .play-screen) .shell-leaderboard-row > .shell-leaderboard-profile { grid-column: 1 / -1; }
 .town-places strong { overflow-wrap: anywhere; }
+/* On the narrowest phones "Leaderboard" still fits on one line. */
+@media (max-width: 380px) { .town-places :is(button, a) { gap: 6px; padding-inline: 6px; } .town-places strong { font-size: 15px; } }

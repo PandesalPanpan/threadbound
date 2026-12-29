@@ -2,18 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { resolveShellAsset } from '../shell/presentation.js';
 import { Glyph } from '../components/common/Glyph.jsx';
 import { usePending } from '../components/common/usePending.js';
-import { usePlay } from './playContext.js';
+import { useAssets, useOwnHero, usePlay } from './playContext.js';
 import { explainFailure } from '../api/play.js';
 
 export function Icon({ id, size = 28, className = '' }) {
-  const { shell } = usePlay();
-  const asset = shell?.assets?.find((candidate) => candidate.id === id);
+  const asset = useAssets().find((candidate) => candidate.id === id);
   return asset ? <img className={`play-icon ${className}`} src={asset.src} alt="" width={size} height={size} data-visual-asset-id={asset.id} /> : <span className={`play-icon ${className}`} style={{ width: size, height: size }} aria-hidden="true" />;
 }
 
 export function ItemArt({ item, size = 48 }) {
-  const { shell } = usePlay();
-  const asset = resolveShellAsset(item, shell?.assets || [], ['item', 'icon']);
+  const asset = resolveShellAsset(item, useAssets(), ['item', 'icon']);
   return <span className={`play-item-art is-${item?.rarity || 'common'}`} style={{ width: size, height: size }}>{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} /> : null}</span>;
 }
 
@@ -24,10 +22,9 @@ export function characterAsset(entity, assets, side = 'ally') {
 
 /** A cut-out figure on its team base, the same piece used in battle. */
 export function Figure({ entity, side = 'ally', size = 96, base = true, flip = false }) {
-  const { shell } = usePlay();
-  const hero = shell?.dashboard?.character;
+  const hero = useOwnHero();
   // Your own Hero looks the way you chose, also in a view that was asked for before that.
-  const asset = characterAsset(hero?.id && entity?.id === hero.id ? hero : entity, shell?.assets || [], side);
+  const asset = characterAsset(hero.id && entity?.id === hero.id ? hero : entity, useAssets(), side);
   const tall = !asset || asset.width >= 200;
   return <span className={`play-figure is-${side}${tall ? '' : ' is-pixel'}${flip ? ' is-flipped' : ''}`} style={{ '--figure': `${size}px` }}>
     {base ? <i /> : null}{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} draggable="false" /> : null}

@@ -61,6 +61,14 @@ test('players meet over their live connection, in WebSocket and SSE, until one t
     for (const x of [1, 2, 3, 4]) answers.push((await bo.walk(x)).status);
     assert.equal(answers.at(-1), 429);
 
+    assert.equal((await fetch(`${baseUrl}/api/street/emote`, { method: 'POST' })).status, 401);
+    assert.equal((await bo.get('/api/street/emote', { method: 'POST', body: JSON.stringify({ emote: 'flex' }) })).status, 422);
+    assert.equal((await bo.get('/api/street/emote', { method: 'POST', body: JSON.stringify({ emote: 'wave', at: ana.id }) })).status, 204);
+    await until(() => heard.some((message) => message.acted?.some(([id, name, at]) => id === bo.id && name === 'wave' && at === ana.id)));
+    const { entry } = await (await bo.get('/api/stream/messages', { method: 'POST', body: JSON.stringify({ body: 'help', said: true }) })).json();
+    assert.equal(entry.metadata.source, 'street');
+    await until(() => heard.some((message) => message.entry?.id === entry.id));
+
     const met = await (await ana.get(`/api/street/${bo.id}`)).json();
     assert.deepEqual(Object.keys(met.player).sort(), ['equipment', 'id', 'level', 'name', 'visualAssetId']);
     assert.doesNotMatch(JSON.stringify(met), /local:b|local-b/);

@@ -13,11 +13,13 @@ export const NEWS = Object.freeze([
       'Some Hunts meet a golden monster with much better loot.',
       'Gear made of matching materials gives set bonuses.',
       'Choose your Hero’s look, earn titles, and wear one under your name.',
+      'Talk, wave, and dance in Town, and see other Heroes level up around you.',
       'Duels are now team against team. Rivals bring as many teammates as you do.',
       'Challenge other players from Town or the Leaderboard. They choose to accept.',
       'This page. Type “news” in chat or open your Profile to see it again.',
     ],
     better: [
+      'Hunt and the Dungeons are one tap away on the street.',
       'Equal teams now win Duels equally often. One side used to have an edge.',
       'When the game is updated while you play, a button moves you to the new version.',
     ],
