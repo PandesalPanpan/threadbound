@@ -32,6 +32,7 @@ Owner-approved on 2026-12-28. The server is far from many players, so the game m
 - `frontend/src/shell/liveChanges.js` tells a player's own live notices from a partner's. Their own are skipped, because the reply already said it. Whatever still needs a look (HP, Gold, the Resume bar) is gathered into one quiet check.
 - A partner's Dungeon screen gets the new view inside the notice itself, without a trip.
 - Cards whose data is already on the phone (Area, Quest, Bank, Leaderboard) open on the tap and refresh behind the scenes.
+- News about a friend that arrives while your own command is on its way is kept, and looked up right after the reply. The notice says who acted (`by`), so your own changes never cost a second look.
 
 ## Ready before the tap
 

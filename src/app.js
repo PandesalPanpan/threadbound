@@ -74,7 +74,7 @@ const LOCAL_PROFILES = Object.freeze({
     z: Object.freeze({ id: 'local:z', name: 'Local Weaver Z', username: 'local-z', capabilities: Object.freeze({ arcWorkshop: false }) }),
     games: Object.freeze({ id: 'local:games', name: 'Local Weaver Games', username: 'local-games', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     bag: Object.freeze({ id: 'local:bag', name: 'Local Weaver Bag', username: 'local-bag', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
-    ana: Object.freeze({ id: 'local:ana', name: 'Ana Fern', username: 'local-ana', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    ana: Object.freeze({ id: 'local:ana', name: 'Ana Fern', username: 'local-ana', startingGold: 20, capabilities: Object.freeze({ arcWorkshop: false }) }),
     bo: Object.freeze({ id: 'local:bo', name: 'Bo Thornwick', username: 'local-bo', capabilities: Object.freeze({ arcWorkshop: false }) }),
     dungeon: Object.freeze({ id: 'local:dungeon', name: 'Local Weaver Ada', username: 'local-dungeon', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     dungeonmate: Object.freeze({ id: 'local:dungeonmate', name: 'Local Weaver Ben', username: 'local-dungeonmate', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
@@ -174,7 +174,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   eventBus.subscribe((event) => {
     const playerIds = affectedPlayerIds(event);
     realtimeHub.broadcast(
-      { type: 'state_changed', eventType: event.type },
+      { type: 'state_changed', eventType: event.type, by: event.playerId },
       playerIds.length > 0 ? { playerIds } : {},
     );
     try {

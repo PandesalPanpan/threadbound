@@ -294,6 +294,12 @@ use full-screen views (see [ADR 0002](adr/0002-full-screen-play-views.md)).
 - [ ] **PV2-O11** Taps that do not wait (owner request, 2026-12-29): one trip per
   command, sure results on the tap, likely next screens fetched ahead, and a chat
   that only redraws what changed. See [PHONE_FIRST_SPEED.md](PHONE_FIRST_SPEED.md).
+- [ ] **PV2-O12** Daily goals and a weekly chest, with nothing lost on a missed day
+  (owner request, 2026-12-29). See [DAILY_GOALS.md](DAILY_GOALS.md).
+- [ ] **PV2-O13** Other players walk the street of their Area. A Duel against a real
+  player is not part of it and needs an owner decision. See [WORLD.md](WORLD.md#other-players).
+- [ ] **PV2-O14** Bag and Shop comfort: sell several items, lock, wear the best, buy
+  several potions. See [SELL_FLOW.md](SELL_FLOW.md).
 
 ### Phase L — production lifecycle gates
 

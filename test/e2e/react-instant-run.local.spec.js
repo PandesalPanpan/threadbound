@@ -197,6 +197,8 @@ test('two players tapping at the same moment both count, and each sees the other
 
 test('a fight that already ended in chat still offers the next tap when it opens full screen', async ({ page }) => {
   await signIn(page, 'dungeonmate');
+  const left = await active(page);
+  if (left) await page.request.post(`/api/dungeon-runs/${left.id}/leave`, { data: { version: left.version }, headers: { 'Idempotency-Key': 'leave-before-full-screen' } });
   await page.request.post('/api/party/leave');
   await page.goto('/game');
   await page.getByTestId('stream-context-hunt').click();

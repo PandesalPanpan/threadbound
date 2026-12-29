@@ -164,6 +164,7 @@ export function GameShellApp() {
   const [blackjack, setBlackjack] = useState(null);
   const blackjackRef = useRef(null);
   blackjackRef.current = blackjack;
+  const missedRef = useRef(false);
   const [suspenseGold, setSuspenseGold] = useState(null);
   const [completedDungeonReplayIds, setCompletedDungeonReplayIds] = useState(() => new Set());
   const [presentationReplay, setPresentationReplay] = useState(null);
@@ -403,7 +404,12 @@ export function GameShellApp() {
       if (closed) return;
       if (message.type === 'street') street.receive(message);
       if (message.type === 'stream_entry') mergeEntry(message.entry);
-      if (message.type === 'state_changed' && tellLiveChange(message) && !busyRef.current && !guessesRef.current.length) {
+      if (message.type === 'state_changed' && tellLiveChange(message)) {
+        if (busyRef.current || guessesRef.current.length) {
+          // The reply on its way covers this player's own change, not a friend's.
+          if (message.by && message.by !== dashboardRef.current?.character?.id) missedRef.current = true;
+          return;
+        }
         const needsWorldRefresh = ['AreaUnlocked', 'AreaTraveled', 'QuestAccepted', 'QuestProgressed', 'QuestCompleted', 'QuestClaimed', 'DungeonCompleted', 'NpcInteracted'].includes(message.eventType);
         check({ stream: true, resume: true, ...(needsWorldRefresh ? { world: true } : {}) });
       }
@@ -432,6 +438,12 @@ export function GameShellApp() {
     document.addEventListener('visibilitychange', returned);
     return () => { closed = true; closeSocket(); window.clearInterval(fallback); document.removeEventListener('visibilitychange', returned); };
   }, [check, mergeEntry, refresh]);
+
+  useEffect(() => {
+    if (!missedRef.current || busy || guesses.length) return;
+    missedRef.current = false;
+    check({ stream: true, resume: true });
+  }, [busy, check, guesses.length]);
 
   useEffect(() => { if (loadedRef.current) getReady({ areas, assets }); }, [areas, assets]);
 

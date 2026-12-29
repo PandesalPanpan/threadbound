@@ -12,7 +12,8 @@ function statusFor(error) {
  * Shared HTTP edge for team and Dungeon run commands: session check, no caching,
  * plain errors, and one realtime notice per committed command. The notice names
  * the command, so the phone that sent it knows its reply already says everything,
- * and brings anyone else involved their new view when the command offers one.
+ * and who acted, so nobody misses a friend's change while busy with their own.
+ * It brings anyone else involved their new view when the command offers one.
  */
 export function commandRoutes(app) {
   const guarded = (handler) => (request, response) => {
@@ -38,12 +39,12 @@ export function commandRoutes(app) {
     if (entry) app.locals.realtimeHub?.broadcast({ type: 'stream_entry', entry });
     const partners = viewFor ? playerIds.filter((playerId) => playerId !== actorId) : [];
     const audience = playerIds.filter((playerId) => !partners.includes(playerId));
-    app.locals.realtimeHub?.broadcast({ type: 'state_changed', eventType, command }, { playerIds: audience });
+    app.locals.realtimeHub?.broadcast({ type: 'state_changed', eventType, command, by: actorId }, { playerIds: audience });
     for (const playerId of partners) {
       // Without a view the partner's phone asks for it, as it would after any other notice.
       let view;
       try { view = viewFor(playerId); } catch (error) { console.error('Partner view failed:', error); }
-      app.locals.realtimeHub?.broadcast({ type: 'state_changed', eventType, command, view }, { playerIds: [playerId] });
+      app.locals.realtimeHub?.broadcast({ type: 'state_changed', eventType, command, by: actorId, view }, { playerIds: [playerId] });
     }
     // The command is already committed: a failed projection must not look like a failed command.
     for (const event of events) {
