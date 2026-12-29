@@ -1,3 +1,4 @@
+import { planTeamHealing } from '../../src/domain/RunHealingPolicy.js';
 import { simulateArenaCombat } from '../../src/domain/ArenaCombatEngine.js';
 
 /**
@@ -58,7 +59,7 @@ const STALKER = enemy('hollow-stalker', 'Hollow Stalker', 'mob.shade-drifter.v1'
 const GUARD = enemy('silkbound-guard', 'Silkbound Guard', 'mob.town-watcher.v1', { maxHp: 30, attack: 7 });
 const NEEDLE = enemy('first-needle', 'The First Needle', 'boss.black-banner-captain.v1', { role: 'boss', maxHp: 80, attack: 11 });
 
-const node = (id, row, col, type, next, threat = []) => ({ id, row, col, type, next, state: 'locked', threat });
+const node = (id, row, col, type, next, threat = []) => ({ id, row, col, type, next, state: 'locked', threat, tiles: spawn(threat).map((entry) => ({ id: entry.id, enemy: threat.find((kind) => entry.id.startsWith(kind.id)).id, ...entry.position })) });
 function sampleMap() {
   return { rows: 8, nodes: [
     node('a1', 0, 0, 'fight', ['b1'], [{ ...WISP, count: 2 }]), node('a2', 0, 1, 'fight', ['b1', 'b2'], [STALKER, WISP]),
@@ -105,7 +106,7 @@ export function createPlayServer({ playerId = 'player-1', heroName = 'Local Weav
   const teamView = () => ({ fighters: state.team, maxTeammates: 3, traits: traitView(state.team), gold: state.gold, locked: state.run?.status === 'active' ? 'dungeon-run' : null, roster: { refreshesAt: new Date(Date.now() + 5 * 3600e3).toISOString(), offers: state.offers } });
   const over = () => state.run && state.run.status !== 'active';
   const risk = () => ({ carriedGold: over() ? 0 : state.gold, lootGold: state.run?.loot.gold || 0, lootItems: state.run?.loot.items.length || 0, teammates: (state.run?.team || state.team).filter((member) => member.kind === 'teammate' && member.hp > 0).length });
-  const reply = () => { state.run.version += 1; state.run.risk = risk(); state.run.traits = traitView(state.run.team); return ok(state.run); };
+  const reply = () => { state.run.version += 1; state.run.risk = risk(); state.run.traits = traitView(state.run.team); state.run.healPlan = planTeamHealing({ team: state.run.team, potions: state.run.potions, uses: 3 }); return ok(state.run); };
 
   const openNext = (current) => {
     for (const entry of state.run.map.nodes) if (entry.state === 'open' || entry.state === 'current') entry.state = entry.id === current?.id || entry.state === 'current' ? 'done' : 'locked';
@@ -168,6 +169,7 @@ export function createPlayServer({ playerId = 'player-1', heroName = 'Local Weav
     if (action === 'buy') { const offer = active.shop.offers.find((entry) => entry.sku === body.sku); if (offer.price > active.loot.gold) return fail(409, 'insufficient_gold', `You need ${offer.price} Gold found in this run. You have ${active.loot.gold}.`); offer.sold = true; active.loot.gold -= offer.price; if (offer.kind === 'heal') active.team = active.team.map((member) => ({ ...member, hp: Math.min(member.maxHp, member.hp + Math.ceil(member.maxHp * 0.3)) })); if (offer.kind === 'card') active.cards.push(CARD_CHOICES[0]); return reply(); }
     if (action === 'rest') { if (body.choice === 'heal') active.team = active.team.map((member) => ({ ...member, hp: Math.min(member.maxHp, member.hp + Math.ceil(member.maxHp * 0.5)) })); return settle(); }
     if (action === 'potion') { const potion = active.potions.find((entry) => entry.id === body.potionId); potion.quantity -= 1; active.team = active.team.map((member) => (member.id === body.fighterId ? { ...member, hp: Math.min(member.maxHp, member.hp + potion.heal) } : member)); return reply(); }
+    if (action === 'heal') { for (const { fighterId, potionId, heal } of active.healPlan) { active.potions.find((entry) => entry.id === potionId).quantity -= 1; active.team.find((member) => member.id === fighterId).hp += heal; } return reply(); }
     if (action === 'continue') return settle();
     if (action === 'leave') { active.status = 'left'; active.phase = 'finished'; return reply(); }
     return fail(404, 'not_found', 'Not found.');

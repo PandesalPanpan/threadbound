@@ -10,7 +10,9 @@ function statusFor(error) {
 
 /**
  * Shared HTTP edge for team and Dungeon run commands: session check, no caching,
- * plain errors, and one realtime notice per committed command.
+ * plain errors, and one realtime notice per committed command. The notice names
+ * the command, so the phone that sent it knows its reply already says everything,
+ * and brings anyone else involved their new view when the command offers one.
  */
 export function commandRoutes(app) {
   const guarded = (handler) => (request, response) => {
@@ -31,10 +33,18 @@ export function commandRoutes(app) {
     }
   };
 
-  const announce = ({ repeated, entry, events, playerIds }, eventType) => {
+  const announce = ({ repeated, entry, events, playerIds, viewFor = null }, eventType, actorId, command) => {
     if (repeated) return;
     if (entry) app.locals.realtimeHub?.broadcast({ type: 'stream_entry', entry });
-    app.locals.realtimeHub?.broadcast({ type: 'state_changed', eventType }, { playerIds });
+    const partners = viewFor ? playerIds.filter((playerId) => playerId !== actorId) : [];
+    const audience = playerIds.filter((playerId) => !partners.includes(playerId));
+    app.locals.realtimeHub?.broadcast({ type: 'state_changed', eventType, command }, { playerIds: audience });
+    for (const playerId of partners) {
+      // Without a view the partner's phone asks for it, as it would after any other notice.
+      let view;
+      try { view = viewFor(playerId); } catch (error) { console.error('Partner view failed:', error); }
+      app.locals.realtimeHub?.broadcast({ type: 'state_changed', eventType, command, view }, { playerIds: [playerId] });
+    }
     // The command is already committed: a failed projection must not look like a failed command.
     for (const event of events) {
       try {
@@ -48,8 +58,9 @@ export function commandRoutes(app) {
   return {
     get: (path, handler) => app.get(path, guarded(handler)),
     command: (path, eventType, handler) => app.post(path, guarded((playerId, request) => {
-      const outcome = handler(playerId, request.body || {}, request.get('Idempotency-Key'), request);
-      announce(outcome, eventType);
+      const key = request.get('Idempotency-Key');
+      const outcome = handler(playerId, request.body || {}, key, request);
+      announce(outcome, eventType, playerId, key);
       return outcome.view;
     })),
   };

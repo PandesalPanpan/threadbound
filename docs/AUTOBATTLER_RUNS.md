@@ -35,6 +35,8 @@ measured balance work; everything else is a decision.
 - Show this cost before entry and before every fight.
 - After a won fight, one screen shows every fighter's HP, potions to use there,
   the next stops with their enemies, and the loot at risk, beside Leave and Go deeper.
+  "Heal the team with N potions" heals everyone in one tap, and each next stop has its
+  own Go in.
 
 ### Interruptions
 - Unfinished Blackjack hands and Dungeon runs are saved and shown in a Resume bar.
@@ -84,6 +86,7 @@ POST /api/dungeon-runs/:id/card       { version, cardId|null }    null skips
 POST /api/dungeon-runs/:id/buy        { version, sku }
 POST /api/dungeon-runs/:id/rest       { version, choice: "heal"|"train" }   returns to the map
 POST /api/dungeon-runs/:id/potion     { version, fighterId, potionId }
+POST /api/dungeon-runs/:id/heal       { version }                 drinks the whole healPlan
 POST /api/dungeon-runs/:id/continue   { version }                 leaves shop, or skips a rest
 POST /api/dungeon-runs/:id/leave      { version }
 
@@ -103,13 +106,15 @@ TeamView    { fighters: [Fighter], maxTeammates, traits: [Trait], gold, locked: 
 RunView     { id, version, dungeonId, name, status: "active"|"won"|"left"|"lost",
               phase: "map"|"prepare"|"card"|"shop"|"rest"|"finished",
               map: { rows, nodes: [{ id, row, col, type: "fight"|"elite"|"shop"|"rest"|"boss",
-                     next: [nodeId], state: "done"|"current"|"open"|"locked", threat: [EnemySummary] }] },
+                     next: [nodeId], state: "done"|"current"|"open"|"locked", threat: [EnemySummary],
+                     tiles: [{ id, enemy, x, y }] }] },
               currentNodeId, players: [{ playerId, name, ready, leader }],
               team: [Fighter], fallen: [Fighter], traits: [Trait],
               cards: [Card], cardChoices: [Card],
               shop: { offers: [{ sku, name, price, kind: "card"|"heal"|"item", sold, visualAssetId,
                                  description?, item?: Item }] }|null,
               enemies: [EnemySummary & { position }], potions: [{ id, name, heal, quantity }],
+              potionsLeft, healPlan: [{ fighterId, potionId, heal }],
               loot: { gold, items: [Item & { ownerPlayerId, recovered }] }, risk: { carriedGold, lootGold, lootItems, teammates },
               lastBattle: { id, outcome, arenaReplay, deaths: [fighterId], rewards }|null }
 Card        { id, name, description, rarity }
@@ -122,6 +127,18 @@ AutoHuntView{ id, stopText|null, status: "hunting"|"resting"|"finished", started
 the route, cards, and shop purchases; each player places only their own fighters.
 
 ### Details settled while building the server
+
+- `tiles` says where a room's enemies stand (`enemy` is an EnemySummary id), so the phone
+  can open a room on the tap. Nothing about a fight's outcome, a card offer, loot or a
+  shop's goods is sent before the command that reveals it.
+- `healPlan` is what one `heal` would drink for the player looking: the biggest heals
+  first, a potion only where at least half of it counts, and never more than
+  `potionsLeft` (`src/domain/RunHealingPolicy.js`). It is one command and one receipt.
+- `lastBattle.arenaReplay` is large, so only `fight` and the two GETs carry it. Other
+  commands leave it out and the phone keeps the one it has.
+- The live `state_changed` notice names the `command` (its Idempotency-Key) behind it, so
+  the phone that sent it does not ask again. After every run command except `fight`, the
+  partner's notice also carries their own RunView as `view`.
 
 - Additions to the first contract, all optional for the UI: `GET /api/dungeon-runs/:id`
   (a partner or a reload can still watch the final fight after `active` is null),

@@ -118,7 +118,7 @@ function stockShop(state, content, createItem) {
         const { name, rarity } = publicCard(cardId);
         return { sku: `card-${cardId}`, name, price: prices[rarity], kind: 'card', sold: false, visualAssetId: 'item.honey-rune-tome.v1', cardId };
       }),
-      { sku: 'team-meal', name: `Team Meal · +${RUN_RULES.mealHealPercent}% HP`, price: prices.meal, kind: 'heal', sold: false, visualAssetId: 'item.ember-stew.v1' },
+      { sku: 'team-meal', name: `Team Meal · +${RUN_RULES.mealHealPercent}% HP`, price: prices.meal, kind: 'heal', healPercent: RUN_RULES.mealHealPercent, sold: false, visualAssetId: 'item.ember-stew.v1' },
       { sku: `item-${state.currentNodeId}`, name: item.name, price: prices.item, kind: 'item', sold: false, visualAssetId: item.visualAssetId, item },
     ],
   };

@@ -144,7 +144,7 @@ test('losing names the dead and what is gone, only after the fight has played', 
   await expect(page.getByTestId('run-battle')).toBeVisible();
   await expect(page.getByTestId('run-battle')).not.toContainText(/fallen|Defeat/);
   await page.getByRole('button', { name: 'Skip to battle result' }).click();
-  await expect(page.getByTestId('shared-battle-result')).toContainText('Defeat');
+  await expect(page.getByTestId('run-battle').getByTestId('shared-battle-result')).toContainText('Defeat');
   await page.getByTestId('run-after-fight').click();
   await expect(page.getByTestId('run-end')).toContainText('Everyone fell');
   await expect(page.getByTestId('run-lost')).toContainText('64 Gold');

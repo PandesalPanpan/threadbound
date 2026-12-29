@@ -16,7 +16,7 @@ import { SQLiteBankRepository } from '../infrastructure/SQLiteBankRepository.js'
 import { SQLiteDungeonRunRepository } from '../infrastructure/SQLiteDungeonRunRepository.js';
 import { isItemLossProtected } from '../infrastructure/SQLiteEquipmentRepository.js';
 import { SQLiteProgressionBossEnrageRepository } from '../infrastructure/SQLiteProgressionBossEnrageRepository.js';
-import { projectRun } from './DungeonRunReadModel.js';
+import { healingPlan, projectRun, usablePotions } from './DungeonRunReadModel.js';
 import { GameCommandRunner } from './GameCommandRunner.js';
 import { TeamReader } from './TeamReader.js';
 
@@ -181,6 +181,22 @@ export class DungeonRunService {
     });
   }
 
+  /** One tap for the whole team: the plan the player just saw, in one command. */
+  heal(playerId, runId, { version }, key) {
+    return this.#command(playerId, runId, version, key, 'heal', {}, ({ state: before, content }) => {
+      const potions = usablePotions(before, playerId, { content, consumables: this.repository.listConsumables(playerId) });
+      const plan = healingPlan(before, playerId, potions);
+      if (!plan.length) throw runError('nothing_to_heal', potions.length ? 'Nobody is hurt enough to need a potion.' : 'You have no potions left for this run.');
+      let state = before;
+      for (const { fighterId, potionId } of plan) {
+        state = drinkPotion(state, playerId, fighterId, potionById(potionId)).state;
+        if (!this.runs.spendPotion(playerId, potionId)) throw runError('no_potions_left', 'You have fewer potions than that.');
+      }
+      for (const potionId of new Set(plan.map((drink) => drink.potionId))) this.repository.addConsumable(playerId, potionId, 0); // refreshes the older potion counter
+      return { state, text: `${this.#who(state)} healed the team · +${plan.reduce((sum, drink) => sum + drink.heal, 0)} HP · −${plural(plan.length, 'potion')}.` };
+    });
+  }
+
   continue(playerId, runId, { version }, key) {
     return this.#command(playerId, runId, version, key, 'continue', {}, ({ state }) => ({ state: continueRun(state, playerId) }));
   }
@@ -206,7 +222,14 @@ export class DungeonRunService {
         events: [...this.#battleEvents(saved.state, state, content), ...events],
       };
     });
-    return { ...outcome, view: this.#view(this.#load(playerId, runId), playerId) };
+    // A fight is the one command that brings something to watch. Its replay is too heavy to
+    // push, so a partner fetches it. Every other result reaches them with the live notice.
+    const fought = action === 'fight';
+    return {
+      ...outcome,
+      view: this.#view(this.#load(playerId, runId), playerId, { replay: fought }),
+      ...(fought ? {} : { viewFor: (partnerId) => this.#view(this.#load(partnerId, runId), partnerId, { replay: false }) }),
+    };
   }
 
   /** Everything that ends with the run commits together with its last command. */
@@ -372,13 +395,13 @@ export class DungeonRunService {
     return saved;
   }
 
-  #view(saved, viewerId) {
+  #view(saved, viewerId, { replay = true } = {}) {
     return projectRun(saved, {
       content: this.#content(saved.state.dungeonId),
       viewerId,
       carriedGold: this.repository.getPlayer(viewerId).threadDust,
       consumables: this.repository.listConsumables(viewerId),
-      replay: saved.state.lastBattle ? this.runs.getReplay(saved.state.id) : null,
+      replay: replay && saved.state.lastBattle ? this.runs.getReplay(saved.state.id) : null,
     });
   }
 }

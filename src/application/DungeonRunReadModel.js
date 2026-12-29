@@ -5,6 +5,7 @@ import { openNodeIds } from '../domain/DungeonMapPolicy.js';
 import { enemiesAt, potionsLeft } from '../domain/DungeonRunPolicy.js';
 import { publicFighter } from '../domain/FighterPolicy.js';
 import { publicCard } from '../domain/RunCardCatalog.js';
+import { planTeamHealing } from '../domain/RunHealingPolicy.js';
 import { projectTeamTraits } from '../domain/TraitPolicy.js';
 
 function enemySummary(enemy, id) {
@@ -20,15 +21,34 @@ function enemySummary(enemy, id) {
   };
 }
 
+/** Where each enemy of a stop will stand, so the phone can draw the room on the tap. */
+function tilesAt(enemies) {
+  const tiles = defaultArenaFormation([], enemies);
+  return enemies.map((enemy) => ({ id: enemy.id, enemy: enemy.definitionId, ...tiles[enemy.id] }));
+}
+
 /** Same enemies grouped with a count, for the map preview. */
-export function threatAt(state, nodeId, content) {
+function threatOf(enemies) {
   const threat = new Map();
-  for (const enemy of enemiesAt(state, nodeId, content)) {
+  for (const enemy of enemies) {
     const known = threat.get(enemy.definitionId);
     if (known) known.count += 1;
     else threat.set(enemy.definitionId, enemySummary(enemy, enemy.definitionId));
   }
   return [...threat.values()];
+}
+
+/** The potions a player may still use in this run. */
+export function usablePotions(state, playerId, { content, consumables }) {
+  const uses = potionsLeft(state, playerId);
+  return projectPotionInventory(consumables, content.areaNumber)
+    .map(({ id, name, heal, quantity }) => ({ id, name, heal, quantity: Math.min(Number(quantity || 0), uses) }))
+    .filter((potion) => potion.quantity > 0);
+}
+
+/** What one "Heal the team" tap would drink. */
+export function healingPlan(state, playerId, potions) {
+  return planTeamHealing({ team: state.team, potions, uses: potionsLeft(state, playerId) });
 }
 
 export function projectRun({ version, state }, { content, viewerId, carriedGold, consumables, replay }) {
@@ -41,8 +61,8 @@ export function projectRun({ version, state }, { content, viewerId, carriedGold,
   };
   const enemies = state.phase === 'prepare' ? enemiesAt(state, state.currentNodeId, content) : [];
   const enemyTiles = defaultArenaFormation([], enemies);
-  const uses = potionsLeft(state, viewerId);
   const active = state.status === 'active';
+  const potions = active ? usablePotions(state, viewerId, { content, consumables }) : [];
   return {
     id: state.id,
     version,
@@ -52,9 +72,10 @@ export function projectRun({ version, state }, { content, viewerId, carriedGold,
     phase: state.phase,
     map: {
       rows: state.map.rows,
-      nodes: state.map.nodes.map(({ id, row, col, type, next }) => ({
-        id, row, col, type, next, state: nodeState(id), threat: threatAt(state, id, content),
-      })),
+      nodes: state.map.nodes.map(({ id, row, col, type, next }) => {
+        const waiting = enemiesAt(state, id, content);
+        return { id, row, col, type, next, state: nodeState(id), threat: threatOf(waiting), tiles: tilesAt(waiting) };
+      }),
     },
     currentNodeId: state.currentNodeId,
     players: state.players.map(({ playerId, name, ready, leader }) => ({ playerId, name, ready, leader })),
@@ -71,9 +92,9 @@ export function projectRun({ version, state }, { content, viewerId, carriedGold,
       })),
     } : null,
     enemies: enemies.map((enemy) => ({ ...enemySummary(enemy, enemy.id), position: enemyTiles[enemy.id] })),
-    potions: active ? projectPotionInventory(consumables, content.areaNumber)
-      .map(({ id, name, heal, quantity }) => ({ id, name, heal, quantity: Math.min(Number(quantity || 0), uses) }))
-      .filter((potion) => potion.quantity > 0) : [],
+    potions,
+    potionsLeft: active ? potionsLeft(state, viewerId) : 0,
+    healPlan: potions.length ? healingPlan(state, viewerId, potions) : [],
     openedArea: state.openedAreaFor?.includes(viewerId) ? content.opensArea : null,
     loot: { gold: state.loot.gold, items: state.loot.items.map(({ item, ownerPlayerId, recovered }) => ({ ...item, ownerPlayerId, recovered })) },
     risk: {
@@ -85,7 +106,8 @@ export function projectRun({ version, state }, { content, viewerId, carriedGold,
     lastBattle: state.lastBattle ? {
       id: state.lastBattle.id,
       outcome: state.lastBattle.outcome,
-      arenaReplay: replay,
+      // Heavy, so it is sent once: with the fight, and whenever the run is opened.
+      ...(replay ? { arenaReplay: replay } : {}),
       deaths: state.lastBattle.deaths,
       rewards: state.lastBattle.rewards,
     } : null,
