@@ -119,6 +119,8 @@ export function useRemoteView({ load, read, pulse = null, name = null, live = nu
       // Never sent, because the tap before it was refused. That refusal already says why.
       if (aliveRef.current) setNotice((current) => (error.unsent && current) || (stale ? 'The run had already moved on. This is where it stands now.' : error.status === undefined ? 'That did not reach the game. Check your connection and try again.' : /[<>]|^Request failed/.test(error.message) ? 'That did not work. Try again in a moment.' : error.message));
       if (error.unsent) return null;
+      // The server said no, so what the tap showed never happened. A run that moved on waits for how it stands now.
+      if (guess && !stale && error.status < 500 && aliveRef.current) setGuesses((current) => current.filter((entry) => entry !== guess));
       const acts = actsRef.current;
       const latest = await load().then(read, () => undefined);
       if (aliveRef.current && latest !== undefined && acts === actsRef.current) answer(latest);
