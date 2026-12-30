@@ -466,6 +466,7 @@ def marsh_blob():
 
 def frost_blob():
     rig, skin = slime('#b4ecff', '#3fa6f2', .78, 1.12, power=2.3, lobes=6, alpha=.86)
+    rig.shift = .06
     ice = fade('#5cc0ff', '#f2fdff', .9, 1.7, .08, glow=.1, rim=.3)
     for foot, tip, r in (((0, .05, .98), (.02, .1, 1.78), .2), ((-.27, .08, .88), (-.52, .12, 1.5), .15), ((.28, .08, .88), (.56, .12, 1.42), .14), ((-.1, .3, .9), (-.2, .62, 1.45), .15), ((.5, .15, .62), (.86, .2, 1.16), .12), ((-.5, .15, .62), (-.86, .2, 1.22), .13)):
         group(rig, 'top' if tip[2] > 1.2 else 'body', crystal(foot, tip, r, ice))
@@ -550,6 +551,7 @@ def rot_pudding():
         w = math.sin(v * math.pi / 2)
         return .84 * ((1 - .42 * v) * (1 + .05 * math.cos(a * 9) * (1 - v)) * max(0, 1 - v ** 9) ** .5 + .13 * math.exp(-v / .05))
     rig, skin = slime('#f07ad0', '#8a3fb8')
+    rig.rise = .08
     old = [part for part in rig.bones['body'].children if part.type == 'MESH']
     for part in old:
         bpy.data.objects.remove(part)
@@ -633,7 +635,7 @@ SLUG = {'idle': slug_idle, 'walk': slug_walk, 'attack': slug_attack}
 
 def toad(belly, back, warts, iris, wide=.62, tall=.95, eye_size=.17, legs=1.0, feet=None, sulk=-.12, slant=14, shut=.3, fangs=(), slit=True, wart_spots=(), rim='#8a3d10'):
     """A squat hopper. Bones: body, legL, legR (hind legs), tongue, gape."""
-    rig = Critter(yaw=-8, shift=-0.1, rise=0.16)
+    rig = Critter(yaw=-8, shift=-0.1, rise=0.2)
     rig.bone('body', 'root', (0, 0, 0))
     rig.bone('face', 'body', (0, -.3, tall * .8))
     hide = fade(belly, back, tall * .28, tall * .72, .32, glow=.06, rim=.45, spec=.4)
@@ -749,7 +751,7 @@ def titan_walk(t):
 
 def titan_attack(t):
     """Both fists up, then down on the ground."""
-    arms = keys(t, (0, 0), (F[2], 118), (F[3], 8), (F[4], -10), (F[5], -4), (1, 0))
+    arms = keys(t, (0, 0), (F[2], 100), (F[3], 8), (F[4], -10), (F[5], -4), (1, 0))
     lean = keys(t, (0, 0), (F[2], -10), (F[3], 15), (F[4], 13), (F[6], 2), (1, 0))
     size = keys(t, (0, 1), (F[2], 1.04), (F[3], .93), (F[4], .92), (F[5], 1.02), (1, 1))
     return {'>': keys(t, (0, 0), (F[2], -.05), (F[3], .05), (F[4], .05), (1, 0)), 'body': {'rot': (lean, lean * .3, 0), 'scale': (1 / size ** .5, 1 / size ** .5, size)}, 'armL': {'rot': (-arms, 0, -arms * .1)}, 'armR': {'rot': (-arms, 0, arms * .1)}, 'face': {'scale': 1 + .04 * max(0, lean) / 15}, '~': {'pull': (lean * .008, 0, 0)}}
@@ -1459,7 +1461,7 @@ def grave_wisp():
 
 def shade_drifter():
     """The Moon-Lantern Wraith: an empty hood, two steady eyes and a caught moon."""
-    rig = Critter(yaw=-6, shift=-0.24)
+    rig = Critter(yaw=-6, shift=-0.3)
     rig.bone('body', 'root', (0, 0, 1.0))
     rig.bone('head', 'body', (0, 0, 1.42))
     robe = fade('#a78bff', '#4a3bb5', .15, 1.15, .7, glow=.12, rim=.5)
@@ -1652,7 +1654,7 @@ def golem_walk(t):
 
 def golem_attack(t):
     """Both fists overhead, then into the ground; the core flares."""
-    arms = keys(t, (0, 0), (F[2], 108), (F[3], 30), (F[4], 12), (F[5], 8), (1, 0))
+    arms = keys(t, (0, 0), (F[2], 94), (F[3], 30), (F[4], 12), (F[5], 8), (1, 0))
     lean = keys(t, (0, 0), (F[2], -11), (F[3], 17), (F[4], 15), (F[6], 1), (1, 0))
     drop = keys(t, (0, 0), (F[2], .02), (F[3], -.05), (F[4], -.06), (1, 0))
     return {'>': keys(t, (0, 0), (F[2], -.05), (F[3], .05), (F[4], .06), (1, 0)), 'hips': {'loc': (0, 0, drop), 'rot': (lean * .5, 0, 0)}, 'chest': {'rot': (lean * .8, 0, 0)}, 'head': {'rot': (-lean * .7, 0, 0)}, 'core': {'scale': keys(t, (0, 1), (F[2], 1.16), (F[3], 1.1), (1, 1))}, 'armL': {'rot': (-arms, 0, -arms * .06)}, 'armR': {'rot': (-arms, 0, arms * .06)}, 'fistL': {'rot': (keys(t, (0, 0), (F[2], -24), (F[3], 0), (1, 0)), 0, 0)}, 'fistR': {'rot': (keys(t, (0, 0), (F[2], -24), (F[3], 0), (1, 0)), 0, 0)}, 'legL': {'rot': (lean * .4, 0, 0)}, 'legR': {'rot': (-lean * .4, 0, 0)}}
@@ -1665,7 +1667,7 @@ GOLEM = {'idle': golem_idle, 'walk': golem_walk, 'attack': golem_attack}
 
 def watcher_prime():
     """One vast eye, a crown of horns, a ring of broken mirrors and arms that see."""
-    rig = Critter(yaw=-14, shift=0.04, rise=-0.1)
+    rig = Critter(yaw=-14, shift=0.05, rise=-0.1)
     rig.bone('body', 'root', (0, 0, 1.55))
     rig.bone('eye', 'body', (0, -.45, 1.55))
     rig.bone('lidT', 'body', (0, -.1, 1.55))
@@ -1770,7 +1772,7 @@ def watcher_attack(t):
     wide_ = keys(t, (0, 1.12), (F[2], .5), (F[3], 1.9), (F[4], 1.7), (F[6], 1), (1, 1.12))
     lean = keys(t, (0, 0), (F[2], -9), (F[3], 9), (F[4], 7), (1, 0))
     whip = keys(t, (0, 0), (F[2], -.22), (F[3], .3), (F[4], .26), (1, 0))
-    return {'>': keys(t, (0, 0), (F[2], -.06), (F[3], .03), (1, 0)), 'body': {'rot': (lean, 0, 0), 'scale': size}, 'eye': {'scale': 1 + .1 * max(0, size - 1) * 20 * .5, 'loc': (0, -.5 * max(0, size - 1), 0)}, 'pupil': {'scale': (wide_, 1, 1 + (wide_ - 1) * .12)}, 'lidT': {'rot': (shut, 0, 0)}, 'lidB': {'rot': (-shut * .7, 0, 0)}, 'stalk0': {'rot': (0, whip * 40, 0)}, 'stalk1': {'rot': (0, -whip * 30, 0)}, **_shards(t, .3 * max(0, whip)), **{f'~arm{i}': {'sway': (.07, 0, 0), 'phase': t + i * .17, 'pull': (whip * .5, -.5 * max(0, whip), abs(whip) * .9)} for i in range(7)}}
+    return {'>': keys(t, (0, 0), (F[2], -.06), (F[3], .03), (1, 0)), 'body': {'rot': (lean, 0, 0), 'scale': size}, 'eye': {'scale': 1 + .1 * max(0, size - 1) * 20 * .5, 'loc': (0, -.5 * max(0, size - 1), 0)}, 'pupil': {'scale': (wide_, 1, 1 + (wide_ - 1) * .12)}, 'lidT': {'rot': (shut, 0, 0)}, 'lidB': {'rot': (-shut * .7, 0, 0)}, 'stalk0': {'rot': (0, whip * 40, 0)}, 'stalk1': {'rot': (0, -whip * 30, 0)}, **_shards(t, .1 * max(0, whip)), **{f'~arm{i}': {'sway': (.07, 0, 0), 'phase': t + i * .17, 'pull': (whip * .3, -.5 * max(0, whip), abs(whip) * .9)} for i in range(7)}}
 
 
 WATCHER = {'idle': watcher_idle, 'walk': watcher_walk, 'attack': watcher_attack}
