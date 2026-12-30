@@ -3,7 +3,7 @@
 Each is told apart by outline first (hat, build, what they carry), then by colour.
 """
 from people import *
-from people import _light, _spark
+from people import _body, _light, _spark
 from heads import _fluff, _loop, _ring
 from kit import _turned
 
@@ -219,7 +219,7 @@ def apprentice_alchemist():
     r = rig.trunk[0][0]
     for x, tone in ((-.19, '#4aa8f5'), (.19, '#ff9a2b')):
         group(rig, 'hips', *moved(flask(tone, .42), (x, rig.front(.60, .10, x), .57)))
-    return add_burst(rig, .0, '#ff6a86', '#ffe0ea', size=1.05)
+    return add_burst(rig, .40, '#ff6a86', '#ffe0ea', size=1.25, bone='chest', off=(.42, -.70, 0))
 
 
 @model('ruin-delver', chop)
@@ -247,7 +247,15 @@ def bog_hunter():
     return rig
 
 
-@model('ash-reader', cast)
+palm = act(
+    (2 / 7, {**_body(-8, -20, .05), 'R': {'at': (-.52, -.10, 1.06), 'turn': (-64, 0, 0)}}),
+    (4 / 7, {**_body(12, 14, -.13), 'R': {'at': (-.10, -.52, 1.06), 'turn': (4, 0, 16)}, 'float': {'scale': .001}, 'fx-burst': {}}),
+    (5 / 7, {**_body(9, 12, -.10), 'R': {'at': (-.13, -.50, 1.05), 'turn': (0, 0, 14)}, 'float': {'scale': .001}, 'fx-burst': {'scale': .75}}),
+    (6 / 7, {**_body(4, 5, -.04), 'R': {'at': (-.42, -.38, .88), 'turn': (-50, 0, 0)}, 'float': {'scale': .7}}),
+)
+
+
+@model('ash-reader', palm)
 def ash_reader():
     rig = person(skin='tan', hair='#4a4a58', style='slick', beard='#4a4a58', beard_style='goatee', mood='smirk', top='#d8432f', outfit='robe', trim=SUN, legs='#5a2f3a', iris='#c9641e', open_right=True, left=[], hold=((-.56, -.34, .80), (-64, 0, 0)), off=((.42, -.40, .82), (-34, 0, 6)), right_size=1.0)
     group(rig, 'handL', *moved([box((-.13, .02, 0), (.27, .05, .36), cloth('#8c2f3f'), (0, 0, 14), bevel=.02), box((.13, .02, 0), (.27, .05, .36), cloth('#8c2f3f'), (0, 0, -14), bevel=.02), box((-.125, -.02, 0), (.24, .04, .32), clean('#fff6df', .8), (0, 0, 14), bevel=.015), box((.125, -.02, 0), (.24, .04, .32), clean('#fff6df', .8), (0, 0, -14), bevel=.015),
@@ -256,7 +264,7 @@ def ash_reader():
     rig.bone('float', 'handR', tuple(hand + Vector((0, -.18, .10))))
     group(rig, 'float', *moved(flame(1.1), tuple(hand + Vector((0, -.16, .07))), (64, 0, 0)))
     sash(rig, '#7a2a3a', False)
-    return add_burst(rig, .12, '#ff8a2a', '#fff0a0', size=1.05, off=(0, -.36, 0))
+    return add_burst(rig, .06, '#ff8a2a', '#fff0a0', size=1.45, off=(.06, -.34, 0))
 
 
 @model('brush-raider', twin)
