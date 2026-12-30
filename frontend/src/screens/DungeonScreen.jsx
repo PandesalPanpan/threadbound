@@ -169,7 +169,7 @@ function GoingIn({ name, area, shell }) {
   const team = rememberedView('team')?.fighters || [{ ...shell.dashboard?.character, kind: 'hero' }];
   return <div className="run-going-in" data-area={area} data-testid="run-going-in" role="status">
     <Icon id="icon.dungeon.v1" size={230} />
-    <div className="run-survivors" aria-hidden="true">{team.map((fighter) => <Figure key={fighter.id} entity={fighter} size={112} base={false} />)}</div>
+    <div className="run-survivors" aria-hidden="true">{team.map((fighter) => <Figure key={fighter.id} entity={fighter} size={112} base={false} move="idle" />)}</div>
     <p>Into {name || 'the dark'}…</p>
   </div>;
 }
@@ -193,7 +193,7 @@ function Threshold({ dungeonId, area, shell, navigate, onEnter, busy }) {
   const fix = problem === 'wrong_area' ? { label: 'Open the map', go: () => navigate({ view: 'town', place: 'travel' }) } : ['party_required', 'not_ready', 'party_too_big'].includes(problem) ? { label: 'Open your party', go: () => { navigate('home'); shell.run('party'); } } : null;
   return <div className="run-threshold">
     <ScreenHead title={dungeon?.name || 'Dungeon'} onBack={back} />
-    <div className="run-door" data-area={area} aria-hidden="true"><Icon id="icon.dungeon.v1" size={168} />{dungeon?.boss ? <Figure entity={{ ...dungeon.boss, isBoss: true }} side="foe" size={120} base={false} /> : null}</div>
+    <div className="run-door" data-area={area} aria-hidden="true"><Icon id="icon.dungeon.v1" size={168} />{dungeon?.boss ? <Figure entity={{ ...dungeon.boss, isBoss: true }} side="foe" size={120} base={false} move="idle" /> : null}</div>
     {dungeon?.boss || dungeon?.recommendedLevel ? <p className="run-lead">{dungeon.boss ? `${dungeon.boss.name} waits at the end.` : ''}{dungeon.recommendedLevel && level === 1 ? ` Best from level ${dungeon.recommendedLevel}.` : ''}</p> : null}
     {dungeon?.opensArea ? <p className="run-prize" data-testid="enter-opens">Win to open <b>{dungeon.opensArea.name}</b></p> : null}
     {levels.length ? <LevelPicker levels={levels} level={level} onPick={setPicked} leading={players.length < 2 || players[0].playerId === shell.dashboard?.character?.id} /> : null}

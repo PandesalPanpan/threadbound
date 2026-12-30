@@ -39,7 +39,7 @@ function Out({ hunt, training, busy, onStop }) {
   const hero = hunt.team[0];
   return <>
     <ScreenHead title="Auto-Hunt" copy={resting ? 'Resting until full HP' : 'Your team is out hunting'}><span className="auto-clock" data-testid="auto-time">{formatDuration(seconds)}</span></ScreenHead>
-    <div className={`run-survivors${resting ? ' is-resting' : ''}`} aria-hidden="true">{hunt.team.map((fighter) => <Figure key={fighter.id} entity={fighter} size={112} flip />)}</div>
+    <div className={`run-survivors${resting ? ' is-resting' : ''}`} aria-hidden="true">{hunt.team.map((fighter) => <Figure key={fighter.id} entity={fighter} size={112} flip move={resting ? 'idle' : 'walk'} />)}</div>
     <div className="play-hp"><Meter value={hero.hp} max={hero.maxHp} label={`${hero.hp} of ${hero.maxHp} HP`} /><b>{hero.hp}/{hero.maxHp} HP</b></div>
     <section className="play-section" data-testid="auto-progress"><header><h2>So far</h2></header><Results totals={hunt.totals} /></section>
     <Training training={training} />

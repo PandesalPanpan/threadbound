@@ -29,7 +29,7 @@ function Offer({ offer, gold, full, locked, busy, traits, onHire }) {
   const short = Number(offer.price) - Number(gold);
   const blocked = offer.hired ? 'Hired' : locked ? 'Team is away' : full ? 'Team is full' : short > 0 ? `${short} Gold short` : null;
   return <li className={`play-offer${offer.hired ? ' is-hired' : ''}`} data-testid={`hire-${offer.id}`}>
-    <Figure entity={fighter} size={104} />
+    <Figure entity={fighter} size={104} move="idle" />
     <div className="play-offer__copy"><h3>{fighter.name}</h3><p>Level {fighter.level} {fighter.roleLabel || fighter.role}</p><TraitTags ids={fighter.traits} team={blocked ? [] : traits} /></div>
     <StatList stats={[['HP', fighter.maxHp], ...fighterStats(fighter).slice(0, 2)]} />
     <Button tone={blocked ? 'plain' : 'primary'} disabled={busy || Boolean(blocked)} onClick={() => onHire(offer.id)} aria-label={blocked ? `${fighter.name}: ${blocked}` : `Hire ${fighter.name} ${free ? 'for free' : `for ${offer.price} Gold`}`}>{blocked || (free ? 'Hire for free' : `Hire for ${offer.price} Gold`)}</Button>
