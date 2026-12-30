@@ -63,21 +63,6 @@ def emblem(rig, shape, color, z=.90, size=1.0, bone='chest', out=.035):
     group(rig, bone, slab((0, rig.front(z, out), z), [(x * size, h * size) for x, h in shape], .035, gilt(color) if color == GOLD else clean(color, .5), (-4, 0, 0), bevel=.012))
 
 
-def tabard(rig, color, edge=GOLD, low=.30, wide=.17):
-    """A long cloth front with a coloured edge."""
-    hips = rig.trunk[0][0]
-    for bone, points in (('chest', [(wide * 1.12, 1.07), (wide * 1.1, .84), (wide, .66)]), ('hips', [(wide * 1.0, .60), (wide * 1.25, low)])):
-        low_y = -hips * 1.40 if bone == 'hips' else None
-        mesh_points = [(x, h) for x, h in points]
-        outline = mesh_points + [(-x, h) for x, h in reversed(mesh_points)]
-        top_h, bottom_h = points[0][1], points[-1][1]
-        middle = (top_h + bottom_h) / 2
-        y0, y1 = (rig.front(top_h - .02, .03), rig.front(bottom_h + .01, .035)) if bone == 'chest' else (-hips * 1.02, low_y)
-        slope = math.degrees(math.atan2(y1 - y0, top_h - bottom_h))
-        for grow, color_, out in ((1.13, edge, .0), (1.0, color, -.018)):
-            group(rig, bone, slab((0, (y0 + y1) / 2 + out, middle), [(x * grow, (h - middle) * (1.03 if grow > 1 and bone == 'hips' else 1)) for x, h in outline], .05, (gilt() if color_ == GOLD else cloth(color_)), (slope, 0, 0), bevel=.015))
-
-
 def apron(rig, color, pocket=None, low=.34):
     hips = rig.trunk[0][0]
     group(rig, 'chest', slab((0, rig.front(.86, .02), .85), [(-.13, .17), (.13, .17), (.19, -.20), (-.19, -.20)], .06, cloth(color), (-6, 0, 0), bevel=.022))
@@ -384,8 +369,7 @@ def wall_archer():
     rig = person(skin='brown', hair='#2f2430', style='crop', stubble='#5a3a30', mood='calm', hat='cone', hat_color='#cfdbea', trim='#e84a54', top='#e84a54', outfit='gambeson', hem=GOLD, legs='#5a4f6a', iris='#6a4524', off=((.52, -.30, .80), (0, 0, -14)), glove='#7a4a2c')
     longbow(rig, '#b9753a', STEEL, 1.08, feather='#ffcb3d')
     quiver_back(rig, '#7a4a2c', '#ffcb3d')
-    tabard(rig, '#ffcb3d', '#ffffff', .34, .15)
-    emblem(rig, DIAMOND, '#e84a54', .90, .9, out=.075)
+    beads(rig, '#ffcb3d', 7, None, .028)
     return rig
 
 
