@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 
 const SHOTS = 'test-results/first-steps';
 test.use({ viewport: { width: 390, height: 844 } });
+// A dashboard answer can still be on its way when a test ends.
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'wait' }));
 test.beforeAll(() => mkdirSync(SHOTS, { recursive: true }));
 
 test('a new Hero is led from the first Hunt to the first teammate, and Heal is there before it is too late', async ({ page }) => {
