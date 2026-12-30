@@ -949,6 +949,78 @@ def bat(fur='#8a5fd0', pale='#d9c2ff', membrane='#ff7fa8', dark='#4b2f86', iris=
     return rig
 
 
+def griffin(feather='#3d8ff0', white='#ffffff', deep='#1f52b8', fur='#f2b14e', tawny='#c97f2c', gold='#ffc227', iris='#ff8a1e', band='#e5483c'):
+    """An eagle to the shoulders, a lion behind them, and a golden bell nobody dares to ring."""
+    rig = Beast((0, .1, .9))
+    top = coat(fur, (tawny, (0, .4, 1.3), (.2, .7, .22), .3), ('#fff0cf', (0, .2, .42), (.26, .7, .2), .2), (feather, (0, -.5, 1.12), (.9, .52, .95), .05), (white, (0, -.86, 1.0), (.3, .5, .46), .1))
+    lumps = [ball((0, -.3, 1.0), (.43, .44, .48), top), ball((0, .14, .88), (.35, .46, .35), top), ball((0, .54, .86), (.35, .34, .36), top), limb((0, -.38, 1.15), (0, -.56, 1.62), .34, .25, top)]
+    lumps += [ball((s * x, y, h), size, top) for s in (-1, 1) for x, y, h, size in ((.26, -.32, .9, (.2, .25, .32)), (.24, .54, .72, (.18, .28, .32)))]
+    group(rig, 'body', melt(lumps, top, .034, 6))
+    # Feathers lap over the fur where eagle turns into lion, and over the chest in white.
+    lap = []
+    for a in range(-60, 241, 25):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        lap.append(((c * .3, -.16, 1.02 + s * .32), (c * .47, .2 + .07 * s, 1.0 + s * .44), .13))
+    group(rig, 'body', crown_of(lap, .13, coat(feather), .03, 3))
+    group(rig, 'body', crown_of([((x * .7, -.6, h + .16), (x * 1.2, -.83 + abs(x) * .75, h - .17), .13) for h, xs in ((1.22, (-.26, -.09, .09, .26)), (1.02, (-.34, -.17, 0, .17, .34)), (.84, (-.22, 0, .22))) for x in xs], .13, coat(white), .026, 3))
+
+    def claw(ankle, side):
+        toes = []
+        for dx, dy in ((-.13, -.2), (0, -.27), (.13, -.2), (0, .17)):
+            knuckle, tip = Vector((ankle.x + dx * .6, ankle.y + dy * .6, .1)), Vector((ankle.x + dx, ankle.y + dy, .06))
+            toes += [limb((ankle.x, ankle.y, .13), knuckle, .085, .075, mat(gold, .4)), limb(knuckle, tip, .075, .06, mat(gold, .4)), limb(tip, tip + Vector((dx * .25, dy * .4, -.035)), .05, .01, mat(INK, .35))]
+        return toes
+    for side in 'RL':
+        rig.leg(f'F{side}', (.3, -.34, .9), (.32, -.24, .5), (.33, -.38, .15), lambda s, f: gold if s > .6 else feather, (.2, .2, .15, .085, .085), claw)
+        rig.leg(f'H{side}', (.26, .54, .76), (.3, .68, .4), (.3, .54, .14), fur, (.2, .2, .135, .12, .12), paws(coat(fur), BONE, .155, 3, 1.25))
+        x = .33 if side == 'L' else -.33
+        group(rig, f'F{side}', crown_of([((x + math.cos(a) * .08, -.27 + math.sin(a) * .08, .64), (x + math.cos(a) * .2, -.27 + math.sin(a) * .2, .4), .09) for a in [k / 7 * TAU for k in range(7)]], .09, coat(feather), .024, 3))
+        feathered_wing(rig, 1 if side == 'L' else -1, (.3, -.08, 1.3), (feather, white), 1.42, deep, long=1.12)
+
+    z = 1.88
+    rig.bone('head', 'body', (0, -.54, 1.58))
+    face = coat(white, (feather, (0, -.42, z + .1), (.7, .2, .7), .14))
+    skull = [ball((0, -.62, z), (.34, .33, .31), face)] + [limb((s * .2, -.56, z - .08), (s * .44, -.38, z - .24), .13, .02, face) for s in (-1, 1)] + [limb((s * .1, -.56, z - .16), (s * .22, -.42, z - .42), .13, .02, face) for s in (-1, 1)]
+    group(rig, 'head', melt(skull, face, .026, 4), crown_of([((x, -.56 + abs(x) * .4, z + .2), (x * 2.3, -.16 + abs(x) * .6, z + tall), .12) for x, tall in ((0, .66), (-.1, .56), (.1, .56), (-.18, .4), (.18, .4))], .12, coat(feather, (deep, (0, -.16, z + .75), (.6, .4, .3), .1)), .026, 3))
+    bill = mat(gold, .3)
+    group(rig, 'head', melt([limb((0, -.88, z - .03), (0, -1.14, z - .05), .165, .12, bill), limb((0, -1.12, z - .04), (0, -1.27, z - .16), .118, .07, bill), limb((0, -1.26, z - .15), (0, -1.27, z - .31), .072, .015, bill)], bill, .02, 4),
+          [ball((s * .095, -1.1, z + .015), (.022, .035, .02), mat(INK, .4)) for s in (-1, 1)])
+    for side in (-1, 1):
+        group(rig, 'head', eye((side * .175, -.885, z + .07), .095, side, 28, -5, iris, '#fff3c4', lid=white, slant=26, droop=.6, brow=deep))
+        name = 'earR' if side < 0 else 'earL'
+        rig.bone(name, 'head', (side * .24, -.52, z + .2))
+        group(rig, name, cone_ear((side * .24, -.52, z + .16), .44, .12, coat(feather), white, (-20, side * 34, side * 12)))
+    rig.bone('jaw', 'head', (0, -.82, z - .14))
+    group(rig, 'jaw', melt([limb((0, -.84, z - .17), (0, -1.12, z - .19), .11, .06, bill)], bill, .02, 3), box((0, -.98, z - .115), (.13, .26, .03), mat('#b0344a', .5), bevel=.012))
+
+    # The collar and its bell.
+    rig.bone('bell', 'body', (0, -.8, 1.36))
+    group(rig, 'body', lathe((0, -.5, 1.42), [(.27, -.06), (.315, -.045), (.315, .045), (.27, .06)], mat(band, .5), (20, 0, 0)))
+    shine = mat(gold, .2, .45)
+    group(rig, 'bell', lathe((0, -.86, 1.1), [(0, .01), (.13, 0), (.15, .03), (.115, .09), (.1, .18), (.05, .235), (0, .24)], shine), ball((0, -.86, 1.09), .045, mat(INK, .4)), ball((0, -.85, 1.36), .045, shine))
+    rig.bone('tailbase', 'body', (0, .82, .95))
+    rig.noodle('tail', 'tailbase', [(0, .78, .96), (0, 1.06, .92), (0, 1.34, .96), (0, 1.5, 1.2), (0, 1.46, 1.5), (0, 1.5, 1.8)], [.085, .075, .068, .062, .06, .15, .13, .01], lambda s, under: feather if s > .7 else fur, blunt=0, rings=44)
+    return rig
+
+
+def griffin_moves():
+    """The brute's gait under half-open wings; the attack rears up with them spread wide, then pounces."""
+    stand, walk, pounce = prowl(ear=5), trot(heavy=True, stride=.2, lift=.16), bite(reach=.2, crouch=.08, gape=30, rear=20, paw=.4)
+
+    def idle(t):
+        up = wave(t, -.08)
+        return {**stand(t), **_wings(34 + 7 * up, -8 + 7 * wave(t, -.22), 26), 'bell': {'rot': (3 * wave(t, .2), 0, 5 * wave(t))}}
+
+    def march(t):
+        up = wave(t * 2, -.1)
+        return {**walk(t), **_wings(32 + 6 * up, -8 + 7 * wave(t * 2, -.25), 30), 'bell': {'rot': (8 * wave(t * 2, .2), 0, 7 * wave(t))}}
+
+    def attack(t):
+        up = keys(t, (.28, 18), (.45, 14), (.6, -34), (.8, -6))
+        return {**pounce(t), **_wings(30.6 + up, -14.9 + keys(t, (.28, 14), (.45, 12), (.6, -16)), 26 + keys(t, (.28, -6), (.45, -12), (.6, 10))), 'bell': {'rot': (keys(t, (.28, 16), (.45, -34), (.6, 24), (.8, -8)), 0, 0)}}
+    return {'idle': idle, 'walk': march, 'attack': attack}
+
+
 # --- Moves for wings, bellies and hops ----------------------------------------------------------
 
 def _wings(up, tip, sweep=8):
