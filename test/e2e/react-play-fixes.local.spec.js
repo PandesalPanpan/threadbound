@@ -46,12 +46,14 @@ test('an open Blackjack hand survives Hunts, 30 newer entries, reload, and logou
   const round = await openHand(page.request, 5);
   await page.reload();
   const resume = page.getByTestId('resume-blackjack');
-  await expect(resume).toContainText('5 Gold bet');
-  await expect(page.getByTestId('resume-blackjack-time')).toHaveText(/^(10:00|9:\d\d)$/);
+  // The hand is on the table. The bar offers it only once something else covers it.
+  await expect(page.getByTestId('shared-blackjack-hit')).toBeVisible();
+  await expect(resume).toHaveCount(0);
 
   await page.getByTestId('stream-context-hunt').click();
   await expect(page.getByTestId('stream-busy')).toHaveCount(0);
-  await expect(resume).toBeVisible();
+  await expect(resume).toContainText('5 Gold bet');
+  await expect(page.getByTestId('resume-blackjack-time')).toHaveText(/^(10:00|9:\d\d)$/);
   await fillTheChat(playwright, baseURL);
   await page.reload();
   await expect(page.getByTestId('shared-blackjack-hit')).toHaveCount(0);
@@ -95,8 +97,8 @@ test('two tabs, double taps, and a reload mid-deal never play a hand twice', asy
   await openHand(page.request, 1);
   await page.reload();
   await other.goto('/game');
-  await page.getByTestId('resume-blackjack').click();
-  await other.getByTestId('resume-blackjack').click();
+  await command(page, 'blackjack');
+  await command(other, 'blackjack');
   await expect(other.getByTestId('resume-blackjack-stand')).toBeVisible();
 
   let stands = 0;
@@ -125,12 +127,13 @@ test('two tabs, double taps, and a reload mid-deal never play a hand twice', asy
   await page.unroute('**/api/gambling/blackjack', { behavior: 'ignoreErrors' }).catch(() => {});
   await page.reload();
   const open = (await (await page.request.get('/api/gambling')).json()).blackjack.round;
-  await expect(page.getByTestId('resume-blackjack')).toHaveCount(open ? 1 : 0);
   if (open) {
-    await page.getByTestId('resume-blackjack').click();
+    await command(page, 'blackjack');
+    await expect(page.getByTestId('resume-blackjack-active')).toHaveAttribute('data-round-id', open.id);
     await page.getByTestId('resume-blackjack-stand').click();
-    await expect(page.getByTestId('resume-bar')).toHaveCount(0);
+    await expect(page.getByTestId('resume-blackjack-active')).toHaveCount(0);
   }
+  await expect(page.getByTestId('resume-bar')).toHaveCount(0);
 });
 
 test('all three Gold games can be played without typing', async ({ page }) => {

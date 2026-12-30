@@ -25,6 +25,8 @@ M9-04 exposed the Gold-only Blackjack, Coinflip, and Slots foundations from M9-0
 
 - `gambling`, `blackjack`, `coinflip`, and `slots` without a wager open the tappable Gold games card: pick a game, a chip or custom wager, then Deal, Heads/Tails, or Spin. Opening the card posts nothing to the stream. Typed wagers keep working.
 - `GET /api/resume` lists unfinished activities. The Resume bar above the composer opens the live hand from anywhere, including after a reload or a new sign-in.
+- The Resume bar offers a hand only while its buttons are out of sight. Appearing and leaving with every hand, it pushed the table up and down.
+- The table has one height for dealing, an open hand, and a result, so cards and buttons stay in one place. Hit and Deal again share a spot, so new buttons rest for 350 ms and a double tap cannot bet twice. `test/e2e/react-steady.local.spec.js` watches every painted frame for jumps.
 - Open hands show the time left before they stand automatically.
 
 ## Win effects
