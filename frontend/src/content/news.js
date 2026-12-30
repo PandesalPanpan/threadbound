@@ -5,6 +5,19 @@
  */
 export const NEWS = Object.freeze([
   {
+    id: '2026-12-30-steady',
+    date: '2026-12-30',
+    title: 'Everything holds still',
+    added: [],
+    better: [
+      'Blackjack cards and buttons stay in one place from the deal to the result.',
+      'The Resume bar only shows when your open hand is out of sight.',
+      'Buttons no longer blink grey on every tap.',
+      'The chat stays put while you type a command or start a Hunt.',
+      'Notices no longer squeeze the game on a wide screen.',
+    ],
+  },
+  {
     id: '2026-12-29-raid',
     date: '2026-12-29',
     title: 'A giant over the Town',

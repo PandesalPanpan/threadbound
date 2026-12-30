@@ -62,12 +62,12 @@ export function GamblingPanel({ data, blackjack, dashboard, onCommand, onPlay, o
 
   const play = game === 'blackjack' && hand
     ? <BlackjackSurface state={hand} actorName={dashboard?.character?.displayName} canAct onAction={onCommand} busy={busy} testIdPrefix="resume-blackjack" />
-    : game === 'blackjack' && playing ? <BlackjackDealing />
+    : game === 'blackjack' && playing ? <BlackjackDealing wager={amount} carriedGold={shownGold} actorName={dashboard?.character?.displayName} />
     : gold < 1 && !playing ? <div className="gambling-empty">{stage}<p>You have no Gold to wager. Hunt to earn some.</p><PanelButton primary disabled={busy} onClick={() => onCommand('hunt')}>Hunt</PanelButton></div>
       : <>
         {stage}
         <WagerPicker wager={wager} gold={gold} onChange={setWager} busy={busy} />
-        {problem ? <p className="gambling-problem" role="status" data-testid="wager-problem">{problem}</p> : null}
+        <p className="gambling-problem" role="status" data-testid="wager-problem">{problem}</p>
         <div className="gambling-play">
           {game === 'blackjack' ? <PanelButton primary disabled={blocked} onClick={() => start(`blackjack ${amount}`)} testId="blackjack-deal">Deal · {amount || 0} Gold</PanelButton> : null}
           {game === 'coinflip' ? ['heads', 'tails'].map((side) => <PanelButton key={side} primary disabled={blocked} onClick={() => start(`coinflip ${amount} ${side}`)} testId={`coinflip-${side}`}>{side === 'heads' ? 'Heads' : 'Tails'} · {amount || 0} Gold</PanelButton>) : null}
