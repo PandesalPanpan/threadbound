@@ -22,10 +22,12 @@ function setup(rngValues = []) {
 
 test('Hunt damage persists across encounters instead of resetting to maximum health', () => {
   const { repository, player, service } = setup([0.99, 0.99, 0.99, 0.99, 0.99, 0.99]);
+  // Level 3: before that a level-up fills the HP bar.
+  service.progressionRepository.grantExperienceInTransaction(player.id, 150);
   const first = service.hunt(player.id);
   const second = service.hunt(player.id);
 
-  assert.equal(first.startingHp, 40);
+  assert.equal(first.startingHp, 46);
   assert.ok(first.remainingHp < first.startingHp);
   assert.equal(second.startingHp, first.remainingHp);
   assert.ok(second.remainingHp < second.startingHp);

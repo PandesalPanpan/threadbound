@@ -99,7 +99,7 @@ export function RaidScreen() {
     <ScreenHead title={raid.name} copy={raid.down ? `Down! Next boss in ${whenText(seconds)}` : count ? 'Everyone fights it together' : 'Nobody has hit it yet'} onBack={() => back('town')} backLabel="Back to Town" />
     {view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="raid-notice">{view.notice}</Notice> : null}
     <section className={`raid-stage${raid.down ? ' is-down' : ''}`} data-testid="raid-stage">
-      <span className="raid-stage__boss" key={hit?.count || 0} data-hit={hit ? '' : undefined}><Figure entity={giant(raid)} side="foe" size={230} base={false} /></span>
+      <span className="raid-stage__boss" key={hit?.count || 0} data-hit={hit ? '' : undefined}><Figure entity={giant(raid)} side="foe" size={230} move={hit ? 'attack' : 'idle'} base={false} /></span>
       <HitFloat hit={hit} own={you} />
       <div className="raid-stage__hp"><Meter tone="boss" value={raid.hp} max={raid.maxHp} label={`Shared HP ${raid.hp} of ${raid.maxHp}`} /><b data-testid="raid-hp">{raid.hp}/{raid.maxHp} HP</b></div>
     </section>

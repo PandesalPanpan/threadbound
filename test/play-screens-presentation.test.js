@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bagForSlot, canFight, compareItems, groupThreat, itemSummary, layoutMap, placeFighter, placementsFor, questStory, riskLines, runEnding, runStage, sameRoom, survivesDeath, timeUntil, traitProgress } from '../frontend/src/screens/presentation.js';
+import { bagForSlot, canFight, compareItems, groupThreat, itemSummary, layoutMap, placeFighter, placementsFor, questStory, riskLines, runEnding, runStage, sameRoom, survivesDeath, timeUntil } from '../frontend/src/screens/presentation.js';
 import { parseRoute, routeSearch } from '../frontend/src/screens/playRoute.js';
 import { explainFailure, runCommand, runFrom, teamFrom } from '../frontend/src/api/play.js';
 import { createPlayServer, sampleTeam } from './fixtures/play-contract.js';
@@ -32,11 +32,6 @@ test('placing a fighter stays on your rows, swaps with a friend, and never mutat
   assert.deepEqual(swapped.map((fighter) => fighter.position), [{ x: 4, y: 7 }, { x: 3, y: 5 }, { x: 2, y: 7 }]);
   assert.deepEqual(team[0].position, { x: 3, y: 5 });
   assert.deepEqual(Object.keys(placementsFor([...team, { ...team[0], id: 'other', ownerPlayerId: 'player-2' }], 'player-1')), ['player-1', 'mate-orla', 'mate-tomas']);
-});
-
-test('trait marks show progress to the next step', () => {
-  assert.deepEqual(traitProgress({ count: 1, nextAt: 2 }), { marks: [true, false], note: '1 more' });
-  assert.deepEqual(traitProgress({ count: 4, nextAt: null }), { marks: [true, true, true, true], note: 'Full strength' });
 });
 
 test('risk names who dies and what is lost, with counts or lists', () => {

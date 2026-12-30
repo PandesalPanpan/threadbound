@@ -1,0 +1,9 @@
+/* A window the size of one frame. Behind it the sheet of 8 by 3 frames jumps from one to the next. */
+.play-moves { position: absolute; inset: 0; overflow: hidden; contain: strict; }
+.play-moves > span { position: absolute; left: 0; top: 0; width: 800%; height: 300%; background-size: 100% 100%; animation: play-moves-frames 1.36s steps(8) infinite; }
+.play-moves.is-walk > span { top: -100%; animation-duration: .56s; }
+.play-moves.is-attack > span { top: -200%; animation: play-moves-once .56s steps(7) both; }
+@keyframes play-moves-frames { to { transform: translate3d(-100%, 0, 0); } }
+@keyframes play-moves-once { to { transform: translate3d(-87.5%, 0, 0); } }
+.play-figure.is-moving > img { opacity: 0; }
+.play-figure.is-flipped > .play-moves { transform: scaleX(-1); }

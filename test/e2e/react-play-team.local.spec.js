@@ -54,6 +54,10 @@ test('traits explain their next step and gear can come off', async ({ page }) =>
   await expect(page.getByTestId('trait-ashen')).toContainText('1 more');
   await page.getByTestId('trait-ashen').click();
   await expect(page.getByText('Ashen fighters hit harder below half HP.')).toBeVisible();
+  await expect(page.getByTestId('trait-row-wayfarer').getByRole('button', { name: /^Show / })).toHaveCount(2);
+  await page.getByTestId('trait-row-ashen').getByRole('button', { name: 'Show Tomas Reed' }).click();
+  await expect(page.getByTestId('fighter-detail')).toContainText('Tomas Reed');
+  await page.getByRole('tab', { name: 'You' }).click();
   await page.getByTestId('gear-weapon').click();
   const sheet = page.getByTestId('team-gear-sheet');
   await expect(sheet).toContainText('Bronze Sword');

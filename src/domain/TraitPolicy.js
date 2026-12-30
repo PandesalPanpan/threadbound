@@ -73,10 +73,13 @@ export function projectTeamTraits(fighters) {
     return {
       id: trait.id,
       name: trait.name,
+      summary: trait.summary,
       description: `${trait.summary}: ${trait.tiers.map((entry) => `${entry.count} fighters ${entry.text}`).join(', ')}.`,
       count,
       nextAt: trait.tiers.find((entry) => entry.count > count)?.count ?? null,
       active: Boolean(activeTier(trait, count)),
+      tiers: trait.tiers.map((entry) => ({ count: entry.count, text: entry.text, reached: count >= entry.count })),
+      memberIds: fighters.filter((fighter) => (fighter.traits || []).includes(trait.id)).map((fighter) => fighter.id),
     };
   });
 }

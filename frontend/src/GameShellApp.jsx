@@ -7,6 +7,7 @@ import { CommandComposer } from './components/chat/CommandComposer.jsx';
 import { renderGameplayPanel } from './components/panels/GameplayPanels.jsx';
 import { GameTopBar } from './components/shell/GameTopBar.jsx';
 import { LiveContextRail } from './components/shell/LiveContextRail.jsx';
+import { NextStep } from './components/shell/NextStep.jsx';
 import { ResumeBar } from './components/shell/ResumeBar.jsx';
 import { QuickRail } from './components/shell/QuickRail.jsx';
 import { syncServerClock } from './shell/countdown.js';
@@ -856,14 +857,23 @@ export function GameShellApp() {
     if (dashboard.activeRun) return [{ command: 'status', label: 'Status', hint: 'Your HP and gear' }];
     if (resumeItems.some((item) => item.kind === 'dungeon-run')) return [{ command: 'dungeon', label: 'Dungeon', hint: 'Your team is waiting', onOpen: openDungeonRun }, { command: 'gambling', label: 'Games', hint: 'Play for Gold' }];
     if (resumeItems.some((item) => item.kind === 'auto-hunt')) return [{ command: 'auto-hunt', label: 'Auto-Hunt', hint: 'Your team is out', onOpen: openAutoHunt }, { command: 'gambling', label: 'Games', hint: 'Play for Gold' }];
-    if (Number(chatDashboard.character.currentHealth) === 0) return [{ command: 'recovery', label: 'Heal', hint: 'You have 0 HP' }, { command: 'gambling', label: 'Games', hint: 'Play while you heal' }];
-    if (dashboard.simpleLoop?.huntAvailable) return [{ command: 'hunt', label: 'Hunt', hint: 'Quick battle' }, { command: 'dungeon', label: 'Dungeon', hint: 'Risk your team', onOpen: openDungeonRun }, { command: 'auto-hunt', label: 'Auto-Hunt', hint: 'While you are away', onOpen: openAutoHunt }];
+    if (Number(chatDashboard.character.currentHealth) === 0) return [{ command: 'recovery', label: 'Heal', hint: 'You have 0 HP' }, { command: 'team', label: 'Team', hint: 'Get stronger', onOpen: () => openPlayView({ view: 'team' }) }];
+    if (dashboard.simpleLoop?.huntAvailable) {
+      const { currentHealth, maxHealth, potions = [] } = chatDashboard.character;
+      const hurt = Number(currentHealth) < Number(maxHealth) / 2;
+      const potion = potions.find((entry) => entry.quantity > 0 && entry.unlocked !== false);
+      // Heal takes the last place, so Hunt never moves from under the thumb.
+      const last = hurt
+        ? { command: 'heal-now', label: 'Heal', hint: potion ? `Potion, +${potion.heal} HP` : 'Get potions', urgent: true, onOpen: () => (potion ? void heal(potion.id) : openPlayView({ view: 'town', place: 'heal' })) }
+        : { command: 'auto-hunt', label: 'Auto-Hunt', hint: 'While you are away', onOpen: openAutoHunt };
+      return [{ command: 'hunt', label: 'Hunt', hurt, hint: hurt ? `Only ${currentHealth} HP left` : 'Quick battle' }, { command: 'dungeon', label: 'Dungeon', hint: 'Risk your team', onOpen: openDungeonRun }, last];
+    }
     return [{ command: 'inventory', label: 'Inventory', hint: 'Gear and potions' }, { command: 'quest', label: 'Quest', hint: 'What to do next' }];
   })();
   // The streak stays a surprise until its fight has played, like the HP and Gold above.
   const streak = chatDashboard.huntStreak;
   const composerActions = contextualActions.map((action) => action.command === 'hunt' && streak?.current > 0
-    ? { ...action, streak, hint: streak.winsToChest === 1 ? 'Win for a chest' : `Chest in ${streak.winsToChest} wins` } : action);
+    ? { ...action, streak, hint: action.hurt ? action.hint : streak.winsToChest === 1 ? 'Win for a chest' : `Chest in ${streak.winsToChest} wins` } : action);
   const replayUnlock = terminalReplayPending
     ? (pendingReplayAreaUnlock?.replayId === terminalReplayId
       ? pendingReplayAreaUnlock
@@ -888,6 +898,7 @@ export function GameShellApp() {
           <TableInView.Provider value={reportTable}><AdventureStream entries={entries} ephemeralCard={ephemeralCard} panel={panel} onLoadMore={loadEarlier} hasMore={false} connected={connected} viewerId={viewerId} assets={assets} areas={presentedAreas} onRequest={request} onCommand={handleCommand} onDungeonReplayComplete={markDungeonReplayComplete} onFightShown={markFightShown} busy={busy} dashboard={presentedDashboard} /></TableInView.Provider>
           <div className="game-shell-busy-slot">{busy ? <span className={hunting ? 'sr-only' : 'game-shell-busy'} role="status" data-testid="stream-busy"><span className="tb-spinner" aria-hidden="true" />{pendingCopy(pendingCommand)}</span> : null}</div>
           <ResumeBar items={shownResume} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : item.kind === 'dungeon-run' ? openDungeonRun() : item.kind === 'auto-hunt' ? openAutoHunt() : handleCommand('dungeon')} busy={busy} />
+          <NextStep step={dashboard.nextStep} waiting={huntPlaying} busy={busy} onHunt={() => handleCommand('hunt')} />
           <CommandComposer onSubmit={handleCommand} busy={busy} contextualActions={composerActions} />
         </main>
         <LiveContextRail dashboard={chatDashboard} areas={presentedAreas} quests={quests} connected={connected} onCommand={handleCommand} />
