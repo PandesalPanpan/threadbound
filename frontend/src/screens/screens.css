@@ -23,7 +23,8 @@
 .play-button.is-primary { color: var(--paper-ink); background: var(--gold); }
 .play-button.is-danger { color: #fff0dc; background: var(--danger); }
 .play-button.is-wide { width: 100%; min-height: 54px; font-size: 18px !important; }
-.play-button:disabled { color: var(--soft); background: var(--panel); box-shadow: none; }
+/* Only a wait longer than half a second greys a button, so quick taps do not blink. */
+.play-button:disabled { color: var(--soft); background: var(--panel); box-shadow: none; transition: color .15s .5s, background .15s .5s, box-shadow .15s .5s; }
 .play-actions { display: flex; gap: 10px; margin-top: 14px; }
 .play-actions > .play-button { flex: 1; }
 .play-actions.is-stacked { flex-direction: column; }
@@ -175,7 +176,7 @@
 .town-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
 .town-chips button { min-height: 44px; padding: 0 14px; background: var(--panel); border: 2px solid var(--ink); border-radius: 22px; font-weight: 700; }
 .town-chips button[aria-pressed='true'] { color: var(--paper-ink); background: var(--bone); }
-.town-chips button:disabled { opacity: .5; }
+.town-chips button:disabled { opacity: .5; transition: opacity .15s .5s; }
 .town-quests { display: grid; gap: 14px; }
 .town-quests > li { padding: 14px 16px; color: var(--paper-ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 3px; }
 .town-quests > li > p { margin-top: 4px; }
@@ -277,7 +278,7 @@
 .run-opened { position: relative; height: 170px; overflow: hidden; border: 3px solid var(--ink); border-radius: 6px; }
 .run-opened > p { position: absolute; inset: auto 12px 12px; margin: 0; padding: 8px 14px; color: var(--paper-ink); background: var(--gold); border: 2px solid var(--ink); border-radius: 4px; font-size: 14px; }
 .run-opened strong { display: block; font-size: 21px; }
-.run-doors button:disabled { opacity: .5; }
+.run-doors button:disabled { opacity: .5; transition: opacity .15s .5s; }
 .run-door { display: grid; place-items: center; padding-block: 6px 14px; background: radial-gradient(circle at 50% 55%, rgba(231, 154, 62, .34), transparent 58%); }
 .run-risk { padding: 16px; background: #3b1917; border: 2px solid var(--ink); border-radius: 6px; }
 .run-risk h2 { color: #ffd9c3; }

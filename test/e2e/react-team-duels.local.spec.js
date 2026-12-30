@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectPhoneReady, signIn } from './helpers/play-mock.js';
+import { expectNoticeUnderWideScreen, expectPhoneReady, signIn } from './helpers/play-mock.js';
 
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const post = (context, path, data) => context.request.post(path, { data, headers: { 'Idempotency-Key': `e2e-${Date.now()}-${Math.random()}` } });
@@ -38,6 +38,7 @@ test('two players Duel with their teams once the other says yes, and each sees i
   await expectPhoneReady(dov, expect);
   await call.evaluate((node) => Promise.all(node.getAnimations().map((motion) => motion.finished)));
   await dov.screenshot({ path: info.outputPath('duel-call.png') });
+  await expectNoticeUnderWideScreen(dov, expect, call);
   await dov.setViewportSize({ width: 360, height: 640 });
   await expectPhoneReady(dov, expect);
   await expect(call.getByTestId('duel-accept')).toBeInViewport({ ratio: 1 });
