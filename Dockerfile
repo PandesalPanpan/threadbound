@@ -10,6 +10,9 @@ ENV NODE_ENV=production PORT=3001 THREADBOUND_HOST=0.0.0.0 THREADBOUND_DB_PATH=/
 WORKDIR /app
 COPY --from=build /app /app
 RUN mkdir /data && chown node:node /data
+# Which commit this is, so /health can say what is running. Last, because it changes with every build.
+ARG THREADBOUND_VERSION=dev
+ENV THREADBOUND_VERSION=$THREADBOUND_VERSION
 USER node
 VOLUME /data
 EXPOSE 3001

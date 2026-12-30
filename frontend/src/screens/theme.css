@@ -55,6 +55,10 @@
 :is(.play-home, .play-screen) .shell-composer { background: var(--ink); border: 2px solid var(--ink); border-radius: 6px; }
 :is(.play-home, .play-screen) .shell-composer input { font-size: 16px; }
 :is(.play-home, .play-screen) .shell-composer__send { color: var(--paper-ink); background: var(--gold); border-radius: 4px; }
+/* The whole bar takes the tap, not only the letters and the small square in it. */
+:is(.play-home, .play-screen) .shell-composer input { height: 44px; }
+:is(.play-home, .play-screen) .shell-composer__send { position: relative; }
+:is(.play-home, .play-screen) .shell-composer__send::after { position: absolute; inset: -7px; content: ''; }
 :is(.play-home, .play-screen) .shell-suggestion-button { min-height: 48px; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 3px 0 var(--ink); }
 :is(.play-home, .play-screen) .shell-suggestion-button span { font-size: 16px; font-weight: 800; }
 :is(.play-home, .play-screen) .shell-suggestion-button small { font-size: 13px; }

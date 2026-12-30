@@ -28,6 +28,8 @@ const production = process.env.NODE_ENV === 'production';
 
 export const config = {
   port,
+  /** The commit this image was built from. */
+  version: process.env.THREADBOUND_VERSION?.trim() || 'dev',
   host: process.env.THREADBOUND_HOST?.trim() || '127.0.0.1',
   secureCookies: production,
   authMode,

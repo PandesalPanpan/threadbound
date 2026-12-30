@@ -105,3 +105,23 @@ test('websocket connections are kept alive, and one that stops answering is drop
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test('a phone that sends something long is disconnected, and the others keep listening', async () => {
+  const hub = new RealtimeHub();
+  const server = createServer((_request, response) => response.end('ok'));
+  hub.attachWebSocketServer(server);
+  const port = await listen(server);
+  const loud = await connect(hub, port, 'player-a');
+  const quiet = await connect(hub, port, 'player-b');
+  try {
+    const closed = once(loud.client, 'close', { signal: AbortSignal.timeout(2000) });
+    loud.client.send('x'.repeat(5000));
+    assert.equal((await closed)[0], 1009);
+    const heard = once(quiet.client, 'message', { signal: AbortSignal.timeout(2000) });
+    hub.broadcast({ type: 'state_changed' });
+    assert.deepEqual(JSON.parse((await heard)[0].toString()), { type: 'state_changed' });
+  } finally {
+    quiet.client.terminate();
+    server.close();
+  }
+});

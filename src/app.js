@@ -219,7 +219,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   const inventoryService = new InventoryService({ inventoryRepository, gameRepository: repository, eventBus });
   const partyService = new PartyService({ repository, eventBus });
   const arenaFormationService = new ArenaFormationService({ repository, eventBus });
-  const townService = new TownService({ repository, eventBus, arcManifestService });
+  const townService = new TownService({ repository, eventBus, arcManifestService, leaderboardKeptMs: 10_000 });
   const areaService = new AreaService({ repository, eventBus, townService });
   const questService = new QuestService({ repository, eventBus, progressionRepository, arcManifestService, catalog: QUEST_CATALOG });
   const codexService = new CodexService({ gameRepository: repository, codexRepository, arcManifestService });
@@ -290,7 +290,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     return next();
   };
 
-  app.get('/health', (_request, response) => response.json({ status: 'ok', service: 'threadbound', auth_mode: config.authMode }));
+  app.get('/health', (_request, response) => response.json({ status: 'ok', service: 'threadbound', version: config.version || 'dev', auth_mode: config.authMode }));
   app.get('/', (request, response) => response.type('html').send(homePage({ connected: Boolean(request.session.threaded), authMode: config.authMode, capabilities: sessionCapabilities(request.session.threaded) })));
   const serveReactGame = (request, response, next) => response.sendFile('react-battle/index.html', { root: 'public' }, (error) => error ? next(error) : undefined);
   const serveLegacyGame = (request, response) => request.session.threaded ? response.type('html').send(gamePage(config.authMode, sessionCapabilities(request.session.threaded))) : response.redirect('/');
@@ -433,6 +433,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
       realtimeHub.broadcast({ type: 'stream_entry', entry });
       return response.status(201).json({ entry });
     } catch (error) {
+      if (error.code === 'chatting_too_fast') return response.status(429).json({ error: error.code, message: error.message });
       if (error.code === 'invalid_chat_message') return response.status(422).json({ error: error.code, message: error.message });
       throw error;
     }
