@@ -949,8 +949,8 @@ def ground(kind):
 def field_ground():
     """A sunny clearing with a hedge and trees behind it."""
     t = THEMES[1]
-    parts = [sheet([(-10, 6), (18, 6), (18, -11), (-10, -11)], -.012, .3, soft_mat('#7cb851', '#70ad48', .5), .02)]
-    parts += board(soft_mat('#8dc75c', '#86c057', .8), soft_mat('#7ab650', '#74af4b', .8), high=.02, bevel=.004)
+    parts = [sheet([(-10, 6), (18, 6), (18, -11), (-10, -11)], -.002, .3, soft_mat('#7cb851', '#70ad48', .5), .02)]
+    parts += board(soft_mat('#8dc75c', '#86c057', .8), soft_mat('#7ab650', '#74af4b', .8), high=.02, bevel=.0015)
     for _ in range(26):  # Little marks inside the board stay low and pale.
         x, y = between(.1, 7.9), -between(.15, 7.9)
         parts += tuft((x, y, 0), between(.12, .19), tint('#6fb63c', between(-.05, .15)))
@@ -1055,13 +1055,13 @@ def ring_ground():
 def cellar_ground():
     """A cosy vaulted hall: warm flagstones, a brick wall, torches, barrels and a chest."""
     light, dark = ('#ead2ac', '#e4caa2', '#eed7b3'), ('#d5b68e', '#cfae86', '#dabc96')
-    parts = [sheet([(-10, 6), (18, 6), (18, -11), (-10, -11)], -.07, .3, mat('#96705a', .9), .02)]
-    parts += board(tuple(mat(c, .7) for c in light), tuple(mat(c, .7) for c in dark), .045, .1, .045, .008)
+    parts = [sheet([(-10, 6), (18, 6), (18, -11), (-10, -11)], -.07, .3, mat('#c39f7e', .9), .02)]
+    parts += board(tuple(mat(c, .7) for c in light), tuple(mat(c, .7) for c in dark), .03, .1, .035, .006)
     for row in range(-1, 9):
         for column in range(-9, 17):
             if row in range(0, 8) and column in range(0, 8):
                 continue
-            parts.append(box((column + .5, -row - .5, -.07), (.95, .95, .1), mat(_dice.choice(('#c0a07f', '#b99877', '#c7a888') if (row + column) % 2 else ('#cfb08d', '#c8a885')), .75), bevel=.045))
+            parts.append(box((column + .5, -row - .5, -.07), (.97, .97, .1), mat(_dice.choice(('#c0a07f', '#b99877', '#c7a888') if (row + column) % 2 else ('#cfb08d', '#c8a885')), .75), bevel=.045))
     # The wall: big soft blocks
     wall = '#c39a80'
     parts.append(box((4, 1.5, 1.6), (27, .5, 3.6), mat(tint(wall, -.35), .8), bevel=.05))

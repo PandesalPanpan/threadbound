@@ -10,6 +10,8 @@
 .world__scroll > * { grid-area: 1 / 1; }
 .world__land { position: relative; height: 380px; background: linear-gradient(var(--path), var(--path)) 0 262px / 100% 80px no-repeat; }
 .world__ground { position: absolute; inset: 0; background: var(--land) 0 0 / 100% 100% no-repeat; }
+/* Where the screen is wider than the street, the street goes on as its own mirror image. */
+.world__land::after { content: ''; position: absolute; top: 0; left: 100%; width: max(0px, 100cqw - 100%); height: 100%; background: var(--land) 100% 0 / 1900px 100% no-repeat; transform: scaleX(-1); }
 /* The distance stays in view and slides slower than the street. Browsers without scroll timelines keep it still. It repeats sideways, so it fits any screen. */
 .world__far { position: sticky; left: 0; display: block; width: 100cqw; height: 220px; overflow: hidden; }
 .world__far > i { display: block; width: 180cqw; min-width: 940px; height: 100%; background: var(--far) 0 0 / 960px 220px repeat-x; }

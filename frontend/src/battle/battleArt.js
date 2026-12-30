@@ -43,9 +43,9 @@ export const GRAVE_MARKUP = shape('0 0 100 120', `<path d="M22 108C30 92 70 92 7
 
 /** Colours of each ground, for the moment before its picture is there and past its edges. */
 const SCENES = Object.freeze({
-  field: { outer: '#7cb851', light: '#8dc75c', dark: '#7ab650' },
-  ring: { outer: '#d9b67c', light: '#ecd3a0', dark: '#dcbf8a' },
-  cellar: { outer: '#c0a07f', light: '#ead2ac', dark: '#d5b68e' },
+  field: { outer: '#81be58', light: '#92d164', dark: '#80c059' },
+  ring: { outer: '#e6c285', light: '#f5deaa', dark: '#e4c992' },
+  cellar: { outer: '#b38c6f', light: '#f4dcb5', dark: '#e3c19a' },
 });
 
 const known = (environment) => (SCENES[environment] ? environment : 'field');
