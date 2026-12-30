@@ -246,12 +246,13 @@ def hair(rig, style, color, covered=False, tie='#e5483c', hooded=False):
         return
     z, tone = Z, cloth(color, .5, .74, 1.2)
 
-    roots = []
+    roots = {}
 
     def lock(points, r, taper):
         # A round root, so no lock ever starts with a flat cut end.
-        roots.append(ball(points[0], r * taper[0] * .98, tone))
-        return tube(points, r, tone, taper)
+        strand = tube(points, r, tone, taper)
+        roots[strand.name] = ball(points[0], r * taper[0] * .98, tone)
+        return strand
 
     def both(points, r, taper):
         return [lock([(s * x, y, h) for x, y, h in points], r, taper) for s in (-1, 1)]
@@ -320,12 +321,10 @@ def hair(rig, style, color, covered=False, tie='#e5483c', hooded=False):
         parts += [lock([(x, .24, z + .02), (x * 1.1, .33, z - .16), (x * 1.3, .36, z - .27)], .09, [1, 1, .2]) for x in (-.17, .0, .17)]
     if hooded:
         # Only what frames the face: anything wider would poke through the cloth.
-        roots.clear()
         parts = [lock([(-.12, -.18, z + .27), (.04, -.315, z + .235), (.24, -.265, z + .10)], .062, [.9, 1.1, .3]), lock([(-.10, -.20, z + .27), (-.18, -.285, z + .19), (-.28, -.205, z + .05)], .055, [.9, 1.1, .3]), ball((0, .0, z + .15), (.31, .28, .19), tone)]
         if style not in ('short', 'crop', 'slick', 'spiky'):
             parts += both([(.27, -.17, z + .12), (.29, -.19, z - .06), (.23, -.255, z - .22), (.21, -.30, z - .36)], .058, [1, 1.1, 1, .2])
-    group(rig, 'head', melt(parts + roots, tone, .021, 3))
-    roots.clear()
+    group(rig, 'head', melt(parts + [roots[part.name] for part in parts if part.name in roots], tone, .021, 3))
     band = clean(tie, .6)
     if style in ('tail', 'queue'):
         base = z - .02 if covered or style == 'queue' else z + .27

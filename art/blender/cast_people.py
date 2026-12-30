@@ -342,7 +342,7 @@ def farm_defender():
 
 @model('tower-guard', guard_slash)
 def tower_guard():
-    rig = person(skin='fair', hair='#6b3f22', style='short', mood='smile', top='#dbe6f5', outfit='plate', hat='plume', hat_color='#dbe6f5', second='#ef4a45', cape='#2f6fe0', iris='#3f7fd0', right=sword(), left=held_shield('#2f7bf0'), hold=BLADE, off=GUARD, build='normal')
+    rig = person(skin='fair', hair='#6b3f22', style='short', mood='smile', top='#dbe6f5', outfit='plate', hat='plume', hat_color='#dbe6f5', second='#ef4a45', cape='#2f6fe0', iris='#3f7fd0', right=sword(length=.90), left=held_shield('#2f7bf0'), hold=BLADE, off=GUARD, build='normal')
     return add_slash(rig)
 
 
@@ -517,7 +517,7 @@ def camp_ranger():
 @model('dust-marauder')
 def dust_marauder():
     scimitar = [slab((0, 0, 0), [(-.055, .14), (-.10, .40), (-.085, .66), (.0, .90), (.17, 1.06), (.145, .80), (.12, .60), (.085, .38), (.06, .14)], .065, steel('#f2e6cf'), bevel=.028), box((0, 0, .13), (.32, .10, .075), gilt(), bevel=.03), limb((0, 0, -.12), (0, 0, .12), .044, .044, cloth('#8c2f3f')), ball((0, 0, -.17), .062, gilt())]
-    rig = person(skin='brown', hair='#2a2028', style='short', beard='#2a2028', beard_style='full', mood='smirk', hat='turban', hat_color='#fff0d2', second='#e84a54', trim=GOLD, top='#e0a03c', outfit='coat', hem='#8c2f3f', legs='#fff0d2', boots='#8c5a34', belt=None, iris='#8a5a1f', cape='#c9552b', cape_len=.8, right=scimitar, hold=BLADE)
+    rig = person(skin='brown', hair='#2a2028', style='short', beard='#2a2028', beard_style='full', mood='smirk', hat='turban', hat_color='#fff0d2', second='#e84a54', trim=GOLD, top='#e0a03c', outfit='coat', hem='#8c2f3f', legs='#fff0d2', boots='#8c5a34', belt=None, iris='#8a5a1f', cape='#c9552b', cape_len=.8, right=scimitar, right_size=1.04, hold=BLADE)
     sash(rig, '#8c2f3f')
     earrings(rig)
     return add_slash(rig, '#fff6e0', '#ffd98a', radius=.68)
@@ -669,7 +669,7 @@ def dust_ghoul():
 
 @model('black-banner-captain', slash, 3.05)
 def black_banner_captain():
-    rig = person(skin='tan', hair='#2a2634', style='long', beard='#2a2634', beard_style='full', mood='fierce', top='#4a5578', outfit='plate', trim=GOLD, cape='#d8323f', legs='#33394f', boots='#3a3048', hat='horned', hat_color='#4a5578', build='big', iris='#d8502a', brow='#2a2634', right=sword('#dfe9f5', GOLD, '#8c2f3f', 1.18, .135), hold=((-.72, -.24, .76), (30, -22, 0)), off=((.68, -.20, .74), (0, 0, 0)), size=1.08)
+    rig = person(skin='tan', hair='#2a2634', style='long', beard='#2a2634', beard_style='full', mood='fierce', top='#4a5578', outfit='plate', trim=GOLD, cape='#d8323f', legs='#33394f', boots='#3a3048', hat='horned', hat_color='#4a5578', build='big', iris='#d8502a', brow='#2a2634', right=sword('#dfe9f5', GOLD, '#8c2f3f', 1.04, .135), hold=((-.72, -.24, .76), (30, -22, 0)), off=((.68, -.20, .74), (0, 0, 0)), size=1.08)
     flag = [pole(-.55, 1.42, .036, '#5a3a3a'), ball((0, 0, 1.46), .06, gilt()), limb((-.05, 0, 1.32), (.62, 0, 1.32), .026, .026, gilt()), slab((.31, 0, .98), [(-.28, .32), (-.28, -.30), (-.14, -.20), (0, -.34), (.14, -.20), (.28, -.30), (.28, .32)], .045, cloth('#33394f'), bevel=.015), slab((.31, -.03, 1.02), [(0, .17), (.12, 0), (0, -.17), (-.12, 0)], .03, clean('#ff4a4a', .4), bevel=.01)]
     group(rig, 'chest', *moved(flag, (.30, .42, .82), (-4, 10, 0)))
     return add_slash(rig, '#ffffff', '#ffb0a0', .15, .70)
