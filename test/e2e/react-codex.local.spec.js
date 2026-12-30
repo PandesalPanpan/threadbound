@@ -15,6 +15,8 @@ test('the Codex shows what a player has beaten, opens a page over the list, and 
 
   await page.getByTestId('codex-goal-enemies').click();
   await expect(page.getByTestId('codex-tab-enemies')).toHaveAttribute('aria-pressed', 'true');
+  // More monsters than one page holds: the rest wait behind one tap.
+  await page.getByRole('button', { name: /^Show more/ }).click();
   await expect(page.locator('[data-testid="codex-entry"][data-entry-id="thread-wolf"]')).toContainText(/Not beaten yet|Beaten ×/);
   if (hunt.hunt.victory) await expect(page.locator(`[data-testid="codex-entry"][data-entry-id="${hunt.hunt.enemy.id}"]`)).toContainText('Beaten ×');
 

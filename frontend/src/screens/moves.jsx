@@ -19,15 +19,20 @@ export function loadMoves(src) {
   return coming.get(src);
 }
 
-/** The sheet's address once it can be drawn without a gap, otherwise null. */
-export function useMoves(src) {
+/**
+ * The sheet's address once it can be drawn without a gap, otherwise null.
+ * `wanted` false uses a sheet that is here already but never fetches one: a
+ * fight that is over stands still, and a chat full of them must cost nothing.
+ */
+export function useMoves(src, wanted = true) {
   const [, setLoaded] = useState(0);
   useEffect(() => {
-    if (!src || ready.has(src)) return undefined;
+    if (!src || !wanted || ready.has(src)) return undefined;
     let gone = false;
-    loadMoves(src).then((done) => { if (done && !gone) setLoaded((count) => count + 1); });
-    return () => { gone = true; };
-  }, [src]);
+    // A moment later, because an old fight only finds out it is over once it is drawn.
+    const timer = window.setTimeout(() => loadMoves(src).then((done) => { if (done && !gone) setLoaded((count) => count + 1); }), 60);
+    return () => { gone = true; window.clearTimeout(timer); };
+  }, [src, wanted]);
   return src && ready.has(src) ? src : null;
 }
 

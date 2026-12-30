@@ -47,11 +47,11 @@ function statusTypes(unit) {
 }
 
 /** One figure on the board. React draws it once; the clock moves it. */
-function Standee({ unit, asset, mortal, registerNode }) {
+function Standee({ unit, asset, mortal, over, registerNode }) {
   const tall = asset && asset.width >= 200;
   const size = (tall ? ART : ART * 0.72) * (unit.isBoss ? 1.32 : 1);
   const style = { width: size, height: size, left: -size / 2, top: -size * (tall ? 0.845 : 0.97) };
-  const sheet = useMoves(asset?.moves);
+  const sheet = useMoves(asset?.moves, !over);
   const image = asset
     ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} draggable="false" />
     : <span className="theater-standee__blank" />;
@@ -394,7 +394,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
     <div className="theater-stage" ref={stageRef}>
       <div className="theater-board arena-replay-board" role="img" aria-label={`8 by 8 battle arena. ${players.length} on your side and ${enemies.length} against.`}>
       <div className="theater-ground" ref={groundRef} dangerouslySetInnerHTML={{ __html: groundMarkup(plan.environment) }} />
-      {[...plan.tracks.values()].map((track) => <Standee key={track.id} unit={track.base} mortal={track.mortal} asset={unitAsset(track.base, assets)} registerNode={registerNode} />)}
+      {[...plan.tracks.values()].map((track) => <Standee key={track.id} unit={track.base} mortal={track.mortal} over={complete} asset={unitAsset(track.base, assets)} registerNode={registerNode} />)}
       <div className="theater-plates">{units.map((unit) => <Plate key={unit.id} unit={unit} assets={assets} registerNode={registerNode} />)}</div>
       <div className="theater-dread" ref={dreadRef}><strong /></div>
       <div className="theater-effects" ref={fxRef} />
