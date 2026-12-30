@@ -25,3 +25,17 @@ export async function expectPhoneReady(page, expect) {
     .filter(({ width, height }) => height < 39.5 || width < 39.5));
   expect(small).toEqual([]);
 }
+
+/** On a wide screen a notice lies under the game and beside the menu, and the game keeps the rest of the height. */
+export async function expectNoticeUnderWideScreen(page, expect, notice) {
+  const phone = page.viewportSize();
+  await page.setViewportSize({ width: 1915, height: 946 });
+  await notice.evaluate((node) => Promise.all(node.getAnimations().map((motion) => motion.finished)));
+  const [bar, menu, game] = await Promise.all([notice, page.locator('.play-nav'), page.locator('.play-home, .play-screen').locator('visible=true').first()].map((part) => part.boundingBox()));
+  expect(bar.x).toBeGreaterThanOrEqual(menu.x + menu.width);
+  expect(bar.width).toBeGreaterThan(1700);
+  expect(bar.height).toBeLessThan(100);
+  expect(menu.height).toBe(946);
+  expect(Math.round(game.height + bar.height)).toBe(946);
+  await page.setViewportSize(phone);
+}

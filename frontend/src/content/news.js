@@ -20,6 +20,7 @@ export const NEWS = Object.freeze([
     better: [
       'When the game is updated while you play, a button moves you to the new version.',
       'Very long Hunts, as when a healer hunts alone, no longer stop with an error.',
+      'Notices no longer squeeze the game on a wide screen.',
     ],
   },
   {

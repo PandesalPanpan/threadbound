@@ -85,7 +85,8 @@ async function keptFirst(request) {
 async function keptWhileLoading(event) {
   const cache = await caches.open(CACHE);
   const kept = await cache.match(event.request);
-  const next = fetch(event.request).then(async (response) => {
+  // Asked past the browser's own copy: after an update that one still names pictures that are gone.
+  const next = fetch(event.request, { cache: 'no-cache' }).then(async (response) => {
     if (response.ok) await cache.put(event.request, response.clone());
     return response;
   });

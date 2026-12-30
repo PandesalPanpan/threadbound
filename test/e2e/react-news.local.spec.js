@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectPhoneReady, signIn } from './helpers/play-mock.js';
+import { expectNoticeUnderWideScreen, expectPhoneReady, signIn } from './helpers/play-mock.js';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
@@ -25,6 +25,7 @@ test('an update is announced once, and can be read again from the Profile and ch
   await expectPhoneReady(page, expect);
   await call.evaluate((node) => Promise.all(node.getAnimations().map((motion) => motion.finished)));
   await page.screenshot({ path: info.outputPath('news-call.png') });
+  await expectNoticeUnderWideScreen(page, expect, call);
   await call.getByTestId('news-open').click();
   await expect(page.getByTestId('news-list').getByRole('heading', { level: 2 }).first()).toBeVisible();
   await expectPhoneReady(page, expect);

@@ -156,6 +156,7 @@ export function GameShellApp() {
   const [quests, setQuests] = useState(snapshot?.quests || null);
   const [shop, setShop] = useState(snapshot?.shop || null);
   // False while only the picture from the last visit is on screen.
+  const loadNowRef = useRef(null);
   const loadedRef = useRef(false);
   const [panel, setPanel] = useState(null);
   const [resumeItems, setResumeItems] = useState([]);
@@ -391,11 +392,13 @@ export function GameShellApp() {
         if (cancelled) return;
         if (caught?.status === 401) { signedOut(); return; }
         setError('The game did not answer. Trying again…');
-        retry = window.setTimeout(load, RETRY_LOAD_MS);
+        retry = window.setTimeout(() => { loadNowRef.current = null; load(); }, RETRY_LOAD_MS);
+        // The live connection may be back first, as when the server restarts for an update.
+        loadNowRef.current = () => { loadNowRef.current = null; window.clearTimeout(retry); load(); };
       });
     };
     load();
-    return () => { cancelled = true; window.clearTimeout(retry); };
+    return () => { cancelled = true; loadNowRef.current = null; window.clearTimeout(retry); };
   }, [refreshResume]);
 
   useEffect(() => {
@@ -423,6 +426,7 @@ export function GameShellApp() {
       if (!nextConnected) street.clear();
       // The first load is already on its way. Later connections catch up on what was missed.
       if (nextConnected && !firstConnection) lookForNewVersion();
+      if (nextConnected) loadNowRef.current?.();
       if (nextConnected && !busyRef.current) refresh({ includeStream: firstConnection ? 'latest' : true }).catch(() => {});
       if (nextConnected) firstConnection = false;
     });
