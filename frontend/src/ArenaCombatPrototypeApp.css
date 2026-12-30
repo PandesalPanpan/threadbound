@@ -1,3 +1,5 @@
+/* The lab is a tool, not a screen of the game, and keeps the dark palette it was made with. */
+.arena-page { color: var(--tb-text); --tb-bg: #1e1f22; --tb-bg-deep: #0f1117; --tb-surface: #25262a; --tb-surface-raised: #2b2d31; --tb-surface-soft: rgba(43, 45, 49, .72); --tb-border: #3a3c42; --tb-border-soft: rgba(94, 98, 109, .32); --tb-text: #f0f0f5; --tb-muted: #9498a2; --tb-muted-blue: #8f94a8; --tb-purple: #9e78ff; --tb-purple-bright: #c9b2ff; --tb-blue: #61adff; --tb-green: #59d18c; --tb-red: #ff5c66; --tb-gold: #f5b047; --tb-cyan: #78d9ff; --tb-shadow: 0 22px 60px rgba(0, 0, 0, .3); }
 .arena-page { min-height:100dvh; background:var(--tb-bg); }
 .arena-topbar { min-height:64px; padding:12px max(20px,calc((100vw - 1160px)/2)); display:flex; align-items:center; gap:36px; border-bottom:1px solid var(--tb-border); background:var(--tb-bg-deep); }
 .arena-brand { display:flex; align-items:center; gap:10px; font-weight:700; }

@@ -1,3 +1,4 @@
+import { FirstStepsReader } from './FirstStepsReader.js';
 import { randomUUID } from 'node:crypto';
 import { projectBag } from './BagReadModel.js';
 import { heroStyles } from './PlayerLooks.js';
@@ -314,6 +315,7 @@ export class GameService {
     this.huntStreakRepository = new SQLiteHuntStreakRepository({ database: repository.db });
     this.bankRepository = bankRepository || new SQLiteBankRepository({ database: repository.db });
     this.areaRepository = new SQLiteAreaRepository({ database: repository.db });
+    this.firstSteps = new FirstStepsReader({ database: repository.db });
     this.itemGenerator = itemGenerator;
     this.idFactory = idFactory;
   }
@@ -412,6 +414,7 @@ export class GameService {
       },
       activeFightBuffs,
       huntStreak: projectHuntStreak(this.huntStreakRepository.get(playerId)),
+      nextStep: this.firstSteps.next(playerId, { level: progression.level, teamSize, inventory, equipment }),
       dailyGoals: this.dailyGoals?.view(playerId) || null,
       duels: this.duelChallenges?.view(playerId) || null,
       raid: this.raids?.summary(playerId) || null,

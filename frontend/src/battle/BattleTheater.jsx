@@ -5,6 +5,7 @@ import { RareBanner, isRare } from '../components/chat/RareMonster.jsx';
 import { Glyph } from '../components/common/Glyph.jsx';
 import { TEAR_MS, describeMoment, planBattle, projectCamera, sampleBattle, skillLabel, stateIndexAt, unitsAt } from './arenaChoreography.js';
 import { GRAVE_MARKUP, GROUND, effectMarkup, groundMarkup, sceneColor, toneColor } from './battleArt.js';
+import { MOVE_ROWS, useMoves } from '../screens/moves.jsx';
 import { REPLAY_SPEEDS, setReplaySpeed, useReplaySpeed } from './replaySpeed.js';
 import './battle-theater.css';
 
@@ -46,18 +47,20 @@ function statusTypes(unit) {
 }
 
 /** One figure on the board. React draws it once; the clock moves it. */
-function Standee({ unit, asset, mortal, registerNode }) {
+function Standee({ unit, asset, mortal, over, registerNode }) {
   const tall = asset && asset.width >= 200;
   const size = (tall ? ART : ART * 0.72) * (unit.isBoss ? 1.32 : 1);
   const style = { width: size, height: size, left: -size / 2, top: -size * (tall ? 0.845 : 0.97) };
+  const sheet = useMoves(asset?.moves, !over);
   const image = asset
     ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} draggable="false" />
     : <span className="theater-standee__blank" />;
   return <div className={`theater-standee is-${unit.team}${isRare(unit) ? ' is-rare' : ''}`} ref={(node) => registerNode(unit.id, 'root', node)} data-testid={`arena-replay-unit-${unit.id}`} data-combatant-id={unit.id} data-combat-profile={unit.combatProfileCode || ''}>
     <span className="theater-standee__base" ref={(node) => registerNode(unit.id, 'base', node)} />
     <div className="theater-standee__body" ref={(node) => registerNode(unit.id, 'body', node)}>
-      <div className={`theater-standee__art${tall ? '' : ' is-pixel'}`} style={style} ref={(node) => registerNode(unit.id, 'art', node)}>
+      <div className={`theater-standee__art${tall ? '' : ' is-pixel'}${sheet ? ' is-moving' : ''}`} style={style} ref={(node) => registerNode(unit.id, 'art', node)}>
         {image}
+        {sheet ? <span className="theater-standee__sheet"><span style={{ backgroundImage: `url("${sheet}")` }} ref={(node) => registerNode(unit.id, 'sheet', node)} /></span> : null}
         {asset ? <img className="theater-standee__flash" src={asset.src} alt="" draggable="false" ref={(node) => registerNode(unit.id, 'flash', node)} /> : null}
       </div>
       {mortal && asset ? <div className="theater-standee__halves" style={style} ref={(node) => registerNode(unit.id, 'halves', node)}><img src={asset.src} alt="" draggable="false" /><img src={asset.src} alt="" draggable="false" /></div> : null}
@@ -186,6 +189,10 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
       const baseFade = pose.dead ? Math.max(0, pose.opacity * (pose.torn ? 1 - pose.torn : 1)) : 1;
       node.base.style.transform = `translate3d(${shiftX}px,${shiftY}px,0) scale(${1 + pose.glow * 0.16})`;
       node.base.style.opacity = baseFade;
+      if (node.sheet) {
+        const drawing = `translate3d(${pose.frame * -12.5}%,${MOVE_ROWS[pose.move] * (-100 / 3)}%,0)`;
+        if (node.drawing !== drawing) { node.sheet.style.transform = drawing; node.drawing = drawing; }
+      }
       if (node.flash) node.flash.style.opacity = pose.flash;
       if (node.halves) {
         const torn = pose.torn > 0.02;
@@ -387,7 +394,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
     <div className="theater-stage" ref={stageRef}>
       <div className="theater-board arena-replay-board" role="img" aria-label={`8 by 8 battle arena. ${players.length} on your side and ${enemies.length} against.`}>
       <div className="theater-ground" ref={groundRef} dangerouslySetInnerHTML={{ __html: groundMarkup(plan.environment) }} />
-      {[...plan.tracks.values()].map((track) => <Standee key={track.id} unit={track.base} mortal={track.mortal} asset={unitAsset(track.base, assets)} registerNode={registerNode} />)}
+      {[...plan.tracks.values()].map((track) => <Standee key={track.id} unit={track.base} mortal={track.mortal} over={complete} asset={unitAsset(track.base, assets)} registerNode={registerNode} />)}
       <div className="theater-plates">{units.map((unit) => <Plate key={unit.id} unit={unit} assets={assets} registerNode={registerNode} />)}</div>
       <div className="theater-dread" ref={dreadRef}><strong /></div>
       <div className="theater-effects" ref={fxRef} />

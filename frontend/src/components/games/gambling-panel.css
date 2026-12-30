@@ -1,29 +1,36 @@
 .gambling-games, .wager-picker__chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.gambling-games button, .wager-picker__chips button { min-height: 48px; padding: 6px; color: var(--tb-text); background: var(--tb-surface-raised); border: 1px solid var(--tb-border); border-radius: 9px; cursor: pointer; }
+.gambling-games button, .wager-picker__chips button { min-height: 48px; padding: 6px; color: var(--button-ink); background: var(--button-face); border: 1px solid var(--button-edge); border-radius: var(--round-button); cursor: pointer; }
+:is(.gambling-games, .wager-picker__chips) button:active:not(:disabled) { background-color: #cbdcf0; }
 .gambling-games button strong, .gambling-games button small { display: block; }
 .gambling-games button strong { font-size: 13px; }
-.gambling-games button small { margin-top: 2px; color: var(--tb-muted); font-size: 10px; }
+.gambling-games button small { margin-top: 2px; color: #4d5e74; font-size: 13px; }
 .wager-picker { display: grid; gap: 10px; margin-top: 12px; }
 .wager-picker__chips { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .wager-picker__chips button { font-size: 14px; font-weight: 700; }
-.gambling-games button[aria-pressed='true'], .wager-picker__chips button[aria-pressed='true'] { background: color-mix(in srgb, var(--tb-gold) 24%, var(--tb-surface-raised)); border-color: var(--tb-gold); }
-.gambling-games button:disabled, .wager-picker__chips button:disabled { cursor: not-allowed; opacity: .4; }
-.wager-picker__custom { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
+.gambling-games button[aria-pressed='true'], .wager-picker__chips button[aria-pressed='true'] { color: var(--gold-ink); background: var(--gold-face); border-color: var(--gold-edge); }
+.gambling-games button[aria-pressed='true'] small { color: #5d3d0b; }
+.gambling-games button:disabled, .wager-picker__chips button:disabled { color: var(--off-ink); background-color: var(--off); border-color: var(--off-edge); cursor: not-allowed; transition: color .15s .5s, background-color .15s .5s; }
+.wager-picker__custom { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
 /* 16px stops iOS from zooming the page when the field is focused. */
-.wager-picker__custom input { width: 130px; min-height: 44px; padding: 0 12px; color: var(--tb-text); background: var(--tb-bg-deep); border: 1px solid var(--tb-border); border-radius: 8px; font: inherit; font-size: 16px; }
-.gambling-problem { margin: 10px 0 0; color: var(--tb-gold); font-size: 12px; }
+.wager-picker__custom input { width: 130px; min-height: 44px; padding: 0 12px; color: var(--paper-ink); background: var(--paper); border: 1px solid var(--button-edge); border-radius: 10px; font: inherit; font-size: 16px; }
+.gambling-problem { min-height: 18px; margin: 10px 0 0; line-height: 18px; color: var(--tb-red); font-size: 14px; }
 .gambling-play { display: flex; gap: 8px; margin-top: 12px; }
-.gambling-play .shell-button { flex: 1; min-height: 48px; font-size: 13px; }
+.gambling-play .shell-button { flex: 1; min-height: 48px; padding-inline: 8px; font-size: 15px; }
 .gambling-empty { display: grid; gap: 10px; margin-top: 12px; }
-.gambling-empty p { margin: 0; font-size: 12px; }
+.gambling-empty p { margin: 0; font-size: 14px; }
 .gambling-panel .stream-outcome-banner { grid-template-columns: minmax(0, 1fr) auto; min-height: 44px; margin-top: 12px; }
 .gambling-panel .stream-outcome-banner > strong { grid-column: 1; text-transform: capitalize; }
 .gambling-panel .stream-outcome-banner > b { grid-column: 2; }
 .gambling-panel .shell-blackjack-surface { margin-top: 12px; }
-.shell-blackjack-surface .shell-card-actions .shell-button { flex: 1; min-height: 48px; font-size: 13px; }
-.shell-blackjack-surface .blackjack-time { color: var(--tb-gold); font-size: 12px; }
+.shell-blackjack-surface .shell-card-actions .shell-button { flex: 1; min-height: 48px; padding-inline: 8px; font-size: 15px; }
+.shell-blackjack-surface .blackjack-time { height: 20px; color: var(--tb-gold); font-size: 14px; }
+/* One row each, whatever the hand: the buttons below stay where the thumb is. */
+.shell-blackjack-surface .shell-gambling-meta { flex-wrap: nowrap; }
+.shell-blackjack-surface .shell-gambling-meta > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shell-blackjack-surface .shell-playing-card-row { flex-wrap: nowrap; }
+.shell-blackjack-surface .shell-playing-card { flex: 0 1 38px; min-width: 0; }
 .recovery-card__status { display: grid; gap: 4px; margin-bottom: 12px; font-size: 13px; }
 .recovery-card__status strong { font-size: 18px; }
 .recovery-card__status span { color: var(--tb-muted); }
-.recovery-card .shell-card-actions .shell-button { flex: 1; min-height: 48px; font-size: 13px; }
+.recovery-card .shell-card-actions .shell-button { flex: 1; min-height: 48px; padding-inline: 8px; font-size: 15px; }
 .gambling-panel__end { display: block; scroll-margin-bottom: 40px; }

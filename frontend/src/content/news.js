@@ -5,6 +5,37 @@
  */
 export const NEWS = Object.freeze([
   {
+    id: '2026-12-30-new-look',
+    date: '2026-12-30',
+    title: 'A bright new look',
+    added: [
+      'Every Hero, monster, item and Town is drawn anew, bright and in 3D.',
+      'Heroes and monsters now move: they stand, walk and strike.',
+      'Twelve new monsters to Hunt, eight more on Adventures, and 14 new Quests.',
+      'Team bonuses have icons and show which fighters give them.',
+      'New Heroes get a tip for what to do next, up to the first Dungeon.',
+    ],
+    better: [
+      'Light cards, clear text and gold buttons, made to be easy on the eyes.',
+      'Heal is one tap away as soon as your HP is below half.',
+      'The first Hunts are gentler, and the first levels fill your HP.',
+      'Auto-Hunt gives no XP once you outgrow an Area. Gold and items stay.',
+    ],
+  },
+  {
+    id: '2026-12-30-steady',
+    date: '2026-12-30',
+    title: 'Everything holds still',
+    added: [],
+    better: [
+      'Blackjack cards and buttons stay in one place from the deal to the result.',
+      'The Resume bar only shows when your open hand is out of sight.',
+      'Buttons no longer blink grey on every tap.',
+      'The chat stays put while you type a command or start a Hunt.',
+      'Notices no longer squeeze the game on a wide screen.',
+    ],
+  },
+  {
     id: '2026-12-29-raid',
     date: '2026-12-29',
     title: 'A giant over the Town',

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { FIGMA_CHARACTER_LIBRARY } from '../src/content/FigmaCharacterLibrary.js';
@@ -9,6 +10,24 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const SOURCE_DIR = path.join(ROOT, 'public', 'assets', 'generated');
 const OUTPUT_DIR = path.join(ROOT, 'public', 'assets', 'runtime');
 const CATALOG_MODULE = path.join(ROOT, 'public', 'visual-asset-catalog.js');
+
+// Rendered from the models in art/blender, already in their final size and format.
+const FIGURES_DIR = path.join(SOURCE_DIR, 'figures', 'v1');
+const THINGS_DIR = path.join(SOURCE_DIR, 'things', 'v1');
+
+async function copyRendered(file, name) {
+  const data = await readFile(file);
+  const { width, height } = await sharp(data).metadata();
+  const target = `${name}.${createHash('sha256').update(data).digest('hex').slice(0, 12)}.webp`;
+  await writeFile(path.join(OUTPUT_DIR, target), data);
+  return { info: { width, height }, name: target };
+}
+
+/** The picture modelled for this item or icon, or null while there is none. */
+async function renderedThing(visualAssetId) {
+  const file = path.join(THINGS_DIR, `${visualAssetId}.webp`);
+  return existsSync(file) ? copyRendered(file, visualAssetId.replace(/\.v\d+$/, '').replaceAll('.', '-')) : null;
+}
 
 const palettes = ['wood', 'iron', 'steel', 'gold', 'ice', 'void', 'holy', 'fire'];
 const itemRows = [
@@ -213,15 +232,17 @@ for (const sheet of sheets) {
       } catch (error) {
         throw new Error(`Could not extract ${sheet.file} row ${rowIndex} column ${columnIndex} (${left},${top},${right},${bottom}): ${error.message}`);
       }
-      const { data, info } = rendered;
+      const modelled = await renderedThing(visualAssetId);
+      const { data } = rendered;
+      const { info } = modelled || rendered;
       const hash = createHash('sha256').update(data).digest('hex').slice(0, 12);
-      const name = `${sheet.kind}-${semanticSlug}.${hash}.webp`;
-      await writeFile(path.join(OUTPUT_DIR, name), data);
+      const name = modelled?.name || `${sheet.kind}-${semanticSlug}.${hash}.webp`;
+      if (!modelled) await writeFile(path.join(OUTPUT_DIR, name), data);
       assets.push({
         id: visualAssetId,
         kind: sheet.kind,
         label: label.replace(/\b\w/g, (letter) => letter.toUpperCase()),
-        description: `Pixel-art ${label}.`,
+        description: modelled ? `${label[0].toUpperCase()}${label.slice(1)}.` : `Pixel-art ${label}.`,
         tags: tags(sheet.kind, label),
         src: `/assets/runtime/${name}`,
         width: info.width,
@@ -231,6 +252,32 @@ for (const sheet of sheets) {
       });
     }
   }
+}
+
+// Icons that were never on a sheet: modelled in art/blender from the start.
+const AUTHORED_ICONS = Object.freeze([
+  { slug: 'trait-shieldwall', label: 'Shieldwall', description: 'A blue shield with two white chevrons.' },
+  { slug: 'trait-deadeye', label: 'Deadeye', description: 'A red-orange crosshair.' },
+  { slug: 'trait-spellbound', label: 'Spellbound', description: 'A violet star.' },
+  { slug: 'trait-lifebinder', label: 'Lifebinder', description: 'A green heart with the veins of a leaf.' },
+  { slug: 'trait-swift', label: 'Swift', description: 'A teal boot with a white wing.' },
+  { slug: 'trait-wild', label: 'Wild', description: 'An amber paw with claws.' },
+]);
+for (const { slug: name, label, description } of AUTHORED_ICONS) {
+  const id = `icon.${name}.v1`;
+  const modelled = await renderedThing(id);
+  if (!modelled) throw new Error(`Render ${id} with art/blender/render_things.py first.`);
+  assets.push({
+    id,
+    kind: 'icon',
+    label,
+    description,
+    tags: tags('icon', name.replaceAll('-', ' ')),
+    src: `/assets/runtime/${modelled.name}`,
+    width: modelled.info.width,
+    height: modelled.info.height,
+    provenance: { creator: 'Threadbound project', license: 'project-owned-ai-generated' },
+  });
 }
 
 for (const authored of FIGMA_BATTLE_ASSETS) {
@@ -257,14 +304,14 @@ for (const authored of FIGMA_BATTLE_ASSETS) {
 
 for (const authored of FIGMA_ITEM_LIBRARY) {
   const source = path.join(SOURCE_DIR, 'figma-item-library', 'v1', authored.sourceFilename);
-  const rendered = await sharp(source)
+  const modelled = await renderedThing(authored.visualAssetId);
+  const rendered = modelled || await sharp(source)
     .ensureAlpha()
     .resize({ width: 256, height: 256, fit: 'inside', kernel: sharp.kernel.nearest })
     .webp({ lossless: true, effort: 6 })
     .toBuffer({ resolveWithObject: true });
-  const hash = createHash('sha256').update(rendered.data).digest('hex').slice(0, 12);
-  const runtimeFilename = `figma-item-${slug(authored.sourceName)}.${hash}.webp`;
-  await writeFile(path.join(OUTPUT_DIR, runtimeFilename), rendered.data);
+  const runtimeFilename = modelled?.name || `figma-item-${slug(authored.sourceName)}.${createHash('sha256').update(rendered.data).digest('hex').slice(0, 12)}.webp`;
+  if (!modelled) await writeFile(path.join(OUTPUT_DIR, runtimeFilename), rendered.data);
   const sourcePath = `public/assets/generated/figma-item-library/v1/${authored.sourceFilename}`;
   assets.push({
     id: authored.visualAssetId,
@@ -293,10 +340,33 @@ for (const authored of FIGMA_ITEM_LIBRARY) {
   });
 }
 
+/** Figures that never had an older picture. Each needs its still and moves in FIGURES_DIR. */
+const NEW_FIGURES = [
+  { id: 'boss.skybell-griffin.v1', kind: 'boss', name: 'skybell-griffin', label: 'Skybell Griffin', tags: ['boss', 'griffin', 'sky', 'highland'] },
+];
+for (const { name, label, ...figure } of NEW_FIGURES) {
+  const still = path.join(FIGURES_DIR, `${name}.webp`);
+  if (!existsSync(still)) continue;
+  const rendered = await copyRendered(still, `figure-${name}`);
+  const moves = await copyRendered(path.join(FIGURES_DIR, `${name}.moves.webp`), `figure-${name}-moves`);
+  assets.push({
+    ...figure, label, description: `${label}, modelled in Blender for this project.`, family: 'figure',
+    src: `/assets/runtime/${rendered.name}`, moves: `/assets/runtime/${moves.name}`, width: rendered.info.width, height: rendered.info.height,
+    provenance: { sourceCollection: 'blender-figures-v1', creator: 'Threadbound project', license: 'project-owned-ai-generated' },
+  });
+}
+
 const renderedCharacterLibrarySources = new Map();
 for (const authored of FIGMA_CHARACTER_LIBRARY) {
   const source = path.join(SOURCE_DIR, 'figma-character-library', 'v1', authored.sourceFilename);
   let rendered = renderedCharacterLibrarySources.get(authored.sourceFilename);
+  const figure = path.join(FIGURES_DIR, `${slug(authored.sourceName)}.webp`);
+  if (!rendered && existsSync(figure)) {
+    rendered = await copyRendered(figure, `figure-${slug(authored.sourceName)}`);
+    const moves = figure.replace(/\.webp$/, '.moves.webp');
+    if (existsSync(moves)) rendered.moves = (await copyRendered(moves, `figure-${slug(authored.sourceName)}-moves`)).name;
+    renderedCharacterLibrarySources.set(authored.sourceFilename, rendered);
+  }
   if (!rendered) {
     rendered = await sharp(source)
       .ensureAlpha()
@@ -321,6 +391,7 @@ for (const authored of FIGMA_CHARACTER_LIBRARY) {
       role: authored.role,
       tags: [...new Set([kind, ...authored.tags])],
       src: `/assets/runtime/${rendered.name}`,
+      ...(rendered.moves ? { moves: `/assets/runtime/${rendered.moves}` } : {}),
       width: rendered.info.width,
       height: rendered.info.height,
       provenance: {

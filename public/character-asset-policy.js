@@ -95,7 +95,8 @@ export function resolveThreadboundCharacterVisual(entity = {}, kind = 'mob') {
   const replacement = visualAsset(LEGACY_ASSET_COMPATIBILITY[entity.visualAssetId], expectedKind);
   if (isModernCharacterAsset(replacement, expectedKind)) return replacement;
 
-  const candidates = modernCharacterAssets(expectedKind);
+  // Only the library's own figures: a new figure must not reshuffle who already stands in for whom.
+  const candidates = modernCharacterAssets(expectedKind).filter((asset) => asset.provenance.sourceCollection === FIGMA_CHARACTER_SOURCE_COLLECTION);
   if (!candidates.length) return null;
   const seed = entity.visualAssetId || entity.visualAssetKey || entity.id || entity.enemyId || entity.definitionId || entity.npcId || entity.playerId || entity.name || 'threadbound-character';
   return candidates[stableIndex(seed, candidates.length)] || candidates[0];

@@ -26,6 +26,7 @@ test('a golden monster is announced, looks golden, and pays on the card once the
   const { id } = await signIn(page, 'hunter');
   await page.goto('/game');
   const golden = goldenHunt(id);
+  expect(golden.enemyName).toMatch(/^Golden /);
   let told = null;
   const swap = async (route) => {
     const response = await route.fetch();
@@ -44,13 +45,13 @@ test('a golden monster is announced, looks golden, and pays on the card once the
   await page.getByTestId('stream-context-hunt').click();
 
   const card = page.locator('.stream-entry[data-own]').getByTestId('stream-hunt-rich-card').last();
-  await expect(card.getByTestId('rare-banner')).toContainText('Golden Bouncebud Slime');
+  await expect(card.getByTestId('rare-banner')).toContainText(golden.enemyName);
   await expect(card.getByTestId('shared-battle-enemy')).toHaveClass(/is-rare/);
   await expect(card.locator('.theater-standee.is-rare')).toHaveCount(1);
   await expect(card.getByTestId('rare-win')).toHaveCount(0);
   await card.getByRole('button', { name: 'Skip to battle result' }).click();
   await expect(card.getByTestId('rare-win')).toContainText('Rare: 3× Gold, 2× XP, better item');
-  await expect(card.getByTestId('shared-battle-result')).toContainText('Defeated Golden Bouncebud Slime');
+  await expect(card.getByTestId('shared-battle-result')).toContainText(`Defeated ${golden.enemyName}`);
   await expect(card.getByTestId('hunt-loot')).toBeVisible();
   await expect(card.getByTestId('rare-banner')).toHaveCount(0);
   await expect(card.locator('.coin-burst')).toHaveCount(0, { timeout: 5000 });

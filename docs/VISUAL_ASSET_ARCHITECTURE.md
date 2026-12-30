@@ -35,6 +35,17 @@ New equipment defaults use the Figma item library. Its 156 slot-compatible equip
 
 The Figma character library remains grouped by authoring family: humanoids (boards XIII–XIX) can author `character` or `mob` aliases; common mobs (XX–XXVII) author `mob`; elite boards (XXVIII–XXIX) author `mob` and `boss`. The stable IDs are derived from the source name, for example `character.road-sellsword.v1`, `mob.marsh-blob.v1`, and `boss.iron-husk.v1`. Catalog records carry family, role, board category, and source-master provenance.
 
+## Blender figures and pictures
+
+Since 2026-12-30 the figures, items and icons are modelled in Blender by the scripts in `art/blender/` (owner request: bright and chunky, neither childish nor dark). The semantic IDs did not change, so saves, content and Arc Manifests keep working.
+
+- `kit.py` holds materials, rounded shapes, bones, light and camera. `gear.py`, `people.py` and the other part files build on it. Each `cast_*.py` lists models with their moves and picture height.
+- `python art/blender/render.py <frames> [names]` renders with the `bpy` package (Blender 5, CPU is enough, about ten seconds a figure). `node art/blender/pack.mjs <frames> [names]` writes `public/assets/generated/figures/v1/<name>.webp`, the still, and `<name>.moves.webp`, the sheet of 8 by 3 frames of 192 px: idle, walk, attack.
+- `public/assets/generated/things/v1/<visualAssetId>.webp` does the same for items and icons.
+- `npm run assets:generate` prefers these pictures over the older source of the same asset and adds `moves` to the catalog record of a figure that has a sheet.
+
+`Figure` with `move` and the battle board show the still first and swap to the sheet once it is decoded (`frontend/src/screens/moves.jsx`). Only a transform moves. Long lists stay still, and phones that save data or ask for less motion never fetch a sheet.
+
 ## Regeneration
 
 Run `npm run assets:generate`. The command removes only generator-owned, content-hashed WebP files under `public/assets/runtime/`, recreates sheet crops, renders the committed Figma battle, item, and character sources, and rewrites `public/visual-asset-catalog.js`. Review changed images and catalog labels before committing.

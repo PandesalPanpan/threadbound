@@ -1,8 +1,9 @@
 import { Character } from '../domain/Character.js';
 import { projectAutomaticBattleResult } from './AutomaticBattleReadModel.js';
-import { adventureRewardForArea, itemRewardProfileForArea, pickAreaAdventureEncounter } from '../content/AreaContentCatalog.js';
+import { adventureRewardForArea, areaTraining, itemRewardProfileForArea, pickAreaAdventureEncounter } from '../content/AreaContentCatalog.js';
 import { resolveActivityCooldown } from '../domain/ActivityCooldownPolicy.js';
 import { ADVENTURE_COOLDOWN_SECONDS, capAdventureLoot, resolveAdventureRewards } from '../domain/AdventureRewardPolicy.js';
+import { trainingExperience, trainingShare } from '../domain/AreaTrainingPolicy.js';
 import { resolveNormalDeathPenalty } from '../domain/DeathPenaltyPolicy.js';
 import { applyFightBuffs } from '../domain/FightBuffPolicy.js';
 import { ItemGenerator } from '../domain/ItemGenerator.js';
@@ -97,7 +98,7 @@ export class AdventureService {
     if (Number.isNaN(now.getTime())) throw new Error('Adventure time must be a valid date.');
     const storedCooldown = this.cooldownRepository.get(playerId, { now });
     if (!storedCooldown.ready) {
-      const error = new Error(`Adventure is recharging. Ready in ${storedCooldown.remainingSeconds}s (${storedCooldown.nextReadyAt}).`);
+      const error = new Error(`Adventure is recharging. Ready in ${storedCooldown.remainingSeconds}s.`);
       error.code = 'adventure_cooldown';
       error.nextReadyAt = storedCooldown.nextReadyAt;
       error.remainingSeconds = storedCooldown.remainingSeconds;
@@ -135,13 +136,18 @@ export class AdventureService {
     });
     const battleReplay = projectAutomaticBattleResult(result.battle, { viewerId: player.id });
 
-    const rewards = resolveAdventureRewards({
+    const { level } = progressionForExperience(this.progressionRepository.get(playerId).experience);
+    const share = trainingShare({ level, ...areaTraining(area.currentAreaNumber) });
+    const offered = resolveAdventureRewards({
       areaNumber: area.currentAreaNumber,
       rewardProfile: adventureRewardForArea(area.currentAreaNumber),
       victory: result.victory,
       lootRoll: this.rewardRng(),
       storyRoll: this.storyRng(),
     });
+
+    const rewards = { ...offered, experience: trainingExperience(offered.experience, share) };
+    const outgrown = result.victory && share < 1;
 
     let item = null;
     if (result.victory && rewards.drop) {
@@ -159,7 +165,7 @@ export class AdventureService {
           cooldownSeconds: cooldownPolicy.effectiveCooldownSeconds,
         });
         if (!cooldown.claimed) {
-          const error = new Error(`Adventure is recharging. Ready in ${cooldown.remainingSeconds}s (${cooldown.nextReadyAt}).`);
+          const error = new Error(`Adventure is recharging. Ready in ${cooldown.remainingSeconds}s.`);
           error.code = 'adventure_cooldown';
           error.nextReadyAt = cooldown.nextReadyAt;
           error.remainingSeconds = cooldown.remainingSeconds;
@@ -242,7 +248,7 @@ export class AdventureService {
         const currentCooldown = this.cooldownRepository.get(playerId, { now });
         error.nextReadyAt = currentCooldown.nextReadyAt || error.nextReadyAt;
         error.remainingSeconds = currentCooldown.remainingSeconds;
-        error.message = `Adventure is recharging. Ready in ${error.remainingSeconds}s (${error.nextReadyAt}).`;
+        error.message = `Adventure is recharging. Ready in ${error.remainingSeconds}s.`;
       }
       throw error;
     }
@@ -269,6 +275,7 @@ export class AdventureService {
       gold: rewards.gold,
       experienceGained: rewards.experience,
       xp: rewards.experience,
+      ...(outgrown ? { outgrown } : {}),
       experience: progression.experience,
       level: progression.level,
       leveledUp: levelsGained > 0,

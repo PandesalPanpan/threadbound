@@ -23,7 +23,7 @@ export const RaidGiant = memo(function RaidGiant({ raid: known, onOpen }) {
   const { raid, hit } = useRaid(known);
   const waiting = chestWaits(known, raid);
   return <button type="button" className={`world__giant${raid.down ? ' is-down' : ''}${waiting ? ' is-hot' : ''}`} style={{ left: SPOT.x }} onClick={() => onOpen(SPOT)} data-testid="world-raid" aria-label={`${raid.name}, the boss everyone fights. ${stateOf(raid)}`}>
-    <span className="world__giant-body" key={hit?.count || 0} data-hit={hit ? '' : undefined}><Figure entity={{ ...raid, isBoss: true }} side="foe" size={230} base={false} /></span>
+    <span className="world__giant-body" key={hit?.count || 0} data-hit={hit ? '' : undefined}><Figure entity={{ ...raid, isBoss: true }} side="foe" size={230} move="idle" base={false} /></span>
     <span className="world__giant-sign">{raid.down || waiting ? null : <Meter tone="boss" value={raid.hp} max={raid.maxHp} label={stateOf(raid)} />}<strong>{waiting ? 'Open your chest' : raid.down ? `${raid.name} fell` : raid.name}</strong></span>
     <HitFloat hit={hit} own={own.id} />
   </button>;

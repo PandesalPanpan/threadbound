@@ -2997,15 +2997,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.wood-sword.v1",
     "kind": "item",
     "label": "Wood Sword",
-    "description": "Pixel-art wood sword.",
+    "description": "Wood sword.",
     "tags": [
       "item",
       "wood",
       "sword"
     ],
-    "src": "/assets/runtime/item-wood-sword.c261578357bf.webp",
-    "width": 88,
-    "height": 98,
+    "src": "/assets/runtime/item-wood-sword.eb82d367feee.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3020,15 +3020,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-sword.v1",
     "kind": "item",
     "label": "Iron Sword",
-    "description": "Pixel-art iron sword.",
+    "description": "Iron sword.",
     "tags": [
       "item",
       "iron",
       "sword"
     ],
-    "src": "/assets/runtime/item-iron-sword.8ae034187076.webp",
-    "width": 91,
-    "height": 102,
+    "src": "/assets/runtime/item-iron-sword.757b703816c9.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3043,15 +3043,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.steel-sword.v1",
     "kind": "item",
     "label": "Steel Sword",
-    "description": "Pixel-art steel sword.",
+    "description": "Steel sword.",
     "tags": [
       "item",
       "steel",
       "sword"
     ],
-    "src": "/assets/runtime/item-steel-sword.43ee58b9f6c8.webp",
-    "width": 98,
-    "height": 106,
+    "src": "/assets/runtime/item-steel-sword.594f9ae38557.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3066,15 +3066,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-sword.v1",
     "kind": "item",
     "label": "Gold Sword",
-    "description": "Pixel-art gold sword.",
+    "description": "Gold sword.",
     "tags": [
       "item",
       "gold",
       "sword"
     ],
-    "src": "/assets/runtime/item-gold-sword.033a00c6d265.webp",
-    "width": 98,
-    "height": 108,
+    "src": "/assets/runtime/item-gold-sword.4e5dbb9d04e5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3089,15 +3089,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-sword.v1",
     "kind": "item",
     "label": "Ice Sword",
-    "description": "Pixel-art ice sword.",
+    "description": "Ice sword.",
     "tags": [
       "item",
       "ice",
       "sword"
     ],
-    "src": "/assets/runtime/item-ice-sword.5e6960fed05a.webp",
-    "width": 94,
-    "height": 110,
+    "src": "/assets/runtime/item-ice-sword.7d420bcaaa85.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3112,15 +3112,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-sword.v1",
     "kind": "item",
     "label": "Void Sword",
-    "description": "Pixel-art void sword.",
+    "description": "Void sword.",
     "tags": [
       "item",
       "void",
       "sword"
     ],
-    "src": "/assets/runtime/item-void-sword.9bf6b81c26ca.webp",
-    "width": 92,
-    "height": 111,
+    "src": "/assets/runtime/item-void-sword.bd834f10ae30.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3135,15 +3135,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.holy-sword.v1",
     "kind": "item",
     "label": "Holy Sword",
-    "description": "Pixel-art holy sword.",
+    "description": "Holy sword.",
     "tags": [
       "item",
       "holy",
       "sword"
     ],
-    "src": "/assets/runtime/item-holy-sword.e0a8a8286301.webp",
-    "width": 70,
-    "height": 102,
+    "src": "/assets/runtime/item-holy-sword.dddbb0b57e28.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3158,15 +3158,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-sword.v1",
     "kind": "item",
     "label": "Fire Sword",
-    "description": "Pixel-art fire sword.",
+    "description": "Fire sword.",
     "tags": [
       "item",
       "fire",
       "sword"
     ],
-    "src": "/assets/runtime/item-fire-sword.e81d205ade65.webp",
-    "width": 62,
-    "height": 112,
+    "src": "/assets/runtime/item-fire-sword.3cdbad1a8c58.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3181,15 +3181,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.wood-dagger.v1",
     "kind": "item",
     "label": "Wood Dagger",
-    "description": "Pixel-art wood dagger.",
+    "description": "Wood dagger.",
     "tags": [
       "item",
       "wood",
       "dagger"
     ],
-    "src": "/assets/runtime/item-wood-dagger.82bbeb7c0806.webp",
-    "width": 69,
-    "height": 105,
+    "src": "/assets/runtime/item-wood-dagger.4caec53b4222.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3204,15 +3204,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-dagger.v1",
     "kind": "item",
     "label": "Iron Dagger",
-    "description": "Pixel-art iron dagger.",
+    "description": "Iron dagger.",
     "tags": [
       "item",
       "iron",
       "dagger"
     ],
-    "src": "/assets/runtime/item-iron-dagger.eeb221308be8.webp",
-    "width": 78,
-    "height": 89,
+    "src": "/assets/runtime/item-iron-dagger.08ca2176a1fc.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3227,15 +3227,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-dagger.v1",
     "kind": "item",
     "label": "Gold Dagger",
-    "description": "Pixel-art gold dagger.",
+    "description": "Gold dagger.",
     "tags": [
       "item",
       "gold",
       "dagger"
     ],
-    "src": "/assets/runtime/item-gold-dagger.8a08e02b2f9d.webp",
-    "width": 72,
-    "height": 85,
+    "src": "/assets/runtime/item-gold-dagger.c31d05d86075.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3250,15 +3250,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-dagger.v1",
     "kind": "item",
     "label": "Ice Dagger",
-    "description": "Pixel-art ice dagger.",
+    "description": "Ice dagger.",
     "tags": [
       "item",
       "ice",
       "dagger"
     ],
-    "src": "/assets/runtime/item-ice-dagger.298cd3ec8c7c.webp",
-    "width": 69,
-    "height": 94,
+    "src": "/assets/runtime/item-ice-dagger.166df8b19259.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3273,15 +3273,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-dagger.v1",
     "kind": "item",
     "label": "Void Dagger",
-    "description": "Pixel-art void dagger.",
+    "description": "Void dagger.",
     "tags": [
       "item",
       "void",
       "dagger"
     ],
-    "src": "/assets/runtime/item-void-dagger.508e7cc56c65.webp",
-    "width": 73,
-    "height": 95,
+    "src": "/assets/runtime/item-void-dagger.43982eaac4d5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3296,15 +3296,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-dagger.v1",
     "kind": "item",
     "label": "Fire Dagger",
-    "description": "Pixel-art fire dagger.",
+    "description": "Fire dagger.",
     "tags": [
       "item",
       "fire",
       "dagger"
     ],
-    "src": "/assets/runtime/item-fire-dagger.8cd9d0a47bef.webp",
-    "width": 78,
-    "height": 100,
+    "src": "/assets/runtime/item-fire-dagger.27cbe12cd800.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3319,15 +3319,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.crimson-dagger.v1",
     "kind": "item",
     "label": "Crimson Dagger",
-    "description": "Pixel-art crimson dagger.",
+    "description": "Crimson dagger.",
     "tags": [
       "item",
       "crimson",
       "dagger"
     ],
-    "src": "/assets/runtime/item-crimson-dagger.b63cf827302f.webp",
-    "width": 80,
-    "height": 99,
+    "src": "/assets/runtime/item-crimson-dagger.ba34c153bc4a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3342,15 +3342,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.wood-spear.v1",
     "kind": "item",
     "label": "Wood Spear",
-    "description": "Pixel-art wood spear.",
+    "description": "Wood spear.",
     "tags": [
       "item",
       "wood",
       "spear"
     ],
-    "src": "/assets/runtime/item-wood-spear.cc31c956ace1.webp",
-    "width": 97,
-    "height": 112,
+    "src": "/assets/runtime/item-wood-spear.333324ec4f14.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3365,15 +3365,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-spear.v1",
     "kind": "item",
     "label": "Iron Spear",
-    "description": "Pixel-art iron spear.",
+    "description": "Iron spear.",
     "tags": [
       "item",
       "iron",
       "spear"
     ],
-    "src": "/assets/runtime/item-iron-spear.60f84ca5fa94.webp",
-    "width": 98,
-    "height": 112,
+    "src": "/assets/runtime/item-iron-spear.058926159e8d.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3388,15 +3388,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.steel-spear.v1",
     "kind": "item",
     "label": "Steel Spear",
-    "description": "Pixel-art steel spear.",
+    "description": "Steel spear.",
     "tags": [
       "item",
       "steel",
       "spear"
     ],
-    "src": "/assets/runtime/item-steel-spear.b4666d0dd0f9.webp",
-    "width": 99,
-    "height": 112,
+    "src": "/assets/runtime/item-steel-spear.a76e04585ffa.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3411,15 +3411,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-spear.v1",
     "kind": "item",
     "label": "Gold Spear",
-    "description": "Pixel-art gold spear.",
+    "description": "Gold spear.",
     "tags": [
       "item",
       "gold",
       "spear"
     ],
-    "src": "/assets/runtime/item-gold-spear.96e88e17f4b3.webp",
-    "width": 100,
-    "height": 113,
+    "src": "/assets/runtime/item-gold-spear.71d2d60ce0bc.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3434,15 +3434,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-spear.v1",
     "kind": "item",
     "label": "Ice Spear",
-    "description": "Pixel-art ice spear.",
+    "description": "Ice spear.",
     "tags": [
       "item",
       "ice",
       "spear"
     ],
-    "src": "/assets/runtime/item-ice-spear.111047dc0451.webp",
-    "width": 103,
-    "height": 115,
+    "src": "/assets/runtime/item-ice-spear.173adac01694.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3457,15 +3457,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-spear.v1",
     "kind": "item",
     "label": "Void Spear",
-    "description": "Pixel-art void spear.",
+    "description": "Void spear.",
     "tags": [
       "item",
       "void",
       "spear"
     ],
-    "src": "/assets/runtime/item-void-spear.84127245009c.webp",
-    "width": 102,
-    "height": 114,
+    "src": "/assets/runtime/item-void-spear.108c36b25e4b.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3480,15 +3480,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.holy-spear.v1",
     "kind": "item",
     "label": "Holy Spear",
-    "description": "Pixel-art holy spear.",
+    "description": "Holy spear.",
     "tags": [
       "item",
       "holy",
       "spear"
     ],
-    "src": "/assets/runtime/item-holy-spear.8c28eb540c69.webp",
-    "width": 100,
-    "height": 114,
+    "src": "/assets/runtime/item-holy-spear.37411aeeaeb2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3503,15 +3503,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-spear.v1",
     "kind": "item",
     "label": "Fire Spear",
-    "description": "Pixel-art fire spear.",
+    "description": "Fire spear.",
     "tags": [
       "item",
       "fire",
       "spear"
     ],
-    "src": "/assets/runtime/item-fire-spear.a14a718b9f9c.webp",
-    "width": 90,
-    "height": 109,
+    "src": "/assets/runtime/item-fire-spear.7b59afc8c1c5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3526,15 +3526,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.wood-axe.v1",
     "kind": "item",
     "label": "Wood Axe",
-    "description": "Pixel-art wood axe.",
+    "description": "Wood axe.",
     "tags": [
       "item",
       "wood",
       "axe"
     ],
-    "src": "/assets/runtime/item-wood-axe.a63eaaaab35a.webp",
-    "width": 81,
-    "height": 102,
+    "src": "/assets/runtime/item-wood-axe.88ae6c05b555.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3549,15 +3549,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-axe.v1",
     "kind": "item",
     "label": "Iron Axe",
-    "description": "Pixel-art iron axe.",
+    "description": "Iron axe.",
     "tags": [
       "item",
       "iron",
       "axe"
     ],
-    "src": "/assets/runtime/item-iron-axe.01457b5e16f7.webp",
-    "width": 85,
-    "height": 103,
+    "src": "/assets/runtime/item-iron-axe.451bbfa17586.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3572,15 +3572,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.steel-axe.v1",
     "kind": "item",
     "label": "Steel Axe",
-    "description": "Pixel-art steel axe.",
+    "description": "Steel axe.",
     "tags": [
       "item",
       "steel",
       "axe"
     ],
-    "src": "/assets/runtime/item-steel-axe.d793fd7096de.webp",
-    "width": 81,
-    "height": 99,
+    "src": "/assets/runtime/item-steel-axe.759b0390a75c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3595,15 +3595,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-axe.v1",
     "kind": "item",
     "label": "Gold Axe",
-    "description": "Pixel-art gold axe.",
+    "description": "Gold axe.",
     "tags": [
       "item",
       "gold",
       "axe"
     ],
-    "src": "/assets/runtime/item-gold-axe.a1f88baab19b.webp",
-    "width": 79,
-    "height": 104,
+    "src": "/assets/runtime/item-gold-axe.01aa74bb5a36.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3618,15 +3618,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-axe.v1",
     "kind": "item",
     "label": "Ice Axe",
-    "description": "Pixel-art ice axe.",
+    "description": "Ice axe.",
     "tags": [
       "item",
       "ice",
       "axe"
     ],
-    "src": "/assets/runtime/item-ice-axe.d4028ec0e642.webp",
-    "width": 81,
-    "height": 104,
+    "src": "/assets/runtime/item-ice-axe.a28c9d434bdf.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3641,15 +3641,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-axe.v1",
     "kind": "item",
     "label": "Void Axe",
-    "description": "Pixel-art void axe.",
+    "description": "Void axe.",
     "tags": [
       "item",
       "void",
       "axe"
     ],
-    "src": "/assets/runtime/item-void-axe.a39c4fe3e4bd.webp",
-    "width": 81,
-    "height": 104,
+    "src": "/assets/runtime/item-void-axe.cbe199c217d3.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3664,15 +3664,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-axe.v1",
     "kind": "item",
     "label": "Fire Axe",
-    "description": "Pixel-art fire axe.",
+    "description": "Fire axe.",
     "tags": [
       "item",
       "fire",
       "axe"
     ],
-    "src": "/assets/runtime/item-fire-axe.cc577ba09237.webp",
-    "width": 89,
-    "height": 107,
+    "src": "/assets/runtime/item-fire-axe.14c527ea5bdb.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3687,15 +3687,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.wood-bow.v1",
     "kind": "item",
     "label": "Wood Bow",
-    "description": "Pixel-art wood bow.",
+    "description": "Wood bow.",
     "tags": [
       "item",
       "wood",
       "bow"
     ],
-    "src": "/assets/runtime/item-wood-bow.4dd028d6e66a.webp",
-    "width": 78,
-    "height": 112,
+    "src": "/assets/runtime/item-wood-bow.859d1b837d5b.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3710,15 +3710,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-bow.v1",
     "kind": "item",
     "label": "Iron Bow",
-    "description": "Pixel-art iron bow.",
+    "description": "Iron bow.",
     "tags": [
       "item",
       "iron",
       "bow"
     ],
-    "src": "/assets/runtime/item-iron-bow.983426123a05.webp",
-    "width": 106,
-    "height": 121,
+    "src": "/assets/runtime/item-iron-bow.a5fb613f12e3.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3733,15 +3733,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.steel-bow.v1",
     "kind": "item",
     "label": "Steel Bow",
-    "description": "Pixel-art steel bow.",
+    "description": "Steel bow.",
     "tags": [
       "item",
       "steel",
       "bow"
     ],
-    "src": "/assets/runtime/item-steel-bow.963bf82a03bb.webp",
-    "width": 100,
-    "height": 119,
+    "src": "/assets/runtime/item-steel-bow.2585635880c6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3756,15 +3756,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-bow.v1",
     "kind": "item",
     "label": "Gold Bow",
-    "description": "Pixel-art gold bow.",
+    "description": "Gold bow.",
     "tags": [
       "item",
       "gold",
       "bow"
     ],
-    "src": "/assets/runtime/item-gold-bow.6e65e5afaaf2.webp",
-    "width": 92,
-    "height": 121,
+    "src": "/assets/runtime/item-gold-bow.7e6d104e1d67.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3779,15 +3779,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.nature-bow.v1",
     "kind": "item",
     "label": "Nature Bow",
-    "description": "Pixel-art nature bow.",
+    "description": "Nature bow.",
     "tags": [
       "item",
       "nature",
       "bow"
     ],
-    "src": "/assets/runtime/item-nature-bow.254571ea435e.webp",
-    "width": 91,
-    "height": 121,
+    "src": "/assets/runtime/item-nature-bow.7095e465f5ab.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3802,15 +3802,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-bow.v1",
     "kind": "item",
     "label": "Void Bow",
-    "description": "Pixel-art void bow.",
+    "description": "Void bow.",
     "tags": [
       "item",
       "void",
       "bow"
     ],
-    "src": "/assets/runtime/item-void-bow.c45fb02a223c.webp",
-    "width": 89,
-    "height": 121,
+    "src": "/assets/runtime/item-void-bow.4c38981c3953.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3825,15 +3825,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.holy-bow.v1",
     "kind": "item",
     "label": "Holy Bow",
-    "description": "Pixel-art holy bow.",
+    "description": "Holy bow.",
     "tags": [
       "item",
       "holy",
       "bow"
     ],
-    "src": "/assets/runtime/item-holy-bow.732d5312fdc2.webp",
-    "width": 84,
-    "height": 109,
+    "src": "/assets/runtime/item-holy-bow.60410e7e725e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3848,15 +3848,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-bow.v1",
     "kind": "item",
     "label": "Fire Bow",
-    "description": "Pixel-art fire bow.",
+    "description": "Fire bow.",
     "tags": [
       "item",
       "fire",
       "bow"
     ],
-    "src": "/assets/runtime/item-fire-bow.fe4e04f8e2c9.webp",
-    "width": 75,
-    "height": 80,
+    "src": "/assets/runtime/item-fire-bow.05a6ee9bd699.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3871,15 +3871,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.wood-crossbow.v1",
     "kind": "item",
     "label": "Wood Crossbow",
-    "description": "Pixel-art wood crossbow.",
+    "description": "Wood crossbow.",
     "tags": [
       "item",
       "wood",
       "crossbow"
     ],
-    "src": "/assets/runtime/item-wood-crossbow.ab02b31b8490.webp",
-    "width": 75,
-    "height": 84,
+    "src": "/assets/runtime/item-wood-crossbow.50208476353e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3894,15 +3894,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-crossbow.v1",
     "kind": "item",
     "label": "Iron Crossbow",
-    "description": "Pixel-art iron crossbow.",
+    "description": "Iron crossbow.",
     "tags": [
       "item",
       "iron",
       "crossbow"
     ],
-    "src": "/assets/runtime/item-iron-crossbow.4c95ed77139f.webp",
-    "width": 79,
-    "height": 88,
+    "src": "/assets/runtime/item-iron-crossbow.eb258da5dd75.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3917,15 +3917,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.steel-crossbow.v1",
     "kind": "item",
     "label": "Steel Crossbow",
-    "description": "Pixel-art steel crossbow.",
+    "description": "Steel crossbow.",
     "tags": [
       "item",
       "steel",
       "crossbow"
     ],
-    "src": "/assets/runtime/item-steel-crossbow.772cf47ec24a.webp",
-    "width": 83,
-    "height": 89,
+    "src": "/assets/runtime/item-steel-crossbow.aafb19ee8b62.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3940,15 +3940,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-crossbow.v1",
     "kind": "item",
     "label": "Fire Crossbow",
-    "description": "Pixel-art fire crossbow.",
+    "description": "Fire crossbow.",
     "tags": [
       "item",
       "fire",
       "crossbow"
     ],
-    "src": "/assets/runtime/item-fire-crossbow.2a7acff4cd16.webp",
-    "width": 108,
-    "height": 115,
+    "src": "/assets/runtime/item-fire-crossbow.33347eba8508.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3963,15 +3963,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.nature-staff.v1",
     "kind": "item",
     "label": "Nature Staff",
-    "description": "Pixel-art nature staff.",
+    "description": "Nature staff.",
     "tags": [
       "item",
       "nature",
       "staff"
     ],
-    "src": "/assets/runtime/item-nature-staff.67501424f574.webp",
-    "width": 69,
-    "height": 113,
+    "src": "/assets/runtime/item-nature-staff.761ba5882313.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -3986,15 +3986,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.arcane-staff.v1",
     "kind": "item",
     "label": "Arcane Staff",
-    "description": "Pixel-art arcane staff.",
+    "description": "Arcane staff.",
     "tags": [
       "item",
       "arcane",
       "staff"
     ],
-    "src": "/assets/runtime/item-arcane-staff.94060f244734.webp",
-    "width": 98,
-    "height": 108,
+    "src": "/assets/runtime/item-arcane-staff.3e3ae7223aa7.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4009,15 +4009,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-staff.v1",
     "kind": "item",
     "label": "Ice Staff",
-    "description": "Pixel-art ice staff.",
+    "description": "Ice staff.",
     "tags": [
       "item",
       "ice",
       "staff"
     ],
-    "src": "/assets/runtime/item-ice-staff.b9456ef061f0.webp",
-    "width": 66,
-    "height": 114,
+    "src": "/assets/runtime/item-ice-staff.ddbfeef97bc7.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4032,15 +4032,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.wood-shield.v1",
     "kind": "item",
     "label": "Wood Shield",
-    "description": "Pixel-art wood shield.",
+    "description": "Wood shield.",
     "tags": [
       "item",
       "wood",
       "shield"
     ],
-    "src": "/assets/runtime/item-wood-shield.c08b020d4238.webp",
-    "width": 81,
-    "height": 90,
+    "src": "/assets/runtime/item-wood-shield.bd95778538f6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4055,15 +4055,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-shield.v1",
     "kind": "item",
     "label": "Iron Shield",
-    "description": "Pixel-art iron shield.",
+    "description": "Iron shield.",
     "tags": [
       "item",
       "iron",
       "shield"
     ],
-    "src": "/assets/runtime/item-iron-shield.a6bae74738ce.webp",
-    "width": 77,
-    "height": 94,
+    "src": "/assets/runtime/item-iron-shield.b17aaeba39df.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4078,15 +4078,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.steel-shield.v1",
     "kind": "item",
     "label": "Steel Shield",
-    "description": "Pixel-art steel shield.",
+    "description": "Steel shield.",
     "tags": [
       "item",
       "steel",
       "shield"
     ],
-    "src": "/assets/runtime/item-steel-shield.737e466b0712.webp",
-    "width": 75,
-    "height": 99,
+    "src": "/assets/runtime/item-steel-shield.705b669084e0.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4101,15 +4101,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-shield.v1",
     "kind": "item",
     "label": "Gold Shield",
-    "description": "Pixel-art gold shield.",
+    "description": "Gold shield.",
     "tags": [
       "item",
       "gold",
       "shield"
     ],
-    "src": "/assets/runtime/item-gold-shield.d766d30f5502.webp",
-    "width": 72,
-    "height": 99,
+    "src": "/assets/runtime/item-gold-shield.2d9df95bf538.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4124,15 +4124,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-shield.v1",
     "kind": "item",
     "label": "Ice Shield",
-    "description": "Pixel-art ice shield.",
+    "description": "Ice shield.",
     "tags": [
       "item",
       "ice",
       "shield"
     ],
-    "src": "/assets/runtime/item-ice-shield.98f9f622f7d8.webp",
-    "width": 74,
-    "height": 102,
+    "src": "/assets/runtime/item-ice-shield.f3d3a130f73c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4147,15 +4147,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-shield.v1",
     "kind": "item",
     "label": "Void Shield",
-    "description": "Pixel-art void shield.",
+    "description": "Void shield.",
     "tags": [
       "item",
       "void",
       "shield"
     ],
-    "src": "/assets/runtime/item-void-shield.683ec9750be7.webp",
-    "width": 79,
-    "height": 108,
+    "src": "/assets/runtime/item-void-shield.f6a5614fdaf2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4170,15 +4170,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.holy-shield.v1",
     "kind": "item",
     "label": "Holy Shield",
-    "description": "Pixel-art holy shield.",
+    "description": "Holy shield.",
     "tags": [
       "item",
       "holy",
       "shield"
     ],
-    "src": "/assets/runtime/item-holy-shield.773a929d3315.webp",
-    "width": 73,
-    "height": 105,
+    "src": "/assets/runtime/item-holy-shield.abd1ea261fca.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4193,15 +4193,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-shield.v1",
     "kind": "item",
     "label": "Fire Shield",
-    "description": "Pixel-art fire shield.",
+    "description": "Fire shield.",
     "tags": [
       "item",
       "fire",
       "shield"
     ],
-    "src": "/assets/runtime/item-fire-shield.0d01552a27e7.webp",
-    "width": 81,
-    "height": 110,
+    "src": "/assets/runtime/item-fire-shield.317f7ca8d73f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4216,15 +4216,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.leather-hood.v1",
     "kind": "item",
     "label": "Leather Hood",
-    "description": "Pixel-art leather hood.",
+    "description": "Leather hood.",
     "tags": [
       "item",
       "leather",
       "hood"
     ],
-    "src": "/assets/runtime/item-leather-hood.0cda28cd6011.webp",
-    "width": 76,
-    "height": 81,
+    "src": "/assets/runtime/item-leather-hood.a3324256d6d1.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4239,15 +4239,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-helmet.v1",
     "kind": "item",
     "label": "Iron Helmet",
-    "description": "Pixel-art iron helmet.",
+    "description": "Iron helmet.",
     "tags": [
       "item",
       "iron",
       "helmet"
     ],
-    "src": "/assets/runtime/item-iron-helmet.f3f9ce963550.webp",
-    "width": 69,
-    "height": 80,
+    "src": "/assets/runtime/item-iron-helmet.270aa3f86e32.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4262,15 +4262,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.steel-helmet.v1",
     "kind": "item",
     "label": "Steel Helmet",
-    "description": "Pixel-art steel helmet.",
+    "description": "Steel helmet.",
     "tags": [
       "item",
       "steel",
       "helmet"
     ],
-    "src": "/assets/runtime/item-steel-helmet.730d5ab909e4.webp",
-    "width": 87,
-    "height": 110,
+    "src": "/assets/runtime/item-steel-helmet.7687779e99c8.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4285,15 +4285,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-helmet.v1",
     "kind": "item",
     "label": "Gold Helmet",
-    "description": "Pixel-art gold helmet.",
+    "description": "Gold helmet.",
     "tags": [
       "item",
       "gold",
       "helmet"
     ],
-    "src": "/assets/runtime/item-gold-helmet.ab97efce75ff.webp",
-    "width": 86,
-    "height": 109,
+    "src": "/assets/runtime/item-gold-helmet.7bb0f691d9f5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4308,15 +4308,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-helmet.v1",
     "kind": "item",
     "label": "Ice Helmet",
-    "description": "Pixel-art ice helmet.",
+    "description": "Ice helmet.",
     "tags": [
       "item",
       "ice",
       "helmet"
     ],
-    "src": "/assets/runtime/item-ice-helmet.54b1c6ed0dbc.webp",
-    "width": 68,
-    "height": 92,
+    "src": "/assets/runtime/item-ice-helmet.63f030393a4a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4331,15 +4331,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-helmet.v1",
     "kind": "item",
     "label": "Void Helmet",
-    "description": "Pixel-art void helmet.",
+    "description": "Void helmet.",
     "tags": [
       "item",
       "void",
       "helmet"
     ],
-    "src": "/assets/runtime/item-void-helmet.e9e636aa309f.webp",
-    "width": 89,
-    "height": 101,
+    "src": "/assets/runtime/item-void-helmet.2cf160259a79.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4354,15 +4354,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.holy-helmet.v1",
     "kind": "item",
     "label": "Holy Helmet",
-    "description": "Pixel-art holy helmet.",
+    "description": "Holy helmet.",
     "tags": [
       "item",
       "holy",
       "helmet"
     ],
-    "src": "/assets/runtime/item-holy-helmet.9ae86a918b17.webp",
-    "width": 91,
-    "height": 101,
+    "src": "/assets/runtime/item-holy-helmet.4d449aae9f5c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4377,15 +4377,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-helmet.v1",
     "kind": "item",
     "label": "Fire Helmet",
-    "description": "Pixel-art fire helmet.",
+    "description": "Fire helmet.",
     "tags": [
       "item",
       "fire",
       "helmet"
     ],
-    "src": "/assets/runtime/item-fire-helmet.231f50a4f59a.webp",
-    "width": 81,
-    "height": 101,
+    "src": "/assets/runtime/item-fire-helmet.f7e00313d494.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4400,15 +4400,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.wood-armor.v1",
     "kind": "item",
     "label": "Wood Armor",
-    "description": "Pixel-art wood armor.",
+    "description": "Wood armor.",
     "tags": [
       "item",
       "wood",
       "armor"
     ],
-    "src": "/assets/runtime/item-wood-armor.0536314c0bb1.webp",
-    "width": 84,
-    "height": 97,
+    "src": "/assets/runtime/item-wood-armor.cceb5c192e25.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4423,15 +4423,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-armor.v1",
     "kind": "item",
     "label": "Iron Armor",
-    "description": "Pixel-art iron armor.",
+    "description": "Iron armor.",
     "tags": [
       "item",
       "iron",
       "armor"
     ],
-    "src": "/assets/runtime/item-iron-armor.342cfed4dbad.webp",
-    "width": 87,
-    "height": 97,
+    "src": "/assets/runtime/item-iron-armor.1abae36dacc8.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4446,15 +4446,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.steel-armor.v1",
     "kind": "item",
     "label": "Steel Armor",
-    "description": "Pixel-art steel armor.",
+    "description": "Steel armor.",
     "tags": [
       "item",
       "steel",
       "armor"
     ],
-    "src": "/assets/runtime/item-steel-armor.8df8b5d190e1.webp",
-    "width": 88,
-    "height": 103,
+    "src": "/assets/runtime/item-steel-armor.d604ba01e016.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4469,15 +4469,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-armor.v1",
     "kind": "item",
     "label": "Gold Armor",
-    "description": "Pixel-art gold armor.",
+    "description": "Gold armor.",
     "tags": [
       "item",
       "gold",
       "armor"
     ],
-    "src": "/assets/runtime/item-gold-armor.193a5c98d153.webp",
-    "width": 86,
-    "height": 101,
+    "src": "/assets/runtime/item-gold-armor.a5a1f57510d6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4492,15 +4492,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-armor.v1",
     "kind": "item",
     "label": "Ice Armor",
-    "description": "Pixel-art ice armor.",
+    "description": "Ice armor.",
     "tags": [
       "item",
       "ice",
       "armor"
     ],
-    "src": "/assets/runtime/item-ice-armor.3ace1aec7ce1.webp",
-    "width": 86,
-    "height": 104,
+    "src": "/assets/runtime/item-ice-armor.dd01cbcd903f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4515,15 +4515,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-armor.v1",
     "kind": "item",
     "label": "Void Armor",
-    "description": "Pixel-art void armor.",
+    "description": "Void armor.",
     "tags": [
       "item",
       "void",
       "armor"
     ],
-    "src": "/assets/runtime/item-void-armor.b98c20b7dbaf.webp",
-    "width": 86,
-    "height": 107,
+    "src": "/assets/runtime/item-void-armor.e64423497d01.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4538,15 +4538,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.holy-armor.v1",
     "kind": "item",
     "label": "Holy Armor",
-    "description": "Pixel-art holy armor.",
+    "description": "Holy armor.",
     "tags": [
       "item",
       "holy",
       "armor"
     ],
-    "src": "/assets/runtime/item-holy-armor.d5c1d2b0aba8.webp",
-    "width": 88,
-    "height": 106,
+    "src": "/assets/runtime/item-holy-armor.2e4cf2734fee.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4561,15 +4561,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-armor.v1",
     "kind": "item",
     "label": "Fire Armor",
-    "description": "Pixel-art fire armor.",
+    "description": "Fire armor.",
     "tags": [
       "item",
       "fire",
       "armor"
     ],
-    "src": "/assets/runtime/item-fire-armor.19347f6f626e.webp",
-    "width": 88,
-    "height": 103,
+    "src": "/assets/runtime/item-fire-armor.eba82d6b2f60.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4584,15 +4584,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.nature-robe.v1",
     "kind": "item",
     "label": "Nature Robe",
-    "description": "Pixel-art nature robe.",
+    "description": "Nature robe.",
     "tags": [
       "item",
       "nature",
       "robe"
     ],
-    "src": "/assets/runtime/item-nature-robe.9a4eb9715847.webp",
-    "width": 87,
-    "height": 114,
+    "src": "/assets/runtime/item-nature-robe.1c64f61318b9.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4607,15 +4607,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.arcane-robe.v1",
     "kind": "item",
     "label": "Arcane Robe",
-    "description": "Pixel-art arcane robe.",
+    "description": "Arcane robe.",
     "tags": [
       "item",
       "arcane",
       "robe"
     ],
-    "src": "/assets/runtime/item-arcane-robe.a82331d0cc6c.webp",
-    "width": 85,
-    "height": 113,
+    "src": "/assets/runtime/item-arcane-robe.65fd9abfaa08.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4630,15 +4630,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-robe.v1",
     "kind": "item",
     "label": "Fire Robe",
-    "description": "Pixel-art fire robe.",
+    "description": "Fire robe.",
     "tags": [
       "item",
       "fire",
       "robe"
     ],
-    "src": "/assets/runtime/item-fire-robe.ebc43730d17a.webp",
-    "width": 89,
-    "height": 113,
+    "src": "/assets/runtime/item-fire-robe.845c9dd70fe7.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4653,15 +4653,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.holy-robe.v1",
     "kind": "item",
     "label": "Holy Robe",
-    "description": "Pixel-art holy robe.",
+    "description": "Holy robe.",
     "tags": [
       "item",
       "holy",
       "robe"
     ],
-    "src": "/assets/runtime/item-holy-robe.e15eb4340820.webp",
-    "width": 90,
-    "height": 112,
+    "src": "/assets/runtime/item-holy-robe.a9685319e588.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4676,15 +4676,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.royal-robe.v1",
     "kind": "item",
     "label": "Royal Robe",
-    "description": "Pixel-art royal robe.",
+    "description": "Royal robe.",
     "tags": [
       "item",
       "royal",
       "robe"
     ],
-    "src": "/assets/runtime/item-royal-robe.0d00ff91a84d.webp",
-    "width": 89,
-    "height": 113,
+    "src": "/assets/runtime/item-royal-robe.591284517839.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4699,15 +4699,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-robe.v1",
     "kind": "item",
     "label": "Void Robe",
-    "description": "Pixel-art void robe.",
+    "description": "Void robe.",
     "tags": [
       "item",
       "void",
       "robe"
     ],
-    "src": "/assets/runtime/item-void-robe.96c9c2568da7.webp",
-    "width": 88,
-    "height": 111,
+    "src": "/assets/runtime/item-void-robe.0674bac46ed2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4722,15 +4722,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.shadow-robe.v1",
     "kind": "item",
     "label": "Shadow Robe",
-    "description": "Pixel-art shadow robe.",
+    "description": "Shadow robe.",
     "tags": [
       "item",
       "shadow",
       "robe"
     ],
-    "src": "/assets/runtime/item-shadow-robe.49baa3c7c57f.webp",
-    "width": 84,
-    "height": 110,
+    "src": "/assets/runtime/item-shadow-robe.c2a73850159b.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4745,15 +4745,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.crimson-robe.v1",
     "kind": "item",
     "label": "Crimson Robe",
-    "description": "Pixel-art crimson robe.",
+    "description": "Crimson robe.",
     "tags": [
       "item",
       "crimson",
       "robe"
     ],
-    "src": "/assets/runtime/item-crimson-robe.40a830bd9e2f.webp",
-    "width": 90,
-    "height": 112,
+    "src": "/assets/runtime/item-crimson-robe.18a322cd794b.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4768,15 +4768,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.wood-cloak.v1",
     "kind": "item",
     "label": "Wood Cloak",
-    "description": "Pixel-art wood cloak.",
+    "description": "Wood cloak.",
     "tags": [
       "item",
       "wood",
       "cloak"
     ],
-    "src": "/assets/runtime/item-wood-cloak.1774cbe6ef16.webp",
-    "width": 79,
-    "height": 99,
+    "src": "/assets/runtime/item-wood-cloak.a828eace0f5a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4791,15 +4791,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-cloak.v1",
     "kind": "item",
     "label": "Iron Cloak",
-    "description": "Pixel-art iron cloak.",
+    "description": "Iron cloak.",
     "tags": [
       "item",
       "iron",
       "cloak"
     ],
-    "src": "/assets/runtime/item-iron-cloak.a4cb95da3b1e.webp",
-    "width": 85,
-    "height": 99,
+    "src": "/assets/runtime/item-iron-cloak.67a7f5876c47.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4814,15 +4814,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.steel-cloak.v1",
     "kind": "item",
     "label": "Steel Cloak",
-    "description": "Pixel-art steel cloak.",
+    "description": "Steel cloak.",
     "tags": [
       "item",
       "steel",
       "cloak"
     ],
-    "src": "/assets/runtime/item-steel-cloak.48f89726832d.webp",
-    "width": 87,
-    "height": 100,
+    "src": "/assets/runtime/item-steel-cloak.952d12115932.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4837,15 +4837,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-cloak.v1",
     "kind": "item",
     "label": "Gold Cloak",
-    "description": "Pixel-art gold cloak.",
+    "description": "Gold cloak.",
     "tags": [
       "item",
       "gold",
       "cloak"
     ],
-    "src": "/assets/runtime/item-gold-cloak.5a588ab69bbf.webp",
-    "width": 83,
-    "height": 101,
+    "src": "/assets/runtime/item-gold-cloak.663d4490c88d.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4860,15 +4860,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-cloak.v1",
     "kind": "item",
     "label": "Ice Cloak",
-    "description": "Pixel-art ice cloak.",
+    "description": "Ice cloak.",
     "tags": [
       "item",
       "ice",
       "cloak"
     ],
-    "src": "/assets/runtime/item-ice-cloak.646f4c9cd1ae.webp",
-    "width": 85,
-    "height": 101,
+    "src": "/assets/runtime/item-ice-cloak.05bf73844574.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4883,15 +4883,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-cloak.v1",
     "kind": "item",
     "label": "Void Cloak",
-    "description": "Pixel-art void cloak.",
+    "description": "Void cloak.",
     "tags": [
       "item",
       "void",
       "cloak"
     ],
-    "src": "/assets/runtime/item-void-cloak.342288b144b5.webp",
-    "width": 83,
-    "height": 100,
+    "src": "/assets/runtime/item-void-cloak.0ef2390ad088.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4906,15 +4906,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.holy-cloak.v1",
     "kind": "item",
     "label": "Holy Cloak",
-    "description": "Pixel-art holy cloak.",
+    "description": "Holy cloak.",
     "tags": [
       "item",
       "holy",
       "cloak"
     ],
-    "src": "/assets/runtime/item-holy-cloak.8e0f0269fc3c.webp",
-    "width": 84,
-    "height": 97,
+    "src": "/assets/runtime/item-holy-cloak.b7d579a253df.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4929,15 +4929,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-cloak.v1",
     "kind": "item",
     "label": "Fire Cloak",
-    "description": "Pixel-art fire cloak.",
+    "description": "Fire cloak.",
     "tags": [
       "item",
       "fire",
       "cloak"
     ],
-    "src": "/assets/runtime/item-fire-cloak.ce3b249a0c7f.webp",
-    "width": 87,
-    "height": 100,
+    "src": "/assets/runtime/item-fire-cloak.db6f3db28641.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4952,15 +4952,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.leather-boots.v1",
     "kind": "item",
     "label": "Leather Boots",
-    "description": "Pixel-art leather boots.",
+    "description": "Leather boots.",
     "tags": [
       "item",
       "leather",
       "boots"
     ],
-    "src": "/assets/runtime/item-leather-boots.7a0ef2af6c3e.webp",
-    "width": 81,
-    "height": 79,
+    "src": "/assets/runtime/item-leather-boots.3e2edcbb77fe.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4975,15 +4975,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-boots.v1",
     "kind": "item",
     "label": "Iron Boots",
-    "description": "Pixel-art iron boots.",
+    "description": "Iron boots.",
     "tags": [
       "item",
       "iron",
       "boots"
     ],
-    "src": "/assets/runtime/item-iron-boots.a105909ef952.webp",
-    "width": 80,
-    "height": 81,
+    "src": "/assets/runtime/item-iron-boots.5cb3b4a4f7da.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -4998,15 +4998,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.royal-boots.v1",
     "kind": "item",
     "label": "Royal Boots",
-    "description": "Pixel-art royal boots.",
+    "description": "Royal boots.",
     "tags": [
       "item",
       "royal",
       "boots"
     ],
-    "src": "/assets/runtime/item-royal-boots.e1b927440063.webp",
-    "width": 80,
-    "height": 81,
+    "src": "/assets/runtime/item-royal-boots.204c083fc027.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5021,15 +5021,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-boots.v1",
     "kind": "item",
     "label": "Gold Boots",
-    "description": "Pixel-art gold boots.",
+    "description": "Gold boots.",
     "tags": [
       "item",
       "gold",
       "boots"
     ],
-    "src": "/assets/runtime/item-gold-boots.fe269dbf541e.webp",
-    "width": 81,
-    "height": 84,
+    "src": "/assets/runtime/item-gold-boots.592d159fa334.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5044,15 +5044,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-boots.v1",
     "kind": "item",
     "label": "Ice Boots",
-    "description": "Pixel-art ice boots.",
+    "description": "Ice boots.",
     "tags": [
       "item",
       "ice",
       "boots"
     ],
-    "src": "/assets/runtime/item-ice-boots.2bd9f94ac0bd.webp",
-    "width": 81,
-    "height": 80,
+    "src": "/assets/runtime/item-ice-boots.c65f2b5abf26.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5067,15 +5067,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-boots.v1",
     "kind": "item",
     "label": "Void Boots",
-    "description": "Pixel-art void boots.",
+    "description": "Void boots.",
     "tags": [
       "item",
       "void",
       "boots"
     ],
-    "src": "/assets/runtime/item-void-boots.354f15458944.webp",
-    "width": 80,
-    "height": 82,
+    "src": "/assets/runtime/item-void-boots.72356cdbab67.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5090,15 +5090,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.holy-boots.v1",
     "kind": "item",
     "label": "Holy Boots",
-    "description": "Pixel-art holy boots.",
+    "description": "Holy boots.",
     "tags": [
       "item",
       "holy",
       "boots"
     ],
-    "src": "/assets/runtime/item-holy-boots.d0672ac08027.webp",
-    "width": 79,
-    "height": 82,
+    "src": "/assets/runtime/item-holy-boots.cc28d5fd647c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5113,15 +5113,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-boots.v1",
     "kind": "item",
     "label": "Fire Boots",
-    "description": "Pixel-art fire boots.",
+    "description": "Fire boots.",
     "tags": [
       "item",
       "fire",
       "boots"
     ],
-    "src": "/assets/runtime/item-fire-boots.c8ea98a50c91.webp",
-    "width": 80,
-    "height": 78,
+    "src": "/assets/runtime/item-fire-boots.04a2d08ed554.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5136,15 +5136,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.wood-gauntlets.v1",
     "kind": "item",
     "label": "Wood Gauntlets",
-    "description": "Pixel-art wood gauntlets.",
+    "description": "Wood gauntlets.",
     "tags": [
       "item",
       "wood",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-wood-gauntlets.34e2f11c615d.webp",
-    "width": 76,
-    "height": 73,
+    "src": "/assets/runtime/item-wood-gauntlets.225dd756cf09.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5159,15 +5159,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-gauntlets.v1",
     "kind": "item",
     "label": "Iron Gauntlets",
-    "description": "Pixel-art iron gauntlets.",
+    "description": "Iron gauntlets.",
     "tags": [
       "item",
       "iron",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-iron-gauntlets.9f7dbd05ede3.webp",
-    "width": 79,
-    "height": 78,
+    "src": "/assets/runtime/item-iron-gauntlets.45c2260d2e90.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5182,15 +5182,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.steel-gauntlets.v1",
     "kind": "item",
     "label": "Steel Gauntlets",
-    "description": "Pixel-art steel gauntlets.",
+    "description": "Steel gauntlets.",
     "tags": [
       "item",
       "steel",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-steel-gauntlets.b4f9eade39b0.webp",
-    "width": 81,
-    "height": 79,
+    "src": "/assets/runtime/item-steel-gauntlets.eb5056356f7c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5205,15 +5205,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-gauntlets.v1",
     "kind": "item",
     "label": "Gold Gauntlets",
-    "description": "Pixel-art gold gauntlets.",
+    "description": "Gold gauntlets.",
     "tags": [
       "item",
       "gold",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-gold-gauntlets.5d81969f942f.webp",
-    "width": 81,
-    "height": 91,
+    "src": "/assets/runtime/item-gold-gauntlets.9e1949dfdba6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5228,15 +5228,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-gauntlets.v1",
     "kind": "item",
     "label": "Ice Gauntlets",
-    "description": "Pixel-art ice gauntlets.",
+    "description": "Ice gauntlets.",
     "tags": [
       "item",
       "ice",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-ice-gauntlets.7801cf6ae581.webp",
-    "width": 87,
-    "height": 91,
+    "src": "/assets/runtime/item-ice-gauntlets.44855fa29d3d.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5251,15 +5251,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-gauntlets.v1",
     "kind": "item",
     "label": "Void Gauntlets",
-    "description": "Pixel-art void gauntlets.",
+    "description": "Void gauntlets.",
     "tags": [
       "item",
       "void",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-void-gauntlets.bdc8b39574c9.webp",
-    "width": 84,
-    "height": 91,
+    "src": "/assets/runtime/item-void-gauntlets.58c9f410156d.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5274,15 +5274,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.holy-gauntlets.v1",
     "kind": "item",
     "label": "Holy Gauntlets",
-    "description": "Pixel-art holy gauntlets.",
+    "description": "Holy gauntlets.",
     "tags": [
       "item",
       "holy",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-holy-gauntlets.00fa2e251f02.webp",
-    "width": 81,
-    "height": 91,
+    "src": "/assets/runtime/item-holy-gauntlets.16dbe3fd37a9.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5297,15 +5297,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-gauntlets.v1",
     "kind": "item",
     "label": "Fire Gauntlets",
-    "description": "Pixel-art fire gauntlets.",
+    "description": "Fire gauntlets.",
     "tags": [
       "item",
       "fire",
       "gauntlets"
     ],
-    "src": "/assets/runtime/item-fire-gauntlets.fe81295049c5.webp",
-    "width": 87,
-    "height": 91,
+    "src": "/assets/runtime/item-fire-gauntlets.b6cb1be4f46a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5320,15 +5320,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.leather-belt.v1",
     "kind": "item",
     "label": "Leather Belt",
-    "description": "Pixel-art leather belt.",
+    "description": "Leather belt.",
     "tags": [
       "item",
       "leather",
       "belt"
     ],
-    "src": "/assets/runtime/item-leather-belt.87d18e4bbb0f.webp",
-    "width": 75,
-    "height": 51,
+    "src": "/assets/runtime/item-leather-belt.9dd244aa73c4.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5343,15 +5343,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-belt.v1",
     "kind": "item",
     "label": "Iron Belt",
-    "description": "Pixel-art iron belt.",
+    "description": "Iron belt.",
     "tags": [
       "item",
       "iron",
       "belt"
     ],
-    "src": "/assets/runtime/item-iron-belt.934d7e2a81a1.webp",
-    "width": 77,
-    "height": 49,
+    "src": "/assets/runtime/item-iron-belt.a514f0cdc25b.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5366,15 +5366,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.royal-belt.v1",
     "kind": "item",
     "label": "Royal Belt",
-    "description": "Pixel-art royal belt.",
+    "description": "Royal belt.",
     "tags": [
       "item",
       "royal",
       "belt"
     ],
-    "src": "/assets/runtime/item-royal-belt.8c71cd7ef4bb.webp",
-    "width": 78,
-    "height": 53,
+    "src": "/assets/runtime/item-royal-belt.325d69775f65.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5389,15 +5389,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-belt.v1",
     "kind": "item",
     "label": "Gold Belt",
-    "description": "Pixel-art gold belt.",
+    "description": "Gold belt.",
     "tags": [
       "item",
       "gold",
       "belt"
     ],
-    "src": "/assets/runtime/item-gold-belt.1b9a3156bb8c.webp",
-    "width": 87,
-    "height": 55,
+    "src": "/assets/runtime/item-gold-belt.d31162eb0f93.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5412,15 +5412,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-belt.v1",
     "kind": "item",
     "label": "Ice Belt",
-    "description": "Pixel-art ice belt.",
+    "description": "Ice belt.",
     "tags": [
       "item",
       "ice",
       "belt"
     ],
-    "src": "/assets/runtime/item-ice-belt.7579a199ef98.webp",
-    "width": 86,
-    "height": 65,
+    "src": "/assets/runtime/item-ice-belt.703cb872de3e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5435,15 +5435,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-belt.v1",
     "kind": "item",
     "label": "Void Belt",
-    "description": "Pixel-art void belt.",
+    "description": "Void belt.",
     "tags": [
       "item",
       "void",
       "belt"
     ],
-    "src": "/assets/runtime/item-void-belt.a01f3fdede9b.webp",
-    "width": 79,
-    "height": 58,
+    "src": "/assets/runtime/item-void-belt.1e9c82967352.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5458,15 +5458,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.holy-belt.v1",
     "kind": "item",
     "label": "Holy Belt",
-    "description": "Pixel-art holy belt.",
+    "description": "Holy belt.",
     "tags": [
       "item",
       "holy",
       "belt"
     ],
-    "src": "/assets/runtime/item-holy-belt.4de91009aaf4.webp",
-    "width": 85,
-    "height": 63,
+    "src": "/assets/runtime/item-holy-belt.720f88d5d19d.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5481,15 +5481,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-belt.v1",
     "kind": "item",
     "label": "Fire Belt",
-    "description": "Pixel-art fire belt.",
+    "description": "Fire belt.",
     "tags": [
       "item",
       "fire",
       "belt"
     ],
-    "src": "/assets/runtime/item-fire-belt.c0e4b0fbb198.webp",
-    "width": 81,
-    "height": 62,
+    "src": "/assets/runtime/item-fire-belt.9ab320f2cf34.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5504,15 +5504,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.wood-ring.v1",
     "kind": "item",
     "label": "Wood Ring",
-    "description": "Pixel-art wood ring.",
+    "description": "Wood ring.",
     "tags": [
       "item",
       "wood",
       "ring"
     ],
-    "src": "/assets/runtime/item-wood-ring.d3f8efdf817a.webp",
-    "width": 65,
-    "height": 68,
+    "src": "/assets/runtime/item-wood-ring.f0d4eb455617.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5527,15 +5527,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-ring.v1",
     "kind": "item",
     "label": "Iron Ring",
-    "description": "Pixel-art iron ring.",
+    "description": "Iron ring.",
     "tags": [
       "item",
       "iron",
       "ring"
     ],
-    "src": "/assets/runtime/item-iron-ring.ef3a1c30558c.webp",
-    "width": 65,
-    "height": 67,
+    "src": "/assets/runtime/item-iron-ring.710f844adb36.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5550,15 +5550,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.steel-ring.v1",
     "kind": "item",
     "label": "Steel Ring",
-    "description": "Pixel-art steel ring.",
+    "description": "Steel ring.",
     "tags": [
       "item",
       "steel",
       "ring"
     ],
-    "src": "/assets/runtime/item-steel-ring.a244117ec6d4.webp",
-    "width": 67,
-    "height": 71,
+    "src": "/assets/runtime/item-steel-ring.e89f218de19a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5573,15 +5573,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-ring.v1",
     "kind": "item",
     "label": "Gold Ring",
-    "description": "Pixel-art gold ring.",
+    "description": "Gold ring.",
     "tags": [
       "item",
       "gold",
       "ring"
     ],
-    "src": "/assets/runtime/item-gold-ring.34e515af4ef7.webp",
-    "width": 67,
-    "height": 71,
+    "src": "/assets/runtime/item-gold-ring.a4cb355dd847.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5596,15 +5596,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-ring.v1",
     "kind": "item",
     "label": "Ice Ring",
-    "description": "Pixel-art ice ring.",
+    "description": "Ice ring.",
     "tags": [
       "item",
       "ice",
       "ring"
     ],
-    "src": "/assets/runtime/item-ice-ring.030000cbff62.webp",
-    "width": 65,
-    "height": 71,
+    "src": "/assets/runtime/item-ice-ring.4c6a254b0822.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5619,15 +5619,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-ring.v1",
     "kind": "item",
     "label": "Void Ring",
-    "description": "Pixel-art void ring.",
+    "description": "Void ring.",
     "tags": [
       "item",
       "void",
       "ring"
     ],
-    "src": "/assets/runtime/item-void-ring.204ea6ea5908.webp",
-    "width": 66,
-    "height": 70,
+    "src": "/assets/runtime/item-void-ring.db00f70a16fa.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5642,15 +5642,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.holy-ring.v1",
     "kind": "item",
     "label": "Holy Ring",
-    "description": "Pixel-art holy ring.",
+    "description": "Holy ring.",
     "tags": [
       "item",
       "holy",
       "ring"
     ],
-    "src": "/assets/runtime/item-holy-ring.3596b15cc3e4.webp",
-    "width": 70,
-    "height": 71,
+    "src": "/assets/runtime/item-holy-ring.09d61de178ed.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5665,15 +5665,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-ring.v1",
     "kind": "item",
     "label": "Fire Ring",
-    "description": "Pixel-art fire ring.",
+    "description": "Fire ring.",
     "tags": [
       "item",
       "fire",
       "ring"
     ],
-    "src": "/assets/runtime/item-fire-ring.090dfa7b4b4f.webp",
-    "width": 70,
-    "height": 73,
+    "src": "/assets/runtime/item-fire-ring.421e0d2a8aac.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5688,15 +5688,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.leather-bracer.v1",
     "kind": "item",
     "label": "Leather Bracer",
-    "description": "Pixel-art leather bracer.",
+    "description": "Leather bracer.",
     "tags": [
       "item",
       "leather",
       "bracer"
     ],
-    "src": "/assets/runtime/item-leather-bracer.5a9903979bc1.webp",
-    "width": 74,
-    "height": 63,
+    "src": "/assets/runtime/item-leather-bracer.101298c3e6be.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5711,15 +5711,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-bracer.v1",
     "kind": "item",
     "label": "Iron Bracer",
-    "description": "Pixel-art iron bracer.",
+    "description": "Iron bracer.",
     "tags": [
       "item",
       "iron",
       "bracer"
     ],
-    "src": "/assets/runtime/item-iron-bracer.f7f2556e5d0b.webp",
-    "width": 69,
-    "height": 67,
+    "src": "/assets/runtime/item-iron-bracer.cad24140ced3.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5734,15 +5734,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.royal-bracer.v1",
     "kind": "item",
     "label": "Royal Bracer",
-    "description": "Pixel-art royal bracer.",
+    "description": "Royal bracer.",
     "tags": [
       "item",
       "royal",
       "bracer"
     ],
-    "src": "/assets/runtime/item-royal-bracer.dcfad31e4c34.webp",
-    "width": 75,
-    "height": 65,
+    "src": "/assets/runtime/item-royal-bracer.62e15034684e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5757,15 +5757,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-bracer.v1",
     "kind": "item",
     "label": "Gold Bracer",
-    "description": "Pixel-art gold bracer.",
+    "description": "Gold bracer.",
     "tags": [
       "item",
       "gold",
       "bracer"
     ],
-    "src": "/assets/runtime/item-gold-bracer.b3856fbf4fd9.webp",
-    "width": 73,
-    "height": 65,
+    "src": "/assets/runtime/item-gold-bracer.c3f875bd6a58.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5780,15 +5780,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-bracer.v1",
     "kind": "item",
     "label": "Ice Bracer",
-    "description": "Pixel-art ice bracer.",
+    "description": "Ice bracer.",
     "tags": [
       "item",
       "ice",
       "bracer"
     ],
-    "src": "/assets/runtime/item-ice-bracer.363de5271eb0.webp",
-    "width": 73,
-    "height": 61,
+    "src": "/assets/runtime/item-ice-bracer.b81b7dda9bde.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5803,15 +5803,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.void-bracer.v1",
     "kind": "item",
     "label": "Void Bracer",
-    "description": "Pixel-art void bracer.",
+    "description": "Void bracer.",
     "tags": [
       "item",
       "void",
       "bracer"
     ],
-    "src": "/assets/runtime/item-void-bracer.3491351853f6.webp",
-    "width": 73,
-    "height": 67,
+    "src": "/assets/runtime/item-void-bracer.2a312997d60e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5826,15 +5826,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.holy-bracer.v1",
     "kind": "item",
     "label": "Holy Bracer",
-    "description": "Pixel-art holy bracer.",
+    "description": "Holy bracer.",
     "tags": [
       "item",
       "holy",
       "bracer"
     ],
-    "src": "/assets/runtime/item-holy-bracer.426a07d837f5.webp",
-    "width": 80,
-    "height": 67,
+    "src": "/assets/runtime/item-holy-bracer.774b32352d35.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5849,15 +5849,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-bracer.v1",
     "kind": "item",
     "label": "Fire Bracer",
-    "description": "Pixel-art fire bracer.",
+    "description": "Fire bracer.",
     "tags": [
       "item",
       "fire",
       "bracer"
     ],
-    "src": "/assets/runtime/item-fire-bracer.ebcba05e6a6a.webp",
-    "width": 83,
-    "height": 67,
+    "src": "/assets/runtime/item-fire-bracer.afa4c2160954.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5872,15 +5872,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fang-necklace.v1",
     "kind": "item",
     "label": "Fang Necklace",
-    "description": "Pixel-art fang necklace.",
+    "description": "Fang necklace.",
     "tags": [
       "item",
       "fang",
       "necklace"
     ],
-    "src": "/assets/runtime/item-fang-necklace.712d5e6ba6b5.webp",
-    "width": 68,
-    "height": 86,
+    "src": "/assets/runtime/item-fang-necklace.0900418b2b52.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5895,15 +5895,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.silver-medallion.v1",
     "kind": "item",
     "label": "Silver Medallion",
-    "description": "Pixel-art silver medallion.",
+    "description": "Silver medallion.",
     "tags": [
       "item",
       "silver",
       "medallion"
     ],
-    "src": "/assets/runtime/item-silver-medallion.fb01bf7d4611.webp",
-    "width": 64,
-    "height": 88,
+    "src": "/assets/runtime/item-silver-medallion.e7aaf257ffd2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5918,15 +5918,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.water-pendant.v1",
     "kind": "item",
     "label": "Water Pendant",
-    "description": "Pixel-art water pendant.",
+    "description": "Water pendant.",
     "tags": [
       "item",
       "water",
       "pendant"
     ],
-    "src": "/assets/runtime/item-water-pendant.b9e21b84ad4f.webp",
-    "width": 58,
-    "height": 84,
+    "src": "/assets/runtime/item-water-pendant.38e6201797da.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5941,15 +5941,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-pendant.v1",
     "kind": "item",
     "label": "Fire Pendant",
-    "description": "Pixel-art fire pendant.",
+    "description": "Fire pendant.",
     "tags": [
       "item",
       "fire",
       "pendant"
     ],
-    "src": "/assets/runtime/item-fire-pendant.4d518ce5c0a5.webp",
-    "width": 62,
-    "height": 83,
+    "src": "/assets/runtime/item-fire-pendant.194fd764443c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5964,15 +5964,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.nature-pendant.v1",
     "kind": "item",
     "label": "Nature Pendant",
-    "description": "Pixel-art nature pendant.",
+    "description": "Nature pendant.",
     "tags": [
       "item",
       "nature",
       "pendant"
     ],
-    "src": "/assets/runtime/item-nature-pendant.c3d663728c89.webp",
-    "width": 66,
-    "height": 88,
+    "src": "/assets/runtime/item-nature-pendant.9962ab1e87a5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -5987,15 +5987,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.moon-pendant.v1",
     "kind": "item",
     "label": "Moon Pendant",
-    "description": "Pixel-art moon pendant.",
+    "description": "Moon pendant.",
     "tags": [
       "item",
       "moon",
       "pendant"
     ],
-    "src": "/assets/runtime/item-moon-pendant.87cda268d02c.webp",
-    "width": 57,
-    "height": 88,
+    "src": "/assets/runtime/item-moon-pendant.a55b5f15ec04.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6010,15 +6010,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.sun-pendant.v1",
     "kind": "item",
     "label": "Sun Pendant",
-    "description": "Pixel-art sun pendant.",
+    "description": "Sun pendant.",
     "tags": [
       "item",
       "sun",
       "pendant"
     ],
-    "src": "/assets/runtime/item-sun-pendant.f96f1f24b2e0.webp",
-    "width": 61,
-    "height": 91,
+    "src": "/assets/runtime/item-sun-pendant.10e0280989e4.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6033,15 +6033,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.demon-pendant.v1",
     "kind": "item",
     "label": "Demon Pendant",
-    "description": "Pixel-art demon pendant.",
+    "description": "Demon pendant.",
     "tags": [
       "item",
       "demon",
       "pendant"
     ],
-    "src": "/assets/runtime/item-demon-pendant.d6c3c960938c.webp",
-    "width": 84,
-    "height": 89,
+    "src": "/assets/runtime/item-demon-pendant.4c4462365034.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6056,15 +6056,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.lucky-clover.v1",
     "kind": "item",
     "label": "Lucky Clover",
-    "description": "Pixel-art lucky clover.",
+    "description": "Lucky clover.",
     "tags": [
       "item",
       "lucky",
       "clover"
     ],
-    "src": "/assets/runtime/item-lucky-clover.790fe7101e45.webp",
-    "width": 60,
-    "height": 83,
+    "src": "/assets/runtime/item-lucky-clover.8657da11fb0f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6079,15 +6079,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.white-feather.v1",
     "kind": "item",
     "label": "White Feather",
-    "description": "Pixel-art white feather.",
+    "description": "White feather.",
     "tags": [
       "item",
       "white",
       "feather"
     ],
-    "src": "/assets/runtime/item-white-feather.a491b947a2bc.webp",
-    "width": 82,
-    "height": 87,
+    "src": "/assets/runtime/item-white-feather.384ca1e72415.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6102,15 +6102,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.angel-feather.v1",
     "kind": "item",
     "label": "Angel Feather",
-    "description": "Pixel-art angel feather.",
+    "description": "Angel feather.",
     "tags": [
       "item",
       "angel",
       "feather"
     ],
-    "src": "/assets/runtime/item-angel-feather.f78074d19d5c.webp",
-    "width": 78,
-    "height": 88,
+    "src": "/assets/runtime/item-angel-feather.02809b5f488c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6125,15 +6125,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.arcane-potion.v1",
     "kind": "item",
     "label": "Arcane Potion",
-    "description": "Pixel-art arcane potion.",
+    "description": "Arcane potion.",
     "tags": [
       "item",
       "arcane",
       "potion"
     ],
-    "src": "/assets/runtime/item-arcane-potion.8f905e54dc99.webp",
-    "width": 74,
-    "height": 76,
+    "src": "/assets/runtime/item-arcane-potion.ea9393bca2cc.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6148,15 +6148,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-crystal.v1",
     "kind": "item",
     "label": "Fire Crystal",
-    "description": "Pixel-art fire crystal.",
+    "description": "Fire crystal.",
     "tags": [
       "item",
       "fire",
       "crystal"
     ],
-    "src": "/assets/runtime/item-fire-crystal.3ab608d75c07.webp",
-    "width": 43,
-    "height": 82,
+    "src": "/assets/runtime/item-fire-crystal.786ec97b5713.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6171,15 +6171,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ice-crystal.v1",
     "kind": "item",
     "label": "Ice Crystal",
-    "description": "Pixel-art ice crystal.",
+    "description": "Ice crystal.",
     "tags": [
       "item",
       "ice",
       "crystal"
     ],
-    "src": "/assets/runtime/item-ice-crystal.261fe41f690a.webp",
-    "width": 54,
-    "height": 86,
+    "src": "/assets/runtime/item-ice-crystal.ec5806baeb61.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6194,14 +6194,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.hourglass.v1",
     "kind": "item",
     "label": "Hourglass",
-    "description": "Pixel-art hourglass.",
+    "description": "Hourglass.",
     "tags": [
       "item",
       "hourglass"
     ],
-    "src": "/assets/runtime/item-hourglass.cf176413e90f.webp",
-    "width": 53,
-    "height": 85,
+    "src": "/assets/runtime/item-hourglass.b7a4ad1a183f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6216,14 +6216,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.compass.v1",
     "kind": "item",
     "label": "Compass",
-    "description": "Pixel-art compass.",
+    "description": "Compass.",
     "tags": [
       "item",
       "compass"
     ],
-    "src": "/assets/runtime/item-compass.0e43ea6dab4e.webp",
-    "width": 62,
-    "height": 83,
+    "src": "/assets/runtime/item-compass.1cae62bedb92.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6238,15 +6238,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.health-potion.v1",
     "kind": "item",
     "label": "Health Potion",
-    "description": "Pixel-art health potion.",
+    "description": "Health potion.",
     "tags": [
       "item",
       "health",
       "potion"
     ],
-    "src": "/assets/runtime/item-health-potion.80f1e06df10c.webp",
-    "width": 56,
-    "height": 77,
+    "src": "/assets/runtime/item-health-potion.3c9641e4d7f6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6261,15 +6261,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.mana-potion.v1",
     "kind": "item",
     "label": "Mana Potion",
-    "description": "Pixel-art mana potion.",
+    "description": "Mana potion.",
     "tags": [
       "item",
       "mana",
       "potion"
     ],
-    "src": "/assets/runtime/item-mana-potion.6515cb3633cb.webp",
-    "width": 55,
-    "height": 76,
+    "src": "/assets/runtime/item-mana-potion.bdfaa0d9662a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6284,15 +6284,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.nature-potion.v1",
     "kind": "item",
     "label": "Nature Potion",
-    "description": "Pixel-art nature potion.",
+    "description": "Nature potion.",
     "tags": [
       "item",
       "nature",
       "potion"
     ],
-    "src": "/assets/runtime/item-nature-potion.d10b75d965b8.webp",
-    "width": 55,
-    "height": 76,
+    "src": "/assets/runtime/item-nature-potion.4b821e5fd409.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6307,15 +6307,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.arcane-potion-2.v1",
     "kind": "item",
     "label": "Arcane Potion",
-    "description": "Pixel-art arcane potion.",
+    "description": "Arcane potion.",
     "tags": [
       "item",
       "arcane",
       "potion"
     ],
-    "src": "/assets/runtime/item-arcane-potion-2.4905b5e6fce4.webp",
-    "width": 54,
-    "height": 76,
+    "src": "/assets/runtime/item-arcane-potion-2.14ab1425341f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6330,15 +6330,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.stamina-potion.v1",
     "kind": "item",
     "label": "Stamina Potion",
-    "description": "Pixel-art stamina potion.",
+    "description": "Stamina potion.",
     "tags": [
       "item",
       "stamina",
       "potion"
     ],
-    "src": "/assets/runtime/item-stamina-potion.3b2acb011e38.webp",
-    "width": 54,
-    "height": 78,
+    "src": "/assets/runtime/item-stamina-potion.9669cfc7a6c8.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6353,15 +6353,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.fire-potion.v1",
     "kind": "item",
     "label": "Fire Potion",
-    "description": "Pixel-art fire potion.",
+    "description": "Fire potion.",
     "tags": [
       "item",
       "fire",
       "potion"
     ],
-    "src": "/assets/runtime/item-fire-potion.fe44cc3be538.webp",
-    "width": 53,
-    "height": 75,
+    "src": "/assets/runtime/item-fire-potion.fe3cea3e870f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6376,15 +6376,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.clear-potion.v1",
     "kind": "item",
     "label": "Clear Potion",
-    "description": "Pixel-art clear potion.",
+    "description": "Clear potion.",
     "tags": [
       "item",
       "clear",
       "potion"
     ],
-    "src": "/assets/runtime/item-clear-potion.a4a6855913e0.webp",
-    "width": 53,
-    "height": 74,
+    "src": "/assets/runtime/item-clear-potion.c921741787db.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6399,16 +6399,16 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.greater-health-potion.v1",
     "kind": "item",
     "label": "Greater Health Potion",
-    "description": "Pixel-art greater health potion.",
+    "description": "Greater health potion.",
     "tags": [
       "item",
       "greater",
       "health",
       "potion"
     ],
-    "src": "/assets/runtime/item-greater-health-potion.b65e62fc7025.webp",
-    "width": 52,
-    "height": 76,
+    "src": "/assets/runtime/item-greater-health-potion.9ab635aca385.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6423,15 +6423,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-coin.v1",
     "kind": "item",
     "label": "Gold Coin",
-    "description": "Pixel-art gold coin.",
+    "description": "Gold coin.",
     "tags": [
       "item",
       "gold",
       "coin"
     ],
-    "src": "/assets/runtime/item-gold-coin.2bd61d215aa9.webp",
-    "width": 99,
-    "height": 57,
+    "src": "/assets/runtime/item-gold-coin.11d337389ad5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6446,15 +6446,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.silver-coin.v1",
     "kind": "item",
     "label": "Silver Coin",
-    "description": "Pixel-art silver coin.",
+    "description": "Silver coin.",
     "tags": [
       "item",
       "silver",
       "coin"
     ],
-    "src": "/assets/runtime/item-silver-coin.33661c600e94.webp",
-    "width": 51,
-    "height": 68,
+    "src": "/assets/runtime/item-silver-coin.c7baff7914f7.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6469,14 +6469,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.sapphire.v1",
     "kind": "item",
     "label": "Sapphire",
-    "description": "Pixel-art sapphire.",
+    "description": "Sapphire.",
     "tags": [
       "item",
       "sapphire"
     ],
-    "src": "/assets/runtime/item-sapphire.177fbd61eb71.webp",
-    "width": 49,
-    "height": 67,
+    "src": "/assets/runtime/item-sapphire.297b775e4716.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6491,14 +6491,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.ruby.v1",
     "kind": "item",
     "label": "Ruby",
-    "description": "Pixel-art ruby.",
+    "description": "Ruby.",
     "tags": [
       "item",
       "ruby"
     ],
-    "src": "/assets/runtime/item-ruby.1a8d016d61c8.webp",
-    "width": 49,
-    "height": 68,
+    "src": "/assets/runtime/item-ruby.38b242ff5ecb.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6513,14 +6513,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.emerald.v1",
     "kind": "item",
     "label": "Emerald",
-    "description": "Pixel-art emerald.",
+    "description": "Emerald.",
     "tags": [
       "item",
       "emerald"
     ],
-    "src": "/assets/runtime/item-emerald.528ef2316240.webp",
-    "width": 52,
-    "height": 69,
+    "src": "/assets/runtime/item-emerald.4ee5cf46efd2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6535,14 +6535,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.amethyst.v1",
     "kind": "item",
     "label": "Amethyst",
-    "description": "Pixel-art amethyst.",
+    "description": "Amethyst.",
     "tags": [
       "item",
       "amethyst"
     ],
-    "src": "/assets/runtime/item-amethyst.5c73d15e6f8a.webp",
-    "width": 74,
-    "height": 78,
+    "src": "/assets/runtime/item-amethyst.0c22272b46ab.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6557,15 +6557,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.quest-scroll.v1",
     "kind": "item",
     "label": "Quest Scroll",
-    "description": "Pixel-art quest scroll.",
+    "description": "Quest scroll.",
     "tags": [
       "item",
       "quest",
       "scroll"
     ],
-    "src": "/assets/runtime/item-quest-scroll.b8e3cf6f4eb6.webp",
-    "width": 78,
-    "height": 84,
+    "src": "/assets/runtime/item-quest-scroll.52ef422eea3a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6580,15 +6580,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.coin-pouch.v1",
     "kind": "item",
     "label": "Coin Pouch",
-    "description": "Pixel-art coin pouch.",
+    "description": "Coin pouch.",
     "tags": [
       "item",
       "coin",
       "pouch"
     ],
-    "src": "/assets/runtime/item-coin-pouch.f3462e4d6859.webp",
-    "width": 49,
-    "height": 77,
+    "src": "/assets/runtime/item-coin-pouch.49c5dd2cd1d5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6603,16 +6603,16 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.iron-treasure-chest.v1",
     "kind": "item",
     "label": "Iron Treasure Chest",
-    "description": "Pixel-art iron treasure chest.",
+    "description": "Iron treasure chest.",
     "tags": [
       "item",
       "iron",
       "treasure",
       "chest"
     ],
-    "src": "/assets/runtime/item-iron-treasure-chest.a80ae0cf47dc.webp",
-    "width": 53,
-    "height": 76,
+    "src": "/assets/runtime/item-iron-treasure-chest.13018e664401.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6627,16 +6627,16 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.gold-treasure-chest.v1",
     "kind": "item",
     "label": "Gold Treasure Chest",
-    "description": "Pixel-art gold treasure chest.",
+    "description": "Gold treasure chest.",
     "tags": [
       "item",
       "gold",
       "treasure",
       "chest"
     ],
-    "src": "/assets/runtime/item-gold-treasure-chest.db9aba6b54f7.webp",
-    "width": 66,
-    "height": 75,
+    "src": "/assets/runtime/item-gold-treasure-chest.292c7fb38dd1.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6651,16 +6651,16 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "item.royal-treasure-chest.v1",
     "kind": "item",
     "label": "Royal Treasure Chest",
-    "description": "Pixel-art royal treasure chest.",
+    "description": "Royal treasure chest.",
     "tags": [
       "item",
       "royal",
       "treasure",
       "chest"
     ],
-    "src": "/assets/runtime/item-royal-treasure-chest.bf049170e1a1.webp",
-    "width": 78,
-    "height": 75,
+    "src": "/assets/runtime/item-royal-treasure-chest.2575ec86d281.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "items_sheets.png",
       "creator": "Threadbound project",
@@ -6675,15 +6675,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.attack-sword.v1",
     "kind": "icon",
     "label": "Attack Sword",
-    "description": "Pixel-art attack sword.",
+    "description": "Attack sword.",
     "tags": [
       "icon",
       "attack",
       "sword"
     ],
-    "src": "/assets/runtime/icon-attack-sword.fb02dfd7f1f8.webp",
-    "width": 129,
-    "height": 134,
+    "src": "/assets/runtime/icon-attack-sword.886027ddc9a2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6698,15 +6698,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.defense-shield.v1",
     "kind": "icon",
     "label": "Defense Shield",
-    "description": "Pixel-art defense shield.",
+    "description": "Defense shield.",
     "tags": [
       "icon",
       "defense",
       "shield"
     ],
-    "src": "/assets/runtime/icon-defense-shield.ebf76d97b8cc.webp",
-    "width": 115,
-    "height": 144,
+    "src": "/assets/runtime/icon-defense-shield.f77236b3d2f0.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6721,15 +6721,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.armor-helmet.v1",
     "kind": "icon",
     "label": "Armor Helmet",
-    "description": "Pixel-art armor helmet.",
+    "description": "Armor helmet.",
     "tags": [
       "icon",
       "armor",
       "helmet"
     ],
-    "src": "/assets/runtime/icon-armor-helmet.2b4f6ededa33.webp",
-    "width": 105,
-    "height": 144,
+    "src": "/assets/runtime/icon-armor-helmet.bf3412e62e71.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6744,15 +6744,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.chest-armor.v1",
     "kind": "icon",
     "label": "Chest Armor",
-    "description": "Pixel-art chest armor.",
+    "description": "Chest armor.",
     "tags": [
       "icon",
       "chest",
       "armor"
     ],
-    "src": "/assets/runtime/icon-chest-armor.8025badd490d.webp",
-    "width": 143,
-    "height": 139,
+    "src": "/assets/runtime/icon-chest-armor.67267a00124d.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6767,14 +6767,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.boots.v1",
     "kind": "icon",
     "label": "Boots",
-    "description": "Pixel-art boots.",
+    "description": "Boots.",
     "tags": [
       "icon",
       "boots"
     ],
-    "src": "/assets/runtime/icon-boots.34aeac6f0b56.webp",
-    "width": 124,
-    "height": 133,
+    "src": "/assets/runtime/icon-boots.8474ccf4e036.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6789,14 +6789,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.gauntlet.v1",
     "kind": "icon",
     "label": "Gauntlet",
-    "description": "Pixel-art gauntlet.",
+    "description": "Gauntlet.",
     "tags": [
       "icon",
       "gauntlet"
     ],
-    "src": "/assets/runtime/icon-gauntlet.d8dccd317d46.webp",
-    "width": 111,
-    "height": 144,
+    "src": "/assets/runtime/icon-gauntlet.81fd485b6ed5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6811,15 +6811,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.magic-ring.v1",
     "kind": "icon",
     "label": "Magic Ring",
-    "description": "Pixel-art magic ring.",
+    "description": "Magic ring.",
     "tags": [
       "icon",
       "magic",
       "ring"
     ],
-    "src": "/assets/runtime/icon-magic-ring.099d2fedfc53.webp",
-    "width": 117,
-    "height": 124,
+    "src": "/assets/runtime/icon-magic-ring.178d122317d1.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6834,15 +6834,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.magic-necklace.v1",
     "kind": "icon",
     "label": "Magic Necklace",
-    "description": "Pixel-art magic necklace.",
+    "description": "Magic necklace.",
     "tags": [
       "icon",
       "magic",
       "necklace"
     ],
-    "src": "/assets/runtime/icon-magic-necklace.8f7886f583e5.webp",
-    "width": 117,
-    "height": 144,
+    "src": "/assets/runtime/icon-magic-necklace.0a8e7124db2e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6857,15 +6857,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.health-potion.v1",
     "kind": "icon",
     "label": "Health Potion",
-    "description": "Pixel-art health potion.",
+    "description": "Health potion.",
     "tags": [
       "icon",
       "health",
       "potion"
     ],
-    "src": "/assets/runtime/icon-health-potion.fad76f6fb1db.webp",
-    "width": 101,
-    "height": 137,
+    "src": "/assets/runtime/icon-health-potion.ffaeccc86618.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6880,15 +6880,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.mana-potion.v1",
     "kind": "icon",
     "label": "Mana Potion",
-    "description": "Pixel-art mana potion.",
+    "description": "Mana potion.",
     "tags": [
       "icon",
       "mana",
       "potion"
     ],
-    "src": "/assets/runtime/icon-mana-potion.bbd32336dfe4.webp",
-    "width": 99,
-    "height": 144,
+    "src": "/assets/runtime/icon-mana-potion.8dfa7342d757.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6903,14 +6903,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.health.v1",
     "kind": "icon",
     "label": "Health",
-    "description": "Pixel-art health.",
+    "description": "Health.",
     "tags": [
       "icon",
       "health"
     ],
-    "src": "/assets/runtime/icon-health.b10c078bf91f.webp",
-    "width": 116,
-    "height": 105,
+    "src": "/assets/runtime/icon-health.f08813ea4364.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6925,14 +6925,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.mana.v1",
     "kind": "icon",
     "label": "Mana",
-    "description": "Pixel-art mana.",
+    "description": "Mana.",
     "tags": [
       "icon",
       "mana"
     ],
-    "src": "/assets/runtime/icon-mana.504e496a70d0.webp",
-    "width": 110,
-    "height": 114,
+    "src": "/assets/runtime/icon-mana.4f85893b36cc.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6947,14 +6947,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.energy.v1",
     "kind": "icon",
     "label": "Energy",
-    "description": "Pixel-art energy.",
+    "description": "Energy.",
     "tags": [
       "icon",
       "energy"
     ],
-    "src": "/assets/runtime/icon-energy.7391630d8b86.webp",
-    "width": 88,
-    "height": 119,
+    "src": "/assets/runtime/icon-energy.fff093a50571.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6969,14 +6969,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.poison.v1",
     "kind": "icon",
     "label": "Poison",
-    "description": "Pixel-art poison.",
+    "description": "Poison.",
     "tags": [
       "icon",
       "poison"
     ],
-    "src": "/assets/runtime/icon-poison.d2cfafa9d9c8.webp",
-    "width": 108,
-    "height": 127,
+    "src": "/assets/runtime/icon-poison.7042d92cea98.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -6991,14 +6991,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.bleed.v1",
     "kind": "icon",
     "label": "Bleed",
-    "description": "Pixel-art bleed.",
+    "description": "Bleed.",
     "tags": [
       "icon",
       "bleed"
     ],
-    "src": "/assets/runtime/icon-bleed.936e2a7d86ba.webp",
-    "width": 83,
-    "height": 124,
+    "src": "/assets/runtime/icon-bleed.a11fa5e064e1.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7013,14 +7013,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.burn.v1",
     "kind": "icon",
     "label": "Burn",
-    "description": "Pixel-art burn.",
+    "description": "Burn.",
     "tags": [
       "icon",
       "burn"
     ],
-    "src": "/assets/runtime/icon-burn.9484d3e259c6.webp",
-    "width": 105,
-    "height": 126,
+    "src": "/assets/runtime/icon-burn.2c2d1d6d6350.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7035,14 +7035,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.freeze.v1",
     "kind": "icon",
     "label": "Freeze",
-    "description": "Pixel-art freeze.",
+    "description": "Freeze.",
     "tags": [
       "icon",
       "freeze"
     ],
-    "src": "/assets/runtime/icon-freeze.c4528247e605.webp",
-    "width": 101,
-    "height": 120,
+    "src": "/assets/runtime/icon-freeze.3e6819a0c7e8.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7057,14 +7057,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.stun.v1",
     "kind": "icon",
     "label": "Stun",
-    "description": "Pixel-art stun.",
+    "description": "Stun.",
     "tags": [
       "icon",
       "stun"
     ],
-    "src": "/assets/runtime/icon-stun.42f0e39fea9b.webp",
-    "width": 110,
-    "height": 120,
+    "src": "/assets/runtime/icon-stun.fc79209f8937.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7079,14 +7079,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.sleep.v1",
     "kind": "icon",
     "label": "Sleep",
-    "description": "Pixel-art sleep.",
+    "description": "Sleep.",
     "tags": [
       "icon",
       "sleep"
     ],
-    "src": "/assets/runtime/icon-sleep.d74e93872c8b.webp",
-    "width": 118,
-    "height": 125,
+    "src": "/assets/runtime/icon-sleep.cbcc9c8aaa60.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7101,14 +7101,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.curse.v1",
     "kind": "icon",
     "label": "Curse",
-    "description": "Pixel-art curse.",
+    "description": "Curse.",
     "tags": [
       "icon",
       "curse"
     ],
-    "src": "/assets/runtime/icon-curse.4beeb556a8b7.webp",
-    "width": 118,
-    "height": 140,
+    "src": "/assets/runtime/icon-curse.0761ae9b7a07.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7123,15 +7123,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.holy-damage.v1",
     "kind": "icon",
     "label": "Holy Damage",
-    "description": "Pixel-art holy damage.",
+    "description": "Holy damage.",
     "tags": [
       "icon",
       "holy",
       "damage"
     ],
-    "src": "/assets/runtime/icon-holy-damage.eebc58598431.webp",
-    "width": 110,
-    "height": 127,
+    "src": "/assets/runtime/icon-holy-damage.1eb9542fc203.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7146,14 +7146,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.impact.v1",
     "kind": "icon",
     "label": "Impact",
-    "description": "Pixel-art impact.",
+    "description": "Impact.",
     "tags": [
       "icon",
       "impact"
     ],
-    "src": "/assets/runtime/icon-impact.113e2a53be6d.webp",
-    "width": 119,
-    "height": 117,
+    "src": "/assets/runtime/icon-impact.3f10b71f52ad.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7168,14 +7168,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.wind.v1",
     "kind": "icon",
     "label": "Wind",
-    "description": "Pixel-art wind.",
+    "description": "Wind.",
     "tags": [
       "icon",
       "wind"
     ],
-    "src": "/assets/runtime/icon-wind.8879aea09445.webp",
-    "width": 108,
-    "height": 117,
+    "src": "/assets/runtime/icon-wind.3c4945b2f022.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7190,14 +7190,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.target.v1",
     "kind": "icon",
     "label": "Target",
-    "description": "Pixel-art target.",
+    "description": "Target.",
     "tags": [
       "icon",
       "target"
     ],
-    "src": "/assets/runtime/icon-target.5767dc2fe3b7.webp",
-    "width": 129,
-    "height": 134,
+    "src": "/assets/runtime/icon-target.9b40069d70a5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7212,14 +7212,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.flight.v1",
     "kind": "icon",
     "label": "Flight",
-    "description": "Pixel-art flight.",
+    "description": "Flight.",
     "tags": [
       "icon",
       "flight"
     ],
-    "src": "/assets/runtime/icon-flight.6d2809496d00.webp",
-    "width": 123,
-    "height": 120,
+    "src": "/assets/runtime/icon-flight.7f586984859b.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7234,15 +7234,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.level-up.v1",
     "kind": "icon",
     "label": "Level Up",
-    "description": "Pixel-art level up.",
+    "description": "Level up.",
     "tags": [
       "icon",
       "level",
       "up"
     ],
-    "src": "/assets/runtime/icon-level-up.e84baacaf169.webp",
-    "width": 104,
-    "height": 114,
+    "src": "/assets/runtime/icon-level-up.7465d241e267.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7257,15 +7257,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.level-down.v1",
     "kind": "icon",
     "label": "Level Down",
-    "description": "Pixel-art level down.",
+    "description": "Level down.",
     "tags": [
       "icon",
       "level",
       "down"
     ],
-    "src": "/assets/runtime/icon-level-down.6f5b57dc65c1.webp",
-    "width": 103,
-    "height": 114,
+    "src": "/assets/runtime/icon-level-down.106f863d7874.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7280,14 +7280,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.healing.v1",
     "kind": "icon",
     "label": "Healing",
-    "description": "Pixel-art healing.",
+    "description": "Healing.",
     "tags": [
       "icon",
       "healing"
     ],
-    "src": "/assets/runtime/icon-healing.2b8001035982.webp",
-    "width": 115,
-    "height": 113,
+    "src": "/assets/runtime/icon-healing.ff2224ed4177.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7302,14 +7302,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.feather.v1",
     "kind": "icon",
     "label": "Feather",
-    "description": "Pixel-art feather.",
+    "description": "Feather.",
     "tags": [
       "icon",
       "feather"
     ],
-    "src": "/assets/runtime/icon-feather.16699c35d915.webp",
-    "width": 101,
-    "height": 127,
+    "src": "/assets/runtime/icon-feather.0c7b1f646cc8.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7324,14 +7324,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.party.v1",
     "kind": "icon",
     "label": "Party",
-    "description": "Pixel-art party.",
+    "description": "Party.",
     "tags": [
       "icon",
       "party"
     ],
-    "src": "/assets/runtime/icon-party.2b83e8e502de.webp",
-    "width": 144,
-    "height": 111,
+    "src": "/assets/runtime/icon-party.16b468f92795.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7346,14 +7346,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.chest.v1",
     "kind": "icon",
     "label": "Chest",
-    "description": "Pixel-art chest.",
+    "description": "Chest.",
     "tags": [
       "icon",
       "chest"
     ],
-    "src": "/assets/runtime/icon-chest.a4d78089e58d.webp",
-    "width": 129,
-    "height": 113,
+    "src": "/assets/runtime/icon-chest.e65b73ccd051.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7368,15 +7368,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.inventory-bag.v1",
     "kind": "icon",
     "label": "Inventory Bag",
-    "description": "Pixel-art inventory bag.",
+    "description": "Inventory bag.",
     "tags": [
       "icon",
       "inventory",
       "bag"
     ],
-    "src": "/assets/runtime/icon-inventory-bag.bde5baed0bd5.webp",
-    "width": 133,
-    "height": 144,
+    "src": "/assets/runtime/icon-inventory-bag.cb2e5ee1ba22.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7391,14 +7391,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.key.v1",
     "kind": "icon",
     "label": "Key",
-    "description": "Pixel-art key.",
+    "description": "Key.",
     "tags": [
       "icon",
       "key"
     ],
-    "src": "/assets/runtime/icon-key.a2ca55c9d045.webp",
-    "width": 108,
-    "height": 128,
+    "src": "/assets/runtime/icon-key.fcfbe813f359.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7413,14 +7413,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.locked.v1",
     "kind": "icon",
     "label": "Locked",
-    "description": "Pixel-art locked.",
+    "description": "Locked.",
     "tags": [
       "icon",
       "locked"
     ],
-    "src": "/assets/runtime/icon-locked.86707355d5f3.webp",
-    "width": 101,
-    "height": 130,
+    "src": "/assets/runtime/icon-locked.25a557d9f53e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7435,14 +7435,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.gold.v1",
     "kind": "icon",
     "label": "Gold",
-    "description": "Pixel-art gold.",
+    "description": "Gold.",
     "tags": [
       "icon",
       "gold"
     ],
-    "src": "/assets/runtime/icon-gold.1a0a5d169447.webp",
-    "width": 107,
-    "height": 113,
+    "src": "/assets/runtime/icon-gold.30d5565c5f6a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7457,15 +7457,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.crystal-currency.v1",
     "kind": "icon",
     "label": "Crystal Currency",
-    "description": "Pixel-art crystal currency.",
+    "description": "Crystal currency.",
     "tags": [
       "icon",
       "crystal",
       "currency"
     ],
-    "src": "/assets/runtime/icon-crystal-currency.d88a99e56796.webp",
-    "width": 98,
-    "height": 127,
+    "src": "/assets/runtime/icon-crystal-currency.dce9875f2272.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7480,15 +7480,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.royal-currency.v1",
     "kind": "icon",
     "label": "Royal Currency",
-    "description": "Pixel-art royal currency.",
+    "description": "Royal currency.",
     "tags": [
       "icon",
       "royal",
       "currency"
     ],
-    "src": "/assets/runtime/icon-royal-currency.3f2d6a1c26bf.webp",
-    "width": 122,
-    "height": 123,
+    "src": "/assets/runtime/icon-royal-currency.726f2e1b7ea4.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7503,15 +7503,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.quest-scroll.v1",
     "kind": "icon",
     "label": "Quest Scroll",
-    "description": "Pixel-art quest scroll.",
+    "description": "Quest scroll.",
     "tags": [
       "icon",
       "quest",
       "scroll"
     ],
-    "src": "/assets/runtime/icon-quest-scroll.ec5652b713c8.webp",
-    "width": 121,
-    "height": 133,
+    "src": "/assets/runtime/icon-quest-scroll.4e1cc661aadd.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7526,14 +7526,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.map.v1",
     "kind": "icon",
     "label": "Map",
-    "description": "Pixel-art map.",
+    "description": "Map.",
     "tags": [
       "icon",
       "map"
     ],
-    "src": "/assets/runtime/icon-map.a2c5fe0fe2f1.webp",
-    "width": 137,
-    "height": 122,
+    "src": "/assets/runtime/icon-map.cae9f42d9742.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7548,14 +7548,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.dungeon.v1",
     "kind": "icon",
     "label": "Dungeon",
-    "description": "Pixel-art dungeon.",
+    "description": "Dungeon.",
     "tags": [
       "icon",
       "dungeon"
     ],
-    "src": "/assets/runtime/icon-dungeon.112c017c2699.webp",
-    "width": 142,
-    "height": 140,
+    "src": "/assets/runtime/icon-dungeon.0c595c8a0b84.webp",
+    "width": 384,
+    "height": 384,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7570,15 +7570,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.forge-anvil.v1",
     "kind": "icon",
     "label": "Forge Anvil",
-    "description": "Pixel-art forge anvil.",
+    "description": "Forge anvil.",
     "tags": [
       "icon",
       "forge",
       "anvil"
     ],
-    "src": "/assets/runtime/icon-forge-anvil.8d4afa5400e8.webp",
-    "width": 144,
-    "height": 99,
+    "src": "/assets/runtime/icon-forge-anvil.0e6377ed319b.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7593,15 +7593,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.crafting-hammer.v1",
     "kind": "icon",
     "label": "Crafting Hammer",
-    "description": "Pixel-art crafting hammer.",
+    "description": "Crafting hammer.",
     "tags": [
       "icon",
       "crafting",
       "hammer"
     ],
-    "src": "/assets/runtime/icon-crafting-hammer.3293eabffdc9.webp",
-    "width": 120,
-    "height": 143,
+    "src": "/assets/runtime/icon-crafting-hammer.682721fda0aa.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7616,14 +7616,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.upgrade.v1",
     "kind": "icon",
     "label": "Upgrade",
-    "description": "Pixel-art upgrade.",
+    "description": "Upgrade.",
     "tags": [
       "icon",
       "upgrade"
     ],
-    "src": "/assets/runtime/icon-upgrade.d8ced16b4130.webp",
-    "width": 116,
-    "height": 138,
+    "src": "/assets/runtime/icon-upgrade.9b923512a3e0.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7638,14 +7638,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.campfire.v1",
     "kind": "icon",
     "label": "Campfire",
-    "description": "Pixel-art campfire.",
+    "description": "Campfire.",
     "tags": [
       "icon",
       "campfire"
     ],
-    "src": "/assets/runtime/icon-campfire.b636ebb641f2.webp",
-    "width": 124,
-    "height": 144,
+    "src": "/assets/runtime/icon-campfire.341ae46c9c12.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7660,14 +7660,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.camp.v1",
     "kind": "icon",
     "label": "Camp",
-    "description": "Pixel-art camp.",
+    "description": "Camp.",
     "tags": [
       "icon",
       "camp"
     ],
-    "src": "/assets/runtime/icon-camp.44162b9cbf71.webp",
-    "width": 134,
-    "height": 133,
+    "src": "/assets/runtime/icon-camp.1314a61a15d6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7682,15 +7682,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.enemy-banner.v1",
     "kind": "icon",
     "label": "Enemy Banner",
-    "description": "Pixel-art enemy banner.",
+    "description": "Enemy banner.",
     "tags": [
       "icon",
       "enemy",
       "banner"
     ],
-    "src": "/assets/runtime/icon-enemy-banner.df0586d53aad.webp",
-    "width": 117,
-    "height": 144,
+    "src": "/assets/runtime/icon-enemy-banner.54cb7d4f35f5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7705,14 +7705,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.portal.v1",
     "kind": "icon",
     "label": "Portal",
-    "description": "Pixel-art portal.",
+    "description": "Portal.",
     "tags": [
       "icon",
       "portal"
     ],
-    "src": "/assets/runtime/icon-portal.2649ec1b7d4a.webp",
-    "width": 138,
-    "height": 135,
+    "src": "/assets/runtime/icon-portal.b6006cd08608.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7727,14 +7727,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.battle.v1",
     "kind": "icon",
     "label": "Battle",
-    "description": "Pixel-art battle.",
+    "description": "Battle.",
     "tags": [
       "icon",
       "battle"
     ],
-    "src": "/assets/runtime/icon-battle.683913f23bfc.webp",
-    "width": 120,
-    "height": 121,
+    "src": "/assets/runtime/icon-battle.1f29f54aa449.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7749,14 +7749,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.radiance.v1",
     "kind": "icon",
     "label": "Radiance",
-    "description": "Pixel-art radiance.",
+    "description": "Radiance.",
     "tags": [
       "icon",
       "radiance"
     ],
-    "src": "/assets/runtime/icon-radiance.ab1890955024.webp",
-    "width": 125,
-    "height": 110,
+    "src": "/assets/runtime/icon-radiance.0528b10b1635.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7771,15 +7771,15 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.arcane-flame.v1",
     "kind": "icon",
     "label": "Arcane Flame",
-    "description": "Pixel-art arcane flame.",
+    "description": "Arcane flame.",
     "tags": [
       "icon",
       "arcane",
       "flame"
     ],
-    "src": "/assets/runtime/icon-arcane-flame.2d45358d8932.webp",
-    "width": 100,
-    "height": 135,
+    "src": "/assets/runtime/icon-arcane-flame.631c8ae2acb9.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7794,14 +7794,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.nature.v1",
     "kind": "icon",
     "label": "Nature",
-    "description": "Pixel-art nature.",
+    "description": "Nature.",
     "tags": [
       "icon",
       "nature"
     ],
-    "src": "/assets/runtime/icon-nature.5f9c4426782b.webp",
-    "width": 97,
-    "height": 136,
+    "src": "/assets/runtime/icon-nature.f64bfe2f38cd.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7816,14 +7816,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.water.v1",
     "kind": "icon",
     "label": "Water",
-    "description": "Pixel-art water.",
+    "description": "Water.",
     "tags": [
       "icon",
       "water"
     ],
-    "src": "/assets/runtime/icon-water.4aea79699908.webp",
-    "width": 94,
-    "height": 131,
+    "src": "/assets/runtime/icon-water.f65e36b96fa3.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7838,14 +7838,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.fire.v1",
     "kind": "icon",
     "label": "Fire",
-    "description": "Pixel-art fire.",
+    "description": "Fire.",
     "tags": [
       "icon",
       "fire"
     ],
-    "src": "/assets/runtime/icon-fire.2c6f135292c1.webp",
-    "width": 103,
-    "height": 135,
+    "src": "/assets/runtime/icon-fire.5fad37e10b78.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7860,14 +7860,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.light.v1",
     "kind": "icon",
     "label": "Light",
-    "description": "Pixel-art light.",
+    "description": "Light.",
     "tags": [
       "icon",
       "light"
     ],
-    "src": "/assets/runtime/icon-light.5621420261c9.webp",
-    "width": 128,
-    "height": 131,
+    "src": "/assets/runtime/icon-light.c9f3b4ffbf18.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7882,14 +7882,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.earth.v1",
     "kind": "icon",
     "label": "Earth",
-    "description": "Pixel-art earth.",
+    "description": "Earth.",
     "tags": [
       "icon",
       "earth"
     ],
-    "src": "/assets/runtime/icon-earth.9a76d656967a.webp",
-    "width": 118,
-    "height": 121,
+    "src": "/assets/runtime/icon-earth.bd2304e0cea9.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7904,14 +7904,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.wind-2.v1",
     "kind": "icon",
     "label": "Wind",
-    "description": "Pixel-art wind.",
+    "description": "Wind.",
     "tags": [
       "icon",
       "wind"
     ],
-    "src": "/assets/runtime/icon-wind-2.8d4c56811345.webp",
-    "width": 110,
-    "height": 127,
+    "src": "/assets/runtime/icon-wind-2.b2f93f2317f6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7926,14 +7926,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.shadow.v1",
     "kind": "icon",
     "label": "Shadow",
-    "description": "Pixel-art shadow.",
+    "description": "Shadow.",
     "tags": [
       "icon",
       "shadow"
     ],
-    "src": "/assets/runtime/icon-shadow.03dab17c4509.webp",
-    "width": 116,
-    "height": 117,
+    "src": "/assets/runtime/icon-shadow.cc4d14ddfec4.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7948,14 +7948,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.lightning.v1",
     "kind": "icon",
     "label": "Lightning",
-    "description": "Pixel-art lightning.",
+    "description": "Lightning.",
     "tags": [
       "icon",
       "lightning"
     ],
-    "src": "/assets/runtime/icon-lightning.6a991c3cfdd7.webp",
-    "width": 91,
-    "height": 133,
+    "src": "/assets/runtime/icon-lightning.29ec6870efa0.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7970,14 +7970,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.ice.v1",
     "kind": "icon",
     "label": "Ice",
-    "description": "Pixel-art ice.",
+    "description": "Ice.",
     "tags": [
       "icon",
       "ice"
     ],
-    "src": "/assets/runtime/icon-ice.9b449c0da5a1.webp",
-    "width": 116,
-    "height": 131,
+    "src": "/assets/runtime/icon-ice.a965bc62162f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -7992,14 +7992,14 @@ export const VISUAL_ASSETS = Object.freeze([
     "id": "icon.arcane.v1",
     "kind": "icon",
     "label": "Arcane",
-    "description": "Pixel-art arcane.",
+    "description": "Arcane.",
     "tags": [
       "icon",
       "arcane"
     ],
-    "src": "/assets/runtime/icon-arcane.079f313e96b8.webp",
-    "width": 120,
-    "height": 124,
+    "src": "/assets/runtime/icon-arcane.5efa0e5365d6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceSheet": "icon_sheets.png",
       "creator": "Threadbound project",
@@ -8379,6 +8379,114 @@ export const VISUAL_ASSETS = Object.freeze([
     }
   },
   {
+    "id": "icon.trait-shieldwall.v1",
+    "kind": "icon",
+    "label": "Shieldwall",
+    "description": "A blue shield with two white chevrons.",
+    "tags": [
+      "icon",
+      "trait",
+      "shieldwall"
+    ],
+    "src": "/assets/runtime/icon-trait-shieldwall.68d9bd088714.webp",
+    "width": 160,
+    "height": 160,
+    "provenance": {
+      "creator": "Threadbound project",
+      "license": "project-owned-ai-generated"
+    }
+  },
+  {
+    "id": "icon.trait-deadeye.v1",
+    "kind": "icon",
+    "label": "Deadeye",
+    "description": "A red-orange crosshair.",
+    "tags": [
+      "icon",
+      "trait",
+      "deadeye"
+    ],
+    "src": "/assets/runtime/icon-trait-deadeye.f49263cd7a7e.webp",
+    "width": 160,
+    "height": 160,
+    "provenance": {
+      "creator": "Threadbound project",
+      "license": "project-owned-ai-generated"
+    }
+  },
+  {
+    "id": "icon.trait-spellbound.v1",
+    "kind": "icon",
+    "label": "Spellbound",
+    "description": "A violet star.",
+    "tags": [
+      "icon",
+      "trait",
+      "spellbound"
+    ],
+    "src": "/assets/runtime/icon-trait-spellbound.46e14d767d15.webp",
+    "width": 160,
+    "height": 160,
+    "provenance": {
+      "creator": "Threadbound project",
+      "license": "project-owned-ai-generated"
+    }
+  },
+  {
+    "id": "icon.trait-lifebinder.v1",
+    "kind": "icon",
+    "label": "Lifebinder",
+    "description": "A green heart with the veins of a leaf.",
+    "tags": [
+      "icon",
+      "trait",
+      "lifebinder"
+    ],
+    "src": "/assets/runtime/icon-trait-lifebinder.c21180aacc0f.webp",
+    "width": 160,
+    "height": 160,
+    "provenance": {
+      "creator": "Threadbound project",
+      "license": "project-owned-ai-generated"
+    }
+  },
+  {
+    "id": "icon.trait-swift.v1",
+    "kind": "icon",
+    "label": "Swift",
+    "description": "A teal boot with a white wing.",
+    "tags": [
+      "icon",
+      "trait",
+      "swift"
+    ],
+    "src": "/assets/runtime/icon-trait-swift.68279d1fbe19.webp",
+    "width": 160,
+    "height": 160,
+    "provenance": {
+      "creator": "Threadbound project",
+      "license": "project-owned-ai-generated"
+    }
+  },
+  {
+    "id": "icon.trait-wild.v1",
+    "kind": "icon",
+    "label": "Wild",
+    "description": "An amber paw with claws.",
+    "tags": [
+      "icon",
+      "trait",
+      "wild"
+    ],
+    "src": "/assets/runtime/icon-trait-wild.1223a1096f13.webp",
+    "width": 160,
+    "height": 160,
+    "provenance": {
+      "creator": "Threadbound project",
+      "license": "project-owned-ai-generated"
+    }
+  },
+  {
     "id": "character.bramble-druid-figma.v1",
     "kind": "character",
     "label": "Bramble Druid",
@@ -8516,9 +8624,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-ashbite-sword.0178c91c5185.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ashbite-sword.ba4394b2a2df.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:10",
@@ -8546,9 +8654,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-threadsteel-longsword.6d2d55a48dab.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-threadsteel-longsword.d0463f74fc16.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:21",
@@ -8576,9 +8684,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-ember-edge.8e045bb3b299.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ember-edge.10ec31baf2cb.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:32",
@@ -8606,9 +8714,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-moonlit-saber.5a32c0e1cbc8.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-moonlit-saber.d99f451ec10f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:42",
@@ -8636,9 +8744,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-bramble-falchion.95b711524933.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-bramble-falchion.13f57f14dda0.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:53",
@@ -8666,9 +8774,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-guildwatch-blade.2c0961ce328b.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-guildwatch-blade.4f9ef4321736.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:63",
@@ -8696,9 +8804,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-cinder-cleaver.9132a91db043.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-cinder-cleaver.13de2d4903e9.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:77",
@@ -8726,9 +8834,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "dagger"
     ],
-    "src": "/assets/runtime/figma-item-violet-needle.b5dfa7e52b85.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-violet-needle.7d82259e6354.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:88",
@@ -8756,9 +8864,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-dawn-rapier.cbb37cf60286.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-dawn-rapier.9bf703e6b0e5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:98",
@@ -8786,9 +8894,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-ironroot-greatsword.3d40fc3abb1c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ironroot-greatsword.488793981b6b.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:108",
@@ -8816,9 +8924,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-hollow-fang.79bd69e6aad6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-hollow-fang.f8c455c85d70.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:121",
@@ -8846,9 +8954,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-glasswind-scimitar.30252e4736f7.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-glasswind-scimitar.9fa2bfaa084c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:131",
@@ -8876,9 +8984,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-bronze-wardblade.64b76ffc7519.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-bronze-wardblade.c09a56a1bf7e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:141",
@@ -8906,9 +9014,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "dagger"
     ],
-    "src": "/assets/runtime/figma-item-nightweave-dirk.18ac03ad20b6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-nightweave-dirk.305d354058c0.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:152",
@@ -8936,9 +9044,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-sunspoke-sword.db20f273c90e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-sunspoke-sword.0cfed01fa920.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:166",
@@ -8966,9 +9074,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-stormcurve-blade.886dcededb4a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-stormcurve-blade.9637ca26c9dc.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:176",
@@ -8996,9 +9104,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-warden-shortsword.8328ca4ca7e7.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-warden-shortsword.8888b95a2ae1.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:187",
@@ -9026,9 +9134,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-runebreaker.aacf9f07d651.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-runebreaker.be42a9adb8ea.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:197",
@@ -9056,9 +9164,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "dagger"
     ],
-    "src": "/assets/runtime/figma-item-frostglass-dagger.e2281d7811fb.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-frostglass-dagger.f07de98ca0f6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:208",
@@ -9086,9 +9194,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-coilblade.3953ddc4948a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-coilblade.a812ba178a87.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:219",
@@ -9116,9 +9224,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-ashen-broadsword.1b80754ffcc5.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ashen-broadsword.b0f5c821b1ce.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:230",
@@ -9146,9 +9254,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "dagger"
     ],
-    "src": "/assets/runtime/figma-item-lantern-knife.0c68d8c03eb2.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-lantern-knife.25e7fce0c6d4.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:240",
@@ -9176,9 +9284,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-crownless-sword.98531f3763c6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-crownless-sword.098e742c6d88.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:255",
@@ -9206,9 +9314,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-mirefang.a1b69267ed4c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-mirefang.d59da05457a9.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:265",
@@ -9236,9 +9344,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-riftglass-saber.f591b559cf97.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-riftglass-saber.71a534f01b65.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:275",
@@ -9266,9 +9374,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-threadpiercer.a63dc6aa61ce.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-threadpiercer.caccc81c3bab.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:286",
@@ -9296,9 +9404,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-honeyed-blade.4c06bad3a5e8.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-honeyed-blade.ebd28dbc7309.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:297",
@@ -9326,9 +9434,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-vaultbreaker.dca918a5a938.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-vaultbreaker.56317eb21dfd.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:307",
@@ -9356,9 +9464,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "dagger"
     ],
-    "src": "/assets/runtime/figma-item-duskwire-knife.307e8da81d20.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-duskwire-knife.e45180415588.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:318",
@@ -9386,9 +9494,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-emberthorn.468ee4ddceae.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-emberthorn.a17d4a6af2fb.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:328",
@@ -9416,9 +9524,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-copperleaf-sword.37008b39d872.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-copperleaf-sword.2268212bf6b3.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:343",
@@ -9446,9 +9554,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-gloam-razor.5399adabe3ae.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-gloam-razor.534fee9cea08.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:354",
@@ -9476,9 +9584,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-skyshard-blade.bbf99bab5a6a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-skyshard-blade.1539f8653720.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:364",
@@ -9506,9 +9614,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "dagger"
     ],
-    "src": "/assets/runtime/figma-item-bonewhite-dagger.eb49625d3a68.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-bonewhite-dagger.f432aa401a8f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:374",
@@ -9536,9 +9644,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-starfall-greatblade.8c0c1ee13c96.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-starfall-greatblade.4071e5e5f6ee.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:386",
@@ -9566,9 +9674,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-gravehook-saber.c2a7d3b12b0b.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-gravehook-saber.b3e6ae3405fa.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:396",
@@ -9596,9 +9704,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "dagger"
     ],
-    "src": "/assets/runtime/figma-item-briar-knife.96128b5e4bba.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-briar-knife.52b625613d0f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:406",
@@ -9626,9 +9734,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-prism-edge.d11f0af19052.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-prism-edge.cf09128a3ac7.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:417",
@@ -9656,9 +9764,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-hearthsteel-sword.5ca230e582b8.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-hearthsteel-sword.b685f5771867.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:431",
@@ -9686,9 +9794,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "blade",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-wanderer-s-blade.281280eb0509.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-wanderer-s-blade.4712a3d422fc.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "208:441",
@@ -9716,9 +9824,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-ashwood-axe.f3c76df5cb16.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ashwood-axe.92a3a24d7163.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:6",
@@ -9746,9 +9854,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-threadsteel-axe.a95adee3f430.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-threadsteel-axe.ac3106a65c66.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:15",
@@ -9776,9 +9884,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-ember-maul.59e894eb8ae2.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ember-maul.d34604ccfe1c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:23",
@@ -9806,9 +9914,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-violet-warhammer.3d2e177df254.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-violet-warhammer.a70317021473.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:31",
@@ -9836,9 +9944,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-guildbreaker-mace.f21589689d10.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-guildbreaker-mace.4d6a9f00e0a7.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:40",
@@ -9866,9 +9974,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-ironroot-hammer.e8df9123e6bd.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ironroot-hammer.77181408c420.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:48",
@@ -9896,9 +10004,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-cinder-pike.3d0bf0bf250c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-cinder-pike.996050f2c5bf.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:56",
@@ -9926,9 +10034,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-moonspike-spear.5ccb84d16086.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-moonspike-spear.f31f832e0192.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:65",
@@ -9956,9 +10064,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-briar-halberd.20ea1f8ea00c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-briar-halberd.19010675ac57.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:73",
@@ -9986,9 +10094,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-glasswind-glaive.5668ce2baaf0.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-glasswind-glaive.5fabae216df8.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:83",
@@ -10016,9 +10124,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-copperhead-axe.b7fc53d597e3.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-copperhead-axe.50eb44f431f3.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:93",
@@ -10046,9 +10154,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-hearth-maul.30f540154e90.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-hearth-maul.154c61f61368.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:101",
@@ -10076,9 +10184,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-vault-mace.0973eee61ee0.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-vault-mace.d9b195f6165a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:109",
@@ -10106,9 +10214,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-rainspike-spear.c37ec82dc8ce.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-rainspike-spear.2f33a510f987.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:118",
@@ -10136,9 +10244,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-duskhook-halberd.0a80c22e2495.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-duskhook-halberd.2ab721d4b276.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:126",
@@ -10166,9 +10274,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-starfall-hammer.038e8d9ac383.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-starfall-hammer.429afe0b1cef.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:134",
@@ -10196,9 +10304,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-honeycomb-mace.34400883ec31.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-honeycomb-mace.babd9a7512a4.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:143",
@@ -10226,9 +10334,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-frostbranch-axe.c6dae583249a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-frostbranch-axe.66942aa3e664.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:151",
@@ -10256,9 +10364,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-gravewake-scythe.b199fbafd6b7.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-gravewake-scythe.679c7341485f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:159",
@@ -10286,9 +10394,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-rift-pike.ed5d7dba14d4.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-rift-pike.e1b122fdbb4c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:170",
@@ -10316,9 +10424,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-lantern-poleaxe.5ce514a60801.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-lantern-poleaxe.a51cff9582d3.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:179",
@@ -10346,9 +10454,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-bonewheel-mace.35d84d0e55d2.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-bonewheel-mace.c90b59656573.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:187",
@@ -10376,9 +10484,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-sunforge-hammer.5bea27bba097.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-sunforge-hammer.9f8fa66630ef.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:196",
@@ -10406,9 +10514,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-warden-spear.0376bace92b7.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-warden-spear.b3892423015d.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:204",
@@ -10436,9 +10544,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-mirehook-glaive.e00b398f6ab3.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-mirehook-glaive.e283a75a8f3a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:212",
@@ -10466,9 +10574,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-prism-maul.e51cd5e47f37.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-prism-maul.d6501420f9cc.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:221",
@@ -10496,9 +10604,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-nightbell-flail.92d12d60e9aa.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-nightbell-flail.096400cc3703.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:229",
@@ -10526,9 +10634,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-crownsplitter-axe.d9b002966695.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-crownsplitter-axe.87a89b1e79dd.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:237",
@@ -10556,9 +10664,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-threadhook-scythe.a468a6bf76c9.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-threadhook-scythe.9e915db03755.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:246",
@@ -10586,9 +10694,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-goldleaf-halberd.e1a63a87f1ec.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-goldleaf-halberd.6e8ae96fd263.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:256",
@@ -10616,9 +10724,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-ashcoil-mace.16d3febf6114.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ashcoil-mace.9c5021d11429.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:265",
@@ -10646,9 +10754,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-stormstake-spear.c939c14266da.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-stormstake-spear.56a30bd0be18.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:274",
@@ -10676,9 +10784,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-bronzebloom-hammer.7f939151a6fa.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-bronzebloom-hammer.4c366a635cff.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:282",
@@ -10706,9 +10814,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-gloam-pike.49538871dd99.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-gloam-pike.2c8a3ab82bee.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:290",
@@ -10736,9 +10844,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-ironvine-axe.294b3fa6eb01.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ironvine-axe.03668f5a18b4.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:299",
@@ -10766,9 +10874,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-emberbell-flail.625c2b018140.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-emberbell-flail.6aee3cb3f332.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:307",
@@ -10796,9 +10904,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-skyroot-poleaxe.1e3dd3d08ce2.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-skyroot-poleaxe.65c4fe5b9454.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:315",
@@ -10826,9 +10934,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-cinderwake-scythe.a0b7747e58cf.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-cinderwake-scythe.5ffd5d82e031.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:324",
@@ -10856,9 +10964,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "axe"
     ],
-    "src": "/assets/runtime/figma-item-guildstone-maul.27bffa3a6995.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-guildstone-maul.1b9f59071911.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:332",
@@ -10886,9 +10994,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "heavy",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-wanderer-s-spear.f6d2549d0acf.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-wanderer-s-spear.501a2517aa5a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "209:342",
@@ -10916,9 +11024,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "bow"
     ],
-    "src": "/assets/runtime/figma-item-ashstring-bow.cc3b9111da70.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ashstring-bow.2dd8285b7ef6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:6",
@@ -10946,9 +11054,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "bow"
     ],
-    "src": "/assets/runtime/figma-item-threadwind-bow.923be98faf91.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-threadwind-bow.5eda32d376cf.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:16",
@@ -10976,9 +11084,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "crossbow"
     ],
-    "src": "/assets/runtime/figma-item-ember-crossbow.f3c023c6e817.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ember-crossbow.1b66440e568c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:24",
@@ -11006,9 +11114,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "crossbow"
     ],
-    "src": "/assets/runtime/figma-item-violet-repeater.a39069f648fe.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-violet-repeater.b68c65029024.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:31",
@@ -11036,9 +11144,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-guildwatch-longbow.f7f5f21c61cd.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-guildwatch-longbow.59eaedd68960.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:38",
@@ -11066,9 +11174,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-ironroot-shortbow.1ea89ab3c27e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ironroot-shortbow.abe04998ce39.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:47",
@@ -11096,9 +11204,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "spear"
     ],
-    "src": "/assets/runtime/figma-item-cinder-javelin.5b81f3cd093f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-cinder-javelin.9d6ffac03457.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:54",
@@ -11126,9 +11234,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "bow"
     ],
-    "src": "/assets/runtime/figma-item-moonshot-dart.a292d68c9981.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-moonshot-dart.8943a822ee4f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:62",
@@ -11156,9 +11264,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "dagger"
     ],
-    "src": "/assets/runtime/figma-item-briar-throwing-knife.b9ab4609d18b.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-briar-throwing-knife.62714f2d478b.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:68",
@@ -11186,9 +11294,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "bow"
     ],
-    "src": "/assets/runtime/figma-item-glasswind-chakram.31504ad15664.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-glasswind-chakram.b5092dbc3fe2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:78",
@@ -11216,9 +11324,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-copper-sparkstaff.8ba15be80556.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-copper-sparkstaff.38ef297fde42.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:86",
@@ -11246,9 +11354,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-hearth-wand.677d18e7a891.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-hearth-wand.8b53568564f9.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:94",
@@ -11276,9 +11384,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-vault-grimoire.375bfd14605a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-vault-grimoire.b7a76a3fbb93.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:102",
@@ -11306,9 +11414,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-rain-orb.235b7965374f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-rain-orb.56ee6315858b.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:111",
@@ -11336,9 +11444,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-dusklight-focus.79eb2ef7198b.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-dusklight-focus.94c6c886ac2f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:118",
@@ -11366,9 +11474,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-starfall-staff.0f83c036041b.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-starfall-staff.22c951a903c0.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:125",
@@ -11396,9 +11504,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-honey-rune-tome.2b521c58adc1.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-honey-rune-tome.3f5df42c33c5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:132",
@@ -11426,9 +11534,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-frostbranch-wand.81200cdb8b04.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-frostbranch-wand.e264f0a9c0ac.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:142",
@@ -11456,9 +11564,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-graveglass-orb.84410fc784f0.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-graveglass-orb.f7c0642bfd6f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:148",
@@ -11486,9 +11594,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-rift-scepter.9fb0b7d330dd.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-rift-scepter.18d4c5115b40.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:156",
@@ -11516,9 +11624,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-lantern-arcbow.c73712db77fd.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-lantern-arcbow.8008ae62f0fd.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:164",
@@ -11546,9 +11654,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "crossbow"
     ],
-    "src": "/assets/runtime/figma-item-bonewire-crossbow.a0c11fc5f607.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-bonewire-crossbow.60bd7c0a54f2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:174",
@@ -11576,9 +11684,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "crossbow"
     ],
-    "src": "/assets/runtime/figma-item-sunforge-hand-cannon.21bcc6f1ad6a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-sunforge-hand-cannon.bd33ec52be5a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:182",
@@ -11606,9 +11714,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-warden-longbow.4595b008bf92.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-warden-longbow.755caad43c93.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:189",
@@ -11636,9 +11744,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "sword"
     ],
-    "src": "/assets/runtime/figma-item-mirethorn-darts.90535d46d80e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-mirethorn-darts.762022ad40ee.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:196",
@@ -11666,9 +11774,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-prism-staff.b3c2f3467ea6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-prism-staff.e3afe31bdd77.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:205",
@@ -11696,9 +11804,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-nightcoil-tome.ec7732aca916.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-nightcoil-tome.d87ad6f96472.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:212",
@@ -11726,9 +11834,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-crownless-wand.a416c462b4dd.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-crownless-wand.6e2fcfe4cf1a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:220",
@@ -11756,9 +11864,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-threadcaster-orb.60567c8954d9.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-threadcaster-orb.59461d66aae5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:226",
@@ -11786,9 +11894,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-goldleaf-focus.95f2678ed69a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-goldleaf-focus.010f80b090ab.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:236",
@@ -11816,9 +11924,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "bow"
     ],
-    "src": "/assets/runtime/figma-item-ashen-sling.0d4488c763bc.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ashen-sling.145f13677fa2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:244",
@@ -11846,9 +11954,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "bow"
     ],
-    "src": "/assets/runtime/figma-item-stormglass-bow.2ca5e3ce6e7d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-stormglass-bow.c29a8f4b597b.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:252",
@@ -11876,9 +11984,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "crossbow"
     ],
-    "src": "/assets/runtime/figma-item-bronze-repeater.5a1a0e4526cc.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-bronze-repeater.a77bf15db250.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:260",
@@ -11906,9 +12014,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-gloam-staff.4590d1506d04.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-gloam-staff.b7bbd48ce860.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:269",
@@ -11936,9 +12044,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-ironvine-tome.bb5b65f43802.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ironvine-tome.a5db87ab02ff.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:276",
@@ -11966,9 +12074,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-embercoil-wand.58df0f15fa2c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-embercoil-wand.e2b4fc68587d.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:283",
@@ -11996,9 +12104,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-skyshard-orb.0d329df4def0.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-skyshard-orb.8c46eeedb505.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:290",
@@ -12026,9 +12134,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "bow"
     ],
-    "src": "/assets/runtime/figma-item-cinder-quiver.98e99185878f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-cinder-quiver.b1ddcca50ab8.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:300",
@@ -12056,9 +12164,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "crossbow"
     ],
-    "src": "/assets/runtime/figma-item-guildspark-cannon.e1d96c6d4b1d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-guildspark-cannon.8ff5db56eef5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:306",
@@ -12086,9 +12194,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "rangedarcane",
       "staff"
     ],
-    "src": "/assets/runtime/figma-item-wanderer-s-focus.3e8bc17306e4.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-wanderer-s-focus.a809bd935c96.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "210:314",
@@ -12114,9 +12222,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "figma-item",
       "gear"
     ],
-    "src": "/assets/runtime/figma-item-ashguard-shield.fe733e869ab1.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ashguard-shield.97cf511b7139.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:6",
@@ -12141,9 +12249,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "figma-item",
       "gear"
     ],
-    "src": "/assets/runtime/figma-item-threadsteel-buckler.a8280e424719.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-threadsteel-buckler.21e5ed2b77b2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:12",
@@ -12169,9 +12277,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "helmet"
     ],
-    "src": "/assets/runtime/figma-item-ember-helm.757c2db26c7f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ember-helm.e3a90cb96ca6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:21",
@@ -12197,9 +12305,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "helmet"
     ],
-    "src": "/assets/runtime/figma-item-violet-visor.e5fd43b84fba.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-violet-visor.8841b112fd18.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:27",
@@ -12225,9 +12333,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "armor"
     ],
-    "src": "/assets/runtime/figma-item-guildplate-coat.4908ac84e26f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-guildplate-coat.bb84853716cf.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:33",
@@ -12253,9 +12361,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "armor"
     ],
-    "src": "/assets/runtime/figma-item-ironroot-cuirass.c93c94b12075.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ironroot-cuirass.8873229df6a8.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:41",
@@ -12281,9 +12389,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "boots"
     ],
-    "src": "/assets/runtime/figma-item-cinder-boots.29c7b7b9b4d2.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-cinder-boots.ec3d3e893bd6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:47",
@@ -12309,9 +12417,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "boots"
     ],
-    "src": "/assets/runtime/figma-item-moonstep-greaves.0f1cc6c25e05.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-moonstep-greaves.7e07114805ba.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:53",
@@ -12338,9 +12446,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gauntlet",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-briar-gauntlets.3d7b7e27eed7.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-briar-gauntlets.c5c7173fb304.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:61",
@@ -12367,9 +12475,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "glove",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-glasswind-gloves.e7b1dd60e8f6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-glasswind-gloves.d14ae55c58df.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:68",
@@ -12396,9 +12504,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "ring",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-copperloop-ring.205d00ba6d5c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-copperloop-ring.ec252dc86043.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:76",
@@ -12425,9 +12533,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "band",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-hearthstone-band.8eb52f61687c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-hearthstone-band.7ddd28db99d5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:84",
@@ -12454,9 +12562,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "amulet",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-vault-amulet.8c4bb19ceaba.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-vault-amulet.7ddfac90a587.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:91",
@@ -12483,9 +12591,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "pendant",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-rainthread-pendant.dca9da4a205e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-rainthread-pendant.1694e6d98ceb.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:97",
@@ -12511,9 +12619,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "armor"
     ],
-    "src": "/assets/runtime/figma-item-dusk-mantle.a197a9b555c7.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-dusk-mantle.512b2285cc39.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:105",
@@ -12539,9 +12647,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "armor"
     ],
-    "src": "/assets/runtime/figma-item-starfall-cloak.27219b843ff9.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-starfall-cloak.d28bf67062ad.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:111",
@@ -12568,9 +12676,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "belt",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-honeycomb-belt.01712734b115.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-honeycomb-belt.1e848ed40cd6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:117",
@@ -12597,9 +12705,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "sash",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-frostweave-sash.432675424091.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-frostweave-sash.0228e593250c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:125",
@@ -12626,9 +12734,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "charm",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-graveward-charm.afbc452f1f5f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-graveward-charm.ec5686ba54f2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:131",
@@ -12655,9 +12763,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "brooch",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-rift-brooch.c9cc3ea46889.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-rift-brooch.3de49a63c1ce.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:138",
@@ -12682,9 +12790,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "figma-item",
       "gear"
     ],
-    "src": "/assets/runtime/figma-item-lantern-shield.c1e9b27718c5.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-lantern-shield.87eb1fe90911.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:148",
@@ -12710,9 +12818,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "helmet"
     ],
-    "src": "/assets/runtime/figma-item-bonecrest-helm.13576a736b53.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-bonecrest-helm.ca2617585796.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:154",
@@ -12738,9 +12846,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "armor"
     ],
-    "src": "/assets/runtime/figma-item-sunforge-plate.ac934f2ec95f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-sunforge-plate.73e3688a9198.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:161",
@@ -12766,9 +12874,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "boots"
     ],
-    "src": "/assets/runtime/figma-item-warden-boots.21dcf3b95bad.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-warden-boots.86fb24466137.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:169",
@@ -12795,9 +12903,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "glove",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-mirehide-gloves.15d03e232f1c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-mirehide-gloves.e32770ba0831.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:175",
@@ -12824,9 +12932,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "ring",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-prism-ring.d9c827a92bc4.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-prism-ring.42bd5fa7474d.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:181",
@@ -12853,9 +12961,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "amulet",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-nightcoil-amulet.5c80ed001265.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-nightcoil-amulet.5b4fbbec92d4.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:189",
@@ -12881,9 +12989,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "armor"
     ],
-    "src": "/assets/runtime/figma-item-crownless-cloak.62cdf9cd0dc3.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-crownless-cloak.424b2dbb89b8.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:195",
@@ -12910,9 +13018,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "belt",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-threadbound-belt.787be3d15d8c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-threadbound-belt.1d4c072afd27.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:201",
@@ -12939,9 +13047,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "charm",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-goldleaf-charm.1be49cae7218.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-goldleaf-charm.59a74d660cba.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:210",
@@ -12966,9 +13074,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "figma-item",
       "gear"
     ],
-    "src": "/assets/runtime/figma-item-ashscale-shield.08edd3092d9e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ashscale-shield.ea97edeee919.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:218",
@@ -12994,9 +13102,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "helmet"
     ],
-    "src": "/assets/runtime/figma-item-stormglass-helm.b8d458f93ca7.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-stormglass-helm.96a358d4ba8e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:224",
@@ -13022,9 +13130,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "armor"
     ],
-    "src": "/assets/runtime/figma-item-bronzeweave-coat.6c8b18c10967.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-bronzeweave-coat.84d2aba3ec68.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:233",
@@ -13050,9 +13158,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "boots"
     ],
-    "src": "/assets/runtime/figma-item-gloam-greaves.86c5e1db9bd2.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-gloam-greaves.7e4b82e0f7a2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:239",
@@ -13079,9 +13187,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gauntlet",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-ironvine-gauntlets.1909819261f6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ironvine-gauntlets.88d199d043d6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:245",
@@ -13108,9 +13216,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "ring",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-emberstone-ring.a767fa0ddfd6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-emberstone-ring.c9e475ad10f5.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:253",
@@ -13137,9 +13245,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "pendant",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-skyshard-pendant.3a487d04bc59.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-skyshard-pendant.2b38abfd7903.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:259",
@@ -13165,9 +13273,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "gear",
       "armor"
     ],
-    "src": "/assets/runtime/figma-item-cinder-mantle.70dc1502aa89.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-cinder-mantle.950e4f2d48da.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:265",
@@ -13194,9 +13302,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "belt",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-guildmark-belt.2880c605558d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-guildmark-belt.1098312d5f0c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:273",
@@ -13223,9 +13331,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "brooch",
       "accessory"
     ],
-    "src": "/assets/runtime/figma-item-wanderer-s-brooch.9147a66759db.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-wanderer-s-brooch.85a048c177c9.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "211:280",
@@ -13251,9 +13359,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-minor-healing-flask.6a39a21946c7.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-minor-healing-flask.0b92842c5849.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:6",
@@ -13279,9 +13387,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-healing-flask.2acdd2a46127.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-healing-flask.3f60f9a6f272.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:16",
@@ -13307,9 +13415,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-greater-healing-flask.6f716ea41d80.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-greater-healing-flask.8d57da8bcb9c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:24",
@@ -13335,9 +13443,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-major-healing-flask.9af463f5a519.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-major-healing-flask.39a77495748d.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:32",
@@ -13363,9 +13471,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-threadheart-elixir.cb491724729e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-threadheart-elixir.5c7333c3ee43.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:41",
@@ -13391,9 +13499,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-ember-tonic.1afaefddcf66.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ember-tonic.7caf660b97c2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:48",
@@ -13419,9 +13527,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-moonwater-draught.4fb6a0f992d9.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-moonwater-draught.62539586b1df.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:56",
@@ -13447,9 +13555,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-briar-antidote.02a8cc1302fe.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-briar-antidote.c0709a627749.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:66",
@@ -13474,9 +13582,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "figma-item",
       "consumable"
     ],
-    "src": "/assets/runtime/figma-item-glassskin-potion.968dde8e13a7.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-glassskin-potion.cb83dfddcc37.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:74",
@@ -13502,9 +13610,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-ironroot-brew.4504f5880531.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ironroot-brew.6734886a60c0.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:81",
@@ -13530,9 +13638,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "mana"
     ],
-    "src": "/assets/runtime/figma-item-mana-vial.90f87dc740eb.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-mana-vial.63f66be1542b.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:92",
@@ -13558,9 +13666,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "mana"
     ],
-    "src": "/assets/runtime/figma-item-greater-mana-vial.490dc795cb38.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-greater-mana-vial.546362facf66.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:100",
@@ -13586,9 +13694,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "mana"
     ],
-    "src": "/assets/runtime/figma-item-focus-tonic.c635fab1b162.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-focus-tonic.5aee199d894e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:108",
@@ -13614,9 +13722,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-haste-draught.59d146897780.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-haste-draught.703c0c7dd4df.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:118",
@@ -13642,9 +13750,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-stoneguard-brew.37c5cc4b824f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-stoneguard-brew.7fd20495b307.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:125",
@@ -13670,9 +13778,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-flameward-elixir.bb09305c9840.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-flameward-elixir.686f4f9a4fe1.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:132",
@@ -13698,9 +13806,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-frostward-elixir.20deb62775d6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-frostward-elixir.9545f47d698e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:142",
@@ -13726,9 +13834,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-shockward-elixir.0086687344f3.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-shockward-elixir.83d2192d6af0.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:150",
@@ -13754,9 +13862,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-venom-ward-tonic.9f205f5174e9.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-venom-ward-tonic.24b917cdbc12.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:158",
@@ -13782,9 +13890,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-luck-phial.ebfbdb94c966.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-luck-phial.6b313ad472fe.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:167",
@@ -13810,9 +13918,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-guild-ration.3256299a6c1d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-guild-ration.cc2a9f31e314.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:176",
@@ -13838,9 +13946,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-honeybread.540fd5accf63.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-honeybread.0be53da6a49e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:184",
@@ -13866,9 +13974,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-ember-stew.6b3acc6a5319.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ember-stew.2819db30e537.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:194",
@@ -13894,9 +14002,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-mirefruit-bowl.87a8607e7f6c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-mirefruit-bowl.166aff1440c8.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:202",
@@ -13922,9 +14030,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-starleaf-tea.35ae2bcba7ef.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-starleaf-tea.644cfae59eb8.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:209",
@@ -13950,9 +14058,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-frostberry-tart.8faf70115fad.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-frostberry-tart.bd3f97d8c9f0.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:218",
@@ -13978,9 +14086,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-copper-jerky.630d30122a4f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-copper-jerky.21138ef70425.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:226",
@@ -14006,9 +14114,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-mooncake-ration.d6d072f90ac5.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-mooncake-ration.83edbd52fa5c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:234",
@@ -14034,9 +14142,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-briar-soup.6a469d506421.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-briar-soup.dfedb3ec1a79.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:244",
@@ -14062,9 +14170,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-wanderer-s-meal.8afb957e2fcf.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-wanderer-s-meal.166c4125c779.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:251",
@@ -14090,9 +14198,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-cinder-bomb.617e6edf12c4.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-cinder-bomb.3e6525473391.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:260",
@@ -14118,9 +14226,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-flash-flask.6e5e8efd91b8.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-flash-flask.92c988f502a2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:270",
@@ -14146,9 +14254,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-smoke-jar.6e0c1026a50a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-smoke-jar.92b473b8511a.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:278",
@@ -14174,9 +14282,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-thread-snare.d83cc7461b75.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-thread-snare.67ac59ad4bb4.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:286",
@@ -14202,9 +14310,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-ward-scroll.9f6a0653b85f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ward-scroll.239f6b20a1c7.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:295",
@@ -14230,9 +14338,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-recall-scroll.b5be7323b57f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-recall-scroll.754c6195b16c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:302",
@@ -14258,9 +14366,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-repair-kit.0789264b53c9.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-repair-kit.345253bc6cbd.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:310",
@@ -14286,9 +14394,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-mending-salve.a4396459599e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-mending-salve.452422ec0127.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:320",
@@ -14314,9 +14422,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "healing"
     ],
-    "src": "/assets/runtime/figma-item-revival-charm.9b7211d5482f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-revival-charm.b431a535ea3b.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:328",
@@ -14342,9 +14450,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "consumable",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-dungeon-camp-kit.7c34440198b1.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-dungeon-camp-kit.8ea73a3d1336.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "212:335",
@@ -14370,9 +14478,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "currency"
     ],
-    "src": "/assets/runtime/figma-item-gold-coin.051bb5def965.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-gold-coin.d7e09c974a9e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:6",
@@ -14398,9 +14506,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "currency"
     ],
-    "src": "/assets/runtime/figma-item-coin-stack.9efb914ff4b7.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-coin-stack.f39f6d6f57d1.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:13",
@@ -14426,9 +14534,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-honey-point-crystal.c47998727a7d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-honey-point-crystal.c4205b27d2ba.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:20",
@@ -14453,9 +14561,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "figma-item",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-thread-shard.855f5c99feb5.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-thread-shard.cae659c4a089.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:26",
@@ -14481,9 +14589,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-ember-ore.f410e54073d9.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ember-ore.55951db6b31f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:32",
@@ -14509,9 +14617,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-moon-ore.8a0c5f1d90af.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-moon-ore.752123450cbd.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:38",
@@ -14537,9 +14645,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-ironroot-ore.19b1c287ec39.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ironroot-ore.eb0d7defa267.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:44",
@@ -14564,9 +14672,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "figma-item",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-violet-prism.1fe99c62bfaa.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-violet-prism.cfb29092deb6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:50",
@@ -14591,9 +14699,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "figma-item",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-star-shard.fdef4238a2ce.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-star-shard.182d209e261e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:56",
@@ -14619,9 +14727,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-rift-crystal.ac08712de810.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-rift-crystal.0a09b481fb4c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:62",
@@ -14647,9 +14755,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-briar-herb.749e8562a99a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-briar-herb.680bc1691d3c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:69",
@@ -14675,9 +14783,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-moonleaf.63b1cfba9997.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-moonleaf.d0c0473e12c6.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:77",
@@ -14702,9 +14810,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "figma-item",
       "utility"
     ],
-    "src": "/assets/runtime/figma-item-cinder-bloom.cb8dc0ab1639.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-cinder-bloom.9c26208bcc2d.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:85",
@@ -14730,9 +14838,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-frostleaf.2be3a7bae20c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-frostleaf.72cb336fe689.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:93",
@@ -14758,9 +14866,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-frostcap-mushroom.74ae96e3f1db.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-frostcap-mushroom.a42a595206a0.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:101",
@@ -14786,9 +14894,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-warden-cloth.66728feeaf8f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-warden-cloth.dfd4badf37f7.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:109",
@@ -14814,9 +14922,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-ash-leather.0fac332ec8fd.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ash-leather.4be5257f2667.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:115",
@@ -14842,9 +14950,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-bone-fragment.4148f49e1ad3.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-bone-fragment.e9f9e78ef3aa.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:121",
@@ -14870,9 +14978,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-monster-fang.63469eb4d2bb.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-monster-fang.012087ca8bf9.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:126",
@@ -14898,9 +15006,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "material"
     ],
-    "src": "/assets/runtime/figma-item-boss-core.bac96497c653.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-boss-core.54d4d1522364.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:132",
@@ -14926,9 +15034,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "key"
     ],
-    "src": "/assets/runtime/figma-item-copper-key.0affbab75f3e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-copper-key.18286b4884f2.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:139",
@@ -14954,9 +15062,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "key"
     ],
-    "src": "/assets/runtime/figma-item-silver-key.e3ac24d45ca8.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-silver-key.5ed10f7659ca.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:147",
@@ -14982,9 +15090,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "key"
     ],
-    "src": "/assets/runtime/figma-item-vault-key.508752a00c57.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-vault-key.5dfe58db5d0c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:155",
@@ -15010,9 +15118,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "key"
     ],
-    "src": "/assets/runtime/figma-item-dungeon-key.ec9ac93a0910.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-dungeon-key.25216299fc57.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:163",
@@ -15038,9 +15146,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "quest"
     ],
-    "src": "/assets/runtime/figma-item-guild-seal.411b12676adc.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-guild-seal.57b123fbcd26.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:171",
@@ -15066,9 +15174,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "quest"
     ],
-    "src": "/assets/runtime/figma-item-quest-scroll.9434549a8c6b.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-quest-scroll.a55a78f03d1c.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:178",
@@ -15094,9 +15202,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "quest"
     ],
-    "src": "/assets/runtime/figma-item-treasure-map.87d0ee238887.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-treasure-map.cfee01a3a338.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:185",
@@ -15122,9 +15230,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "quest"
     ],
-    "src": "/assets/runtime/figma-item-rune-tablet.9d74f29d5aad.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-rune-tablet.aed18d6f00b8.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:191",
@@ -15150,9 +15258,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "quest"
     ],
-    "src": "/assets/runtime/figma-item-ancient-relic.fe7c4418dbb5.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-ancient-relic.f5076caf2a72.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:197",
@@ -15178,9 +15286,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "quest"
     ],
-    "src": "/assets/runtime/figma-item-threadbound-emblem.480b4767fe22.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-threadbound-emblem.82f54c5b255e.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:203",
@@ -15206,9 +15314,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "icon"
     ],
-    "src": "/assets/runtime/figma-item-heart-icon.58f1a697cdda.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-heart-icon.f08813ea4364.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:210",
@@ -15234,9 +15342,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "icon"
     ],
-    "src": "/assets/runtime/figma-item-mana-drop.feb9fb04aa24.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-mana-drop.a6e46b3ff9eb.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:215",
@@ -15262,9 +15370,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "icon"
     ],
-    "src": "/assets/runtime/figma-item-attack-icon.fa3fa7de1b7d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-attack-icon.5ba7b581de99.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:221",
@@ -15290,9 +15398,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "icon"
     ],
-    "src": "/assets/runtime/figma-item-defense-icon.b3ccb1b5556a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-defense-icon.f77236b3d2f0.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:228",
@@ -15318,9 +15426,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "icon"
     ],
-    "src": "/assets/runtime/figma-item-speed-icon.2932d08782c4.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-speed-icon.c81509d3b926.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:234",
@@ -15346,9 +15454,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "icon"
     ],
-    "src": "/assets/runtime/figma-item-critical-icon.b0ae629b91ae.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-critical-icon.5ee0432d66df.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:240",
@@ -15374,9 +15482,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "icon"
     ],
-    "src": "/assets/runtime/figma-item-poison-icon.e33641cf9b3f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-poison-icon.02c32b363e3f.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:245",
@@ -15402,9 +15510,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "icon"
     ],
-    "src": "/assets/runtime/figma-item-burn-icon.35aeb8237592.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-burn-icon.2c2d1d6d6350.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:253",
@@ -15430,9 +15538,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "icon"
     ],
-    "src": "/assets/runtime/figma-item-freeze-icon.639d6938b24d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-freeze-icon.3e6819a0c7e8.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:259",
@@ -15458,9 +15566,9 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "icon"
     ],
-    "src": "/assets/runtime/figma-item-party-link-icon.45c2d2290df3.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/item-party-link-icon.3bf032262891.webp",
+    "width": 160,
+    "height": 160,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "213:265",
@@ -15473,6 +15581,28 @@ export const VISUAL_ASSETS = Object.freeze([
       "category": "Utility",
       "file": "public/assets/generated/figma-item-library/v1/party-link-icon.svg",
       "nodeId": "213:265"
+    }
+  },
+  {
+    "id": "boss.skybell-griffin.v1",
+    "kind": "boss",
+    "tags": [
+      "boss",
+      "griffin",
+      "sky",
+      "highland"
+    ],
+    "label": "Skybell Griffin",
+    "description": "Skybell Griffin, modelled in Blender for this project.",
+    "family": "figure",
+    "src": "/assets/runtime/figure-skybell-griffin.9f492d35cf5c.webp",
+    "moves": "/assets/runtime/figure-skybell-griffin-moves.2d7d931e8e1a.webp",
+    "width": 320,
+    "height": 320,
+    "provenance": {
+      "sourceCollection": "blender-figures-v1",
+      "creator": "Threadbound project",
+      "license": "project-owned-ai-generated"
     }
   },
   {
@@ -15489,9 +15619,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "traveler"
     ],
-    "src": "/assets/runtime/character-library-road-sellsword.68d4aa5b41e5.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-road-sellsword.7e0f3e17be72.webp",
+    "moves": "/assets/runtime/figure-road-sellsword-moves.ff138c2bf72b.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:7",
@@ -15521,9 +15652,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "traveler"
     ],
-    "src": "/assets/runtime/character-library-road-sellsword.68d4aa5b41e5.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-road-sellsword.7e0f3e17be72.webp",
+    "moves": "/assets/runtime/figure-road-sellsword-moves.ff138c2bf72b.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:7",
@@ -15553,9 +15685,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "town"
     ],
-    "src": "/assets/runtime/character-library-farm-defender.e11cab06e59e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-farm-defender.60a293311377.webp",
+    "moves": "/assets/runtime/figure-farm-defender-moves.6761e1fad0c8.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:21",
@@ -15585,9 +15718,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "town"
     ],
-    "src": "/assets/runtime/character-library-farm-defender.e11cab06e59e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-farm-defender.60a293311377.webp",
+    "moves": "/assets/runtime/figure-farm-defender-moves.6761e1fad0c8.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:21",
@@ -15617,9 +15751,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "patrol",
       "town"
     ],
-    "src": "/assets/runtime/character-library-town-watcher.5686d4bbf608.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-town-watcher.a99585e3c0bd.webp",
+    "moves": "/assets/runtime/figure-town-watcher-moves.7f35022dc487.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:35",
@@ -15649,9 +15784,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "patrol",
       "town"
     ],
-    "src": "/assets/runtime/character-library-town-watcher.5686d4bbf608.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-town-watcher.a99585e3c0bd.webp",
+    "moves": "/assets/runtime/figure-town-watcher-moves.7f35022dc487.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:35",
@@ -15681,9 +15817,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "harbor"
     ],
-    "src": "/assets/runtime/character-library-dock-bruiser.b7c9a5a76ffc.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-dock-bruiser.a32e74ce2ec8.webp",
+    "moves": "/assets/runtime/figure-dock-bruiser-moves.67350f28f37f.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:48",
@@ -15713,9 +15850,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "harbor"
     ],
-    "src": "/assets/runtime/character-library-dock-bruiser.b7c9a5a76ffc.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-dock-bruiser.a32e74ce2ec8.webp",
+    "moves": "/assets/runtime/figure-dock-bruiser-moves.67350f28f37f.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:48",
@@ -15745,9 +15883,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "town"
     ],
-    "src": "/assets/runtime/character-library-stable-runner.167468c7dc5c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-stable-runner.8c0cf3698931.webp",
+    "moves": "/assets/runtime/figure-stable-runner-moves.990af90fb6b6.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:63",
@@ -15777,9 +15916,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "town"
     ],
-    "src": "/assets/runtime/character-library-stable-runner.167468c7dc5c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-stable-runner.8c0cf3698931.webp",
+    "moves": "/assets/runtime/figure-stable-runner-moves.990af90fb6b6.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:63",
@@ -15809,9 +15949,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "shield",
       "town"
     ],
-    "src": "/assets/runtime/character-library-market-guard.22e3b718c6ad.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-market-guard.427849ee23d4.webp",
+    "moves": "/assets/runtime/figure-market-guard-moves.1d36d616ba44.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:77",
@@ -15841,9 +15982,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "shield",
       "town"
     ],
-    "src": "/assets/runtime/character-library-market-guard.22e3b718c6ad.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-market-guard.427849ee23d4.webp",
+    "moves": "/assets/runtime/figure-market-guard-moves.1d36d616ba44.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:77",
@@ -15873,9 +16015,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "street"
     ],
-    "src": "/assets/runtime/character-library-cutpurse-scout.80883f78eb79.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-cutpurse-scout.721760a07a2e.webp",
+    "moves": "/assets/runtime/figure-cutpurse-scout-moves.20c61d05ed85.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:172",
@@ -15905,9 +16048,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "street"
     ],
-    "src": "/assets/runtime/character-library-cutpurse-scout.80883f78eb79.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-cutpurse-scout.721760a07a2e.webp",
+    "moves": "/assets/runtime/figure-cutpurse-scout-moves.20c61d05ed85.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:172",
@@ -15937,9 +16081,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "street"
     ],
-    "src": "/assets/runtime/character-library-ragged-thief.f83230acf150.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ragged-thief.8aaa5b2fbd7e.webp",
+    "moves": "/assets/runtime/figure-ragged-thief-moves.be89be9ee74f.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:186",
@@ -15969,9 +16114,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "street"
     ],
-    "src": "/assets/runtime/character-library-ragged-thief.f83230acf150.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ragged-thief.8aaa5b2fbd7e.webp",
+    "moves": "/assets/runtime/figure-ragged-thief-moves.be89be9ee74f.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:186",
@@ -16001,9 +16147,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ambush",
       "wilds"
     ],
-    "src": "/assets/runtime/character-library-brush-raider.0ff563c4a57c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-brush-raider.137d164d533b.webp",
+    "moves": "/assets/runtime/figure-brush-raider-moves.1026f9dd8d80.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:200",
@@ -16033,9 +16180,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ambush",
       "wilds"
     ],
-    "src": "/assets/runtime/character-library-brush-raider.0ff563c4a57c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-brush-raider.137d164d533b.webp",
+    "moves": "/assets/runtime/figure-brush-raider-moves.1026f9dd8d80.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:200",
@@ -16065,9 +16213,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-hood-stalker.74e785b67fec.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-hood-stalker.fefda59cef38.webp",
+    "moves": "/assets/runtime/figure-hood-stalker-moves.2ba338fa27e0.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:213",
@@ -16097,9 +16246,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-hood-stalker.74e785b67fec.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-hood-stalker.fefda59cef38.webp",
+    "moves": "/assets/runtime/figure-hood-stalker-moves.2ba338fa27e0.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:213",
@@ -16129,9 +16279,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "smuggler"
     ],
-    "src": "/assets/runtime/character-library-fence-runner.53d6172255c9.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-fence-runner.c2f7de4325e5.webp",
+    "moves": "/assets/runtime/figure-fence-runner-moves.d8d8d757777d.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:228",
@@ -16161,9 +16312,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "smuggler"
     ],
-    "src": "/assets/runtime/character-library-fence-runner.53d6172255c9.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-fence-runner.c2f7de4325e5.webp",
+    "moves": "/assets/runtime/figure-fence-runner-moves.d8d8d757777d.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:228",
@@ -16193,9 +16345,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "street"
     ],
-    "src": "/assets/runtime/character-library-night-mugger.290a2043f33a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-night-mugger.30819bd3d11b.webp",
+    "moves": "/assets/runtime/figure-night-mugger-moves.1c7ac940efd5.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:242",
@@ -16225,9 +16378,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "street"
     ],
-    "src": "/assets/runtime/character-library-night-mugger.290a2043f33a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-night-mugger.30819bd3d11b.webp",
+    "moves": "/assets/runtime/figure-night-mugger-moves.1c7ac940efd5.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:242",
@@ -16257,9 +16411,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "militia"
     ],
-    "src": "/assets/runtime/character-library-pike-recruit.024943300166.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-pike-recruit.97a962420a47.webp",
+    "moves": "/assets/runtime/figure-pike-recruit-moves.755f70ac0d4c.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:321",
@@ -16289,9 +16444,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "militia"
     ],
-    "src": "/assets/runtime/character-library-pike-recruit.024943300166.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-pike-recruit.97a962420a47.webp",
+    "moves": "/assets/runtime/figure-pike-recruit-moves.755f70ac0d4c.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:321",
@@ -16321,9 +16477,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "militia"
     ],
-    "src": "/assets/runtime/character-library-wall-archer.bf396f5bf997.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-wall-archer.171cdd5e950a.webp",
+    "moves": "/assets/runtime/figure-wall-archer-moves.c3297470c43d.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:335",
@@ -16353,9 +16510,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "militia"
     ],
-    "src": "/assets/runtime/character-library-wall-archer.bf396f5bf997.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-wall-archer.171cdd5e950a.webp",
+    "moves": "/assets/runtime/figure-wall-archer-moves.c3297470c43d.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:335",
@@ -16385,9 +16543,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "defense",
       "militia"
     ],
-    "src": "/assets/runtime/character-library-tower-guard.393c9a870a04.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-tower-guard.1c4902336892.webp",
+    "moves": "/assets/runtime/figure-tower-guard-moves.a8fa87e7475d.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:349",
@@ -16417,9 +16576,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "defense",
       "militia"
     ],
-    "src": "/assets/runtime/character-library-tower-guard.393c9a870a04.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-tower-guard.1c4902336892.webp",
+    "moves": "/assets/runtime/figure-tower-guard-moves.a8fa87e7475d.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:349",
@@ -16449,9 +16609,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "militia"
     ],
-    "src": "/assets/runtime/character-library-barracks-trainee.68cd7c934f2d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-barracks-trainee.8be5ff9d3432.webp",
+    "moves": "/assets/runtime/figure-barracks-trainee-moves.427678246ad3.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:362",
@@ -16481,9 +16642,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "militia"
     ],
-    "src": "/assets/runtime/character-library-barracks-trainee.68cd7c934f2d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-barracks-trainee.8be5ff9d3432.webp",
+    "moves": "/assets/runtime/figure-barracks-trainee-moves.427678246ad3.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:362",
@@ -16513,9 +16675,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "rally",
       "militia"
     ],
-    "src": "/assets/runtime/character-library-banner-guard.91f90b96f9a9.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-banner-guard.f47b09523532.webp",
+    "moves": "/assets/runtime/figure-banner-guard-moves.1023964d041b.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:377",
@@ -16545,9 +16708,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "rally",
       "militia"
     ],
-    "src": "/assets/runtime/character-library-banner-guard.91f90b96f9a9.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-banner-guard.f47b09523532.webp",
+    "moves": "/assets/runtime/figure-banner-guard-moves.1023964d041b.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:377",
@@ -16577,9 +16741,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "defense",
       "road"
     ],
-    "src": "/assets/runtime/character-library-crossroad-warden.27d40d8758f2.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-crossroad-warden.260afc721874.webp",
+    "moves": "/assets/runtime/figure-crossroad-warden-moves.283cb6fac5a2.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:391",
@@ -16609,9 +16774,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "defense",
       "road"
     ],
-    "src": "/assets/runtime/character-library-crossroad-warden.27d40d8758f2.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-crossroad-warden.260afc721874.webp",
+    "moves": "/assets/runtime/figure-crossroad-warden-moves.283cb6fac5a2.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:391",
@@ -16641,9 +16807,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "traveler",
       "staff"
     ],
-    "src": "/assets/runtime/character-library-worn-pilgrim.2de2229eb3d0.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-worn-pilgrim.7c6d42d1ac93.webp",
+    "moves": "/assets/runtime/figure-worn-pilgrim-moves.950b1e44a706.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:469",
@@ -16673,9 +16840,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "traveler",
       "staff"
     ],
-    "src": "/assets/runtime/character-library-worn-pilgrim.2de2229eb3d0.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-worn-pilgrim.7c6d42d1ac93.webp",
+    "moves": "/assets/runtime/figure-worn-pilgrim-moves.950b1e44a706.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:469",
@@ -16705,9 +16873,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "forest"
     ],
-    "src": "/assets/runtime/character-library-trail-hunter.2b4b672c639a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-trail-hunter.73a5752d7f88.webp",
+    "moves": "/assets/runtime/figure-trail-hunter-moves.5b2b88ca1c06.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:483",
@@ -16737,9 +16906,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "forest"
     ],
-    "src": "/assets/runtime/character-library-trail-hunter.2b4b672c639a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-trail-hunter.73a5752d7f88.webp",
+    "moves": "/assets/runtime/figure-trail-hunter-moves.5b2b88ca1c06.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:483",
@@ -16769,9 +16939,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "road"
     ],
-    "src": "/assets/runtime/character-library-courier-lancer.76651814823e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-courier-lancer.885bce3de3b8.webp",
+    "moves": "/assets/runtime/figure-courier-lancer-moves.0a04c7563153.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:497",
@@ -16801,9 +16972,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "road"
     ],
-    "src": "/assets/runtime/character-library-courier-lancer.76651814823e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-courier-lancer.885bce3de3b8.webp",
+    "moves": "/assets/runtime/figure-courier-lancer-moves.0a04c7563153.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:497",
@@ -16833,9 +17005,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "explorer",
       "ruin"
     ],
-    "src": "/assets/runtime/character-library-ruin-delver.ce68426e8fe1.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ruin-delver.6f6cce176151.webp",
+    "moves": "/assets/runtime/figure-ruin-delver-moves.3b2a9b182236.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:510",
@@ -16865,9 +17038,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "explorer",
       "ruin"
     ],
-    "src": "/assets/runtime/character-library-ruin-delver.ce68426e8fe1.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ruin-delver.6f6cce176151.webp",
+    "moves": "/assets/runtime/figure-ruin-delver-moves.3b2a9b182236.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:510",
@@ -16897,9 +17071,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "wilds"
     ],
-    "src": "/assets/runtime/character-library-camp-ranger.12c83594264f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-camp-ranger.60ab7a56c07e.webp",
+    "moves": "/assets/runtime/figure-camp-ranger-moves.f5a6c237ac09.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:525",
@@ -16929,9 +17104,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "wilds"
     ],
-    "src": "/assets/runtime/character-library-camp-ranger.12c83594264f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-camp-ranger.60ab7a56c07e.webp",
+    "moves": "/assets/runtime/figure-camp-ranger-moves.f5a6c237ac09.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:525",
@@ -16961,9 +17137,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "support",
       "traveler"
     ],
-    "src": "/assets/runtime/character-library-wayfarer-healer.07b0eefa3e73.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-wayfarer-healer.b9a2fe59bd70.webp",
+    "moves": "/assets/runtime/figure-wayfarer-healer-moves.40788e9ecae2.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:539",
@@ -16993,9 +17170,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "support",
       "traveler"
     ],
-    "src": "/assets/runtime/character-library-wayfarer-healer.07b0eefa3e73.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-wayfarer-healer.b9a2fe59bd70.webp",
+    "moves": "/assets/runtime/figure-wayfarer-healer-moves.40788e9ecae2.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:539",
@@ -17025,9 +17203,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "arcane",
       "support"
     ],
-    "src": "/assets/runtime/character-library-apprentice-alchemist.0580584b8a33.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-apprentice-alchemist.42b9c3668f04.webp",
+    "moves": "/assets/runtime/figure-apprentice-alchemist-moves.edf45c40ea61.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:622",
@@ -17057,9 +17236,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "arcane",
       "support"
     ],
-    "src": "/assets/runtime/character-library-apprentice-alchemist.0580584b8a33.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-apprentice-alchemist.42b9c3668f04.webp",
+    "moves": "/assets/runtime/figure-apprentice-alchemist-moves.edf45c40ea61.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:622",
@@ -17089,9 +17269,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "support"
     ],
-    "src": "/assets/runtime/character-library-temple-acolyte.874b0e2e0a8c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-temple-acolyte.4750f9601b2b.webp",
+    "moves": "/assets/runtime/figure-temple-acolyte-moves.333ce721ce4c.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:636",
@@ -17121,9 +17302,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "support"
     ],
-    "src": "/assets/runtime/character-library-temple-acolyte.874b0e2e0a8c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-temple-acolyte.4750f9601b2b.webp",
+    "moves": "/assets/runtime/figure-temple-acolyte-moves.333ce721ce4c.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:636",
@@ -17153,9 +17335,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "arcane"
     ],
-    "src": "/assets/runtime/character-library-ash-reader.e3eab35f09f5.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ash-reader.e073883ade08.webp",
+    "moves": "/assets/runtime/figure-ash-reader-moves.dce37ef36e13.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:650",
@@ -17185,9 +17368,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "arcane"
     ],
-    "src": "/assets/runtime/character-library-ash-reader.e3eab35f09f5.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ash-reader.e073883ade08.webp",
+    "moves": "/assets/runtime/figure-ash-reader-moves.dce37ef36e13.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:650",
@@ -17217,9 +17401,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "nature",
       "support"
     ],
-    "src": "/assets/runtime/character-library-herb-mystic.ee80ea4b9d34.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-herb-mystic.e6c967c83a94.webp",
+    "moves": "/assets/runtime/figure-herb-mystic-moves.fb6ef2f213ca.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:663",
@@ -17249,9 +17434,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "nature",
       "support"
     ],
-    "src": "/assets/runtime/character-library-herb-mystic.ee80ea4b9d34.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-herb-mystic.e6c967c83a94.webp",
+    "moves": "/assets/runtime/figure-herb-mystic-moves.fb6ef2f213ca.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:663",
@@ -17281,9 +17467,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "arcane",
       "ranged"
     ],
-    "src": "/assets/runtime/character-library-rune-novice.5d1b60ea5d89.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-rune-novice.355c08bdfa5d.webp",
+    "moves": "/assets/runtime/figure-rune-novice-moves.f8551e76f826.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:678",
@@ -17313,9 +17500,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "arcane",
       "ranged"
     ],
-    "src": "/assets/runtime/character-library-rune-novice.5d1b60ea5d89.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-rune-novice.355c08bdfa5d.webp",
+    "moves": "/assets/runtime/figure-rune-novice-moves.f8551e76f826.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:678",
@@ -17345,9 +17533,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "omen",
       "arcane"
     ],
-    "src": "/assets/runtime/character-library-bell-seer.f1ef6294428b.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-bell-seer.c0829d9b6442.webp",
+    "moves": "/assets/runtime/figure-bell-seer-moves.35cb225f1a2d.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:692",
@@ -17377,9 +17566,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "omen",
       "arcane"
     ],
-    "src": "/assets/runtime/character-library-bell-seer.f1ef6294428b.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-bell-seer.c0829d9b6442.webp",
+    "moves": "/assets/runtime/figure-bell-seer-moves.35cb225f1a2d.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:692",
@@ -17409,9 +17599,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "arena"
     ],
-    "src": "/assets/runtime/character-library-chain-brawler.cce762461a64.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-chain-brawler.283b742053e2.webp",
+    "moves": "/assets/runtime/figure-chain-brawler-moves.50632020dbc3.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:777",
@@ -17441,9 +17632,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "arena"
     ],
-    "src": "/assets/runtime/character-library-chain-brawler.cce762461a64.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-chain-brawler.283b742053e2.webp",
+    "moves": "/assets/runtime/figure-chain-brawler-moves.50632020dbc3.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:777",
@@ -17473,9 +17665,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "mine"
     ],
-    "src": "/assets/runtime/character-library-mine-breaker.84c8f5f5feb6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-mine-breaker.df5d85ab04b7.webp",
+    "moves": "/assets/runtime/figure-mine-breaker-moves.d7d723e5e947.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:791",
@@ -17505,9 +17698,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "mine"
     ],
-    "src": "/assets/runtime/character-library-mine-breaker.84c8f5f5feb6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-mine-breaker.df5d85ab04b7.webp",
+    "moves": "/assets/runtime/figure-mine-breaker-moves.d7d723e5e947.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:791",
@@ -17537,9 +17731,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "raider",
       "desert"
     ],
-    "src": "/assets/runtime/character-library-dust-marauder.1ee9e247ba6d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-dust-marauder.92705081c981.webp",
+    "moves": "/assets/runtime/figure-dust-marauder-moves.4d9295649899.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:805",
@@ -17569,9 +17764,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "raider",
       "desert"
     ],
-    "src": "/assets/runtime/character-library-dust-marauder.1ee9e247ba6d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-dust-marauder.92705081c981.webp",
+    "moves": "/assets/runtime/figure-dust-marauder-moves.4d9295649899.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:805",
@@ -17601,9 +17797,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "marsh"
     ],
-    "src": "/assets/runtime/character-library-bog-hunter.cdb17cdd730a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-bog-hunter.58668b5e805c.webp",
+    "moves": "/assets/runtime/figure-bog-hunter-moves.4c69466a3a8b.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:818",
@@ -17633,9 +17830,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "marsh"
     ],
-    "src": "/assets/runtime/character-library-bog-hunter.cdb17cdd730a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-bog-hunter.58668b5e805c.webp",
+    "moves": "/assets/runtime/figure-bog-hunter-moves.4c69466a3a8b.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:818",
@@ -17665,9 +17863,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "shadow",
       "arcane"
     ],
-    "src": "/assets/runtime/character-library-mask-cultist.d482baa9048e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-mask-cultist.e1c8f8895cd5.webp",
+    "moves": "/assets/runtime/figure-mask-cultist-moves.2d84cd639079.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:833",
@@ -17697,9 +17896,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "shadow",
       "arcane"
     ],
-    "src": "/assets/runtime/character-library-mask-cultist.d482baa9048e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-mask-cultist.e1c8f8895cd5.webp",
+    "moves": "/assets/runtime/figure-mask-cultist-moves.2d84cd639079.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:833",
@@ -17729,9 +17929,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-torch-zealot.58215fdcb30c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-torch-zealot.c1bcbe30d386.webp",
+    "moves": "/assets/runtime/figure-torch-zealot-moves.ba607c454385.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:847",
@@ -17761,9 +17962,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-torch-zealot.58215fdcb30c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-torch-zealot.c1bcbe30d386.webp",
+    "moves": "/assets/runtime/figure-torch-zealot-moves.ba607c454385.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:847",
@@ -17793,9 +17995,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "court"
     ],
-    "src": "/assets/runtime/character-library-noble-retainer.1ae4651ea4bc.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-noble-retainer.3c2eedc9d589.webp",
+    "moves": "/assets/runtime/figure-noble-retainer-moves.fab230de9918.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:930",
@@ -17825,9 +18028,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "court"
     ],
-    "src": "/assets/runtime/character-library-noble-retainer.1ae4651ea4bc.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-noble-retainer.3c2eedc9d589.webp",
+    "moves": "/assets/runtime/figure-noble-retainer-moves.fab230de9918.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:930",
@@ -17857,9 +18061,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "guild"
     ],
-    "src": "/assets/runtime/character-library-guild-recruit.9041a22e5313.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-guild-recruit.b06f2e2c9a04.webp",
+    "moves": "/assets/runtime/figure-guild-recruit-moves.0ca2e08aee70.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:944",
@@ -17889,9 +18094,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "guild"
     ],
-    "src": "/assets/runtime/character-library-guild-recruit.9041a22e5313.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-guild-recruit.b06f2e2c9a04.webp",
+    "moves": "/assets/runtime/figure-guild-recruit-moves.0ca2e08aee70.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:944",
@@ -17921,9 +18127,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "guild"
     ],
-    "src": "/assets/runtime/character-library-tinker-courier.b59526672b26.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-tinker-courier.8dd321e33d4e.webp",
+    "moves": "/assets/runtime/figure-tinker-courier-moves.055d7ff53ae0.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:958",
@@ -17953,9 +18160,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "guild"
     ],
-    "src": "/assets/runtime/character-library-tinker-courier.b59526672b26.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-tinker-courier.8dd321e33d4e.webp",
+    "moves": "/assets/runtime/figure-tinker-courier-moves.055d7ff53ae0.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:958",
@@ -17985,9 +18193,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "caravan"
     ],
-    "src": "/assets/runtime/character-library-caravan-archer.8f398a82ec01.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-caravan-archer.1323545dff22.webp",
+    "moves": "/assets/runtime/figure-caravan-archer-moves.0f4d23ffc509.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:971",
@@ -18017,9 +18226,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "caravan"
     ],
-    "src": "/assets/runtime/character-library-caravan-archer.8f398a82ec01.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-caravan-archer.1323545dff22.webp",
+    "moves": "/assets/runtime/figure-caravan-archer-moves.0f4d23ffc509.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:971",
@@ -18049,9 +18259,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "highland"
     ],
-    "src": "/assets/runtime/character-library-ridge-spearman.08c1972d53f5.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ridge-spearman.11b1242b19b8.webp",
+    "moves": "/assets/runtime/figure-ridge-spearman-moves.4f630ebf3945.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:986",
@@ -18081,9 +18292,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "highland"
     ],
-    "src": "/assets/runtime/character-library-ridge-spearman.08c1972d53f5.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ridge-spearman.11b1242b19b8.webp",
+    "moves": "/assets/runtime/figure-ridge-spearman-moves.4f630ebf3945.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:986",
@@ -18113,9 +18325,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "support"
     ],
-    "src": "/assets/runtime/character-library-shrine-keeper.b9db6a11cf4c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-shrine-keeper.1467ba591676.webp",
+    "moves": "/assets/runtime/figure-shrine-keeper-moves.650da386e063.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1000",
@@ -18145,9 +18358,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "support"
     ],
-    "src": "/assets/runtime/character-library-shrine-keeper.b9db6a11cf4c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-shrine-keeper.1467ba591676.webp",
+    "moves": "/assets/runtime/figure-shrine-keeper-moves.650da386e063.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1000",
@@ -18177,9 +18391,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "field"
     ],
-    "src": "/assets/runtime/character-library-field-mouse.0a827022eb60.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-field-mouse.28c59fd03584.webp",
+    "moves": "/assets/runtime/figure-field-mouse-moves.a632c11063b1.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1082",
@@ -18209,9 +18424,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "cave"
     ],
-    "src": "/assets/runtime/character-library-cave-ratling.6d182012a787.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-cave-ratling.9797510e4c21.webp",
+    "moves": "/assets/runtime/figure-cave-ratling-moves.9514333c9d24.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1096",
@@ -18241,9 +18457,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "scrap"
     ],
-    "src": "/assets/runtime/character-library-scrap-roach.90b0cda5498a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-scrap-roach.b98527765e5c.webp",
+    "moves": "/assets/runtime/figure-scrap-roach-moves.315f92ba79ad.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1110",
@@ -18273,9 +18490,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "marsh"
     ],
-    "src": "/assets/runtime/character-library-marsh-hopper.f33818acc064.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-marsh-hopper.f44da108aecc.webp",
+    "moves": "/assets/runtime/figure-marsh-hopper-moves.6cc96a794dad.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1123",
@@ -18305,9 +18523,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "wilds"
     ],
-    "src": "/assets/runtime/character-library-briar-hare.2c1394db3511.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-briar-hare.0738ac7fb389.webp",
+    "moves": "/assets/runtime/figure-briar-hare-moves.1c50dfceac42.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1138",
@@ -18337,9 +18556,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "fungus"
     ],
-    "src": "/assets/runtime/character-library-mold-mite.63b26fa27a6d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-mold-mite.6d04440871aa.webp",
+    "moves": "/assets/runtime/figure-mold-mite-moves.5c89efa27902.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1152",
@@ -18369,9 +18589,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "pack",
       "highland"
     ],
-    "src": "/assets/runtime/character-library-ridge-wolf.bffca8c705d5.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ridge-wolf.210ab5f7521d.webp",
+    "moves": "/assets/runtime/figure-ridge-wolf-moves.1b91f42d7c41.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1234",
@@ -18401,9 +18622,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "pack",
       "marsh"
     ],
-    "src": "/assets/runtime/character-library-mud-hound.90058976f419.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-mud-hound.ac0018d24a77.webp",
+    "moves": "/assets/runtime/figure-mud-hound-moves.875b2a33ee3e.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1248",
@@ -18433,9 +18655,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "pack",
       "fire"
     ],
-    "src": "/assets/runtime/character-library-cinder-jackal.ab5247c81a7a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-cinder-jackal.550c7341f1c2.webp",
+    "moves": "/assets/runtime/figure-cinder-jackal-moves.e9aed43fa834.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1262",
@@ -18465,9 +18688,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "pack",
       "shadow"
     ],
-    "src": "/assets/runtime/character-library-gloom-coyote.95e4c23e9714.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-gloom-coyote.d079c89dc131.webp",
+    "moves": "/assets/runtime/figure-gloom-coyote-moves.5199133eef4b.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1275",
@@ -18497,9 +18721,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "forest"
     ],
-    "src": "/assets/runtime/character-library-bramble-fox.efcde86765d6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-bramble-fox.7c341eac0868.webp",
+    "moves": "/assets/runtime/figure-bramble-fox-moves.473d78fa5999.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1290",
@@ -18529,9 +18754,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "wilds"
     ],
-    "src": "/assets/runtime/character-library-feral-pup.29f8597a0059.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-feral-pup.b41a8d9c8bb7.webp",
+    "moves": "/assets/runtime/figure-feral-pup-moves.683c4a8e3024.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1304",
@@ -18561,9 +18787,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "marsh",
       "mud"
     ],
-    "src": "/assets/runtime/character-library-marsh-blob.8b87ef70d186.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-marsh-blob.97aea69fc176.webp",
+    "moves": "/assets/runtime/figure-marsh-blob-moves.d5a8545a9df3.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1379",
@@ -18593,9 +18820,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "forest",
       "sticky"
     ],
-    "src": "/assets/runtime/character-library-sap-ooze.9cc696267703.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-sap-ooze.3e9fa7e7d2d1.webp",
+    "moves": "/assets/runtime/figure-sap-ooze-moves.bc9a2f47044e.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1393",
@@ -18625,9 +18853,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "glow",
       "cave"
     ],
-    "src": "/assets/runtime/character-library-glow-jelly.683354c83c21.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-glow-jelly.c3fc95ff9877.webp",
+    "moves": "/assets/runtime/figure-glow-jelly-moves.feee7163862a.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1407",
@@ -18657,9 +18886,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "dark",
       "sticky"
     ],
-    "src": "/assets/runtime/character-library-tar-slug.f58ffe7e1df5.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-tar-slug.cdc34d54bb4a.webp",
+    "moves": "/assets/runtime/figure-tar-slug-moves.97d83cf0e6b5.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1420",
@@ -18689,9 +18919,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "chill"
     ],
-    "src": "/assets/runtime/character-library-frost-blob.a99ff409e771.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-frost-blob.73aa33980ad9.webp",
+    "moves": "/assets/runtime/figure-frost-blob-moves.2a1d58a63b53.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1435",
@@ -18721,9 +18952,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "poison",
       "decay"
     ],
-    "src": "/assets/runtime/character-library-rot-pudding.e541190158fb.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-rot-pudding.1698339f6157.webp",
+    "moves": "/assets/runtime/figure-rot-pudding-moves.3edf6369764c.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1449",
@@ -18753,9 +18985,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "armor"
     ],
-    "src": "/assets/runtime/character-library-pebble-beetle.e2070ddb364d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-pebble-beetle.5d5fd8fed51e.webp",
+    "moves": "/assets/runtime/figure-pebble-beetle-moves.9916ee13ddf0.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1522",
@@ -18785,9 +19018,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "swarm"
     ],
-    "src": "/assets/runtime/character-library-needle-gnat.fb7b1999486c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-needle-gnat.1f4e06082bfc.webp",
+    "moves": "/assets/runtime/figure-needle-gnat-moves.546ea6b12518.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1536",
@@ -18817,9 +19051,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "marsh"
     ],
-    "src": "/assets/runtime/character-library-mud-tick.0b984eecc445.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-mud-tick.841b1c492d4a.webp",
+    "moves": "/assets/runtime/figure-mud-tick-moves.f3dd7172016d.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1550",
@@ -18849,9 +19084,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "desert"
     ],
-    "src": "/assets/runtime/character-library-red-scarab.8049eb24e7b6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-red-scarab.c038a164d309.webp",
+    "moves": "/assets/runtime/figure-red-scarab-moves.41dd34d300c2.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1563",
@@ -18881,9 +19117,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "forest"
     ],
-    "src": "/assets/runtime/character-library-root-ant.324db71f84d6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-root-ant.e78d66c2cce6.webp",
+    "moves": "/assets/runtime/figure-root-ant-moves.1212ed6b5163.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1578",
@@ -18913,9 +19150,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "glow",
       "swarm"
     ],
-    "src": "/assets/runtime/character-library-glow-firefly.669ec0a830a0.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-glow-firefly.6a167e1f5ee1.webp",
+    "moves": "/assets/runtime/figure-glow-firefly-moves.8ea66d8d940a.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1592",
@@ -18945,9 +19183,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "shadow"
     ],
-    "src": "/assets/runtime/character-library-grim-sparrow.75a8c60b3208.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-grim-sparrow.a2e42e2876c4.webp",
+    "moves": "/assets/runtime/figure-grim-sparrow-moves.3ed135ea9305.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1663",
@@ -18977,9 +19216,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "marsh",
       "flier"
     ],
-    "src": "/assets/runtime/character-library-bog-gull.699c7a79581e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-bog-gull.334a8b7a63aa.webp",
+    "moves": "/assets/runtime/figure-bog-gull-moves.3364cf619fe0.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1677",
@@ -19009,9 +19249,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "shadow"
     ],
-    "src": "/assets/runtime/character-library-ash-raven.182b6e6f89c6.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ash-raven.992f47d35232.webp",
+    "moves": "/assets/runtime/figure-ash-raven-moves.7eb8362a74c0.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1691",
@@ -19041,9 +19282,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "cave",
       "flier"
     ],
-    "src": "/assets/runtime/character-library-needle-bat.7ef5d675295c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-needle-bat.9c8e36de5f7b.webp",
+    "moves": "/assets/runtime/figure-needle-bat-moves.1da2f6c3d56f.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1704",
@@ -19073,9 +19315,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "desert",
       "stealth"
     ],
-    "src": "/assets/runtime/character-library-dust-owl.688245093ecd.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-dust-owl.3ddb4b305492.webp",
+    "moves": "/assets/runtime/figure-dust-owl-moves.a8b50df66ef9.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1719",
@@ -19105,9 +19348,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "poison",
       "flier"
     ],
-    "src": "/assets/runtime/character-library-plague-finch.af00b7f6b213.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-plague-finch.7968eead770d.webp",
+    "moves": "/assets/runtime/figure-plague-finch-moves.e5685f391f23.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1733",
@@ -19137,9 +19381,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "poison",
       "marsh"
     ],
-    "src": "/assets/runtime/character-library-fen-toad.2925d69b15b0.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-fen-toad.6d09f24383a6.webp",
+    "moves": "/assets/runtime/figure-fen-toad-moves.00b5a3dae222.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1812",
@@ -19169,9 +19414,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "marsh",
       "small"
     ],
-    "src": "/assets/runtime/character-library-mud-newt.f807e2865c51.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-mud-newt.88203c5d3c87.webp",
+    "moves": "/assets/runtime/figure-mud-newt-moves.67bcf18fe13e.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1826",
@@ -19201,9 +19447,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "wilds"
     ],
-    "src": "/assets/runtime/character-library-scale-lizard.cf1ce6f56369.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-scale-lizard.72c073c4ccf2.webp",
+    "moves": "/assets/runtime/figure-scale-lizard-moves.a392fcd9a638.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1840",
@@ -19233,9 +19480,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "poison",
       "marsh"
     ],
-    "src": "/assets/runtime/character-library-reed-snake.25dbb42cab09.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-reed-snake.c1a2d83a118a.webp",
+    "moves": "/assets/runtime/figure-reed-snake-moves.0c99793a36b8.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1853",
@@ -19265,9 +19513,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "cave"
     ],
-    "src": "/assets/runtime/character-library-cave-skink.02a4d9cf98dc.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-cave-skink.419c3671f0fa.webp",
+    "moves": "/assets/runtime/figure-cave-skink-moves.aa243c7a7a6b.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1868",
@@ -19297,9 +19546,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "marsh"
     ],
-    "src": "/assets/runtime/character-library-pond-snapper.63c6746e48b0.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-pond-snapper.cfc2cbfb6fd5.webp",
+    "moves": "/assets/runtime/figure-pond-snapper-moves.7ed26fc0a4d1.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1882",
@@ -19329,9 +19579,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "poison"
     ],
-    "src": "/assets/runtime/character-library-spore-bud.7fc543ddda8e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-spore-bud.81c0138a763b.webp",
+    "moves": "/assets/runtime/figure-spore-bud-moves.542d17b114be.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1958",
@@ -19361,9 +19612,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "forest",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-thorn-sprout.5317fbc205bb.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-thorn-sprout.c706e4d22b4a.webp",
+    "moves": "/assets/runtime/figure-thorn-sprout-moves.1ed51acd7fee.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1972",
@@ -19393,9 +19645,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "forest",
       "bruiser"
     ],
-    "src": "/assets/runtime/character-library-moss-maw.1c5405b027d8.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-moss-maw.5db9bf45176f.webp",
+    "moves": "/assets/runtime/figure-moss-maw-moves.3d27ea21a3b1.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1986",
@@ -19425,9 +19678,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "forest",
       "control"
     ],
-    "src": "/assets/runtime/character-library-root-creeper.4d3751bc2964.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-root-creeper.7b774d5dd431.webp",
+    "moves": "/assets/runtime/figure-root-creeper-moves.e78c14903efc.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:1999",
@@ -19457,9 +19711,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "forest",
       "parasite"
     ],
-    "src": "/assets/runtime/character-library-bloom-leech.898ff31ae4f7.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-bloom-leech.725ea17db660.webp",
+    "moves": "/assets/runtime/figure-bloom-leech-moves.424012a9fc86.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2014",
@@ -19489,9 +19744,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "forest",
       "slow"
     ],
-    "src": "/assets/runtime/character-library-cap-shambler.736bd826c609.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-cap-shambler.124cf61e3436.webp",
+    "moves": "/assets/runtime/figure-cap-shambler-moves.612d535ab7bf.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2028",
@@ -19520,9 +19776,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-loose-bones.069a28e742b2.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-loose-bones.8d35ffb88aac.webp",
+    "moves": "/assets/runtime/figure-loose-bones-moves.68e29c94fd20.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2104",
@@ -19552,9 +19809,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "arcane"
     ],
-    "src": "/assets/runtime/character-library-grave-wisp.d0ea758ec749.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-grave-wisp.436bc9db0137.webp",
+    "moves": "/assets/runtime/figure-grave-wisp-moves.367647102787.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2118",
@@ -19583,9 +19841,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-dust-ghoul.897d324114bc.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-dust-ghoul.936022a7575e.webp",
+    "moves": "/assets/runtime/figure-dust-ghoul-moves.41de745ae8c3.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2132",
@@ -19614,9 +19873,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "flier"
     ],
-    "src": "/assets/runtime/character-library-coffin-crow.22a023a23090.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-coffin-crow.e801db268795.webp",
+    "moves": "/assets/runtime/figure-coffin-crow-moves.0b2b88b7db8e.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2145",
@@ -19645,9 +19905,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "arcane"
     ],
-    "src": "/assets/runtime/character-library-hex-skull.2021ee5d641f.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-hex-skull.401ceb55260b.webp",
+    "moves": "/assets/runtime/figure-hex-skull-moves.2ab5fb8eb799.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2160",
@@ -19677,9 +19938,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "shadow",
       "undead"
     ],
-    "src": "/assets/runtime/character-library-shade-drifter.41bcdc2ad77d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-shade-drifter.44dc82be511f.webp",
+    "moves": "/assets/runtime/figure-shade-drifter-moves.839531f176bf.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2174",
@@ -19709,9 +19971,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-black-banner-captain.d894e2d6e6d1.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-black-banner-captain.08f153cb931b.webp",
+    "moves": "/assets/runtime/figure-black-banner-captain-moves.da30d30f28d0.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2251",
@@ -19741,9 +20004,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-black-banner-captain.d894e2d6e6d1.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-black-banner-captain.08f153cb931b.webp",
+    "moves": "/assets/runtime/figure-black-banner-captain-moves.da30d30f28d0.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2251",
@@ -19773,9 +20037,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-pit-champion.d5b255d80a0e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-pit-champion.6284a23975e4.webp",
+    "moves": "/assets/runtime/figure-pit-champion-moves.6128ce246563.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2265",
@@ -19805,9 +20070,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-pit-champion.d5b255d80a0e.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-pit-champion.6284a23975e4.webp",
+    "moves": "/assets/runtime/figure-pit-champion-moves.6128ce246563.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2265",
@@ -19837,9 +20103,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "stealth"
     ],
-    "src": "/assets/runtime/character-library-veil-executioner.8902c1b771f4.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-veil-executioner.e1c98dfa168f.webp",
+    "moves": "/assets/runtime/figure-veil-executioner-moves.08a2370e9033.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2279",
@@ -19869,9 +20136,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "stealth"
     ],
-    "src": "/assets/runtime/character-library-veil-executioner.8902c1b771f4.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-veil-executioner.e1c98dfa168f.webp",
+    "moves": "/assets/runtime/figure-veil-executioner-moves.08a2370e9033.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2279",
@@ -19901,9 +20169,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "arcane"
     ],
-    "src": "/assets/runtime/character-library-ruin-magister.91379fbbfbb1.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ruin-magister.cfbd93896126.webp",
+    "moves": "/assets/runtime/figure-ruin-magister-moves.2e40d9a305c3.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2292",
@@ -19933,9 +20202,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "arcane"
     ],
-    "src": "/assets/runtime/character-library-ruin-magister.91379fbbfbb1.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ruin-magister.cfbd93896126.webp",
+    "moves": "/assets/runtime/figure-ruin-magister-moves.2e40d9a305c3.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2292",
@@ -19964,9 +20234,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "beast",
       "forest"
     ],
-    "src": "/assets/runtime/character-library-thornback-alpha.39d7cd7e82be.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-thornback-alpha.0f18b3d1b2c9.webp",
+    "moves": "/assets/runtime/figure-thornback-alpha-moves.5220b9a4eb0f.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2307",
@@ -19995,9 +20266,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "beast",
       "forest"
     ],
-    "src": "/assets/runtime/character-library-thornback-alpha.39d7cd7e82be.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-thornback-alpha.0f18b3d1b2c9.webp",
+    "moves": "/assets/runtime/figure-thornback-alpha-moves.5220b9a4eb0f.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2307",
@@ -20026,9 +20298,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-grave-maw.8a6e8f550ce8.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-grave-maw.6ea41b15cbb6.webp",
+    "moves": "/assets/runtime/figure-grave-maw-moves.50b9aede26ae.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2321",
@@ -20057,9 +20330,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-grave-maw.8a6e8f550ce8.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-grave-maw.6ea41b15cbb6.webp",
+    "moves": "/assets/runtime/figure-grave-maw-moves.50b9aede26ae.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2321",
@@ -20088,9 +20362,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "beast",
       "fire"
     ],
-    "src": "/assets/runtime/character-library-ashhorn-brute.b3c4ea0f070c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ashhorn-brute.5c8a04475ef4.webp",
+    "moves": "/assets/runtime/figure-ashhorn-brute-moves.55f207536819.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2406",
@@ -20119,9 +20394,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "beast",
       "fire"
     ],
-    "src": "/assets/runtime/character-library-ashhorn-brute.b3c4ea0f070c.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-ashhorn-brute.5c8a04475ef4.webp",
+    "moves": "/assets/runtime/figure-ashhorn-brute-moves.55f207536819.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2406",
@@ -20151,9 +20427,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "aberration",
       "arcane"
     ],
-    "src": "/assets/runtime/character-library-watcher-prime.de6da495bdf3.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-watcher-prime.74d74f6fb183.webp",
+    "moves": "/assets/runtime/figure-watcher-prime-moves.a84b2ece730f.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2420",
@@ -20183,9 +20460,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "aberration",
       "arcane"
     ],
-    "src": "/assets/runtime/character-library-watcher-prime.de6da495bdf3.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-watcher-prime.74d74f6fb183.webp",
+    "moves": "/assets/runtime/figure-watcher-prime-moves.a84b2ece730f.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2420",
@@ -20214,9 +20492,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "beast",
       "marsh"
     ],
-    "src": "/assets/runtime/character-library-bog-titanling.61eacf4a3bbd.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-bog-titanling.95f4ead7ca86.webp",
+    "moves": "/assets/runtime/figure-bog-titanling-moves.0674295b078d.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2434",
@@ -20245,9 +20524,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "beast",
       "marsh"
     ],
-    "src": "/assets/runtime/character-library-bog-titanling.61eacf4a3bbd.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-bog-titanling.95f4ead7ca86.webp",
+    "moves": "/assets/runtime/figure-bog-titanling-moves.0674295b078d.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2434",
@@ -20276,9 +20556,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "construct",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-iron-husk.94f395e03c8d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-iron-husk.bd577aaf49b7.webp",
+    "moves": "/assets/runtime/figure-iron-husk-moves.f193023739a9.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2447",
@@ -20307,9 +20588,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "construct",
       "melee"
     ],
-    "src": "/assets/runtime/character-library-iron-husk.94f395e03c8d.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-iron-husk.bd577aaf49b7.webp",
+    "moves": "/assets/runtime/figure-iron-husk-moves.f193023739a9.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:2447",

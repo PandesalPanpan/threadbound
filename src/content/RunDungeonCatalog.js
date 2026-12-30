@@ -110,7 +110,7 @@ const KITEWIND_SUMMIT = areaRun({
     ['summit-warden', 'Summit Warden', 'crossroad-warden', FRONT, 'iron-bloom', 114, 9, { defense: 3, speed: 9 }],
     ['storm-raven', 'Storm Raven', 'ash-raven', FAR, 'ember-burst', 84, 11, { speed: 15 }],
     ['bell-thief', 'Bell Thief', 'night-mugger', FRONT, 'shadow-lunge', 86, 10, { speed: 15, critChance: 0.14, ...HUNTS_BACK_ROW }],
-    ['skybell-griffin', 'Skybell Griffin', 'thornback-alpha', FRONT, 'ember-burst', 150, 10, { defense: 2, speed: 13, isBoss: true }],
+    ['skybell-griffin', 'Skybell Griffin', 'skybell-griffin', FRONT, 'ember-burst', 150, 10, { defense: 2, speed: 13, isBoss: true }],
   ],
   fights: {
     early: [['cloud-sentinel', 'starhorn-spirit'], ['gale-wolf', 'gale-wolf'], ['cloud-sentinel', 'moon-lantern-wraith'], ['gale-wolf', 'starhorn-spirit']],
