@@ -14,7 +14,7 @@ import { resolveShellAsset } from '../frontend/src/shell/presentation.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('visual asset catalog has unique typed semantic IDs and resolvable hashed files', async () => {
-  assert.equal(VISUAL_ASSETS.length, 764);
+  assert.equal(VISUAL_ASSETS.length, 771);
   assert.equal(new Set(VISUAL_ASSETS.map((asset) => asset.id)).size, VISUAL_ASSETS.length);
   for (const asset of VISUAL_ASSETS) {
     assert.match(asset.id, /^(mob|boss|item|icon|character)\.[a-z0-9-]+\.v\d+$/);
@@ -147,7 +147,7 @@ test('name-only items prefer an exact official Figma label over broad family fal
 test('current living-character policy excludes first-generation Figma art and resolves legacy identities into the library', () => {
   assert.equal(modernCharacterAssets('character').length, 42);
   assert.equal(modernCharacterAssets('mob').length, 100);
-  assert.equal(modernCharacterAssets('boss').length, 10);
+  assert.equal(modernCharacterAssets('boss').length, 11);
   assert.equal(isModernCharacterAsset(visualAsset('character.rune-bard-figma.v1'), 'character'), false);
   assert.equal(isModernCharacterAsset(visualAsset('mob.rot-toad-figma.v1'), 'mob'), false);
   assert.equal(resolveThreadboundCharacterVisual({ id: 'thread-wolf', visualAssetId: 'mob.gray-wolf.v1' }, 'mob')?.id, 'mob.ridge-wolf.v1');

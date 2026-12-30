@@ -276,7 +276,7 @@ for (const { slug: name, label, description } of AUTHORED_ICONS) {
     src: `/assets/runtime/${modelled.name}`,
     width: modelled.info.width,
     height: modelled.info.height,
-    provenance: { creator: 'Threadbound project', license: 'project-owned' },
+    provenance: { creator: 'Threadbound project', license: 'project-owned-ai-generated' },
   });
 }
 
@@ -352,7 +352,7 @@ for (const { name, label, ...figure } of NEW_FIGURES) {
   assets.push({
     ...figure, label, description: `${label}, modelled in Blender for this project.`, family: 'figure',
     src: `/assets/runtime/${rendered.name}`, moves: `/assets/runtime/${moves.name}`, width: rendered.info.width, height: rendered.info.height,
-    provenance: { sourceCollection: 'blender-figures-v1', creator: 'Threadbound project', license: 'project-owned' },
+    provenance: { sourceCollection: 'blender-figures-v1', creator: 'Threadbound project', license: 'project-owned-ai-generated' },
   });
 }
 

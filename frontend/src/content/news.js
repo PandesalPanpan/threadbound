@@ -16,6 +16,7 @@ export const NEWS = Object.freeze([
       'New Heroes get a tip for what to do next, up to the first Dungeon.',
     ],
     better: [
+      'Light cards, clear text and gold buttons, made to be easy on the eyes.',
       'Heal is one tap away as soon as your HP is below half.',
       'The first Hunts are gentler, and the first levels fill your HP.',
       'Auto-Hunt gives no XP once you outgrow an Area. Gold and items stay.',

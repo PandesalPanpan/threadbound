@@ -313,6 +313,9 @@ use full-screen views (see [ADR 0002](adr/0002-full-screen-play-views.md)).
   2026-12-29). See [WORLD.md](WORLD.md#talk-emotes-and-good-news).
 - [x] **PV2-O21** Harder Dungeon levels, and "?" rooms (owner request, 2026-12-29).
   See [AUTOBATTLER_RUNS.md](AUTOBATTLER_RUNS.md).
+- [ ] **PV2-O22** First steps, training limit and visit days (owner request, 2026-12-30). Gentler first Hunts, one tip at a time, Heal below half HP, Auto-Hunt XP stops above an Area's level, visit days recorded. `docs/FIRST_STEPS_AND_TRAINING.md`, `docs/WHAT_MAKES_IT_GOOD.md`.
+- [ ] **PV2-O23** Bright Blender art with moving figures (owner request, 2026-12-30). People, animals, monsters, items, icons, Towns and battle grounds, sources in `art/blender/`. `docs/VISUAL_ASSET_ARCHITECTURE.md`.
+- [ ] **PV2-O24** Bright interface theme, tokens in `frontend/src/screens/theme.css`, text contrast checked at 4.5:1; synergy icons with their members; notices and games that never move the page.
 
 ### Phase L — production lifecycle gates
 

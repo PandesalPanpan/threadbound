@@ -10,12 +10,12 @@ const star = (size) => {
     const reach = index % 2 ? inner * 1.25 : size;
     return `${(c + Math.cos(angle) * reach).toFixed(1)},${(c + Math.sin(angle) * reach).toFixed(1)}`;
   }).join(' ');
-  return `<polygon points="${points}" fill="#e4b04c" stroke="#171c22" stroke-width="22" stroke-linejoin="round"/>`;
+  return `<polygon points="${points}" fill="#ffc93c" stroke="#7a4a10" stroke-width="22" stroke-linejoin="round"/>`;
 };
 const picture = ({ reach, corner }) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="${corner}" fill="#2b3742"/>
-  <path d="M0 330h512v182H0z" fill="#364451"${corner ? ` clip-path="inset(0 round 0 0 ${corner}px ${corner}px)"` : ''}/>
-  <ellipse cx="256" cy="420" rx="${reach * 0.62}" ry="26" fill="#171c22" opacity=".55"/>
+  <rect width="512" height="512" rx="${corner}" fill="#4a9fe6"/>
+  <path d="M0 330h512v182H0z" fill="#72c24b"${corner ? ` clip-path="inset(0 round 0 0 ${corner}px ${corner}px)"` : ''}/>
+  <ellipse cx="256" cy="420" rx="${reach * 0.62}" ry="26" fill="#2f6b26" opacity=".45"/>
   <g transform="translate(0 -14)">${star(reach)}</g></svg>`);
 
 await mkdir('public/icons', { recursive: true });

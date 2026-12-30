@@ -13,7 +13,7 @@
 .play-frame, .codex {
   --ground: #dce8f3; --ground-high: #e3edf6; --ground-low: #d0dfed; --bar: #c2d5e8; --bar-lit: #fffaf0;
   --panel: #fdf7ea; --panel-2: #f5ecd8; --paper: #fffaf0; --paper-ink: #3a2a14;
-  --gold: #f8c144; --moss: #63bd3f; --slate: #5b95d3; --brick: #df5347; --danger: #c9382f; --track: #2f435c;
+  --gold: #f8c144; --moss: #63bd3f; --slate: #5b95d3; --brick: #df5347; --danger: #c9382f; --track: #b4c3d2;
   /* A face is one flat colour under a shine, so only the colour changes when a button goes grey, and it can fade. */
   --shine: linear-gradient(rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 52%, rgba(90, 50, 0, .05));
   --button: #e3edf9; --button-edge: #6887aa; --button-ink: #1f3d63; --button-face: var(--shine), var(--button);

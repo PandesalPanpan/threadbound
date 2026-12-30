@@ -8393,7 +8393,7 @@ export const VISUAL_ASSETS = Object.freeze([
     "height": 160,
     "provenance": {
       "creator": "Threadbound project",
-      "license": "project-owned"
+      "license": "project-owned-ai-generated"
     }
   },
   {
@@ -8411,7 +8411,7 @@ export const VISUAL_ASSETS = Object.freeze([
     "height": 160,
     "provenance": {
       "creator": "Threadbound project",
-      "license": "project-owned"
+      "license": "project-owned-ai-generated"
     }
   },
   {
@@ -8429,7 +8429,7 @@ export const VISUAL_ASSETS = Object.freeze([
     "height": 160,
     "provenance": {
       "creator": "Threadbound project",
-      "license": "project-owned"
+      "license": "project-owned-ai-generated"
     }
   },
   {
@@ -8447,7 +8447,7 @@ export const VISUAL_ASSETS = Object.freeze([
     "height": 160,
     "provenance": {
       "creator": "Threadbound project",
-      "license": "project-owned"
+      "license": "project-owned-ai-generated"
     }
   },
   {
@@ -8465,7 +8465,7 @@ export const VISUAL_ASSETS = Object.freeze([
     "height": 160,
     "provenance": {
       "creator": "Threadbound project",
-      "license": "project-owned"
+      "license": "project-owned-ai-generated"
     }
   },
   {
@@ -8483,7 +8483,7 @@ export const VISUAL_ASSETS = Object.freeze([
     "height": 160,
     "provenance": {
       "creator": "Threadbound project",
-      "license": "project-owned"
+      "license": "project-owned-ai-generated"
     }
   },
   {
@@ -15602,7 +15602,7 @@ export const VISUAL_ASSETS = Object.freeze([
     "provenance": {
       "sourceCollection": "blender-figures-v1",
       "creator": "Threadbound project",
-      "license": "project-owned"
+      "license": "project-owned-ai-generated"
     }
   },
   {
