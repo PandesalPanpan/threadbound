@@ -3,6 +3,7 @@ import { getTeam, teamFrom } from '../api/play.js';
 import { writeCodex } from './codexKept.js';
 import { prepareView } from '../screens/useRemoteView.js';
 import { resolveShellAsset } from './presentation.js';
+import { fetchScenes } from '../world/scenes.js';
 
 const fetched = new Set();
 let codexAsked = false;
@@ -19,11 +20,13 @@ export function fetchArt(entities, assets, kinds) {
 
 /**
  * Fetches what the next taps will need while the phone has nothing to do: the
- * art of every monster a Hunt here can bring, the Team screen, and the Codex.
+ * art of every monster a Hunt here can bring, this Area's street, the Team
+ * screen, and the Codex.
  */
 export function getReady({ areas, assets }) {
   if (!assets?.length || navigator.connection?.saveData) return;
   fetchArt(areas?.currentAreaContent?.wildlife || [], assets, ['mob', 'boss']);
+  if (areas?.currentAreaNumber) whenIdle(() => fetchScenes(areas.currentAreaNumber));
   whenIdle(() => {
     prepareView('team', getTeam, teamFrom);
     if (codexAsked) return;

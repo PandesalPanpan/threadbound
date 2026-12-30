@@ -157,7 +157,7 @@ export function TownScreen() {
   latest.current = { visit, talk };
   return <>
     <ScreenHead title={town?.name || 'Town'} copy={areas?.currentArea?.name}><Gold amount={goldValue(character)} /></ScreenHead>
-    <World area={areaNumber} areaName={areas?.currentArea?.name || 'Town'} hero={character} people={people} wildlife={areas?.currentAreaContent?.wildlife || NOBODY} gates={gates} raid={dashboard.raid} hotQuests={claimable + chests > 0} hotHeal={health.current < health.max * 0.35} onOpen={onOpen} onTalk={onTalk} />
+    <World area={areaNumber} known={Boolean(areas)} areaName={areas?.currentArea?.name || 'Town'} hero={character} people={people} wildlife={areas?.currentAreaContent?.wildlife || NOBODY} gates={gates} raid={dashboard.raid} hotQuests={claimable + chests > 0} hotHeal={health.current < health.max * 0.35} onOpen={onOpen} onTalk={onTalk} />
     {dashboard.raid ? <RaidBanner raid={dashboard.raid} onOpen={() => navigate('raid')} /> : null}
     <ul className="town-places">{tiles.map((tile) => <li key={tile.place}><button type="button" className={tile.hot ? 'is-hot' : ''} onClick={() => navigate({ view: 'town', place: tile.place })} data-testid={`town-place-${tile.place}`}><Icon id={tile.icon} size={42} /><span><strong>{tile.title}</strong><small>{tile.copy}</small></span></button></li>)}
       <li><a href="/codex" data-testid="town-place-codex"><Icon id="icon.magic-necklace.v1" size={42} /><span><strong>Codex</strong><small>Everything you've met</small></span></a></li>

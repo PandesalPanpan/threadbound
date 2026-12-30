@@ -1,36 +1,35 @@
-/* One palette per Area. The drawings and the sky read these. */
-.world { --sky: #7fa0b1; --sky-low: #c7d3c4; --far: #7d9a86; --hill: #7f9665; --path: #c2a878; --leaf: #55794f; --leaf-2: #6d9159; --roof: #a94a3d; --wall: #b98f63; --cloth: #7d9fc2; --stone: #8d9399; --glow: #d5594a; --mote: #f4e8cd; }
-.world[data-area='2'] { --sky: #a5604a; --sky-low: #e4ad62; --far: #8a4d43; --hill: #8c7347; --path: #cfa265; --leaf: #b5633a; --leaf-2: #cf8440; --roof: #6e3c4b; --wall: #a37348; --cloth: #d9a04c; --stone: #95786a; --glow: #ff9d42; --mote: #ffd36b; }
-.world[data-area='3'] { --sky: #6f9bc4; --sky-low: #d9e6ea; --far: #8ba0b5; --hill: #8fa588; --path: #b9b29a; --leaf: #3f6a60; --leaf-2: #55806f; --roof: #3f5f8a; --wall: #a69072; --cloth: #e0dcc9; --stone: #9aa5ad; --glow: #8fc6ff; --mote: #fff; }
-.world[data-area='4'] { --sky: #33454f; --sky-low: #6f9490; --far: #3d5a60; --hill: #44645b; --path: #7b8a78; --leaf: #2f5650; --leaf-2: #4a7a68; --roof: #57466e; --wall: #6d6a62; --cloth: #86749c; --stone: #6d7f85; --glow: #7fe0d0; --mote: #b9f2e6; }
+/* Sky, grass and road of each Area: they stand in for the pictures (scenery.jsx) until those are here. */
+.world { --sky: #5db7f3; --sky-low: #d9f3ff; --hill: #7cc04b; --path: #f1d7a2; }
+.world[data-area='2'] { --sky: #ffb268; --sky-low: #ffeccb; --hill: #cfae4a; --path: #f3d9ab; }
+.world[data-area='3'] { --sky: #3f9cf0; --sky-low: #d8f0ff; --hill: #97cf69; --path: #ead9ae; }
+.world[data-area='4'] { --sky: #9c92f4; --sky-low: #ffe0ee; --hill: #55c6a6; --path: #eee0c0; }
 
-:is(.world, .play-screen > .world) { position: relative; display: block; height: 380px; margin-inline: -16px !important; max-width: none !important; overflow: hidden; background: linear-gradient(var(--sky), var(--sky-low) 52%, var(--hill) 52%); border-block: 3px solid var(--ink); }
+:is(.world, .play-screen > .world) { position: relative; display: block; height: 380px; margin-inline: -16px !important; max-width: none !important; overflow: hidden; background: linear-gradient(var(--sky), var(--sky-low) 47%, var(--hill) 47%); }
 .world__scroll { container-type: inline-size; display: grid; height: 100%; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .world__scroll::-webkit-scrollbar { display: none; }
 .world__scroll > * { grid-area: 1 / 1; }
-.world__land { position: relative; height: 380px; }
-.world__ground { position: absolute; inset: 0; }
-/* The hills stay in view and slide slower than the street. Browsers without scroll timelines keep them still. */
+.world__land { position: relative; height: 380px; background: linear-gradient(var(--path), var(--path)) 0 262px / 100% 80px no-repeat; }
+.world__ground { position: absolute; inset: 0; background: var(--land) 0 0 / 100% 100% no-repeat; }
+/* The distance stays in view and slides slower than the street. Browsers without scroll timelines keep it still. It repeats sideways, so it fits any screen. */
 .world__far { position: sticky; left: 0; display: block; width: 100cqw; height: 220px; overflow: hidden; }
-.world__far svg { display: block; width: 180cqw; min-width: 940px; height: 100%; }
-@supports (animation-timeline: scroll()) { .world__far { animation: none; } .world__far svg { animation: world-far linear both; animation-timeline: scroll(nearest inline); } }
+.world__far > i { display: block; width: 180cqw; min-width: 940px; height: 100%; background: var(--far) 0 0 / 960px 220px repeat-x; }
+@supports (animation-timeline: scroll()) { .world__far > i { animation: world-far linear both; animation-timeline: scroll(nearest inline); } }
 @keyframes world-far { to { transform: translateX(-22%); } }
-/* Clouds, embers, wind or mist: one strip, moved by the compositor. */
-.world::before { content: ''; position: absolute; z-index: 0; top: 14px; left: 0; width: 200%; height: 60px; opacity: .55; pointer-events: none; background: radial-gradient(38px 15px at 60px 30px, var(--mote) 98%, transparent) 0 0 / 50% 100%, radial-gradient(26px 13px at 90px 22px, var(--mote) 98%, transparent) 0 0 / 50% 100%, radial-gradient(44px 12px at 268px 18px, var(--mote) 98%, transparent) 0 0 / 50% 100%; animation: world-drift 80s linear infinite; }
-.world[data-area='2']::before { height: 230px; opacity: .9; background: radial-gradient(3px 3px at 40px 60px, var(--mote) 90%, transparent) 0 0 / 200px 230px, radial-gradient(2px 2px at 150px 150px, var(--mote) 90%, transparent) 0 0 / 200px 230px, radial-gradient(3px 3px at 100px 200px, var(--glow) 90%, transparent) 0 0 / 200px 230px; animation-duration: 46s; }
-.world[data-area='3']::before { animation-duration: 24s; }
-.world[data-area='4']::before { top: 150px; height: 70px; opacity: .2; animation-duration: 60s; }
-@keyframes world-drift { to { transform: translateX(-50%); } }
+/* Clouds: one strip that joins up with itself, moved by the compositor. */
+.world::before { content: ''; position: absolute; z-index: 0; top: 6px; left: 0; width: calc(100% + 720px); height: 84px; opacity: .9; pointer-events: none; background: var(--clouds) 0 0 / 720px 84px repeat-x; animation: world-drift 90s linear infinite; }
+.world[data-area='3']::before { animation-duration: 40s; }
+.world:is([data-area='2'], [data-area='4'])::before { opacity: .7; }
+@keyframes world-drift { to { transform: translateX(-720px); } }
 
 .world__spot { padding: 0; color: inherit; font: inherit; font-weight: 700; background: none; border: 0; position: absolute; z-index: 1; display: grid; justify-items: center; transform: translateX(-50%); }
-.world__spot > svg { transform-origin: 50% 100%; transition: transform .12s; }
-.world__spot:active > svg, .world__spot:active > .play-figure, .world__spot:active > .world__beasts { transform: scale(.95); }
+.world__spot > .w-building { transform-origin: 50% 100%; transition: transform .12s; }
+.world__spot:active > .w-building, .world__spot:active > .play-figure, .world__spot:active > .world__beasts { transform: scale(.95); }
 .world__spot.is-npc { z-index: 2; margin-inline: -8px; }
-.world__sign { position: relative; z-index: 1; max-width: 170px; margin-top: -10px; padding: 5px 10px; color: var(--paper-ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; font-size: 14px; line-height: 1.15; }
-.world__spot.is-npc .world__sign { margin-top: -4px; padding: 2px 7px; color: var(--bone); background: rgba(23, 28, 34, .82); border-color: transparent; font-size: 13px; }
-.world__spot.is-gate .world__sign { color: var(--bone); background: var(--danger); }
-.world__spot.is-field .world__sign { background: var(--gold); font-size: 17px; }
-.world__sign i { position: absolute; top: -26px; left: calc(50% - 13px); display: grid; place-items: center; width: 26px; height: 26px; color: var(--paper-ink); background: var(--gold); border: 2px solid var(--ink); border-radius: 50%; font-style: normal; font-weight: 900; animation: world-call 1.1s ease-in-out infinite alternate; }
+.world__sign { position: relative; z-index: 1; max-width: 170px; margin-top: -10px; padding: 5px 11px 6px; color: #55341d; background: #fff1cd; border-radius: 9px; box-shadow: 0 2px 0 #c79a5f, 0 4px 6px rgba(74, 44, 20, .25); font-size: 14px; line-height: 1.15; }
+.world__spot.is-npc .world__sign { margin-top: -4px; padding: 2px 7px; color: var(--bone); background: rgba(23, 28, 34, .82); box-shadow: none; font-size: 13px; }
+.world__spot.is-gate .world__sign { color: #fff; background: #bf3a30; box-shadow: 0 2px 0 #85241d, 0 4px 6px rgba(74, 44, 20, .25); }
+.world__spot.is-field .world__sign { color: #4a2c0c; background: #ffc53d; box-shadow: 0 2px 0 #c4821a, 0 4px 6px rgba(74, 44, 20, .25); font-size: 17px; }
+.world__sign i { position: absolute; top: -26px; left: calc(50% - 13px); display: grid; place-items: center; width: 26px; height: 26px; color: #fff; background: #ef4b3c; border: 2px solid #fff; border-radius: 50%; font-style: normal; font-weight: 900; animation: world-call 1.1s ease-in-out infinite alternate; }
 @keyframes world-call { to { transform: translateY(-5px); } }
 .world__beasts { display: flex; align-items: end; }
 .world__beasts .play-figure { margin-inline: -14px; }
@@ -40,7 +39,7 @@
 
 .world__hero { position: absolute; z-index: 3; bottom: 22px; left: -52px; width: 104px; pointer-events: none; transition: transform linear; }
 .world__hero > span, .act__body > span { display: block; }
-.world__hero > b { position: absolute; bottom: -16px; left: 50%; padding: 1px 8px; color: var(--paper-ink); background: var(--gold); border: 2px solid var(--ink); border-radius: 4px; font-size: 13px; transform: translateX(-50%); }
+.world__hero > b { position: absolute; bottom: -16px; left: 50%; padding: 1px 8px; color: #4a2c0c; background: #ffc53d; border-radius: 7px; box-shadow: 0 2px 0 #c4821a; font-size: 13px; line-height: 20px; transform: translateX(-50%); }
 .world :is(.world__hero, .world__other) > small { position: absolute; left: 50%; width: max-content; max-width: 108px; padding: 0 5px; overflow: hidden; color: var(--gold); background: rgba(23, 28, 34, .82); border-radius: 4px; font-size: 13px; font-weight: 700; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; transform: translateX(-50%); }
 .world__hero > small { top: calc(100% + 17px); }
 .world__other > small { top: calc(100% + 1px); }
@@ -71,42 +70,35 @@
 .neighbour-party { display: grid; gap: 10px; }
 .neighbour-party b { padding: 2px 8px; color: var(--paper-ink); background: var(--paper); border-radius: 4px; font-size: 18px; letter-spacing: .06em; user-select: all; }
 
-/* The drawings. */
-.world :is(path, rect, circle, ellipse) { stroke: #1c1716; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
-.world .w-far { fill: var(--far); stroke-width: 3; vector-effect: non-scaling-stroke; }
-.world .w-hill { fill: var(--hill); }
-.world .w-path { fill: var(--path); stroke-width: 3; }
-.world .w-leaf { fill: var(--leaf); }
-.world .w-roof { fill: var(--roof); }
-.world .w-wall { fill: var(--wall); }
-.world .w-cloth { fill: var(--cloth); }
-.world .w-stone { fill: var(--stone); }
-.world .w-wood { fill: #7a5940; }
-.world .w-iron { fill: #5f7186; }
-.world .w-dark { fill: #2a2120; }
-.world .w-void { fill: #120d13; }
-.world .w-ember { fill: #e98b3a; }
-.world .w-glow { fill: var(--glow); stroke: none; opacity: .5; }
-.world .w-gold { fill: #e4b04c; }
-.world .w-red { fill: #d5594a; }
-.world .w-green { fill: #6d9159; }
-.world .w-bone, .world .w-bone rect { fill: #f4e8cd; }
-.world .w-paper { fill: #e6d8b6; }
-.world .w-gold path { stroke-width: 3; }
-.world :is(.w-line, .w-rope) { fill: none; }
-.world .w-rope { stroke-width: 2.5; }
-.world .w-thin { fill: none; stroke-width: 2; opacity: .6; }
-.world .w-dots { fill: none; stroke-width: 6; }
-.world .w-flowers circle { fill: #f4e8cd; stroke-width: 3; }
-.world .w-lantern path { fill: none; stroke-width: 2.5; }
-.world .w-lantern circle { fill: #ffd36b; stroke-width: 3; }
-.world .w-pool ellipse { fill: #9fd9d0; stroke-width: 3; opacity: .85; }
-.world .w-shard path { fill: #b9e8e2; stroke-width: 3; }
+/* The buildings, all from one sheet (townSheet.js), and the little life on them. Their shadows are part of the street; a gate moves, so it brings its own. */
+.world__spot.is-gate::before { content: ''; position: absolute; z-index: -1; bottom: 26px; left: 0; width: 250px; height: 62px; background: radial-gradient(closest-side, rgba(38, 74, 34, .42), rgba(38, 74, 34, .3) 55%, rgba(38, 74, 34, 0)); }
+.world :is(.w-building, .w-kite, .w-flag > i) { display: block; background-image: var(--town); background-size: var(--sheet); background-repeat: no-repeat; }
+.world .w-building { position: relative; flex: none; }
+.world .w-building > i, .world__ground > i { position: absolute; display: block; pointer-events: none; }
+.world .w-flag { width: 46px; height: 34px; overflow: hidden; }
+.world .w-flag > i { animation: w-flag .96s steps(8) infinite; }
+@keyframes w-flag { to { transform: translateX(-100%); } }
+.world .w-glow { border-radius: 50%; background: radial-gradient(rgba(255, 222, 130, .62), rgba(255, 200, 90, 0) 68%); animation: w-glow 2.6s ease-in-out infinite alternate; }
+.world .w-glow.is-fire { background: radial-gradient(rgba(255, 190, 70, .7), rgba(255, 130, 40, 0) 68%); animation-duration: .7s; }
+.world .w-glow.is-gate { background: radial-gradient(rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 66%); animation-duration: 1.9s; }
+@keyframes w-glow { from { opacity: .35; } to { opacity: 1; } }
+/* Two puffs that rise in turn. */
+.world .w-smoke { width: 26px; height: 26px; }
+.world .w-smoke::before, .world .w-smoke::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fff, rgba(236, 240, 250, .85) 55%, rgba(236, 240, 250, 0) 72%); opacity: 0; animation: w-smoke 4.4s linear infinite; }
+.world .w-smoke::after { animation-delay: 2.2s; }
+@keyframes w-smoke { 0% { opacity: 0; transform: translate(0, 10px) scale(.35); } 18% { opacity: .85; } 100% { opacity: 0; transform: translate(20px, -46px) scale(1.25); } }
+.world .w-kite { transform-origin: 50% 100%; animation: w-kite 4.2s ease-in-out infinite alternate; }
+.world .w-kite:nth-child(even) { animation-duration: 5.6s; animation-delay: -2s; }
+@keyframes w-kite { from { transform: translate(-6px, 5px) rotate(-7deg); } to { transform: translate(9px, -7px) rotate(9deg); } }
+.world .w-glint { width: 34px; height: 5px; border-radius: 50%; background: #fff; animation: w-glint 3.2s ease-in-out infinite; }
+.world .w-glint:nth-child(even) { animation-delay: -1.6s; }
+@keyframes w-glint { 0%, 100% { opacity: 0; transform: translateX(-12px) scaleX(.3); } 50% { opacity: .85; transform: translateX(10px); } }
 
-/* A strip of the same land on the Travel map. */
-.world.world--strip { position: absolute; inset: 0; height: auto; margin: 0 !important; border: 0; }
-.world--strip .world__far { position: absolute; bottom: 40px; width: 100%; height: 90px; }
-.world--strip .world__far svg { width: 100%; min-width: 0; animation: none; }
-.world--strip .world__ground { inset: auto auto -130px -590px; }
-.world--strip::before { animation: none; }
+/* A small view of an Area on the Travel map. */
+.world.world--strip { position: absolute; inset: 0; height: auto; margin: 0 !important; background: center 45% / cover no-repeat; }
+.world--strip::before { content: none; }
 @media (max-height: 700px) { .world:not(.world--strip) { height: 340px; } .world:not(.world--strip) .world__scroll { grid-template-rows: 100%; align-items: end; } .world:not(.world--strip) .world__far { align-self: start; margin-top: -40px; } }
+@media (prefers-reduced-motion: reduce) {
+  .world::before, .world .w-flag > i, .world .w-glow, .world .w-kite { animation: none; }
+  .world :is(.w-smoke, .w-glint) { display: none; }
+}

@@ -1,4 +1,6 @@
-/** Ink-and-flat-colour drawings for the battlefield, matched to the figure art. */
+import { scene } from '../world/scenes.js';
+
+/** What a fight is drawn with: the blows as shapes, the ground as a picture. */
 
 const INK = '#241c1b';
 
@@ -39,43 +41,27 @@ export function effectMarkup({ type, look, tone }) {
 
 export const GRAVE_MARKUP = shape('0 0 100 120', `<path d="M22 108C30 92 70 92 78 108z" fill="#574a46" ${outline}/><path d="M50 14V98M26 42H74" stroke="${INK}" stroke-width="17" stroke-linecap="round"/><path d="M50 14V98M26 42H74" stroke="#a07f5c" stroke-width="8" stroke-linecap="round"/><path d="M44 40C58 48 62 62 58 80L50 72 42 82C48 66 46 54 38 46z" fill="#b8413c" ${outline}/>`);
 
+/** Colours of each ground, for the moment before its picture is there and past its edges. */
 const SCENES = Object.freeze({
-  field: { outer: '#5f7752', light: '#839a68', dark: '#788f5f', mark: '#5f7752', wall: '#40563f', trim: '#506a49' },
-  ring: { outer: '#8f7550', light: '#c3a26c', dark: '#b89762', mark: '#957a50', wall: '#6d4f3c', trim: '#b8413c' },
-  cellar: { outer: '#37313c', light: '#6f6673', dark: '#655c69', mark: '#4c4551', wall: '#2a242d', trim: '#463e4a' },
+  field: { outer: '#7cb851', light: '#8dc75c', dark: '#7ab650' },
+  ring: { outer: '#d9b67c', light: '#ecd3a0', dark: '#dcbf8a' },
+  cellar: { outer: '#c0a07f', light: '#ead2ac', dark: '#d5b68e' },
 });
 
-export const sceneColor = (environment) => (SCENES[environment] || SCENES.field).outer;
+const known = (environment) => (SCENES[environment] ? environment : 'field');
 
-const speck = (seed) => { const value = Math.sin(seed * 127.1) * 43758.5453; return value - Math.floor(value); };
+export const sceneColor = (environment) => SCENES[known(environment)].outer;
 
-/** An 8 by 8 board drawn at 100 units a tile, with ground running on past its edges. */
+/**
+ * An 8 by 8 board with its surroundings, modelled in Blender (art/blender/places.py).
+ * The picture is squashed to the angle a fight is seen from; the page stretches it
+ * back to square tiles, and the camera of the fight squashes them again.
+ */
 export function groundMarkup(environment) {
-  const scene = SCENES[environment] || SCENES.field;
-  const parts = [`<rect x="-900" y="-400" width="2600" height="1400" fill="${scene.outer}"/>`];
-  // The floor runs on past the board in a duller shade, so wide stages have no edge.
-  for (let y = 0; y < 9; y += 1) for (let x = -8; x < 16; x += 1) if ((x < 0 || x > 7 || y > 7) && (x + y) % 2) parts.push(`<rect x="${x * 100}" y="${y * 100}" width="100" height="100" fill="${scene.mark}" opacity=".55"/>`);
-  for (let y = 0; y < 8; y += 1) for (let x = 0; x < 8; x += 1) {
-    parts.push(`<rect x="${x * 100}" y="${y * 100}" width="100" height="100" fill="${(x + y) % 2 ? scene.dark : scene.light}"/>`);
-    const chance = speck(x * 9 + y * 31 + 3);
-    const px = x * 100 + 18 + speck(x + y * 17) * 60; const py = y * 100 + 22 + speck(y + x * 23) * 56;
-    if (chance > 0.56) {
-      if (environment === 'cellar') parts.push(`<path d="M${px - 22} ${py}l16 9 7-12 20 14" fill="none" stroke="${scene.mark}" stroke-width="5" stroke-linejoin="round"/>`);
-      else if (environment === 'ring') parts.push(`<path d="M${px - 14} ${py}h11M${px + 6} ${py + 9}h9" stroke="${scene.mark}" stroke-width="5" stroke-linecap="round"/>`);
-      else parts.push(`<path d="M${px - 11} ${py + 9}l-6-15M${px} ${py + 9}v-20M${px + 11} ${py + 9}l7-14" stroke="${scene.mark}" stroke-width="5" stroke-linecap="round"/>`);
-    }
-  }
-  const edge = [];
-  if (environment === 'cellar') {
-    edge.push(`<rect x="-900" y="-360" width="2600" height="345" fill="${scene.wall}"/>`);
-    for (let row = 0; row < 6; row += 1) for (let column = 0; column < 22; column += 1) if (speck(row * 7 + column) > 0.35) edge.push(`<rect x="${-880 + column * 122 + (row % 2) * 60}" y="${-350 + row * 56}" width="112" height="46" rx="5" fill="${scene.trim}"/>`);
-    edge.push(`<rect x="-900" y="-24" width="2600" height="14" fill="${INK}"/>`);
-    for (const x of [-120, 160, 640, 920]) edge.push(`<circle cx="${x}" cy="-150" r="92" fill="#e79a3e" opacity=".16"/><circle cx="${x}" cy="-150" r="54" fill="#e79a3e" opacity=".22"/><path d="M${x} -132V-62" stroke="${INK}" stroke-width="22" stroke-linecap="round"/><path d="M${x} -132V-64" stroke="#8a6453" stroke-width="12"/><path d="M${x} -204C${x + 32} -170 ${x + 24} -130 ${x} -128 ${x - 26} -130 ${x - 28} -164 ${x} -204z" fill="#f0a441" ${outline}/>`);
-  } else if (environment === 'ring') {
-    edge.push(`<rect x="-900" y="-92" width="2600" height="26" fill="${scene.wall}" ${outline}/><rect x="-900" y="-44" width="2600" height="22" fill="${scene.wall}" ${outline}/>`);
-    for (let x = -860; x < 1700; x += 170) edge.push(`<rect x="${x}" y="-130" width="28" height="126" rx="5" fill="#8a6453" ${outline}/><path d="M${x + 74} -104h48v66l-24-15-24 15z" fill="${scene.trim}" ${outline}/>`);
-  } else {
-    for (let x = -880; x < 1700; x += 118) { const lift = speck(x) * 60; edge.push(`<ellipse cx="${x}" cy="${-86 - lift}" rx="${84 + lift / 3}" ry="${72 + lift}" fill="${speck(x + 2) > 0.5 ? scene.wall : scene.trim}" ${outline}/>`); }
-  }
-  return `<svg viewBox="${GROUND.left * -100} ${GROUND.above * -100} ${GROUND.columns * 100} ${GROUND.rows * 100}" width="${GROUND.columns * GROUND.tile}" height="${GROUND.rows * GROUND.tile}" aria-hidden="true" focusable="false">${parts.join('')}${edge.join('')}</svg>`;
+  const name = known(environment);
+  const { outer, light, dark } = SCENES[name];
+  const { left, above, columns, rows, tile } = GROUND;
+  const [width, height] = [columns * tile, rows * tile];
+  const board = `repeating-conic-gradient(${dark} 0 25%, ${light} 0 50%) 0 0 / ${2 * tile}px ${2 * tile}px`;
+  return `<div style="position:relative;width:${width}px;height:${height}px;background:${outer}" aria-hidden="true"><div style="position:absolute;left:${left * tile}px;top:${above * tile}px;width:${8 * tile}px;height:${8 * tile}px;background:${board}"></div><img src="${scene(`ground-${name}`)}" alt="" width="${width}" height="${height}" decoding="async" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;max-width:none"></div>`;
 }
