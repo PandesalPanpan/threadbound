@@ -106,9 +106,10 @@ test('HuntService persists the shared simulator result while retaining one-comma
 test('Hunt applies level Max HP after combat damage and publishes the post-growth Health snapshot', () => {
   const repository = new SQLiteGameRepository({ filename: ':memory:', idFactory: () => 'hunt-growth-player' });
   const player = repository.getOrCreatePlayer({ threadedUserId: 'hunt-growth', displayName: 'Leveling Hunter' });
-  repository.db.prepare('UPDATE players SET base_attack = 8, max_health = 40, current_health = 30 WHERE id = ?').run(player.id);
   const progressionRepository = new SQLitePlayerProgressionRepository({ database: repository.db });
-  progressionRepository.grantExperience(player.id, 49);
+  // One Hunt short of level 4: the very first level-ups fill the HP bar instead.
+  progressionRepository.grantExperience(player.id, 299);
+  repository.db.prepare('UPDATE players SET base_attack = 8, max_health = 40, current_health = 30 WHERE id = ?').run(player.id);
   const events = [];
   const service = new HuntService({
     repository,

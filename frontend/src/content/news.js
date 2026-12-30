@@ -5,6 +5,23 @@
  */
 export const NEWS = Object.freeze([
   {
+    id: '2026-12-30-new-look',
+    date: '2026-12-30',
+    title: 'A bright new look',
+    added: [
+      'Every Hero, monster, item and Town is drawn anew, bright and in 3D.',
+      'Heroes and monsters now move: they stand, walk and strike.',
+      'Twelve new monsters to Hunt, eight more on Adventures, and 14 new Quests.',
+      'Team bonuses have icons and show which fighters give them.',
+      'New Heroes get a tip for what to do next, up to the first Dungeon.',
+    ],
+    better: [
+      'Heal is one tap away as soon as your HP is below half.',
+      'The first Hunts are gentler, and the first levels fill your HP.',
+      'Auto-Hunt gives no XP once you outgrow an Area. Gold and items stay.',
+    ],
+  },
+  {
     id: '2026-12-30-steady',
     date: '2026-12-30',
     title: 'Everything holds still',

@@ -58,13 +58,16 @@ function candidates(before, free) {
  * count, so it never breaks a set for less than the set gives, and may pick a weaker
  * item that completes one. Gear on a teammate stays there. A Weapon also decides how
  * the Hero fights, so only one of the same role is ever swapped in. A stronger one of
- * another role is only named.
+ * another role is only named, unless the hands are empty.
  */
 export function betterGear(items = [], equipment = {}, role = 'frontline') {
   const free = (slot) => items.filter((item) => item.slot === slot && !item.wornBy && item.id !== equipment?.[slot]?.id);
+  const fitting = free('weapon').filter((weapon) => roleOf(weapon) === role);
+  // Any Weapon beats bare hands, so the first one goes on whatever its role.
+  const weapons = fitting.length || equipment?.weapon ? fitting : free('weapon');
   let outfits = [{}];
   for (const slot of BAG_SLOTS) {
-    const choices = candidates(equipment?.[slot] || null, slot === 'weapon' ? free(slot).filter((weapon) => roleOf(weapon) === role) : free(slot));
+    const choices = candidates(equipment?.[slot] || null, slot === 'weapon' ? weapons : free(slot));
     outfits = outfits.flatMap((outfit) => choices.map((item) => ({ ...outfit, [slot]: item })));
   }
   const changesOf = (outfit) => BAG_SLOTS.filter((slot) => outfit[slot] && outfit[slot].id !== equipment?.[slot]?.id);
