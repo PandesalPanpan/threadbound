@@ -242,7 +242,7 @@ for (const sheet of sheets) {
         id: visualAssetId,
         kind: sheet.kind,
         label: label.replace(/\b\w/g, (letter) => letter.toUpperCase()),
-        description: `Pixel-art ${label}.`,
+        description: modelled ? `${label[0].toUpperCase()}${label.slice(1)}.` : `Pixel-art ${label}.`,
         tags: tags(sheet.kind, label),
         src: `/assets/runtime/${name}`,
         width: info.width,
