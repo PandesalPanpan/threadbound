@@ -1,8 +1,9 @@
 """Renders items and icons to PNG for pack-things.mjs.
 
-    python render_things.py <out folder> [--draft] [part of an id ...]
+    python render_things.py <out folder> [--draft] [--again] [part of an id ...]
 
 Every thing is framed on its own: whatever its size, it fills the picture.
+Pictures that are already in the folder are left alone unless you say --again.
 """
 import sys
 import time
@@ -57,6 +58,7 @@ if __name__ == '__main__':
     draft = '--draft' in args
     wanted = [arg for arg in args if not arg.startswith('--')]
     names = [name for name in THINGS if not wanted or any(part in name for part in wanted)]
+    names = [name for name in names if '--again' in args or not (out / f'{name}.png').exists()]
     begun, failed = time.time(), []
     for name in names:
         try:
