@@ -299,19 +299,19 @@ use full-screen views (see [ADR 0002](adr/0002-full-screen-play-views.md)).
 - [x] **PV2-O13** Other players walk the street of their Area. See [WORLD.md](WORLD.md#other-players).
 - [x] **PV2-O14** Bag and Shop comfort: sell several items, lock, wear the best, buy
   several potions. See [SELL_FLOW.md](SELL_FLOW.md).
-- [ ] **PV2-O15** Team Duels against rivals, and against players who accept (owner
+- [x] **PV2-O15** Team Duels against rivals, and against players who accept (owner
   decision, 2026-12-29). See [DUEL_SHARED_BATTLE.md](DUEL_SHARED_BATTLE.md).
-- [ ] **PV2-O16** What's new: each update told to players once, and readable later.
+- [x] **PV2-O16** What's new: each update told to players once, and readable later.
   Lines live in `frontend/src/content/news.js`.
-- [ ] **PV2-O17** A raid boss every player fights together (owner request, 2026-12-29).
+- [x] **PV2-O17** A raid boss every player fights together (owner request, 2026-12-29).
   See [RAID_BOSS.md](RAID_BOSS.md).
-- [ ] **PV2-O18** Golden monsters in Hunts, and Equipment sets (owner request,
+- [x] **PV2-O18** Golden monsters in Hunts, and Equipment sets (owner request,
   2026-12-29). See [RARE_MONSTERS_AND_SETS.md](RARE_MONSTERS_AND_SETS.md).
-- [ ] **PV2-O19** A Hero's own look, and titles to earn (owner request, 2026-12-29).
+- [x] **PV2-O19** A Hero's own look, and titles to earn (owner request, 2026-12-29).
   See [HERO_LOOKS_AND_TITLES.md](HERO_LOOKS_AND_TITLES.md).
-- [ ] **PV2-O20** Talk, emotes and good news over Heroes in Town (owner request,
+- [x] **PV2-O20** Talk, emotes and good news over Heroes in Town (owner request,
   2026-12-29). See [WORLD.md](WORLD.md#talk-emotes-and-good-news).
-- [ ] **PV2-O21** Harder Dungeon levels, and "?" rooms (owner request, 2026-12-29).
+- [x] **PV2-O21** Harder Dungeon levels, and "?" rooms (owner request, 2026-12-29).
   See [AUTOBATTLER_RUNS.md](AUTOBATTLER_RUNS.md).
 
 ### Phase L — production lifecycle gates
