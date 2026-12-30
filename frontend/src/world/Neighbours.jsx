@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { usePlay } from '../screens/playContext.js';
 import { SLOTS, SLOT_LABELS } from '../screens/presentation.js';
 import { Button, Figure, ItemArt, Sheet } from '../screens/ui.jsx';
+import { Walker } from './Walker.jsx';
 import { Acting } from './Acting.jsx';
 import { AskForDuel } from './Duels.jsx';
 import { placeNeighbours } from './places.js';
@@ -24,7 +25,7 @@ function useOthers(area) {
 
 const Neighbour = memo(function Neighbour({ person, mate, x, ms, left, step, onMeet }) {
   return <button type="button" className={`world__other${mate ? ' is-mate' : ''}${left ? ' is-left' : ''}`} style={{ transform: `translateX(${x}px)`, transitionDuration: `${ms}ms` }} data-testid={`neighbour-${person.id}`} aria-label={`${person.name}, ${person.title ? `${person.title}, ` : ''}level ${person.level}`} onClick={() => onMeet(person)}>
-    <Acting id={person.id} x={x}><span className={ms ? `is-running step-${step % 2}` : ''}><Figure entity={person} size={84} /></span></Acting><b>{person.name}</b>{person.title ? <small>{person.title}</small> : null}
+    <Acting id={person.id} x={x}><span className={ms ? `is-running step-${step % 2}` : ''}><Walker key={step} entity={person} size={84} ms={ms} rest={null} /></span></Acting><b>{person.name}</b>{person.title ? <small>{person.title}</small> : null}
   </button>;
 });
 
@@ -85,7 +86,7 @@ function Meeting({ person, onWave }) {
   const copy = async () => { try { await navigator.clipboard.writeText(party.joinCode); setCopied(true); } catch { setCopied(false); } };
   const worn = SLOTS.map((slot) => met?.equipment.find((item) => item.slot === slot)).filter(Boolean);
   return <>
-    <div className="neighbour-hero"><Figure entity={met || person} size={132} /><div>{(met || person).title ? <p className="hero-title" data-testid="neighbour-title">{(met || person).title}</p> : null}<h3>Level {met?.level ?? person.level}</h3>{mate ? <p>In your party</p> : null}</div></div>
+    <div className="neighbour-hero"><Figure entity={met || person} size={132} move="idle" /><div>{(met || person).title ? <p className="hero-title" data-testid="neighbour-title">{(met || person).title}</p> : null}<h3>Level {met?.level ?? person.level}</h3>{mate ? <p>In your party</p> : null}</div></div>
     <Button wide onClick={() => onWave(person)} testId="neighbour-wave">Wave</Button>
     <ul className="play-list neighbour-gear" aria-label="What they wear" aria-busy={!met && !gone}>{worn.map((item) => <li key={item.slot} data-testid={`neighbour-${item.slot}`}><ItemArt item={item} size={48} /><div><strong>{item.name}</strong><small>{SLOT_LABELS[item.slot]}</small></div></li>)}
       {gone || (met && !worn.length) ? <li><p className="play-muted">{gone || 'No Equipment yet.'}</p></li> : null}</ul>

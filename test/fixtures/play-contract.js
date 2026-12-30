@@ -32,8 +32,9 @@ export const TRAITS = [
 
 function traitView(team) {
   return TRAITS.map((trait) => {
-    const count = team.filter((member) => member.hp > 0 && member.traits.includes(trait.id)).length;
-    return { ...trait, count, nextAt: count < 2 ? 2 : count < 4 ? 4 : null, active: count >= 2 };
+    const memberIds = team.filter((member) => member.hp > 0 && member.traits.includes(trait.id)).map((member) => member.id);
+    const count = memberIds.length;
+    return { ...trait, summary: trait.description.replace(/\.$/, ''), memberIds, tiers: [2, 4].map((step) => ({ count: step, text: `+${step}`, reached: count >= step })), count, nextAt: count < 2 ? 2 : count < 4 ? 4 : null, active: count >= 2 };
   }).filter((trait) => trait.count);
 }
 

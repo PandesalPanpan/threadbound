@@ -32,7 +32,7 @@
 .raid-banner.is-hot small { color: #4a3417; }
 .raid-banner + .town-places { margin-top: 10px !important; }
 
-.play-screen > .raid-stage { position: relative; display: grid; justify-items: center; margin-inline: -16px !important; max-width: none !important; padding: 6px 16px 14px; overflow: hidden; background: linear-gradient(#54434c, #8a5a49 58%, #6b5a45 58%, #54493c); border-block: 3px solid var(--ink); }
+.play-screen > .raid-stage { position: relative; display: grid; justify-items: center; margin-inline: -16px !important; max-width: none !important; padding: 6px 16px 14px; overflow: hidden; background: #e6c285 url('../assets/scenes/ground-ring.webp') 50% 0 / max(100%, 1700px) auto no-repeat; }
 .raid-stage__boss { display: block; }
 .raid-stage.is-down .raid-stage__boss { filter: grayscale(1) brightness(.65); transform: rotate(8deg) translateY(14px); }
 .raid-stage__hp { position: relative; width: 100%; margin-top: 6px; }

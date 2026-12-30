@@ -212,13 +212,14 @@ export const guessTeamEquip = ({ fighterId, item }) => (team) => ({
 export const guessTeamUnequip = ({ fighterId, slot }) => (team) => ({ ...team, fighters: team.fighters.map((fighter) => (fighter.id === fighterId ? wearing(fighter, slot, null) : fighter)) });
 
 /** Sending the team out starts from zero. Every fight and find comes from the server. */
-export const guessAutoHuntStart = (settings, team, now = Date.now()) => () => ({
+export const guessAutoHuntStart = (settings, team, now = Date.now()) => (view) => ({
+  ...view,
   autoHunt: {
     id: 'new', status: 'hunting', startedAt: new Date(now).toISOString(), endsAt: new Date(now + settings.maxMinutes * 60_000).toISOString(), settings, stopReason: null, stopText: null, team,
     totals: { fights: 0, wins: 0, gold: 0, goldLost: 0, xp: 0, potions: 0, itemCount: 0, items: [] },
   },
 });
-export const guessAutoHuntStop = () => ({ autoHunt }) => ({ autoHunt: autoHunt && { ...autoHunt, status: 'finished', stopReason: 'stopped', stopText: 'You called them back' } });
+export const guessAutoHuntStop = () => ({ autoHunt, ...view }) => ({ ...view, autoHunt: autoHunt && { ...autoHunt, status: 'finished', stopReason: 'stopped', stopText: 'You called them back' } });
 
 /** Lays every open guess over the last answer, oldest first. */
 /** A guess is a function over one answer, or an object of them when it changes more than the dashboard. */

@@ -22,7 +22,11 @@ for (const name of names) {
   const frames = MOVES.flatMap((move, row) => Array.from({ length: 8 }, (_, column) => ({ input: path.join(folder, `${name}.${move}.${column}.png`), left: column * 192, top: row * 192 })));
   const sheet = await sharp({ create: { width: 1536, height: 576, channels: 4, background: '#0000' } }).composite(frames).png().toBuffer();
   const moves = path.join(OUT, `${name}.moves.webp`);
-  await lively(sharp(sheet)).webp({ quality: 74, alphaQuality: 80, effort: 6 }).toFile(moves);
+  // Busy figures (spikes, feathers) step down a little, so no sheet is slow to arrive on a phone.
+  for (const quality of [74, 68, 62, 56]) {
+    await lively(sharp(sheet)).webp({ quality, alphaQuality: 80, effort: 6 }).toFile(moves);
+    if ((await stat(moves)).size <= 92_000) break;
+  }
   bytes += (await stat(moves)).size;
 }
 console.log(`${names.length} figures, ${Math.round(bytes / 1024)} KB`);
