@@ -98,7 +98,7 @@ const NPC_RECORDS = Object.freeze([
     dialogue: 'Kitecloth, cord, and warm tea for the climb. The signalers keep their shop open late.',
   }),
   Object.freeze({
-    id: 'area-3-blacksmith', name: 'Tess Brightsmith', role: 'Upgrade', kind: 'service', service: 'upgrade', spriteVariant: 'female', visualAssetId: 'character.mine-breaker.v1',
+    id: 'area-3-blacksmith', name: 'Tess Brightsmith', role: 'Upgrade', kind: 'service', service: 'upgrade', spriteVariant: 'female', visualAssetId: 'character.tinker-courier.v1',
     dialogue: 'Summit gear needs a good fastening. Bring yours back after the climb.',
   }),
   Object.freeze({
