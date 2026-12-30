@@ -511,7 +511,7 @@ def brute(hide='#cf5a33', pale='#ffb27a', dark='#5a2f3a', ember='#ffb02e', bone=
     group(rig, 'body', melt(lumps, top, .034, 6))
     shin = lambda s, front: dark if s > .5 else hide
     for side in 'RL':
-        rig.leg(f'F{side}', (.3, -.28, .72), (.31, -.22, .4), (.32, -.28, .14), shin, (.2, .19, .15, .125, .12), hooves(coat(dark), bone if False else '#3a2a35', .145))
+        rig.leg(f'F{side}', (.3, -.28, .72), (.31, -.22, .4), (.32, -.28, .14), shin, (.2, .19, .15, .125, .12), hooves(coat(dark), '#3a2a35', .145))
         rig.leg(f'H{side}', (.28, .46, .7), (.3, .58, .38), (.3, .48, .14), shin, (.19, .19, .135, .12, .12), hooves(coat(dark), '#3a2a35', .14))
     # A crest of stiff bristles from the brow to the rump, tipped with embers.
     rig.bone('mane', 'body', (0, 0, 1.2))
@@ -631,7 +631,7 @@ def hare(fur='#c98d55', pale='#fff0d8', dark='#8a5230', inner=ROSE, iris='#4fa83
     return rig
 
 
-def rodent(fur='#8d86b8', pale='#e6def5', dark='#5d5488', pink='#ff9f9f', iris='#d8342c', ear=.2, torn=False, scarf=None, tooth='#ffe9a0', snout=.0, white='#fff3c4'):
+def rodent(fur='#8d86b8', pale='#e6def5', dark='#5d5488', pink='#ff9f9f', iris='#d8342c', ear=.2, scarf=None, tooth='#ffe9a0', snout=.0, white='#fff3c4'):
     """Rats and mice: all ears, teeth and nerve."""
     rig = Beast((0, .1, .42))
     top = coat(fur, (dark, (0, .3, .98), (.16, .8, .22), .35), (pale, (0, -.25, .2), (.24, .6, .22), .2))
@@ -899,7 +899,7 @@ def bird(main='#4a5a86', light='#7d92c4', belly='#c9d6f2', beak='#ffb02e', iris=
         bone_mask = coat(mask, (INK, (.155 * h, front, z + .055), (big_eyes * 1.5, .3, big_eyes * 1.5), .08), (INK, (.05, front - .16, z - .015), (.022, .1, .03), .15))
         group(rig, 'head', melt([ball((0, -.17, z + .03), (.325 * h, .3 * h, .27 * h), bone_mask), limb((0, front, z - .02), (0, front - .14, z - .05), .16, .12, bone_mask)], bone_mask, .024, 3))
     for side in (-1, 1):
-        group(rig, 'head', eye((side * .155 * h, front + (.0 if disc else .035) - (.03 if mask else 0), z + .055), big_eyes, side, 27, -4, iris, white, lid=mask or (disc if False else main), slant=slant, droop=droop, brow=None if mask else dark, rim=rim))
+        group(rig, 'head', eye((side * .155 * h, front + (.0 if disc else .035) - (.03 if mask else 0), z + .055), big_eyes, side, 27, -4, iris, white, lid=mask or main, slant=slant, droop=droop, brow=None if mask else dark, rim=rim))
         if tufts:
             group(rig, 'head', crown_of([((side * .15 * h, -.2, z + .2 * h), (side * .4 * h, -.12, z + .46 * h), .11), ((side * .19 * h, -.14, z + .16 * h), (side * .44 * h, -.04, z + .3 * h), .1)], .1, coat(tufts), .022, 4))
     bill = coat(beak)
@@ -942,7 +942,7 @@ def bat(fur='#8a5fd0', pale='#d9c2ff', membrane='#ff7fa8', dark='#4b2f86', iris=
             return [(a[0] + (b[0] - a[0]) * k / n + sag[0] * math.sin(k / n * math.pi), a[1] + (b[1] - a[1]) * k / n + sag[1] * math.sin(k / n * math.pi)) for k in range(1, n + 1)]
         inner_web = [(.18, 1.0), (.64, 1.3), (.72, .56)] + scallop((.72, .56), (.44, .6), (0, .1)) + scallop((.44, .6), (.16, .66), (0, .09))
         outer_web = [(.62, 1.3), (1.26, 1.36)] + scallop((1.26, 1.36), (1.1, .82), (-.13, .04)) + scallop((1.1, .82), (.72, .56), (-.06, .13))
-        group(rig, name, slab((0, .09, 0), m(inner_web), .035, web, bevel=.012), limb(root, wrist, .07, .055, coat(fur) if False else mat(dark, .6)), limb(wrist, (side * .72, .07, .57), .034, .016, mat(dark, .6)), limb((side * .3, .07, 1.04), (side * .44, .07, .61), .03, .014, mat(dark, .6)))
+        group(rig, name, slab((0, .09, 0), m(inner_web), .035, web, bevel=.012), limb(root, wrist, .07, .055, mat(dark, .6)), limb(wrist, (side * .72, .07, .57), .034, .016, mat(dark, .6)), limb((side * .3, .07, 1.04), (side * .44, .07, .61), .03, .014, mat(dark, .6)))
         group(rig, name + '.tip', slab((0, .09, 0), m(outer_web), .035, web, bevel=.012), ball(wrist, .065, mat(dark, .6)), limb(wrist, (side * 1.26, .07, 1.36), .045, .018, mat(dark, .6)), limb(wrist, (side * 1.1, .07, .83), .036, .015, mat(dark, .6)),
               spike((side * .64, .06, 1.33), (side * .6, .0, 1.47), .035, BONE))
     talons(rig, dark, .56, .1, .7, BONE)

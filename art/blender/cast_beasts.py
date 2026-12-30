@@ -88,7 +88,7 @@ FRAME = {
     'cinder-jackal': 2.22,
     'bramble-fox': 2.05,
     'feral-pup': 2.02,
-    'briar-hare': 2.42,
+    'briar-hare': 2.47,
     'cave-ratling': 2.2,
     'field-mouse': 2.18,
     'scale-lizard': 2.25,
