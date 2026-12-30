@@ -112,7 +112,7 @@ export function advanceQuestObjectives(objectives, progressRows, event) {
 
 export function describeQuestObjective(objective) {
   const model = normalizeQuestObjective(objective);
-  const label = model.targetLabel || model.targetId;
+  const label = model.targetLabel || (model.targetId || '').split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
   const suffix = model.count === 1 ? '' : ` ×${model.count}`;
   switch (model.type) {
     case 'kill': return `Defeat ${label}${suffix}`;

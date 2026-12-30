@@ -116,14 +116,6 @@ export function placementsFor(fighters, ownerPlayerId = null) {
 }
 
 /** The threshold a trait is on, as filled and empty marks. */
-export function traitProgress(trait) {
-  const count = Number(trait.count || 0);
-  const goal = Math.max(count, Number(trait.nextAt || count || 1));
-  return {
-    marks: Array.from({ length: Math.min(goal, 6) }, (_, index) => index < count),
-    note: trait.nextAt ? `${Math.max(0, trait.nextAt - count)} more` : 'Full strength',
-  };
-}
 
 export const NODE_KINDS = Object.freeze({
   fight: { name: 'Fight', icon: 'icon.battle.v1', note: 'A pack of enemies. Win Gold and gear.' },

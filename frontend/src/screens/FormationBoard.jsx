@@ -19,7 +19,7 @@ export function FormationBoard({ fighters, enemies = null, ownerPlayerId = null,
         const enemy = enemies?.find((candidate) => candidate.position?.x === x && candidate.position?.y === y);
         const yours = FORMATION_ROWS.includes(y);
         const className = `play-tile${(x + y) % 2 ? ' is-odd' : ''}${yours ? ' is-yours' : enemies && ENEMY_ROWS.includes(y) ? ' is-theirs' : ''}`;
-        if (!yours) return <span className={className} key={`${x},${y}`}>{enemy ? <span className="play-tile__piece" title={enemy.name}><Figure entity={enemy} side="foe" size={72} flip /></span> : null}</span>;
+        if (!yours) return <span className={className} key={`${x},${y}`}>{enemy ? <span className="play-tile__piece" title={enemy.name}><Figure entity={enemy} side="foe" size={72} flip move="idle" /></span> : null}</span>;
         const own = fighter && mine(fighter);
         const place = `row ${y - 4}, column ${x + 1}`;
         const text = fighter ? `${fighter.name}, ${place}${fighter.id === selectedId ? ', selected' : own ? '' : ', your partner places this fighter'}` : selected ? `Move ${selected.name} to ${place}` : `Empty, ${place}`;
@@ -28,7 +28,7 @@ export function FormationBoard({ fighters, enemies = null, ownerPlayerId = null,
           onClick={() => {
             if (fighter && (!selected || fighter.id === selected.id)) onSelect(fighter.id === selectedId ? null : fighter.id);
             else if (selected) onPlace(selected.id, x, y);
-          }}>{fighter ? <span className="play-tile__piece"><Figure entity={fighter} size={72} /></span> : null}</button>;
+          }}>{fighter ? <span className="play-tile__piece"><Figure entity={fighter} size={72} move="idle" /></span> : null}</button>;
       }))}
     </div>
     <p className="play-formation__hint">{hint || (disabled ? 'Your formation is set' : '')}</p>

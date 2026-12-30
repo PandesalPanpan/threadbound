@@ -32,6 +32,16 @@ On the server, with `deploy/docker-compose.yml`, `deploy/update.sh`, and `.env` 
 
 It backs up the save file to `backups/`, switches version, and goes back to the old one if the new one is unhealthy. To roll back by hand, run it with the older commit. Going back keeps the save file as it is; if a new version changed it in a way the old one cannot read, restore the backup too.
 
+## See who comes back
+
+The game notes which days each player opened it, once a day and with no other detail. To read it, run this where Docker runs the game:
+
+```bash
+docker exec threadbound node scripts/show-visits.mjs
+```
+
+It prints how many players came back the next day and within a week, then one line for each player. It only reads. With few players, a percentage says little: ask the ones who stopped.
+
 ## Automatic updates
 
 Run once on the server, in the folder that holds `update.sh` and `.env`:

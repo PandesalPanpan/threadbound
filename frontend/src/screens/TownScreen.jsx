@@ -33,7 +33,7 @@ function Shop({ shell }) {
   const times = Math.min(count, most);
   const price = chosen ? chosen.cost * times : 0;
   return <div data-testid="town-shop">
-    <div className="town-keeper"><Figure entity={shop.vendor || {}} size={120} /><p>{shop.vendor?.tagline || 'Have a look around.'}</p></div>
+    <div className="town-keeper"><Figure entity={shop.vendor || {}} size={120} move="idle" /><p>{shop.vendor?.tagline || 'Have a look around.'}</p></div>
     {shop.available === false ? <p className="play-dock__note" role="status">{shop.unavailableReason || 'The Shop is closed right now.'}</p> : null}
     {groups.map(([name, list]) => list.length ? <section className="play-section" key={name}><header><h2>{name}</h2></header><ul className="play-list">{list.map((offer) => <li key={offer.sku} data-testid={`shop-offer-${offer.sku}`}><button type="button" className="play-row" onClick={() => { setCount(1); setPicked(offer.sku); }} aria-label={`Look at ${offer.name}, ${offer.cost} Gold`}><ItemArt item={{ ...offer, ...offer.item }} size={54} /><span><strong>{offer.name}</strong><small>{offer.kind === 'equipment' ? itemSummary(offer.item) : offer.description}</small></span><b className={offer.cost > gold ? 'is-short' : ''}>{offer.cost}<span className="sr-only"> Gold</span></b></button></li>)}</ul></section> : null)}
     <Sheet open={Boolean(chosen)} title={chosen?.name || ''} onClose={() => setPicked(null)} testId="shop-sheet">{chosen ? <>
@@ -82,7 +82,7 @@ function Healer({ shell }) {
   const potions = (character.potions || []).filter((potion) => potion.unlocked !== false);
   const gold = goldValue(character);
   const offerFor = (potion) => (shell.shop?.offers || []).find((offer) => offer.potionId === potion.id && offer.quantity === 1);
-  return <div data-testid="town-heal"><div className="town-patient"><Figure entity={character} size={132} /><div><h2>{health.current}/{health.max} HP</h2><Meter value={health.current} max={health.max} /><p>{health.current >= health.max ? 'Fighting fit.' : recovery ? `Rests back to full in ${recovery < 60 ? `${recovery} seconds` : `${Math.ceil(recovery / 60)} minutes`}.` : 'Rest, or drink a potion.'}</p></div></div>
+  return <div data-testid="town-heal"><div className="town-patient"><Figure entity={character} size={132} move="idle" /><div><h2>{health.current}/{health.max} HP</h2><Meter value={health.current} max={health.max} /><p>{health.current >= health.max ? 'Fighting fit.' : recovery ? `Rests back to full in ${recovery < 60 ? `${recovery} seconds` : `${Math.ceil(recovery / 60)} minutes`}.` : 'Rest, or drink a potion.'}</p></div></div>
     <ul className="play-list">{potions.map((potion) => <li key={potion.id}><ItemArt item={potion} size={52} /><div><strong>{potion.name}</strong><small>+{potion.heal} HP, you have {potion.quantity || 0}</small></div>{potion.quantity || !offerFor(potion) ? <Button tone="primary" disabled={shell.busy || !potion.quantity || health.current >= health.max} onClick={() => { shell.heal(potion.id); }}>Drink</Button> : <Button disabled={shell.busy || offerFor(potion).available === false || offerFor(potion).cost > gold} onClick={() => { shell.quick.buy(offerFor(potion)); }}>Buy, {offerFor(potion).cost} Gold</Button>}</li>)}</ul></div>;
 }
 
@@ -163,6 +163,6 @@ export function TownScreen() {
       <li><a href="/codex" data-testid="town-place-codex"><Icon id="icon.magic-necklace.v1" size={42} /><span><strong>Codex</strong><small>Everything you've met</small></span></a></li>
       <li><button type="button" onClick={() => { navigate('home'); shell.run('gambling'); }} data-testid="town-place-games"><Icon id="icon.crystal-currency.v1" size={42} /><span><strong>Games</strong><small>Blackjack and more, in chat</small></span></button></li></ul>
     <section className="play-section"><header><h2>People here</h2></header><ul className="play-list">{people.map((npc) => <li key={npc.id} data-testid={`town-person-${npc.id}`}><Figure entity={npc} size={64} base={false} /><div><strong>{npc.name}</strong><small>{serviceCopy(npc.service)}</small></div><Button disabled={shell.busy} onClick={() => talk(npc)} aria-label={`Talk to ${npc.name}`}>Talk</Button></li>)}</ul></section>
-    <Sheet open={Boolean(speech)} title={speech?.npc.name || ''} onClose={() => setSpeech(null)} testId="town-speech">{speech ? <div className="town-speech"><Figure entity={speech.npc} size={128} /><blockquote>{speech.line}</blockquote></div> : null}</Sheet>
+    <Sheet open={Boolean(speech)} title={speech?.npc.name || ''} onClose={() => setSpeech(null)} testId="town-speech">{speech ? <div className="town-speech"><Figure entity={speech.npc} size={128} move="idle" /><blockquote>{speech.line}</blockquote></div> : null}</Sheet>
   </>;
 }

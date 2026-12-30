@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Figure } from '../screens/ui.jsx';
+import { Walker } from './Walker.jsx';
 import { Acting, StreetBar } from './Acting.jsx';
 import { Neighbours, StreetCount, StreetSheets } from './Neighbours.jsx';
 import { RaidGiant } from './Raid.jsx';
@@ -95,11 +96,11 @@ export const World = memo(function World({ area, known = true, areaName, hero, p
         <Ground area={area} />
         {raid ? <RaidGiant raid={raid} onOpen={(spot) => run(spot.x, () => onOpen(spot))} /> : null}
         {spots.map((spot) => <button type="button" key={spot.id} className={`world__spot is-${spot.kind}${hot[spot.id] ? ' is-hot' : ''}`} style={{ left: spot.x, bottom: spot.up }} data-testid={`world-${spot.id}`} aria-label={spot.npc ? `Talk to ${spot.name}` : `Go to ${spot.name}`} data-end={spot.kind === 'field' ? 'field' : spot === doors.at(-1) ? 'gate' : undefined} onClick={() => visit(spot)}>
-          {spot.npc ? <Figure entity={spot.npc} size={92} flip={at.x < spot.x} /> : spot.kind === 'field' ? <span className="world__beasts">{wildlife.slice(0, 4).map((beast, index) => <Figure key={beast.id} entity={beast} side="foe" size={[96, 82, 90, 78][index]} />)}</span> : <Building kind={spot.kind} />}
+          {spot.npc ? <Figure entity={spot.npc} size={92} move="idle" flip={at.x < spot.x} /> : spot.kind === 'field' ? <span className="world__beasts">{wildlife.slice(0, 4).map((beast, index) => <Figure key={beast.id} entity={beast} side="foe" size={[96, 82, 90, 78][index]} move="idle" />)}</span> : <Building kind={spot.kind} />}
           <b className="world__sign">{spot.sign}{hot[spot.id] ? <i aria-hidden="true">!</i> : null}</b>
         </button>)}
         <Neighbours area={area} spots={standing} mine={at.x} onMeet={setMeeting} />
-        <span className={`world__hero${at.left ? ' is-left' : ''}`} style={{ transform: `translateX(${at.x}px)`, transitionDuration: `${at.ms}ms` }} aria-hidden="true"><Acting id={hero.id} x={at.x} mine><span key={at.x} className={at.ms ? 'is-running' : ''} style={{ animationDuration: `${at.ms}ms` }}><Figure entity={hero} size={104} /></span></Acting><b>You</b>{hero?.title ? <small>{hero.title}</small> : null}</span>
+        <span className={`world__hero${at.left ? ' is-left' : ''}`} style={{ transform: `translateX(${at.x}px)`, transitionDuration: `${at.ms}ms` }} aria-hidden="true"><Acting id={hero.id} x={at.x} mine><span key={at.x} className={at.ms ? 'is-running' : ''} style={{ animationDuration: `${at.ms}ms` }}><Walker entity={hero} size={104} ms={at.ms} /></span></Acting><b>You</b>{hero?.title ? <small>{hero.title}</small> : null}</span>
       </div>
     </div>
     <StreetCount area={area} onOpen={setMeeting} />

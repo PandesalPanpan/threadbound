@@ -17,8 +17,8 @@ import { SQLiteHuntStreakRepository } from '../src/infrastructure/SQLiteHuntStre
 import { gameFixture } from './team-fixture.js';
 
 const [SLIME] = huntEncountersForArea(1);
-/** The first monster of three, golden or not. Later rolls stay in the middle: no lucky potion. */
-const ROLL = Object.freeze({ golden: 0.33, ordinary: 0.1 });
+/** The first monster of six, golden or not. Later rolls stay in the middle: no lucky potion. */
+const ROLL = Object.freeze({ golden: 0.16, ordinary: 0.1 });
 
 function setup(roll) {
   const game = gameFixture({});
