@@ -8,6 +8,15 @@ import { mapSQLiteItemRow, sqliteEquipmentMaxHpBonus } from './SQLiteItemMapper.
 
 /** One saved fight is about 80 KB. The chat keeps its own copy, so only recent ones are worth the space. */
 export const SAVED_FIGHTS_PER_PLAYER = 50;
+const LONGEST_SAVED_FIGHT = 1_000_000;
+
+/** A fight that heals for its full minute is over 1 MB. `battleReplay` tells it too, so the raw battle is left out, and no fight is ever too long to be saved. */
+function savedFight(result) {
+  const whole = JSON.stringify(result);
+  if (whole.length <= LONGEST_SAVED_FIGHT) return whole;
+  const shorter = JSON.stringify({ ...result, battle: null });
+  return shorter.length <= LONGEST_SAVED_FIGHT ? shorter : JSON.stringify({ ...result, battle: null, battleReplay: null });
+}
 
 export class SQLiteGameRepository {
   constructor({ filename = './data/threadbound.sqlite', idFactory = randomUUID } = {}) {
@@ -49,8 +58,7 @@ export class SQLiteGameRepository {
     if (!['hunt', 'adventure'].includes(type)) throw new Error('Combat result activity is not supported.');
     if (!String(playerId || '').trim()) throw new Error('Combat result requires a player id.');
     if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('Combat result payload must be an object.');
-    const resultJson = JSON.stringify(result);
-    if (resultJson.length > 1_000_000) throw new Error('Combat result payload must not exceed 1 MB.');
+    const resultJson = savedFight(result);
     const existing = this.db.prepare('SELECT activity, player_id, result_json FROM combat_results WHERE battle_id = ?').get(id);
     if (existing) {
       if (existing.activity !== type || existing.player_id !== String(playerId) || existing.result_json !== resultJson) {

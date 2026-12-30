@@ -17,7 +17,10 @@ export const NEWS = Object.freeze([
       'Choose your Hero’s look, earn titles, and wear one under your name.',
       'This page. Type “news” in chat or open your Profile to see it again.',
     ],
-    better: ['When the game is updated while you play, a button moves you to the new version.'],
+    better: [
+      'When the game is updated while you play, a button moves you to the new version.',
+      'Very long Hunts, as when a healer hunts alone, no longer stop with an error.',
+    ],
   },
   {
     id: '2026-12-29-teams',
