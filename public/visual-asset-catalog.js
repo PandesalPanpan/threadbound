@@ -16385,9 +16385,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "defense",
       "militia"
     ],
-    "src": "/assets/runtime/character-library-tower-guard.393c9a870a04.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-tower-guard.81adde6460f7.webp",
+    "moves": "/assets/runtime/figure-tower-guard-moves.571cf0b5952a.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:349",
@@ -16417,9 +16418,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "defense",
       "militia"
     ],
-    "src": "/assets/runtime/character-library-tower-guard.393c9a870a04.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-tower-guard.81adde6460f7.webp",
+    "moves": "/assets/runtime/figure-tower-guard-moves.571cf0b5952a.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:349",
@@ -16705,9 +16707,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "forest"
     ],
-    "src": "/assets/runtime/character-library-trail-hunter.2b4b672c639a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-trail-hunter.cb594bb22c60.webp",
+    "moves": "/assets/runtime/figure-trail-hunter-moves.90942cb4cb55.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:483",
@@ -16737,9 +16740,10 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "forest"
     ],
-    "src": "/assets/runtime/character-library-trail-hunter.2b4b672c639a.webp",
-    "width": 256,
-    "height": 256,
+    "src": "/assets/runtime/figure-trail-hunter.cb594bb22c60.webp",
+    "moves": "/assets/runtime/figure-trail-hunter-moves.90942cb4cb55.webp",
+    "width": 320,
+    "height": 320,
     "provenance": {
       "sourceFigmaFileKey": "xfAbc94dv0LxhxhC9q9BhK",
       "sourceNodeId": "166:483",
