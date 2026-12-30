@@ -124,6 +124,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
   const rootRef = useRef(null);
   const stageRef = useRef(null);
   const groundRef = useRef(null);
+  const groundFxRef = useRef(null);
   const fxRef = useRef(null);
   const numbersRef = useRef(null);
   const announceRef = useRef(null);
@@ -186,7 +187,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
       const shiftX = (pose.dx * view.tile) / figure; const shiftY = (pose.dy * view.row) / figure;
       node.body.style.transform = `translate3d(${shiftX}px,${shiftY - (pose.lift * view.tile) / figure}px,0) rotate(${pose.turn}deg) scale(${pose.facing * pose.scaleX},${pose.scaleY})`;
       node.body.style.opacity = pose.opacity;
-      const baseFade = pose.dead ? Math.max(0, pose.opacity * (pose.torn ? 1 - pose.torn : 1)) : 1;
+      const baseFade = pose.dead ? Math.max(0, pose.opacity * (pose.torn ? 1 - pose.torn : 1)) : pose.opacity;
       node.base.style.transform = `translate3d(${shiftX}px,${shiftY}px,0) scale(${1 + pose.glow * 0.16})`;
       node.base.style.opacity = baseFade;
       if (node.sheet) {
@@ -213,31 +214,181 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
 
     for (const node of pooled.current.values()) node.dataset.live = '';
     for (const effect of frame.effects) {
-      const node = pool(fxRef.current, effect.id, () => {
+      const host = effect.layer === 'ground' && groundFxRef.current ? groundFxRef.current : fxRef.current;
+      const node = pool(host, effect.id, () => {
         const element = document.createElement('span');
         element.className = `theater-fx is-${effect.type}`;
+        element.dataset.fxType = effect.type;
+        if (effect.skill) element.dataset.skill = effect.skill;
         element.innerHTML = effectMarkup(effect);
         return element;
       });
       const pose = effect.unitId ? frame.poses.get(effect.unitId) : null;
       const [x, y] = at(pose ? pose.x + pose.dx * 0.5 : effect.x, pose ? pose.y + pose.dy * 0.5 : effect.y);
-      const chest = figure * ART * 0.4;
-      const fade = 1 - Math.max(0, (effect.progress - 0.55) / 0.45);
+      const chest = figure * ART * 0.42;
+      const p = effect.progress;
+      const fade = 1 - Math.max(0, (p - 0.55) / 0.45);
+      const lateFade = 1 - Math.max(0, (p - 0.72) / 0.28);
       if (effect.type === 'shot') {
         const [x1, y1] = at(effect.fromX, effect.fromY); const [x2, y2] = at(effect.toX, effect.toY);
         const angle = Math.atan2(y2 - y1 - effect.slope * view.tile * 0.5, x2 - x1 || 0.001);
-        node.style.transform = `translate3d(${x}px,${y - (effect.rise - 0.1) * view.tile}px,0) translate(-50%,-50%) rotate(${angle}rad) scale(${view.tile * 0.0062})`;
+        node.style.transform = `translate3d(${x}px,${y - (effect.rise - 0.1) * view.tile}px,0) rotate(${angle}rad) scale(${view.tile * 0.0062}) translate(-50%,-50%)`;
         node.style.opacity = 1;
       } else if (effect.type === 'impact') {
-        const grow = (effect.critical ? 1.35 : 1) * (0.62 + 0.5 * Math.min(1, effect.progress * 3));
-        node.style.transform = `translate3d(${x}px,${y - chest}px,0) translate(-50%,-50%) rotate(${effect.look === 'smash' || effect.look === 'burst' ? 0 : effect.angle}rad) scale(${grow * view.tile * 0.0098})`;
+        const grow = (effect.critical ? 1.35 : 1) * (0.62 + 0.5 * Math.min(1, p * 3));
+        node.style.transform = `translate3d(${x}px,${y - chest}px,0) rotate(${effect.look === 'smash' || effect.look === 'burst' ? 0 : effect.angle}rad) scale(${grow * view.tile * 0.0098}) translate(-50%,-50%)`;
         node.style.opacity = fade;
       } else if (effect.type === 'ring') {
-        node.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) scale(${view.tile * 0.0125 * (1.25 - 0.3 * effect.progress)}) `;
-        node.style.opacity = Math.min(1, effect.progress * 4) * fade;
+        node.style.transform = `translate3d(${x}px,${y}px,0) scale(${view.tile * 0.0125 * (1.25 - 0.3 * p)}) translate(-50%,-50%)`;
+        node.style.opacity = Math.min(1, p * 4) * fade;
+      } else if (effect.type === 'ember-drop') {
+        const s = view.tile * 0.0085 * (0.82 + 0.28 * p);
+        node.style.transform = `translate3d(${x}px,${y - effect.rise * view.tile}px,0) rotate(-12deg) scale(${s}) translate(-50%,-70%)`;
+        node.style.opacity = Math.min(1, p * 6);
+      } else if (effect.type === 'ember-blast') {
+        const burst = reduced ? 1.15 : 0.48 + 1.05 * (1 - (1 - Math.min(1, p * 2.2)) ** 3);
+        node.style.transform = `translate3d(${x}px,${y - chest}px,0) scale(${burst * view.tile * 0.0105}) translate(-50%,-50%)`;
+        node.style.opacity = fade;
+      } else if (effect.type === 'ember-ring') {
+        const spread = reduced ? 1.05 : 0.52 + 0.85 * (1 - (1 - p) ** 2);
+        node.style.transform = `translate3d(${x}px,${y}px,0) scale(${spread * view.tile * 0.0115}) translate(-50%,-50%)`;
+        node.style.opacity = fade;
+      } else if (effect.type === 'thorn-ground') {
+        const open = Math.min(1, p * 4.5);
+        node.style.transform = `translate3d(${x}px,${y}px,0) scale(${view.tile * 0.011 * (0.45 + 0.65 * open)}) translate(-50%,-50%)`;
+        node.style.opacity = Math.min(1, p * 6) * lateFade;
+      } else if (effect.type === 'thorn-burst') {
+        const snap = reduced ? 1 : p < 0.22 ? 0.15 + 1.08 * (1 - (1 - p / 0.22) ** 3) : p < 0.36 ? 1.23 - 0.18 * ((p - 0.22) / 0.14) : 1.05;
+        const s = view.tile * 0.0105;
+        node.style.transform = `translate3d(${x}px,${y + view.row * 0.06}px,0) scale(${s * (0.85 + 0.2 * Math.min(1, p * 4))},${s * snap}) translate(-50%,-92%)`;
+        node.style.opacity = lateFade;
+      } else if (effect.type === 'ground-crack') {
+        const pop = reduced ? 1.08 : 0.48 + 0.72 * Math.min(1, p * 6);
+        node.style.transform = `translate3d(${x}px,${y + view.row * 0.04}px,0) scale(${pop * view.tile * 0.012}) translate(-50%,-50%)`;
+        node.style.opacity = lateFade;
+      } else if (effect.type === 'slam-wave') {
+        const spread = 0.38 + 1.28 * (1 - (1 - p) ** 2);
+        node.style.transform = `translate3d(${x}px,${y}px,0) scale(${spread * view.tile * 0.012}) translate(-50%,-50%)`;
+        node.style.opacity = 1 - p;
+      } else if (effect.type === 'shield-half') {
+        const split = reduced ? 0.22 : Math.max(0, (p - 0.16) / 0.84);
+        const ox = effect.side * split * view.tile * 0.42;
+        const oy = split * split * view.tile * 0.22;
+        const rot = effect.side * split * 30;
+        const s = view.tile * 0.0092 * (0.85 + 0.2 * Math.min(1, p * 7));
+        node.style.transform = `translate3d(${x + ox}px,${y - chest * 0.72 + oy}px,0) rotate(${rot}deg) scale(${s}) translate(-50%,-50%)`;
+        node.style.opacity = lateFade;
+      } else if (effect.type === 'shield-crack') {
+        const pop = 0.72 + 0.45 * Math.min(1, p * 3.5);
+        node.style.transform = `translate3d(${x}px,${y - chest * 0.72}px,0) scale(${pop * view.tile * 0.0098}) translate(-50%,-50%)`;
+        node.style.opacity = 1 - Math.max(0, (p - 0.45) / 0.55);
+      } else if (effect.type === 'thread-whip') {
+        const [x1, y1] = at(effect.fromX, effect.fromY); const [x2, y2] = at(effect.toX, effect.toY);
+        const dist = Math.max(24, Math.hypot(x2 - x1, y2 - y1));
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const reach = p < 0.3 ? Math.min(1, p / 0.3) : 1;
+        const wave = 1 + 0.15 * Math.sin(p * Math.PI * 5);
+        node.style.transform = `translate3d(${x1}px,${y1 - chest}px,0) rotate(${angle}rad) scale(${(dist / 200) * reach},${view.tile * 0.0085 * wave}) translate(0,-50%)`;
+        node.style.opacity = fade;
+      } else if (effect.type === 'thread-knot') {
+        const s = view.tile * 0.0098 * (0.62 + 0.52 * Math.min(1, p * 3.5));
+        node.style.transform = `translate3d(${x}px,${y - chest}px,0) rotate(${reduced ? 0 : p * 75}deg) scale(${s}) translate(-50%,-50%)`;
+        node.style.opacity = fade;
+      } else if (effect.type === 'mana-spark') {
+        const s = view.tile * 0.0072 * (0.75 + 0.4 * Math.sin(p * Math.PI));
+        node.style.transform = `translate3d(${x}px,${y - effect.rise * view.tile}px,0) rotate(${p * 180}deg) scale(${s}) translate(-50%,-50%)`;
+        node.style.opacity = Math.min(1, p * 6) * (1 - Math.max(0, (p - 0.78) / 0.22));
+      } else if (effect.type === 'mana-burst') {
+        const s = view.tile * 0.0095 * (0.68 + 0.48 * Math.min(1, p * 3));
+        node.style.transform = `translate3d(${x}px,${y - chest * 0.92}px,0) scale(${s}) translate(-50%,-50%)`;
+        node.style.opacity = fade;
+      } else if (effect.type === 'mire-puddle') {
+        const open = reduced ? 1 : Math.min(1, p * 4.5);
+        const wobble = reduced ? 0 : Math.sin(p * 15) * 0.045;
+        const s = view.tile * 0.0118 * (0.3 + 0.8 * open);
+        node.style.transform = `translate3d(${x}px,${y + view.row * 0.04}px,0) scale(${s * (1 + wobble)},${s * (1 - wobble)}) translate(-50%,-50%)`;
+        node.style.opacity = Math.min(1, p * 6) * lateFade;
+      } else if (effect.type === 'mire-bubble') {
+        const ox = [-0.34, 0.32, 0.02][effect.slot || 0] * view.tile;
+        const rise = p * chest * 0.82;
+        const pop = p < 0.75 ? 0.45 + 0.75 * (p / 0.75) : 1.2 + 0.35 * ((p - 0.75) / 0.25);
+        node.style.transform = `translate3d(${x + ox}px,${y - rise}px,0) scale(${pop * view.tile * 0.0064}) translate(-50%,-50%)`;
+        node.style.opacity = p < 0.78 ? Math.min(1, p * 6) : 1 - (p - 0.78) / 0.22;
+      } else if (effect.type === 'mire-note') {
+        const slot = effect.slot || 0;
+        const ox = ([-0.42, 0.04, 0.42][slot] + (reduced ? 0 : Math.sin(p * 9 + slot * 2) * 0.09)) * view.tile;
+        const rise = chest * (reduced ? 0.95 : 0.42 + p * 0.92);
+        const tilt = (slot % 2 === 0 ? -16 : 14) + (reduced ? 0 : Math.sin(p * 8 + slot) * 7);
+        node.style.transform = `translate3d(${x + ox}px,${y - rise}px,0) rotate(${tilt}deg) scale(${view.tile * 0.0076 * (0.8 + 0.22 * Math.min(1, p * 4))}) translate(-50%,-50%)`;
+        node.style.opacity = Math.min(1, p * 5) * lateFade;
+      } else if (effect.type === 'shadow-smoke') {
+        const grow = 0.56 + 0.85 * (1 - (1 - p) ** 2);
+        node.style.transform = `translate3d(${x}px,${y - chest * (0.75 + 0.38 * p)}px,0) scale(${grow * view.tile * 0.011}) translate(-50%,-50%)`;
+        node.style.opacity = Math.min(1, p * 5) * (1 - Math.max(0, (p - 0.45) / 0.55));
+      } else if (effect.type === 'shadow-slash' || effect.type === 'blood-slash') {
+        const grow = 0.58 + 0.74 * Math.min(1, p * 3.5);
+        node.style.transform = `translate3d(${x}px,${y - chest}px,0) rotate(${effect.angle || 0}rad) scale(${grow * view.tile * 0.0108}) translate(-50%,-50%)`;
+        node.style.opacity = fade;
+      } else if (effect.type === 'blood-drop') {
+        const [x1, y1] = at(effect.fromX, effect.fromY); const [x2, y2] = at(effect.toX, effect.toY);
+        const angle = Math.atan2(y2 - y1, x2 - x1 || 0.001);
+        node.style.transform = `translate3d(${x}px,${y - effect.rise * view.tile}px,0) rotate(${angle}rad) scale(${view.tile * 0.0094}) translate(-50%,-50%)`;
+        node.style.opacity = Math.min(1, p * 6) * (1 - Math.max(0, (p - 0.8) / 0.2));
+      } else if (effect.type === 'blood-siphon') {
+        const shrink = reduced ? 1 : 1.18 - 0.34 * p;
+        node.style.transform = `translate3d(${x}px,${y}px,0) scale(${shrink * view.tile * 0.011}) translate(-50%,-50%)`;
+        node.style.opacity = Math.min(1, p * 5) * fade;
+      } else if (effect.type === 'mend-ring') {
+        const expand = reduced ? 1.05 : 0.65 + 0.52 * Math.min(1, p * 2.8);
+        node.style.transform = `translate3d(${x}px,${y}px,0) scale(${expand * view.tile * 0.0118}) translate(-50%,-50%)`;
+        node.style.opacity = Math.min(1, p * 5) * lateFade;
+      } else if (effect.type === 'mend-note') {
+        const slot = effect.slot || 0;
+        const ox = ([-0.32, 0.02, 0.34][slot] + (reduced ? 0 : Math.sin(p * 6 + slot * 2) * 0.07)) * view.tile;
+        const rise = chest * (reduced ? 1.25 : 0.55 + p * 1.45);
+        const sway = reduced ? 0 : Math.sin(p * 7 + slot) * 7;
+        node.style.transform = `translate3d(${x + ox}px,${y - rise}px,0) rotate(${sway}deg) scale(${view.tile * 0.0074 * (0.78 + 0.28 * Math.min(1, p * 4))}) translate(-50%,-50%)`;
+        node.style.opacity = Math.min(1, p * 5) * lateFade;
+      } else if (effect.type === 'iron-base') {
+        const expand = reduced ? 1.05 : 0.62 + 0.48 * Math.min(1, p * 3.5);
+        node.style.transform = `translate3d(${x}px,${y}px,0) scale(${expand * view.tile * 0.0112}) translate(-50%,-50%)`;
+        node.style.opacity = Math.min(1, p * 5) * lateFade;
+      } else if (effect.type === 'iron-petal') {
+        const slot = effect.slot || 0;
+        const theta = (slot / 6) * Math.PI * 2 - Math.PI / 2;
+        const close = reduced ? 1 : Math.min(1, p / 0.38);
+        const easeClose = 1 - (1 - close) ** 3;
+        const rx = view.tile * (0.66 - 0.3 * easeClose);
+        const ry = chest * (1.04 - 0.44 * easeClose);
+        const px = x + Math.cos(theta) * rx;
+        const py = (y - chest * 0.96) + Math.sin(theta) * ry;
+        const deg = (theta * 180) / Math.PI + 90;
+        const s = view.tile * 0.0074 * (0.74 + 0.26 * easeClose);
+        node.style.transform = `translate3d(${px}px,${py}px,0) rotate(${deg}deg) scale(${s}) translate(-50%,-50%)`;
+        node.style.opacity = Math.min(1, p * 6) * lateFade * 0.92;
+      } else if (effect.type === 'iron-glint') {
+        const twinkle = Math.sin(p * Math.PI);
+        node.style.transform = `translate3d(${x + view.tile * 0.14}px,${y - chest * 1.18}px,0) rotate(${p * 45}deg) scale(${view.tile * 0.009 * (0.35 + 0.85 * twinkle)}) translate(-50%,-50%)`;
+        node.style.opacity = twinkle;
+      } else if (effect.type === 'frost-ground') {
+        const pop = reduced ? 1.05 : 0.25 + 0.88 * Math.min(1, p * 5.2);
+        node.style.transform = `translate3d(${x}px,${y + view.row * 0.04}px,0) scale(${pop * view.tile * 0.0118}) translate(-50%,-50%)`;
+        node.style.opacity = Math.min(1, p * 6) * lateFade;
+      } else if (effect.type === 'frost-crystals-back' || effect.type === 'frost-crystals-front') {
+        const snap = reduced ? 1 : p < 0.18 ? 0.14 + 0.98 * (1 - (1 - p / 0.18) ** 3) : p < 0.28 ? 1.12 - 0.12 * ((p - 0.18) / 0.1) : 1;
+        const s = view.tile * 0.0108;
+        const yOff = effect.type === 'frost-crystals-back' ? -view.row * 0.02 : view.row * 0.1;
+        node.style.transform = `translate3d(${x}px,${y + yOff}px,0) scale(${s},${s * snap}) translate(-50%,-86%)`;
+        node.style.opacity = Math.min(1, p * 8) * lateFade;
+      } else if (effect.type === 'frost-spark') {
+        const slot = effect.slot || 0;
+        const ox = [-0.34, 0.34][slot] * view.tile;
+        const rise = chest * (0.28 + p * 0.82);
+        node.style.transform = `translate3d(${x + ox}px,${y - rise}px,0) rotate(${p * 90}deg) scale(${view.tile * 0.006 * Math.sin(p * Math.PI)}) translate(-50%,-50%)`;
+        node.style.opacity = Math.sin(p * Math.PI);
       } else {
-        const rise = effect.type === 'heal' ? chest * (0.7 + effect.progress) : chest;
-        node.style.transform = `translate3d(${x}px,${y - rise}px,0) translate(-50%,-50%) scale(${view.tile * 0.0095 * (0.8 + 0.3 * Math.min(1, effect.progress * 4))})`;
+        const rise = effect.type === 'heal' ? chest * (0.7 + p) : chest;
+        node.style.transform = `translate3d(${x}px,${y - rise}px,0) scale(${view.tile * 0.0095 * (0.8 + 0.3 * Math.min(1, p * 4))}) translate(-50%,-50%)`;
         node.style.opacity = fade;
       }
     }
@@ -394,6 +545,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
     <div className="theater-stage" ref={stageRef}>
       <div className="theater-board arena-replay-board" role="img" aria-label={`8 by 8 battle arena. ${players.length} on your side and ${enemies.length} against.`}>
       <div className="theater-ground" ref={groundRef} dangerouslySetInnerHTML={{ __html: groundMarkup(plan.environment) }} />
+      <div className="theater-ground-effects" ref={groundFxRef} />
       {[...plan.tracks.values()].map((track) => <Standee key={track.id} unit={track.base} mortal={track.mortal} over={complete} asset={unitAsset(track.base, assets)} registerNode={registerNode} />)}
       <div className="theater-plates">{units.map((unit) => <Plate key={unit.id} unit={unit} assets={assets} registerNode={registerNode} />)}</div>
       <div className="theater-dread" ref={dreadRef}><strong /></div>

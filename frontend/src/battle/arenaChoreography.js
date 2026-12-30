@@ -37,6 +37,9 @@ export const SKILL_TONES = Object.freeze({
   'frost-bind': 'frost',
 });
 
+export const SKILL_IDS = Object.freeze(Object.keys(SKILL_TONES));
+const CUSTOM_SKILLS = new Set(SKILL_IDS);
+
 const SKILL_NAMES = Object.freeze({
   threadsong: 'Threadsong', thornwake: 'Thornwake', 'shield-break': 'Shield Break', 'ember-burst': 'Ember Burst',
   'mire-song': 'Mire Song', 'shadow-lunge': 'Shadow Lunge', 'blood-pact': 'Blood Pact', 'mending-chorus': 'Mending Chorus',
@@ -168,16 +171,26 @@ export function planBattle(replay, { mortalIds = [] } = {}) {
     const actor = tracks.get(String(event.actorId));
     const target = tracks.get(String(event.targetId));
     const isSkill = event.actionType === 'skill';
+    const skillId = isSkill ? String(event.skillId || '') : '';
+    const customSkill = isSkill && CUSTOM_SKILLS.has(skillId);
     const tick = event.kind === 'effect' || !actor;
     const hostile = hits.some((hit) => hit.targetId !== actor?.id);
     const style = actor?.style || 'slash';
     const ranged = isRangedStyle(style);
-    const tone = isSkill ? SKILL_TONES[event.skillId] || 'arcane' : null;
+    const tone = isSkill ? SKILL_TONES[skillId] || 'arcane' : null;
+    const livingAllies = actor ? [...tracks.values()].filter((track) => track.team === actor.team && number(hpById.get(track.id)) > 0).map((track) => track.id) : [];
+    const manaAllies = (event.manaEvents || []).filter((entry) => {
+      const delta = number(entry.delta ?? (number(entry.manaAfter) - number(entry.manaBefore)));
+      const id = String(entry.combatantId || entry.targetId || '');
+      return delta > 0 && id && id !== actor?.id;
+    }).map((entry) => String(entry.combatantId || entry.targetId));
+    const allies = manaAllies.length ? [...new Set(manaAllies)] : livingAllies.filter((id) => id !== actor?.id);
+    const teamIds = [...new Set([...heals.map((heal) => heal.targetId), ...livingAllies])];
     const beat = {
       id: `beat-${index}`, at, actorId: actor?.id || null, targetId: target?.id || null, style, tone,
-      skill: isSkill ? { id: event.skillId, name: event.skillName || skillLabel(event.skillId) } : null,
+      skill: isSkill ? { id: skillId, name: event.skillName || skillLabel(skillId) } : null,
       kind: tick ? 'tick' : !hostile ? (heals.length || isSkill ? 'support' : 'miss') : ranged ? 'shoot' : 'strike',
-      hits, heals, guards, critical: Boolean(event.critical) || hits.some((hit) => hit.critical),
+      hits, heals, guards, allies, teamIds, critical: Boolean(event.critical) || hits.some((hit) => hit.critical),
       effectType: tick ? String(event.effectEvents?.[0]?.effect?.type || event.effectEvents?.[0]?.type || event.effectEvents?.[0]?.effectType || '') : null,
     };
     if (actor && target && actor !== target) {
@@ -189,7 +202,9 @@ export function planBattle(replay, { mortalIds = [] } = {}) {
       if (Math.abs(dx) > 0.2 && !tick) actor.turns.push({ at: at - 300, facing: Math.sign(dx) });
     }
     beat.windup = tick ? 0 : isSkill ? 560 : 280;
-    beat.flight = beat.kind === 'shoot' ? clamp(number(beat.distance) * 75, 150, 280) : beat.kind === 'support' && beat.targetId && beat.targetId !== beat.actorId ? 240 : 0;
+    beat.flight = customSkill ? 0
+      : beat.kind === 'shoot' ? clamp(number(beat.distance) * 75, 150, 280)
+      : beat.kind === 'support' && beat.targetId && beat.targetId !== beat.actorId ? 240 : 0;
     beat.start = at - beat.windup;
     beat.end = at + (isSkill ? 1100 : 480);
     beats.push(beat);
@@ -209,7 +224,7 @@ export function planBattle(replay, { mortalIds = [] } = {}) {
     }
   });
   for (const track of tracks.values()) track.turns.sort((left, right) => left.at - right.at);
-  beats.sort((left, right) => left.start - right.start);
+  beats.sort((left, right) => left.start - left.start);
 
   const plan = {
     replay, tracks, beats, numbers, states, durationMs, totalMs: durationMs + TAIL_MS,
@@ -340,6 +355,454 @@ function addCast(pose, beat, time) {
   pose.lift += 0.2 * raise;
   pose.scaleY *= 1 + 0.06 * raise;
   pose.glow = Math.max(pose.glow, raise);
+}
+
+function addShieldBreakSlam(pose, beat, time) {
+  const reach = clamp(number(beat.distance, 1) - 0.52, 0.32, 1.15);
+  const back = 0.26;
+  const hold = 150;
+  const age = time - beat.at;
+  const dir = beat.dx < 0 ? -1 : 1;
+  let travel = 0;
+  if (age < -110) {
+    const load = easeOut(span(age, -beat.windup, -110));
+    travel = -back * load;
+    pose.lift += 0.58 * Math.sin(load * Math.PI * 0.65);
+    pose.scaleY *= 1 + 0.1 * load; pose.scaleX *= 1 - 0.05 * load;
+    pose.turn -= 14 * load * dir;
+  } else if (age < 0) {
+    const rush = easeIn(span(age, -110, 0));
+    travel = lerp(-back, reach, rush);
+    pose.lift += 0.52 * (1 - rush);
+    pose.scaleX *= 1 + 0.12 * rush; pose.scaleY *= 1 + 0.04 * (1 - rush);
+    pose.turn += 16 * rush * dir;
+  } else if (age < hold) {
+    travel = reach;
+    pose.scaleX *= 1.16; pose.scaleY *= 0.86;
+    pose.turn += 16 * dir;
+  } else {
+    const settle = backOut(span(age, hold, hold + 320));
+    travel = reach * (1 - settle);
+    pose.turn += 16 * (1 - settle) * dir;
+  }
+  pose.dx += number(beat.dx) * travel;
+  pose.dy += number(beat.dy) * travel;
+  pose.glow = Math.max(pose.glow, 1 - Math.abs(span(age, -beat.windup, 260) * 2 - 1));
+}
+
+function shadowBehindOffset(beat, actorPose, targetPose) {
+  const toTargetX = targetPose.x - actorPose.x;
+  const toTargetY = targetPose.y - actorPose.y;
+  const stepX = Math.abs(number(beat.dx)) < 0.35 ? (actorPose.facing >= 0 ? 0.62 : -0.62) : number(beat.dx) * 0.72;
+  const stepY = (number(beat.dy) || -1) * 0.34;
+  return { toTargetX, toTargetY, stepX, stepY, behindDx: toTargetX + stepX, behindDy: toTargetY + stepY };
+}
+
+function addShadowLunge(pose, beat, targetPose, time) {
+  const age = time - beat.at;
+  if (!targetPose) return;
+  const { toTargetX, toTargetY, stepX, stepY, behindDx, behindDy } = shadowBehindOffset(beat, pose, targetPose);
+  const strikeFace = -Math.sign(stepX || number(beat.dx) || 1);
+  if (age < -320) {
+    const crouch = easeOut(span(age, -beat.windup, -380));
+    pose.scaleY *= 1 - 0.1 * crouch;
+    pose.scaleX *= 1 + 0.08 * crouch;
+    pose.opacity *= 1 - span(age, -460, -320);
+  } else if (age < -160) {
+    pose.dx += behindDx;
+    pose.dy += behindDy;
+    pose.facing = strikeFace;
+    pose.opacity = 0;
+  } else if (age < -75) {
+    const appear = easeOut(span(age, -160, -75));
+    pose.dx += behindDx;
+    pose.dy += behindDy;
+    pose.facing = strikeFace;
+    pose.opacity *= appear;
+    pose.scaleY *= 0.92 + 0.08 * appear;
+  } else if (age < 0) {
+    const rush = easeIn(span(age, -75, 0));
+    pose.dx += lerp(behindDx, toTargetX + stepX * 0.24, rush);
+    pose.dy += lerp(behindDy, toTargetY + stepY * 0.24, rush);
+    pose.facing = strikeFace;
+    pose.scaleX *= 1 + 0.14 * rush;
+    pose.turn += 14 * rush * strikeFace;
+  } else if (age < 140) {
+    pose.dx += toTargetX + stepX * 0.24;
+    pose.dy += toTargetY + stepY * 0.24;
+    pose.facing = strikeFace;
+    pose.scaleX *= 1.1; pose.scaleY *= 0.94;
+    pose.turn += 14 * strikeFace;
+  } else if (age < 260) {
+    pose.dx += toTargetX + stepX * 0.24;
+    pose.dy += toTargetY + stepY * 0.24;
+    pose.facing = strikeFace;
+    pose.opacity *= 1 - span(age, 140, 260);
+  } else if (age < 440) {
+    pose.opacity *= easeOut(span(age, 260, 420));
+  }
+}
+
+function addIronBloomBrace(pose, beat, time) {
+  const age = time - beat.at;
+  const brace = age < 0 ? easeOut(span(age, -beat.windup, -40)) : 1 - easeInOut(span(age, 260, 680));
+  pose.scaleX *= 1 + 0.08 * brace;
+  pose.scaleY *= 1 - 0.06 * brace;
+  pose.glow = Math.max(pose.glow, brace);
+}
+
+function hostileTargets(beat) {
+  const ids = [...new Set(beat.hits.filter((hit) => hit.targetId !== beat.actorId).map((hit) => hit.targetId))];
+  if (ids.length) return ids;
+  return beat.targetId && beat.targetId !== beat.actorId ? [beat.targetId] : [];
+}
+
+function addSkillEffects(effects, beat, poses, age, { reduced = false } = {}) {
+  const skillId = beat.skill?.id;
+  if (!skillId || !CUSTOM_SKILLS.has(skillId)) return false;
+  const actor = beat.actorId ? poses.get(beat.actorId) : null;
+  const targets = hostileTargets(beat);
+
+  if (skillId === 'ember-burst') {
+    targets.forEach((targetId, index) => {
+      const target = poses.get(targetId);
+      if (!target) return;
+      const offset = Math.min(index * 24, 60);
+      if (!reduced && age >= -360 - offset && age < 0) {
+        const p = span(age, -360 - offset, 0);
+        const fall = easeIn(p);
+        effects.push({
+          id: `${beat.id}-ember-drop-${index}`, type: 'ember-drop', skill: skillId, tone: beat.tone,
+          x: target.x - 0.22 * (1 - fall), y: target.y, rise: lerp(2.45, 0.34, fall), progress: p,
+        });
+      }
+      if (age >= 0 && age <= 560) {
+        const p = span(age, 0, 560);
+        effects.push({
+          id: `${beat.id}-ember-ring-${index}`, type: 'ember-ring', skill: skillId, layer: 'ground', tone: beat.tone,
+          unitId: targetId, progress: p,
+        });
+        effects.push({
+          id: `${beat.id}-ember-blast-${index}`, type: 'ember-blast', skill: skillId, tone: beat.tone,
+          unitId: targetId, progress: p,
+        });
+      }
+    });
+    return true;
+  }
+
+  if (skillId === 'thornwake') {
+    targets.forEach((targetId, index) => {
+      if (!poses.get(targetId)) return;
+      if (!reduced && age >= -220 && age <= 680) {
+        effects.push({
+          id: `${beat.id}-thorn-ground-${index}`, type: 'thorn-ground', skill: skillId, layer: 'ground', tone: beat.tone,
+          unitId: targetId, progress: span(age, -220, 680),
+        });
+      }
+      if (age >= (reduced ? 0 : -40) && age <= 720) {
+        effects.push({
+          id: `${beat.id}-thorn-burst-${index}`, type: 'thorn-burst', skill: skillId, tone: beat.tone,
+          unitId: targetId, progress: span(age, reduced ? 0 : -40, 720),
+        });
+      }
+    });
+    return true;
+  }
+
+  if (skillId === 'shield-break') {
+    targets.forEach((targetId, index) => {
+      if (!poses.get(targetId)) return;
+      if (age >= 0 && age <= 860) {
+        effects.push({
+          id: `${beat.id}-ground-crack-${index}`, type: 'ground-crack', skill: skillId, layer: 'ground', tone: beat.tone,
+          unitId: targetId, progress: span(age, 0, 860),
+        });
+      }
+      if (!reduced && age >= 0 && age <= 380) {
+        effects.push({
+          id: `${beat.id}-slam-wave-${index}`, type: 'slam-wave', skill: skillId, layer: 'ground', tone: beat.tone,
+          unitId: targetId, progress: span(age, 0, 380),
+        });
+      }
+      if (age >= 0 && age <= 780) {
+        const p = span(age, 0, 780);
+        effects.push({
+          id: `${beat.id}-shield-l-${index}`, type: 'shield-half', side: -1, skill: skillId, tone: beat.tone,
+          unitId: targetId, progress: p,
+        });
+        effects.push({
+          id: `${beat.id}-shield-r-${index}`, type: 'shield-half', side: 1, skill: skillId, tone: beat.tone,
+          unitId: targetId, progress: p,
+        });
+      }
+      if (age >= 0 && age <= 260) {
+        effects.push({
+          id: `${beat.id}-shield-crack-${index}`, type: 'shield-crack', skill: skillId, tone: beat.tone,
+          unitId: targetId, progress: span(age, 0, 260),
+        });
+      }
+    });
+    return true;
+  }
+
+  if (skillId === 'threadsong') {
+    targets.forEach((targetId, index) => {
+      const target = poses.get(targetId);
+      if (!target) return;
+      if (!reduced && actor && age >= -180 && age <= 480) {
+        effects.push({
+          id: `${beat.id}-thread-whip-${index}`, type: 'thread-whip', skill: skillId, tone: beat.tone,
+          fromX: actor.x, fromY: actor.y, toX: target.x, toY: target.y, progress: span(age, -180, 480),
+        });
+      }
+      if (age >= 0 && age <= 420) {
+        effects.push({
+          id: `${beat.id}-thread-knot-${index}`, type: 'thread-knot', skill: skillId, tone: beat.tone,
+          unitId: targetId, progress: span(age, 0, 420),
+        });
+      }
+    });
+    const sparkTargets = beat.allies?.length ? beat.allies : [];
+    sparkTargets.forEach((allyId, index) => {
+      const ally = poses.get(allyId);
+      if (!ally) return;
+      if (!reduced && actor) {
+        for (const spark of [0, 1]) {
+          const start = 30 + index * 35 + spark * 95;
+          const end = start + 360;
+          if (age >= start && age <= end) {
+            const p = span(age, start, end);
+            const curve = (spark === 0 ? 0.55 : 0.34) * Math.sin(p * Math.PI);
+            effects.push({
+              id: `${beat.id}-mana-spark-${index}-${spark}`, type: 'mana-spark', skill: skillId, tone: beat.tone,
+              x: lerp(actor.x, ally.x, easeInOut(p)), y: lerp(actor.y, ally.y, easeInOut(p)),
+              rise: 0.48 + curve, progress: p,
+            });
+          }
+        }
+      }
+      if (age >= (reduced ? 0 : 340) && age <= 820) {
+        effects.push({
+          id: `${beat.id}-mana-burst-${index}`, type: 'mana-burst', skill: skillId, tone: beat.tone,
+          unitId: allyId, progress: span(age, reduced ? 0 : 340, 820),
+        });
+      }
+    });
+    return true;
+  }
+
+  if (skillId === 'mire-song') {
+    targets.forEach((targetId, index) => {
+      if (!poses.get(targetId)) return;
+      if (age >= (reduced ? 0 : -160) && age <= 900) {
+        effects.push({
+          id: `${beat.id}-mire-puddle-${index}`, type: 'mire-puddle', skill: skillId, layer: 'ground', tone: beat.tone,
+          unitId: targetId, progress: span(age, reduced ? 0 : -160, 900),
+        });
+      }
+      if (!reduced) {
+        for (const bubble of [0, 1, 2]) {
+          const start = -20 + bubble * 150;
+          const end = start + 440;
+          if (age >= start && age <= end) {
+            effects.push({
+              id: `${beat.id}-mire-bubble-${index}-${bubble}`, type: 'mire-bubble', skill: skillId, tone: beat.tone,
+              unitId: targetId, slot: bubble, progress: span(age, start, end),
+            });
+          }
+        }
+        for (const note of [0, 1, 2]) {
+          const start = -40 + note * 140;
+          const end = start + 580;
+          if (age >= start && age <= end) {
+            effects.push({
+              id: `${beat.id}-mire-note-${index}-${note}`, type: 'mire-note', skill: skillId, tone: beat.tone,
+              unitId: targetId, slot: note, progress: span(age, start, end),
+            });
+          }
+        }
+      } else if (age >= 0 && age <= 680) {
+        effects.push({
+          id: `${beat.id}-mire-note-${index}-0`, type: 'mire-note', skill: skillId, tone: beat.tone,
+          unitId: targetId, slot: 1, progress: span(age, 0, 680),
+        });
+      }
+    });
+    return true;
+  }
+
+  if (skillId === 'shadow-lunge') {
+    const primaryId = targets[0];
+    const target = primaryId ? poses.get(primaryId) : null;
+    if (!reduced && actor && target) {
+      const { stepX, stepY } = shadowBehindOffset(beat, actor, target);
+      if (age >= -500 && age <= -100) {
+        effects.push({
+          id: `${beat.id}-smoke-out`, type: 'shadow-smoke', skill: skillId, tone: beat.tone,
+          x: actor.x, y: actor.y, progress: span(age, -500, -100),
+        });
+      }
+      if (age >= -210 && age <= 180) {
+        effects.push({
+          id: `${beat.id}-smoke-behind`, type: 'shadow-smoke', skill: skillId, tone: beat.tone,
+          x: target.x + stepX, y: target.y + stepY, progress: span(age, -210, 180),
+        });
+      }
+      if (age >= 220 && age <= 520) {
+        effects.push({
+          id: `${beat.id}-smoke-return`, type: 'shadow-smoke', skill: skillId, tone: beat.tone,
+          x: actor.x, y: actor.y, progress: span(age, 220, 520),
+        });
+      }
+    }
+    targets.forEach((targetId, index) => {
+      if (!poses.get(targetId)) return;
+      if (age >= 0 && age <= 420) {
+        effects.push({
+          id: `${beat.id}-shadow-slash-${index}`, type: 'shadow-slash', skill: skillId, tone: beat.tone,
+          unitId: targetId, angle: Math.atan2(-number(beat.dy), -number(beat.dx) || 0.001), progress: span(age, 0, 420),
+        });
+      }
+    });
+    return true;
+  }
+
+  if (skillId === 'blood-pact') {
+    targets.forEach((targetId, index) => {
+      const target = poses.get(targetId);
+      if (!target) return;
+      if (age >= 0 && age <= 440) {
+        effects.push({
+          id: `${beat.id}-blood-slash-${index}`, type: 'blood-slash', skill: skillId, tone: beat.tone,
+          unitId: targetId, angle: Math.atan2(number(beat.dy), number(beat.dx) || 0.001), progress: span(age, 0, 440),
+        });
+      }
+      if (!reduced && actor) {
+        for (const drop of [0, 1, 2, 3]) {
+          const start = 100 + drop * 65;
+          const end = start + 360;
+          if (age >= start && age <= end) {
+            const p = span(age, start, end);
+            const t = easeInOut(p);
+            const perpX = -(actor.y - target.y);
+            const perpY = actor.x - target.x;
+            const len = Math.max(0.001, Math.hypot(perpX, perpY));
+            const bend = ((drop % 2 === 0 ? 1 : -1) * (0.28 + 0.14 * Math.floor(drop / 2))) * Math.sin(p * Math.PI);
+            const x = lerp(target.x, actor.x, t) + (perpX / len) * bend;
+            const y = lerp(target.y, actor.y, t) + (perpY / len) * bend * 0.6;
+            effects.push({
+              id: `${beat.id}-blood-drop-${index}-${drop}`, type: 'blood-drop', skill: skillId, tone: beat.tone,
+              x, y, fromX: target.x, fromY: target.y, toX: actor.x, toY: actor.y,
+              rise: 0.44 + 0.36 * Math.sin(p * Math.PI), progress: p,
+            });
+          }
+        }
+      }
+    });
+    if (actor && age >= (reduced ? 0 : 400) && age <= 840) {
+      effects.push({
+        id: `${beat.id}-blood-siphon`, type: 'blood-siphon', skill: skillId, layer: 'ground', tone: beat.tone,
+        unitId: beat.actorId, progress: span(age, reduced ? 0 : 400, 840),
+      });
+    }
+    return true;
+  }
+
+  if (skillId === 'mending-chorus') {
+    const team = beat.teamIds?.length ? beat.teamIds : (beat.heals.length ? [...new Set(beat.heals.map((heal) => heal.targetId))] : (beat.actorId ? [beat.actorId] : []));
+    team.forEach((allyId, index) => {
+      if (!poses.get(allyId)) return;
+      if (age >= (reduced ? 0 : -80) && age <= 880) {
+        effects.push({
+          id: `${beat.id}-mend-ring-${index}`, type: 'mend-ring', skill: skillId, layer: 'ground', tone: beat.tone,
+          unitId: allyId, progress: span(age, reduced ? 0 : -80, 880),
+        });
+      }
+      if (!reduced) {
+        for (const note of [0, 1, 2]) {
+          const start = -20 + note * 130;
+          const end = start + 620;
+          if (age >= start && age <= end) {
+            effects.push({
+              id: `${beat.id}-mend-note-${index}-${note}`, type: 'mend-note', skill: skillId, tone: beat.tone,
+              unitId: allyId, slot: note, progress: span(age, start, end),
+            });
+          }
+        }
+      } else if (age >= 0 && age <= 720) {
+        effects.push({
+          id: `${beat.id}-mend-note-${index}-0`, type: 'mend-note', skill: skillId, tone: beat.tone,
+          unitId: allyId, slot: 1, progress: span(age, 0, 720),
+        });
+      }
+    });
+    return true;
+  }
+
+  if (skillId === 'iron-bloom') {
+    const guarded = [...new Set(beat.guards.length ? beat.guards : (beat.actorId ? [beat.actorId] : []))];
+    guarded.forEach((unitId, index) => {
+      if (!poses.get(unitId)) return;
+      if (age >= (reduced ? 0 : -180) && age <= 920) {
+        effects.push({
+          id: `${beat.id}-iron-base-${index}`, type: 'iron-base', skill: skillId, layer: 'ground', tone: beat.tone,
+          unitId, progress: span(age, reduced ? 0 : -180, 920),
+        });
+        const petals = reduced ? [0, 2, 4] : [0, 1, 2, 3, 4, 5];
+        for (const petal of petals) {
+          effects.push({
+            id: `${beat.id}-iron-petal-${index}-${petal}`, type: 'iron-petal', skill: skillId, tone: beat.tone,
+            unitId, slot: petal, progress: span(age, reduced ? 0 : -180, 920),
+          });
+        }
+      }
+      if (!reduced && age >= 180 && age <= 540) {
+        effects.push({
+          id: `${beat.id}-iron-glint-${index}`, type: 'iron-glint', skill: skillId, tone: beat.tone,
+          unitId, progress: span(age, 180, 540),
+        });
+      }
+    });
+    return true;
+  }
+
+  if (skillId === 'frost-bind') {
+    targets.forEach((targetId, index) => {
+      if (!poses.get(targetId)) return;
+      if (age >= (reduced ? 0 : -160) && age <= 920) {
+        effects.push({
+          id: `${beat.id}-frost-ground-${index}`, type: 'frost-ground', skill: skillId, layer: 'ground', tone: beat.tone,
+          unitId: targetId, progress: span(age, reduced ? 0 : -160, 920),
+        });
+      }
+      if (age >= (reduced ? 0 : -40) && age <= 920) {
+        effects.push({
+          id: `${beat.id}-frost-back-${index}`, type: 'frost-crystals-back', skill: skillId, layer: 'ground', tone: beat.tone,
+          unitId: targetId, progress: span(age, reduced ? 0 : -40, 920),
+        });
+        effects.push({
+          id: `${beat.id}-frost-front-${index}`, type: 'frost-crystals-front', skill: skillId, tone: beat.tone,
+          unitId: targetId, progress: span(age, reduced ? 0 : -40, 920),
+        });
+      }
+      if (!reduced) {
+        for (const flake of [0, 1]) {
+          const start = 20 + flake * 160;
+          const end = start + 540;
+          if (age >= start && age <= end) {
+            effects.push({
+              id: `${beat.id}-frost-spark-${index}-${flake}`, type: 'frost-spark', skill: skillId, tone: beat.tone,
+              unitId: targetId, slot: flake, progress: span(age, start, end),
+            });
+          }
+        }
+      }
+    });
+    return true;
+  }
+
+  return false;
 }
 
 function addHit(pose, beat, hit, time) {
@@ -475,14 +938,21 @@ export function sampleBattle(plan, time, { reduced = false } = {}) {
   let announce = null;
   for (const beat of beats) {
     const age = time - beat.at;
+    const skillId = beat.skill?.id || '';
+    const customSkill = Boolean(skillId && CUSTOM_SKILLS.has(skillId));
     const actor = beat.actorId ? poses.get(beat.actorId) : null;
     if (actor && !actor.dead) {
       if (!reduced && beat.kind !== 'tick') drawBlow(actor, beat, time);
       if (reduced) actor.glow = Math.max(actor.glow, beat.kind === 'tick' ? 0 : 0.6);
+      else if (skillId === 'shadow-lunge') addShadowLunge(actor, beat, poses.get(hostileTargets(beat)[0] || beat.targetId), time);
+      else if (skillId === 'shield-break') addShieldBreakSlam(actor, beat, time);
+      else if (skillId === 'iron-bloom') addIronBloomBrace(actor, beat, time);
+      else if (skillId === 'blood-pact' && beat.kind === 'strike') { addStrike(actor, beat, time); actor.glow = Math.max(actor.glow, 1 - Math.abs(span(age, -beat.windup, 260) * 2 - 1)); }
+      else if (customSkill) addCast(actor, beat, time);
       else if (beat.kind === 'strike') addStrike(actor, beat, time);
       else if (beat.kind === 'shoot') addShot(actor, beat, time);
-      if (!reduced && (beat.skill || beat.kind === 'support') && beat.kind !== 'strike') addCast(actor, beat, time);
-      else if (!reduced && beat.skill) actor.glow = Math.max(actor.glow, 1 - Math.abs(span(age, -beat.windup, 260) * 2 - 1));
+      if (!reduced && !customSkill && (beat.skill || beat.kind === 'support') && beat.kind !== 'strike') addCast(actor, beat, time);
+      else if (!reduced && !customSkill && beat.skill) actor.glow = Math.max(actor.glow, 1 - Math.abs(span(age, -beat.windup, 260) * 2 - 1));
     }
     if (beat.skill && age >= -beat.windup + 120) announce = { id: beat.id, actorId: beat.actorId, name: beat.skill.name, tone: beat.tone, progress: span(age, -beat.windup + 120, 1000) };
     if (beat.flight && age >= -beat.flight && age < 0 && !reduced) {
@@ -497,21 +967,24 @@ export function sampleBattle(plan, time, { reduced = false } = {}) {
         });
       }
     }
-    if (beat.skill && !reduced && age < 260) effects.push({ id: `${beat.id}-ring`, type: 'ring', tone: beat.tone, unitId: beat.actorId, progress: span(age, -beat.windup, 260) });
+    const handledSkill = addSkillEffects(effects, beat, poses, age, { reduced });
+    if (beat.skill && !handledSkill && !reduced && age < 260) effects.push({ id: `${beat.id}-ring`, type: 'ring', tone: beat.tone, unitId: beat.actorId, progress: span(age, -beat.windup, 260) });
     if (age < 0) continue;
     for (const [index, hit] of beat.hits.entries()) {
       const target = poses.get(hit.targetId);
       if (!target) continue;
       if (!reduced) addHit(target, beat, hit, time);
-      if (age <= IMPACT_MS && beat.kind !== 'tick') effects.push({
+      if (!handledSkill && age <= IMPACT_MS && beat.kind !== 'tick') effects.push({
         id: `${beat.id}-hit-${index}`, type: 'impact', look: beat.kind === 'shoot' ? 'burst' : beat.style, tone: beat.tone,
         unitId: hit.targetId, critical: hit.critical, angle: Math.atan2(number(beat.dy), number(beat.dx) || 0.001), progress: span(age, 0, IMPACT_MS),
       });
     }
-    for (const [index, heal] of beat.heals.entries()) if (age <= 800) effects.push({ id: `${beat.id}-heal-${index}`, type: 'heal', unitId: heal.targetId, progress: span(age, 0, 800) });
-    for (const [index, id] of beat.guards.entries()) if (age <= 800) effects.push({ id: `${beat.id}-guard-${index}`, type: 'guard', unitId: id, progress: span(age, 0, 800) });
-    if (!reduced && beat.hits.length && beat.kind !== 'tick' && (beat.critical || beat.tone === 'heavy' || beat.style === 'smash' || beat.fatal) && age < 240) {
-      shake = Math.max(shake, (beat.fatal ? 1 : 0.7) * (1 - age / 240));
+    if (!handledSkill) {
+      for (const [index, heal] of beat.heals.entries()) if (age <= 800) effects.push({ id: `${beat.id}-heal-${index}`, type: 'heal', unitId: heal.targetId, progress: span(age, 0, 800) });
+      for (const [index, id] of beat.guards.entries()) if (age <= 800) effects.push({ id: `${beat.id}-guard-${index}`, type: 'guard', unitId: id, progress: span(age, 0, 800) });
+    }
+    if (!reduced && beat.hits.length && beat.kind !== 'tick' && (beat.critical || beat.tone === 'heavy' || skillId === 'ember-burst' || beat.style === 'smash' || beat.fatal) && age < 260) {
+      shake = Math.max(shake, (beat.fatal || skillId === 'shield-break' ? 1 : 0.72) * (1 - age / 260));
     }
   }
 
