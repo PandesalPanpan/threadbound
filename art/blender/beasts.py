@@ -268,7 +268,9 @@ def eye(at, size, side, yaw=26, pitch=0, iris='#33262c', white='#ffffff', lid='#
         ball((0, .05 * s, (1.05 - .55 * droop) * s), (1.3 * s, .72 * s, .72 * s), _paint(lid), (0, -side * slant, 0)),
     ]
     if brow:
-        parts.append(limb((-side * 1.0 * s, -.45 * s, (1.15 - .9 * droop) * s), (side * 1.15 * s, -.1 * s, (1.6 - .5 * droop) * s), .3 * s, .13 * s, _paint(brow)))
+        low, high = (1.15 - .9 * droop) * s, (1.62 - .5 * droop) * s
+        inner, middle, outer = (-side * 1.0 * s, -.45 * s, low), (-side * .1 * s, -.62 * s, low * .4 + high * .6), (side * .85 * s, -.27 * s, high)
+        parts += [limb(inner, middle, .29 * s, .26 * s, _paint(brow)), limb(middle, outer, .26 * s, .15 * s, _paint(brow))]
     return moved(parts, at, (pitch, 0, side * yaw))
 
 

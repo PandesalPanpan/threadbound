@@ -59,7 +59,7 @@ MOVES_BY_NAME = {
     'cinder-jackal': staged(FUR, head=1.14, rear=4, shift=(-0.05, 0)),
     'bramble-fox': staged(FUR, head=1.2, rear=3, shift=(-0.05, 0)),
     'feral-pup': staged(FUR, head=1.3, rear=3, shift=(-0.11, 0)),
-    'ashhorn-brute': staged({'idle': prowl(), 'walk': HEAVY, 'attack': gore(reach=.22)}, head=1.08, shift=(-0.24, 0)),
+    'ashhorn-brute': staged({'idle': prowl(), 'walk': HEAVY, 'attack': gore(reach=.22)}, head=1.08, shift=(-0.28, 0)),
     'thornback-alpha': staged({'idle': prowl(), 'walk': HEAVY, 'attack': bite(reach=.24, gape=40)}, head=1.14, rear=4, shift=(-0.29, 0)),
     'briar-hare': staged({'idle': prowl(), 'walk': hop(high=.22), 'attack': bite(rear=24)}, head=1.1, shift=(-0.27, 0)),
     'cave-ratling': staged(SCURRY, head=1.16, shift=(-0.06, 0)),
@@ -81,7 +81,7 @@ MOVES = FUR
 # How tall each picture is, measured so that no frame of any move leaves it.
 FRAME = {
     'ridge-wolf': 2.02,
-    'ashhorn-brute': 2.85,
+    'ashhorn-brute': 2.94,
     'thornback-alpha': 3.3,
     'gloom-coyote': 2.12,
     'mud-hound': 2.15,
