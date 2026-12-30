@@ -23,5 +23,5 @@ function readGamePage(path) {
  */
 export function createSignInPage(path = 'public/react-battle/index.html') {
   const { style, splash, preloads } = readGamePage(path);
-  return (address) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1c4577"><title>Threadbound</title>${style}<noscript><meta http-equiv="refresh" content="0;url=${escape(address)}"></noscript>${preloads}</head><body>${splash}<script>setTimeout(()=>location.replace(${JSON.stringify(address).replace(/</g, '\\u003c')}))</script></body></html>`;
+  return (address) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#c2d5e8"><title>Threadbound</title>${style}<noscript><meta http-equiv="refresh" content="0;url=${escape(address)}"></noscript>${preloads}</head><body>${splash}<script>setTimeout(()=>location.replace(${JSON.stringify(address).replace(/</g, '\\u003c')}))</script></body></html>`;
 }

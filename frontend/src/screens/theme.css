@@ -1,17 +1,18 @@
 /*
- * The look of the game: bright, calm and rounded. A clear blue ground, warm
- * cream cards with dark text, and gold for the thing to do. Nothing is outlined
- * in black: a card or a button has a fine, darker edge of its own colour and a
- * lower lip. The Dungeon keeps the same cards on a warm violet ground.
+ * The look of the game: bright, calm and rounded. A pale blue ground, warm
+ * cream cards, dark text on both, and gold for the thing to do. Large areas stay
+ * pale; the strong colours are for buttons, bars and pictures. Nothing is
+ * outlined in black: a card or a button has a fine, darker edge of its own
+ * colour and a lower lip. The Dungeon keeps the same cards on pale violet.
  *
- * There are two places to write on: the ground (light text) and a card (dark
- * text). `--bone`, `--soft`, `--gold-text`, `--up`, `--down`, `--link`,
- * `--inset` and `--ink` are right for the place they are read in. `--ink` is
- * the edge of that place, not a black. A new card belongs in the list below.
+ * There are two places to write on: the ground and a card. `--bone` (text),
+ * `--soft`, `--gold-text`, `--up`, `--down`, `--link`, `--inset` and `--ink`
+ * are right for the place they are read in. `--ink` is the edge of that place,
+ * not a black. A new card belongs in the list below.
  */
 .play-frame, .codex {
-  --ground: #2f69ab; --ground-high: #3470b2; --ground-low: #2b62a2; --bar: #1c4577; --bar-lit: #2f69a9;
-  --panel: #fbf3e2; --panel-2: #f3e8cf; --paper: #fffaf0; --paper-ink: #3a2a14;
+  --ground: #dce8f3; --ground-high: #e3edf6; --ground-low: #d0dfed; --bar: #c2d5e8; --bar-lit: #fffaf0;
+  --panel: #fdf7ea; --panel-2: #f5ecd8; --paper: #fffaf0; --paper-ink: #3a2a14;
   --gold: #f8c144; --moss: #63bd3f; --slate: #5b95d3; --brick: #df5347; --danger: #c9382f; --track: #2f435c;
   /* A face is one flat colour under a shine, so only the colour changes when a button goes grey, and it can fade. */
   --shine: linear-gradient(rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 52%, rgba(90, 50, 0, .05));
@@ -20,20 +21,20 @@
   --danger-edge: #7f1d17; --danger-face: linear-gradient(rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 52%, rgba(60, 0, 0, .12)), #c0372d;
   --off: #dfe5ea; --off-ink: #525d69; --off-edge: #a9b4c0;
   --round: 14px; --round-button: 12px;
-  --ink: #1f4e84; --lip: #1b4675; --line: #6b9bcf; --bone: #fff; --soft: #f0f6fe; --gold-text: #fff0bd; --up: #e4fccf; --down: #ffe1da; --link: #fff1c2; --inset: rgba(14, 42, 78, .26);
+  --ink: #a9c1d9; --lip: #a9c1d9; --line: #7f9cba; --bone: #22304a; --soft: #3f4d63; --gold-text: #6b3f00; --up: #1f5c11; --down: #a32416; --link: #17508a; --inset: rgba(52, 100, 155, .1);
 }
 .play-frame[data-mood='dread'] {
-  --ground: #574aa3; --ground-high: #6153af; --ground-low: #483e91; --bar: #372f74; --bar-lit: #6153af;
-  --ink: #3a3180; --lip: #342b74; --line: #988bd6; --soft: #f1edfd; --inset: rgba(34, 24, 84, .3);
+  --ground: #e2dcf3; --ground-high: #e9e4f7; --ground-low: #d6ceec; --bar: #c9bfe6;
+  --ink: #b5a9da; --lip: #b5a9da; --line: #8f80c4; --bone: #2b2547; --soft: #4a4268; --inset: rgba(82, 62, 160, .1);
 }
 
 /* Cards. */
 :is(.play-frame, .codex) :where(
-  .shell-rich-card, .play-list, .play-sheet, .play-fighter, .play-offer, .play-notice, .play-traits button, .play-stats,
+  .shell-rich-card, .play-list, .play-sheet, .play-fighter, .play-offer, .play-notice, .play-stats,
   .town-places :is(button, a), .town-balance > div, .town-quests > li, .daily-goals, .town-areas > li > span:not(.world),
   .bag-worn, .bag-slots, .bag-grid button, .auto-last, .hero-looks button, .news article,
   .run-risk, .run-ready li, .run-ahead li, .run-options button, .run-team > ul, .run-card, .run-hp, .run-loot, .run-dead, .depth-levels,
-  .title-note, .duel-call, .raid-banner, .raid-tiers li, .raid-helpers li,
+  .title-note, .duel-call, .team-bonuses > ul > li, .next-step, .raid-banner, .raid-tiers li, .raid-helpers li,
   .stream-chat-entry .stream-entry__content, .resume-bar__item, .game-shell-error,
   .codex-goals button, .codex-tile, .codex-row, .codex-detail, .theater
 ) {
@@ -54,7 +55,7 @@
 .play-frame {
   display: grid; grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; height: 100dvh; overflow: hidden; color: var(--bone); background: linear-gradient(var(--ground-high), var(--ground-low));
 }
-:is(.play-frame, .codex) :is(button, a, input, [tabindex]):focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+:is(.play-frame, .codex) :is(button, a, input, [tabindex]):focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 :is(.play-sheet, .play-list, .play-fighter, .shell-rich-card) :is(button, a, input, [tabindex]):focus-visible { outline-color: var(--link); }
 
 /*
@@ -79,11 +80,11 @@
 .play-home[hidden] { display: none; }
 
 /* The bar under the thumb. */
-.play-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: var(--bar); }
+.play-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: var(--bar); box-shadow: inset 0 1px 0 var(--ink); }
 .play-nav a { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 58px; color: var(--soft); border-radius: var(--round-button); font-size: 13px; font-weight: 700; }
 .play-nav a:active { background: var(--inset); }
 .play-nav a .play-icon { transition: transform .18s; }
-.play-nav a[aria-current] { color: var(--bone); background: var(--bar-lit); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); }
+.play-nav a[aria-current] { color: var(--bone); background: var(--bar-lit); box-shadow: inset 0 -3px 0 var(--gold); }
 .play-nav a[aria-current] .play-icon { transform: translateY(-2px) scale(1.1); animation: nav-hop .26s ease-out; }
 @keyframes nav-hop { 40% { transform: translateY(-7px) scale(1.16); } }
 @media (prefers-reduced-motion: reduce) { .play-nav a[aria-current] .play-icon { animation: none; } }
@@ -131,7 +132,7 @@
   .play-nav { grid-row: 1 / -1; grid-column: 1; grid-template-columns: 1fr; align-content: start; gap: 6px; padding: 14px 8px; }
   .play-nav a { min-height: 80px; }
   .play-home, .play-screen { grid-column: 2; grid-row: 1; }
-  .play-screen > .raid-dock > * { max-width: 920px; margin-inline: auto; }
+  .play-screen > .raid-dock { padding-inline: max(16px, calc((100% - 920px) / 2)); }
   /* Notices lie under the screen, beside the menu, and as wide as the chat. */
   .play-frame > :is(.duel-call, .title-note) { grid-column: 2; padding-inline: max(28px, calc((100% - 780px) / 2)); }
 }
@@ -156,7 +157,9 @@
 @media (max-width: 760px) {
   .play-home .game-shell-topbar { display: flex; min-height: 52px; padding: 0 8px 0 12px; gap: 14px; }
   .play-home .game-shell-brand span:last-child, .play-home .game-shell-connection { display: none; }
-  .play-home .game-shell-nav { flex: 1; justify-content: start; gap: 4px; font-size: 14px; }
+  /* What does not fit beside your Gold and HP drops to a second line that is not shown. */
+  .play-home .game-shell-nav { flex: 1 1 0; flex-wrap: wrap; min-width: 0; height: 44px; justify-content: start; gap: 4px; overflow: hidden; font-size: 14px; }
+  .play-home .game-shell-topbar__status { flex: none; }
   .play-home .game-shell-nav a { display: grid; min-height: 44px; padding: 0 8px; align-items: center; border: 0; }
   .play-home .game-shell-nav a[aria-current] { display: none; }
   .play-home .game-shell-currency small { display: none; }
@@ -195,15 +198,16 @@
 :is(.play-home, .play-screen) .rarity-chip { text-transform: capitalize !important; }
 
 /* The street and the boss are painted, so names on them stay light on a dark label. */
-.street-bar.street-bar { --ink: var(--bar); --panel: var(--bar-lit); --panel-2: var(--bar-lit); --bone: #fff; border-radius: 0 0 var(--round) var(--round); }
+.street-bar.street-bar { --ink: #2f69a9; --panel: #1f4f86; --panel-2: #1f4f86; --bone: #fff; --down: #ffe1da; border-radius: 0 0 var(--round) var(--round); }
 .street-bar.street-bar p { color: var(--down); }
 .street-bar.street-bar button.is-send:disabled { color: var(--off-ink); background: var(--off); opacity: 1; }
+.raid-dock .play-dock__note { color: var(--soft); }
 .raid-banner.raid-banner { color: var(--bone); }
 .raid-banner.raid-banner, .raid-tiers.raid-tiers li, .raid-helpers.raid-helpers li { border-width: 1px; border-radius: var(--round); }
 .duel-call.duel-call { background: var(--panel); }
 .raid-banner.is-hot.is-hot, .raid-tiers.raid-tiers .is-yours { --ink: var(--gold-edge); --lip: var(--gold-edge); color: var(--gold-ink); background: var(--gold-face); }
 .raid-tiers.raid-tiers .is-behind { color: var(--soft); background: #ebe5d6; opacity: 1; }
-:is(.world, .raid-stage, .raid-hit) { --ink: #26364f; --bone: #fff; --gold: #ffd260; }
+:is(.world, .raid-stage, .raid-hit) { --ink: #26364f; --bone: #fff; --gold: #ffd260; color: var(--bone); }
 
 /* Rarity is the light behind a picture: bright in the middle, so the art stands out, with an edge of the same colour. */
 :is(.play-item-art, .run-card, .codex-art, .stream-item-tile) { --tile: #eef3f7; --tile-low: #b7c4d1; --tile-edge: #8294a6; --tile-text: #566577; }

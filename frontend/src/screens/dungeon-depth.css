@@ -1,7 +1,7 @@
 /* Dungeon levels, and the "?" rooms of a run. */
-.run-doors .depth-best { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; color: #fff; font-weight: 700; }
+.run-doors .depth-best { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; color: inherit; font-weight: 700; }
 .depth-best span { display: inline-flex; gap: 4px; }
-.depth-best i { width: 12px; height: 12px; background: rgba(30, 14, 40, .35); border: 2px solid #ffe391; transform: rotate(45deg) scale(.78); }
+.depth-best i { width: 12px; height: 12px; background: rgba(255, 255, 255, .6); border: 2px solid var(--gold-edge); transform: rotate(45deg) scale(.78); }
 .depth-best i.is-beaten { background: var(--gold); }
 
 .depth-teaser { margin-block: 12px; padding: 10px 14px; color: var(--soft); text-align: center; border: 2px dashed var(--line); border-radius: var(--round); }
