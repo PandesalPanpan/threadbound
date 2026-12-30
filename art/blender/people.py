@@ -474,9 +474,9 @@ def act(*stops):
                 pose[name] = {'by': one.get('by', 0) + (two.get('by', 0) - one.get('by', 0)) * k}
             elif name.startswith('fx-'):
                 # Effects switch on for their own stop only: no half-grown flashes.
-                near = one if k < .5 else two
-                if near:
-                    pose[name[3:]] = near
+                near = a if k < .75 else b
+                if name in near:
+                    pose[name[3:]] = near[name]
             else:
                 move = {}
                 for key, rest in (('rot', (0, 0, 0)), ('loc', (0, 0, 0))):
@@ -510,8 +510,8 @@ WIND, CUT, BLOW, HOLD = 2 / 7, 3 / 7, 4 / 7, 5 / 7
 
 person_attack = slash = act(
     (WIND, {**_body(-10, -26, .05), 'R': {'at': (-.50, .10, 1.42), 'turn': (-38, -28, 0)}, 'L': {'at': (.46, -.30, .86), 'turn': (0, 0, 0)}}),
-    (BLOW, {**_body(18, 24, -.16), 'R': {'at': (.02, -.50, .84), 'turn': (62, 62, 0)}, 'L': {'at': (.56, .02, .78), 'turn': (0, 0, 20)}, 'fx-slash': {}}),
-    (HOLD, {**_body(14, 26, -.13), 'R': {'at': (.10, -.42, .72), 'turn': (72, 84, 0)}, 'L': {'at': (.56, .02, .78), 'turn': (0, 0, 20)}}),
+    (BLOW, {**_body(18, 14, -.12), 'R': {'at': (-.06, -.50, .88), 'turn': (66, 48, 0)}, 'L': {'at': (.56, .02, .78), 'turn': (0, 0, 20)}, 'fx-slash': {}}),
+    (HOLD, {**_body(14, 16, -.10), 'R': {'at': (.02, -.44, .76), 'turn': (80, 58, 0)}, 'L': {'at': (.56, .02, .78), 'turn': (0, 0, 20)}}),
 )
 
 # Shield held steady in front while the right hand strikes over it.
@@ -524,15 +524,15 @@ guard_slash = act(
 # Both hands overhead, straight down: hammers, great axes, picks.
 chop = act(
     (WIND, {**_body(-14, -10, .06), 'R': {'at': (-.24, -.06, 1.56), 'turn': (-52, -8, 0)}}),
-    (BLOW, {**_body(24, 14, -.15, drop=.03), 'R': {'at': (-.10, -.52, .86), 'turn': (86, 30, 0)}, 'fx-slam': {}}),
-    (HOLD, {**_body(22, 14, -.14, drop=.03), 'R': {'at': (-.10, -.50, .80), 'turn': (94, 30, 0)}}),
+    (BLOW, {**_body(22, 4, -.10, drop=.03), 'R': {'at': (-.12, -.50, .90), 'turn': (66, 24, 0)}, 'fx-slam': {}}),
+    (HOLD, {**_body(20, 4, -.10, drop=.03), 'R': {'at': (-.12, -.48, .86), 'turn': (70, 24, 0)}}),
 )
 
 # Pull back level, then thrust: spears, pikes, forks, banners.
 stab = act(
     (WIND, {**_body(-6, -30, .07), 'both': {'by': 1}, 'R': {'at': (-.46, .16, .86), 'turn': (72, 18, 0)}}),
-    (BLOW, {**_body(16, 22, -.20), 'both': {'by': 1}, 'R': {'at': (-.20, -.46, .94), 'turn': (80, 26, 0)}, 'fx-spark': {}}),
-    (HOLD, {**_body(14, 20, -.17), 'both': {'by': 1}, 'R': {'at': (-.22, -.42, .92), 'turn': (80, 24, 0)}}),
+    (BLOW, {**_body(16, 6, -.16), 'both': {'by': 1}, 'R': {'at': (-.32, -.34, .92), 'turn': (80, 16, 0)}, 'fx-spark': {}}),
+    (HOLD, {**_body(13, 5, -.13), 'both': {'by': 1}, 'R': {'at': (-.34, -.30, .90), 'turn': (80, 15, 0)}}),
 )
 
 # A straight right, then the left comes back to guard.
@@ -570,16 +570,16 @@ snap = act(
 
 # Staff up, then thrust at the target; the free hand opens forwards.
 cast = act(
-    (WIND, {**_body(-8, -18, .04), 'R': {'at': (-.46, -.06, 1.16), 'turn': (-14, -12, 0)}, 'L': {'at': (.42, -.32, .92), 'turn': (10, 0, 0)}, 'fx-charge': {}}),
-    (BLOW, {**_body(12, 18, -.13), 'R': {'at': (-.20, -.50, .98), 'turn': (34, 26, 0)}, 'L': {'at': (.50, -.30, 1.16), 'turn': (12, 14, 0)}, 'fx-burst': {}}),
-    (HOLD, {**_body(9, 15, -.10), 'R': {'at': (-.22, -.48, .97), 'turn': (30, 24, 0)}, 'L': {'at': (.50, -.30, 1.14), 'turn': (12, 14, 0)}, 'fx-burst': {'scale': .6}}),
+    (WIND, {**_body(-8, -18, .04), 'R': {'at': (-.48, -.06, .98), 'turn': (-10, -4, 0)}, 'L': {'at': (.42, -.32, .92), 'turn': (10, 0, 0)}, 'fx-charge': {}}),
+    (BLOW, {**_body(12, 8, -.12), 'R': {'at': (-.28, -.46, .94), 'turn': (40, 6, 0)}, 'L': {'at': (.50, -.30, 1.16), 'turn': (12, 14, 0)}, 'fx-burst': {}}),
+    (HOLD, {**_body(9, 7, -.10), 'R': {'at': (-.30, -.44, .93), 'turn': (36, 6, 0)}, 'L': {'at': (.50, -.30, 1.14), 'turn': (12, 14, 0)}, 'fx-burst': {'scale': .6}}),
 )
 
 # Healing: staff and open hand lifted, light above.
 bless = act(
     (WIND, {**_body(4, -8, .0), 'R': {'at': (-.42, -.28, .84), 'turn': (8, 6, 0)}, 'L': {'at': (.30, -.42, .90), 'turn': (30, 0, 0)}, 'fx-charge': {}}),
-    (BLOW, {**_body(-8, 8, -.05), 'R': {'at': (-.36, -.34, 1.10), 'turn': (12, 12, 0)}, 'L': {'at': (.52, -.26, 1.34), 'turn': (-8, 18, 0)}, 'fx-burst': {}}),
-    (HOLD, {**_body(-6, 7, -.04), 'R': {'at': (-.36, -.34, 1.08), 'turn': (12, 12, 0)}, 'L': {'at': (.52, -.26, 1.32), 'turn': (-8, 18, 0)}, 'fx-burst': {'scale': .7}}),
+    (BLOW, {**_body(-8, 8, -.05), 'R': {'at': (-.42, -.36, .94), 'turn': (22, 4, 0)}, 'L': {'at': (.52, -.26, 1.34), 'turn': (-8, 18, 0)}, 'fx-burst': {}}),
+    (HOLD, {**_body(-6, 7, -.04), 'R': {'at': (-.42, -.36, .92), 'turn': (20, 4, 0)}, 'L': {'at': (.52, -.26, 1.32), 'turn': (-8, 18, 0)}, 'fx-burst': {'scale': .7}}),
 )
 
 # Something thrown overarm from the right hand (its bone is 'missile').
@@ -632,7 +632,7 @@ def _light(color, glow=1.0, alpha=1.0):
 
 
 def add_slash(rig, color='#ffffff', edge='#bfe6ff', wide=.13, radius=.72):
-    at = (.02, -.62, .98)
+    at = (-.08, -.60, .98)
     rig.effect('slash', 'chest', at, moved([_crescent(radius, wide, 158, -18, _light(edge, 1, .55)), moved([_crescent(radius + .02, wide * .5, 150, -16, _light(color, 1, .92))], (0, -.01, 0))[0]], at, (0, 22, 0)))
     return rig
 
@@ -656,7 +656,7 @@ def add_slam(rig, length, color='#fff3b0', outer='#ffb43d', size=1.0, bone='hand
 
 def add_burst(rig, length, color='#8be6ff', core='#ffffff', name='burst', size=1.0, bone='handR', off=(0, 0, 0)):
     """A flash of magic at the staff's head or over the palm."""
-    at, s = tuple(rig.rest[bone] + Vector(off) + Vector((0, 0, length))), size
+    at, s = tuple(rig.rest[bone] + Vector(off) + Vector((0, 0, length))), size * .86
     rig.effect(name, bone, at, ball(at, .27 * s, _light(color, 1, .34)), ball(at, .18 * s, _light(color, 1, .60)), _spark(at, .40 * s, core, 4, .16),
                *[ball(tuple(Vector(at) + Vector(way).normalized() * .36 * s), .034 * s, _light(core, 1, .95)) for way in ((1, -1, .6), (-1, -.6, .9), (.8, .6, -1), (-.7, -1, -.8), (.1, .9, 1), (1, .2, -.1))])
     return rig

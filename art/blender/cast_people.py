@@ -15,7 +15,13 @@ NAVY, SKY, TEAL, GRASS, LEAF, SUN, AMBER, RUST, ROSE, WINE, PLUM, LILAC, CREAM, 
 
 def model(name, attack=slash, tall=None):
     def keep(build):
-        MODELS[name] = build
+        def tidy():
+            # Shapes tried and not used would stand still in the picture while the figure moves.
+            rig = build()
+            for spare in [obj for obj in bpy.data.objects if obj.type != 'EMPTY' and obj.parent is None]:
+                bpy.data.objects.remove(spare)
+            return rig
+        MODELS[name] = tidy
         MOVES_BY_NAME[name] = {'idle': person_idle, 'walk': person_walk, 'attack': attack}
         if tall:
             FRAME[name] = tall
@@ -514,7 +520,7 @@ def dust_marauder():
     rig = person(skin='brown', hair='#2a2028', style='short', beard='#2a2028', beard_style='full', mood='smirk', hat='turban', hat_color='#fff0d2', second='#e84a54', trim=GOLD, top='#e0a03c', outfit='coat', hem='#8c2f3f', legs='#fff0d2', boots='#8c5a34', belt=None, iris='#8a5a1f', cape='#c9552b', cape_len=.8, right=scimitar, hold=BLADE)
     sash(rig, '#8c2f3f')
     earrings(rig)
-    return add_slash(rig, '#fff6e0', '#ffd98a')
+    return add_slash(rig, '#fff6e0', '#ffd98a', radius=.68)
 
 
 @model('dock-bruiser', chop)
@@ -666,7 +672,7 @@ def black_banner_captain():
     rig = person(skin='tan', hair='#2a2634', style='long', beard='#2a2634', beard_style='full', mood='fierce', top='#4a5578', outfit='plate', trim=GOLD, cape='#d8323f', legs='#33394f', boots='#3a3048', hat='horned', hat_color='#4a5578', build='big', iris='#d8502a', brow='#2a2634', right=sword('#dfe9f5', GOLD, '#8c2f3f', 1.18, .135), hold=((-.72, -.24, .76), (30, -22, 0)), off=((.68, -.20, .74), (0, 0, 0)), size=1.08)
     flag = [pole(-.55, 1.42, .036, '#5a3a3a'), ball((0, 0, 1.46), .06, gilt()), limb((-.05, 0, 1.32), (.62, 0, 1.32), .026, .026, gilt()), slab((.31, 0, .98), [(-.28, .32), (-.28, -.30), (-.14, -.20), (0, -.34), (.14, -.20), (.28, -.30), (.28, .32)], .045, cloth('#33394f'), bevel=.015), slab((.31, -.03, 1.02), [(0, .17), (.12, 0), (0, -.17), (-.12, 0)], .03, clean('#ff4a4a', .4), bevel=.01)]
     group(rig, 'chest', *moved(flag, (.30, .42, .82), (-4, 10, 0)))
-    return add_slash(rig, '#ffffff', '#ffb0a0', .16, .84)
+    return add_slash(rig, '#ffffff', '#ffb0a0', .15, .70)
 
 
 @model('pit-champion', punch, 3.05)
@@ -703,9 +709,9 @@ def great_axe(blade='#e6ecf8', wood='#8a5a4a'):
     return parts + [ring for z in (-.3, .1, .3) for ring in moved([_ring(.052, .016, GOLD)], (0, 0, z))]
 
 
-@model('ruin-magister', cast, 3.05)
+@model('ruin-magister', cast, 3.2)
 def ruin_magister():
-    rig = person(skin='pale', hair='#efeaff', style='highbun', fem=True, mood='smirk', hat='crown', hat_color=GOLD, second='#ff6ad0', top='#6a3fc0', outfit='robe', trim=GOLD, legs='#3f2a78', belt='#3f2a78', iris='#b04af0', tie=GOLD, cape='#4a2f96', right=orb_staff(), hold=((-.58, -.27, .80), (4, -6, 0)), open_left=True, off=((.56, -.36, 1.0), (-24, 0, 0)), size=1.12, skirt_folds=11)
+    rig = person(skin='pale', hair='#efeaff', style='highbun', fem=True, mood='smirk', hat='crown', hat_color=GOLD, second='#ff6ad0', top='#6a3fc0', outfit='robe', trim=GOLD, legs='#3f2a78', belt='#3f2a78', iris='#b04af0', tie=GOLD, cape='#4a2f96', right=orb_staff(), hold=((-.58, -.27, .80), (4, -6, 0)), open_left=True, off=((.56, -.36, 1.0), (-24, 0, 0)), size=1.10, skirt_folds=11)
     # A high collar like a fan of feathers, and three crystals that circle her.
     for i in range(9):
         a = math.pi * (i / 8 * .92 + .04)
@@ -715,7 +721,7 @@ def ruin_magister():
     rig.bone('float', 'chest', (0, 0, 1.2))
     for x, y, z, size in ((-.62, .30, 1.72, 1.0), (.70, .22, 1.62, 1.1), (.60, .34, 1.98, .75)):
         group(rig, 'float', *moved([lathe((0, 0, 0), [(0, -.16), (.075, -.02), (.075, .04), (0, .16)], clean('#8af0ff', .12, .55), segments=6, smooth=0)], (x, y, z), (8, 12, 0), size))
-    return add_burst(rig, 1.30, '#e08aff', '#ffffff', size=1.35)
+    return add_burst(rig, 1.30, '#e08aff', '#ffffff', size=1.25)
 
 
 def orb_staff(length=1.02):
