@@ -52,6 +52,8 @@ export const FRAYED_HOLLOW_RUN = Object.freeze({
   }),
   /** Enemy strength grows down the map: HP percent and flat Attack per row. */
   rowScaling: Object.freeze({ hpPercent: 4, attackEvery: 3 }),
+  /** Extra percent of HP and Attack at levels 2, 3, 4 and 5. */
+  levelStrength: Object.freeze([45, 53, 66, 80]),
   rewards: Object.freeze({
     fight: Object.freeze({ gold: 8, goldPerRow: 1, experience: 14, itemChance: 0.25 }),
     elite: Object.freeze({ gold: 16, goldPerRow: 1, experience: 28, itemChance: 1 }),

@@ -60,18 +60,20 @@ test('a lost fight adds no reward but does add the Gold it cost', () => {
   assert.deepEqual(addFight(emptyTotals(), { victory: false, gold: 9, xp: 9, goldLost: 3, potions: 0, itemId: null }), { ...emptyTotals(), fights: 1, goldLost: 3 });
 });
 
-test('it fights on the server at its own pace and pays half of a manual Hunt', () => {
+test('it fights on the server at its own pace and pays half of an ordinary manual Hunt', () => {
   const pay = (auto) => {
     const f = fixture({ seed: 'half' });
     f.strong();
     let gold = 0;
+    let fights = 0;
     for (let index = 0; index < 200; index += 1) {
       const fight = f.huntService.hunt(f.playerId, auto ? { rewardShare: AUTO_HUNT_RULES.rewardShare } : {});
-      gold += fight.gold;
+      if (!fight.rare) { gold += fight.gold; fights += 1; }
       f.advance(20);
     }
     f.close();
-    return gold;
+    assert.equal(fights === 200, auto, 'only manual Hunts meet golden monsters');
+    return gold / fights;
   };
   const ratio = pay(true) / pay(false);
   assert.ok(ratio > 0.42 && ratio < 0.58, `paid ${ratio.toFixed(2)} of manual`);

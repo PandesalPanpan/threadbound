@@ -1,4 +1,4 @@
-import { heroVisualAssetId } from '../content/HeroVisualCatalog.js';
+import { rivalTeammates } from '../content/GuildHallTeamCatalog.js';
 import { teammateTemplate } from '../content/TeammateCatalog.js';
 import { deriveCharacterStats } from '../domain/CharacterStatPolicy.js';
 import { emptyEquipmentLoadout } from '../domain/EquipmentSlotPolicy.js';
@@ -9,6 +9,7 @@ import { resolveTeamFormation } from '../domain/TeamFormationPolicy.js';
 import { SQLiteEquipmentRepository } from '../infrastructure/SQLiteEquipmentRepository.js';
 import { SQLitePlayerProgressionRepository } from '../infrastructure/SQLitePlayerProgressionRepository.js';
 import { SQLiteTeamRepository } from '../infrastructure/SQLiteTeamRepository.js';
+import { heroStyles } from './PlayerLooks.js';
 
 function templateFighter({ template, id, ownerPlayerId, name, level, equipment, hp, position }) {
   return buildFighter({
@@ -33,6 +34,7 @@ function templateFighter({ template, id, ownerPlayerId, name, level, equipment, 
 export class TeamReader {
   constructor({ repository, teamRepository = null, equipmentRepository = null, progressionRepository = null }) {
     this.repository = repository;
+    this.styles = heroStyles(repository);
     this.teamRepository = teamRepository || new SQLiteTeamRepository({ database: repository.db });
     this.equipmentRepository = equipmentRepository || new SQLiteEquipmentRepository({ database: repository.db });
     this.progressionRepository = progressionRepository || new SQLitePlayerProgressionRepository({ database: repository.db });
@@ -56,7 +58,7 @@ export class TeamReader {
       equipment: this.equipmentRepository.getLoadout(playerId),
       hp: player.currentHealth,
       position: this.repository.getArenaFormation(playerId).position,
-      visualAssetId: heroVisualAssetId(playerId),
+      visualAssetId: this.styles.visualAssetId(playerId),
     });
   }
 
@@ -93,6 +95,37 @@ export class TeamReader {
   /** The Hero first, then teammates in hiring order, each on a unique tile. */
   team(playerId, now) {
     return resolveTeamFormation([this.hero(playerId), ...this.teammates(playerId, now)]);
+  }
+
+  /**
+   * A Guild Hall rival with up to `teammates` of the team they Duel with, built by
+   * the same rules as a player's. Their Hero keeps the stats the Leaderboard shows.
+   */
+  rivalTeam(adventurer, { visualAssetId, teammates }) {
+    const hero = buildFighter({
+      id: adventurer.id,
+      ownerPlayerId: adventurer.id,
+      kind: 'hero',
+      name: adventurer.name,
+      level: adventurer.level,
+      baseAttack: adventurer.stats.attack,
+      baseMaxHealth: adventurer.stats.maxHp,
+      equipment: adventurer.equipment,
+      hp: Number.MAX_SAFE_INTEGER,
+      visualAssetId,
+    });
+    const { attack, defense, speed, critChance, maxHp } = adventurer.stats;
+    const company = rivalTeammates(adventurer.id).slice(0, teammates).map(({ templateId, name }, index) => templateFighter({
+      template: teammateTemplate(templateId),
+      id: `${adventurer.id}:${index + 1}`,
+      ownerPlayerId: adventurer.id,
+      name,
+      level: adventurer.level,
+      equipment: emptyEquipmentLoadout(),
+      hp: Number.MAX_SAFE_INTEGER,
+      position: null,
+    }));
+    return resolveTeamFormation([{ ...hero, attack, defense, speed, critChance, maxHp, hp: maxHp }, ...company]);
   }
 
   recruit(offer) {

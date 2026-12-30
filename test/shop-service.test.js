@@ -40,6 +40,7 @@ test('shop browse projects server-owned equipment and potion stock in Gold with 
   });
   assert.deepEqual(shop.offers[2].item, {
     slot: 'armor',
+    materialFamily: 'iron',
     rarity: 'common',
     attackBonus: 0,
     defenseBonus: 1,

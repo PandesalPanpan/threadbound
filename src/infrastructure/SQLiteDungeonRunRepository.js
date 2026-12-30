@@ -45,6 +45,14 @@ export class SQLiteDungeonRunRepository {
     `).get(playerId));
   }
 
+  /** Every Dungeon a player has cleared, also the ones from before runs had branches. */
+  clearedBy(playerId) {
+    return Number(this.db.prepare(`
+      SELECT (SELECT COUNT(*) FROM branching_run_players p JOIN branching_runs r ON r.id = p.run_id WHERE p.player_id = ?1 AND r.status = 'won')
+        + (SELECT COUNT(*) FROM dungeon_run_participants p JOIN dungeon_runs r ON r.id = p.run_id WHERE p.player_id = ?1 AND r.phase = 'complete') AS cleared
+    `).get(playerId).cleared);
+  }
+
   create(state, now) {
     this.db.prepare(`
       INSERT INTO branching_runs (id, dungeon_id, status, version, state_json, created_at, updated_at)

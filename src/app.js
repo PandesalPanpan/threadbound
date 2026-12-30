@@ -5,6 +5,10 @@ import compression from 'compression';
 import express from 'express';
 import session from 'express-session';
 import { commandRoutes } from './command-routes.js';
+import { installDuelRoutes } from './duel-routes.js';
+import { installRaidRoutes } from './raid-routes.js';
+import { RaidService } from './application/RaidService.js';
+import { installHeroRoutes } from './hero-routes.js';
 import { createCommandReceipts } from './command-receipts.js';
 import { createSignInPage } from './threaded/signInPage.js';
 import { createCodeChallenge, createCodeVerifier, createOAuthState } from './oauth/pkce.js';
@@ -19,8 +23,11 @@ import { ActivityStreamService } from './application/ActivityStreamService.js';
 import { CombatPreviewService } from './application/CombatPreviewService.js';
 import { GameService } from './application/GameService.js';
 import { HuntService } from './application/HuntService.js';
+import { HeroService } from './application/HeroService.js';
 import { AdventureService } from './application/AdventureService.js';
 import { DailyGoalService } from './application/DailyGoalService.js';
+import { playerLooks } from './application/PlayerLooks.js';
+import { DuelChallengeService } from './application/DuelChallengeService.js';
 import { DuelService } from './application/DuelService.js';
 import { ShopService } from './application/ShopService.js';
 import { SimpleDungeonService } from './application/SimpleDungeonService.js';
@@ -62,6 +69,8 @@ const LOCAL_PROFILES = Object.freeze({
     o: Object.freeze({ id: 'local:o', name: 'Local Weaver O', username: 'local-o', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     p: Object.freeze({ id: 'local:p', name: 'Local Weaver P', username: 'local-p', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     goals: Object.freeze({ id: 'local:goals', name: 'Goal Chaser', username: 'local-goals', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    raid: Object.freeze({ id: 'local:raid', name: 'Ada Stormfield', username: 'local-raid', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    raidmate: Object.freeze({ id: 'local:raidmate', name: 'Ben Oakhollow', username: 'local-raidmate', capabilities: Object.freeze({ arcWorkshop: false }) }),
     q: Object.freeze({ id: 'local:q', name: 'Local Weaver Q', username: 'local-q', capabilities: Object.freeze({ arcWorkshop: false }) }),
     r: Object.freeze({ id: 'local:r', name: 'Local Weaver R', username: 'local-r', capabilities: Object.freeze({ arcWorkshop: false }) }),
     s: Object.freeze({ id: 'local:s', name: 'Local Weaver S', username: 'local-s', capabilities: Object.freeze({ arcWorkshop: false }) }),
@@ -72,12 +81,20 @@ const LOCAL_PROFILES = Object.freeze({
     x: Object.freeze({ id: 'local:x', name: 'Local Weaver X', username: 'local-x', capabilities: Object.freeze({ arcWorkshop: false }) }),
     y: Object.freeze({ id: 'local:y', name: 'Local Weaver Y', username: 'local-y', capabilities: Object.freeze({ arcWorkshop: false }) }),
     z: Object.freeze({ id: 'local:z', name: 'Local Weaver Z', username: 'local-z', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    social: Object.freeze({ id: 'local:social', name: 'Wren Alder', username: 'local-social', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    socialmate: Object.freeze({ id: 'local:socialmate', name: 'Finn Marlow', username: 'local-socialmate', capabilities: Object.freeze({ arcWorkshop: false }) }),
     games: Object.freeze({ id: 'local:games', name: 'Local Weaver Games', username: 'local-games', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     bag: Object.freeze({ id: 'local:bag', name: 'Local Weaver Bag', username: 'local-bag', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    hunter: Object.freeze({ id: 'local:hunter', name: 'Local Weaver Hunter', username: 'local-hunter', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    sets: Object.freeze({ id: 'local:sets', name: 'Local Weaver Sets', username: 'local-sets', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     ana: Object.freeze({ id: 'local:ana', name: 'Ana Fern', username: 'local-ana', startingGold: 20, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    news: Object.freeze({ id: 'local:news', name: 'News Reader', username: 'local-news', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    cora: Object.freeze({ id: 'local:cora', name: 'Cora Ashdown', username: 'local-cora', startingGold: 60, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    dov: Object.freeze({ id: 'local:dov', name: 'Dov Reedwater', username: 'local-dov', capabilities: Object.freeze({ arcWorkshop: false }) }),
     bo: Object.freeze({ id: 'local:bo', name: 'Bo Thornwick', username: 'local-bo', capabilities: Object.freeze({ arcWorkshop: false }) }),
     dungeon: Object.freeze({ id: 'local:dungeon', name: 'Local Weaver Ada', username: 'local-dungeon', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     dungeonmate: Object.freeze({ id: 'local:dungeonmate', name: 'Local Weaver Ben', username: 'local-dungeonmate', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
+    depth: Object.freeze({ id: 'local:depth', name: 'Deep Diver', username: 'local-depth', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     dungeonsolo: Object.freeze({ id: 'local:dungeonsolo', name: 'Local Weaver Cy', username: 'local-dungeonsolo', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
   } : {}),
 });
@@ -174,7 +191,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   eventBus.subscribe((event) => {
     const playerIds = affectedPlayerIds(event);
     realtimeHub.broadcast(
-      { type: 'state_changed', eventType: event.type, by: event.playerId },
+      { type: 'state_changed', eventType: event.type, by: event.actorId || event.playerId },
       playerIds.length > 0 ? { playerIds } : {},
     );
     try {
@@ -186,18 +203,23 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     }
   });
   const dailyGoalService = new DailyGoalService({ repository, eventBus, progressionRepository });
-  const gameService = new GameService({ repository, eventBus, arcManifestService, progressionRepository, dailyGoalService });
+  // Listens after the chat and the daily goals, so their counts are up to date.
+  const heroService = new HeroService({ repository, eventBus });
+  const duelService = new DuelService({ repository, eventBus });
+  const duelChallengeService = new DuelChallengeService({ repository, duelService, describe: playerLooks({ repository, progressionRepository }) });
+  const raidService = new RaidService({ repository, describe: playerLooks({ repository, progressionRepository }), send: (message) => realtimeHub.broadcast(message) });
+  app.locals.raidService = raidService;
+  const gameService = new GameService({ repository, eventBus, arcManifestService, progressionRepository, dailyGoalService, duelChallengeService, raidService });
   const huntService = new HuntService({ repository, eventBus, progressionRepository });
   app.locals.huntService = huntService;
   const adventureService = new AdventureService({ repository, eventBus, progressionRepository });
-  const duelService = new DuelService({ repository, eventBus });
   const shopService = new ShopService({ repository, eventBus });
   const simpleDungeonService = new SimpleDungeonService({ repository, eventBus, arcManifestService });
   const combatPreview = new CombatPreviewService({ repository });
   const inventoryService = new InventoryService({ inventoryRepository, gameRepository: repository, eventBus });
   const partyService = new PartyService({ repository, eventBus });
   const arenaFormationService = new ArenaFormationService({ repository, eventBus });
-  const townService = new TownService({ repository, eventBus, arcManifestService });
+  const townService = new TownService({ repository, eventBus, arcManifestService, leaderboardKeptMs: 10_000 });
   const areaService = new AreaService({ repository, eventBus, townService });
   const questService = new QuestService({ repository, eventBus, progressionRepository, arcManifestService, catalog: QUEST_CATALOG });
   const codexService = new CodexService({ gameRepository: repository, codexRepository, arcManifestService });
@@ -268,7 +290,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     return next();
   };
 
-  app.get('/health', (_request, response) => response.json({ status: 'ok', service: 'threadbound', auth_mode: config.authMode }));
+  app.get('/health', (_request, response) => response.json({ status: 'ok', service: 'threadbound', version: config.version || 'dev', auth_mode: config.authMode }));
   app.get('/', (request, response) => response.type('html').send(homePage({ connected: Boolean(request.session.threaded), authMode: config.authMode, capabilities: sessionCapabilities(request.session.threaded) })));
   const serveReactGame = (request, response, next) => response.sendFile('react-battle/index.html', { root: 'public' }, (error) => error ? next(error) : undefined);
   const serveLegacyGame = (request, response) => request.session.threaded ? response.type('html').send(gamePage(config.authMode, sessionCapabilities(request.session.threaded))) : response.redirect('/');
@@ -407,10 +429,11 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   });
   app.post('/api/stream/messages', requireConnection, (request, response) => {
     try {
-      const entry = activityStream.postChat({ playerId: request.session.threaded.playerId, body: request.body?.body });
+      const entry = activityStream.postChat({ playerId: request.session.threaded.playerId, body: request.body?.body, said: request.body?.said === true });
       realtimeHub.broadcast({ type: 'stream_entry', entry });
       return response.status(201).json({ entry });
     } catch (error) {
+      if (error.code === 'chatting_too_fast') return response.status(429).json({ error: error.code, message: error.message });
       if (error.code === 'invalid_chat_message') return response.status(422).json({ error: error.code, message: error.message });
       throw error;
     }
@@ -570,6 +593,9 @@ export function createApp({ config, threadedGateway, repository, codexRepository
     const duel = duelService.duel(playerId, request.params.opponentId);
     return response.status(201).json({ duel });
   });
+  installRaidRoutes(app, { raids: raidService });
+  installHeroRoutes(app, { heroService, dashboard: (playerId) => gameService.dashboard(playerId) });
+  installDuelRoutes(app, { challenges: duelChallengeService, dashboard: (playerId) => gameService.dashboard(playerId) });
   app.post('/api/recovery/potion', requireConnection, (request, response) => {
     const playerId = request.session.threaded.playerId;
     const recovery = huntService.useHealthPotion(playerId, request.body?.potion || request.body?.potionId || null);

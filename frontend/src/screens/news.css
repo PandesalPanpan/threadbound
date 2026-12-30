@@ -1,0 +1,9 @@
+.news { display: grid; gap: 28px; }
+.news article { display: grid; gap: 4px; }
+.news article + article { padding-top: 24px; border-top: 2px solid var(--ink); }
+.news time { color: var(--soft); font-size: 14px; }
+.news h3 { margin-top: 10px; color: var(--gold); }
+.news ul { display: grid; gap: 8px; }
+.news li { position: relative; padding-left: 18px; line-height: 1.4; }
+.news li::before { position: absolute; top: .55em; left: 2px; width: 7px; height: 7px; background: var(--slate); border-radius: 2px; content: ''; }
+.news-call { grid-template-columns: 36px minmax(0, 1fr) auto auto; }

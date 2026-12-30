@@ -4,7 +4,9 @@ import { commandKey } from '../../api/client.js';
 import { entryBody, entryKey, entryKind, formatEntryTime, resolveShellAsset } from '../../shell/presentation.js';
 import { PanelButton, RichCard } from '../common/RichCard.jsx';
 import { BlackjackSurface } from '../games/BlackjackSurface.jsx';
+import { duelWords, fromOtherSide } from '../../battle/otherSide.js';
 import { SharedBattleSurface } from './SharedBattleSurface.jsx';
+import { RareWin } from './RareMonster.jsx';
 import { ShopSurface } from './ShopSurface.jsx';
 import { ArenaFormationPicker } from '../panels/GameplayPanels.jsx';
 
@@ -145,6 +147,7 @@ function HuntSharedCard({ entry, viewerId, assets, onFightShown }) {
       {replay ? <SharedBattleSurface replay={replay} createdAt={entry.createdAt} metadata={metadata} assets={assets} own={isOwner(entry, viewerId)} onComplete={() => setReplayComplete(true)} finalTitle={draw ? 'Time ran out' : victory ? `Defeated ${metadata.enemyName || 'the encounter'}` : `Fell to ${metadata.enemyName || 'the encounter'}`} finalDetail={draw ? 'Both sides are still standing. No reward.' : finalBattleDetail(metadata, victory)} /> : <div className={`stream-outcome-banner ${draw ? 'is-push' : victory ? 'is-win' : 'is-loss'}`}><span>{draw ? 'DRAW' : victory ? 'VICTORY' : 'DEFEAT'}</span><strong>{draw ? 'Time ran out' : victory ? `Defeated ${metadata.enemyName || 'the encounter'}` : `Fell to ${metadata.enemyName || 'the encounter'}`}</strong><b>{draw ? 'NO REWARD · TRY AGAIN' : victory ? `+${gold} GOLD · +${xp} XP` : goldLost > 0 ? `−${goldLost} GOLD` : 'NO REWARD'}</b></div>}
       {revealFinal ? <>
         <div className="stream-card-facts" data-testid="hunt-final-facts"><span>HP <strong>{metadata.remainingHp ?? 0}/{metadata.maxHp ?? 0}</strong></span><span>Turns <strong>{metadata.battleTurnCount ?? metadata.battle?.turns?.length ?? 0}</strong></span><span>Enemy <strong>{metadata.enemyName || 'Unknown'}</strong></span></div>
+        {metadata.rare && victory ? <RareWin id={replay?.battleId || entry.id} name={metadata.enemyName} art={assets.find((asset) => asset.id === metadata.enemyVisualAssetId)} own={isOwner(entry, viewerId)} createdAt={entry.createdAt} /> : null}
         {metadata.streak && !draw ? <StreakLine streak={metadata.streak} chest={metadata.chest} victory={victory} own={isOwner(entry, viewerId)} createdAt={entry.createdAt} assets={assets} /> : null}
         {metadata.leveledUp ? <div className="stream-card-facts" data-testid="hunt-level-up"><span>Level <strong>+{metadata.levelsGained || 1} · {metadata.level}</strong></span>{Number(metadata.maxHealthIncrease) > 0 ? <span>Max HP <strong>+{metadata.maxHealthIncrease} · {metadata.maxHp}</strong></span> : null}</div> : null}
         {loadout.length ? <div className="stream-loadout"><span className="shell-kicker">Equipment used</span><div>{loadout.map((item) => { const asset = resolveShellAsset(item, assets, ['item', 'icon']); return <span key={item.id || item.name}>{asset ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} /> : null}<strong>{item.name}</strong><small>{EQUIPMENT_SLOT_LABELS[item.slot] || item.slot || 'Equipment'}</small></span>; })}</div></div> : null}
@@ -350,11 +353,13 @@ function AdventureSharedCard({ entry, viewerId, assets }) {
 function DuelSharedCard({ entry, viewerId, assets }) {
   const metadata = entry.metadata || {};
   const replay = sharedBattleReplay(entry);
+  const asked = metadata.opponentId === viewerId;
+  // Turned once per fight: a new object would start the replay again.
+  const shown = useMemo(() => (asked && replay ? { ...replay, arenaReplay: fromOtherSide(replay.arenaReplay) } : replay), [asked, entry.id]);
   if (!replay) return null;
-  const receipt = replay.receipt || {};
-  const outcome = replay.details?.outcome || receipt.outcome || metadata.outcome;
-  const status = outcome === 'victory' ? 'victory' : outcome === 'defeat' ? 'defeat' : outcome === 'draw' ? 'draw' : 'resolved';
-  return <RichCard kind="duel" kicker="" title="Duel" className="stream-shared-card" testId="stream-duel-rich-card"><SharedBattleSurface replay={replay} createdAt={entry.createdAt} metadata={metadata} assets={assets} battleLabel="Duel" finalTitle={receipt.headline || `Duel ${status}`} finalDetail={receipt.text || `${Number(replay.details?.turnCount || metadata.turnCount || 0)} turns`} /></RichCard>;
+  const challengerName = metadata.challengerName || replay.details?.combatants?.find((unit) => unit.id === entry.actorPlayerId)?.label || 'Someone';
+  const { title, detail } = duelWords({ ...metadata, playerId: entry.actorPlayerId, challengerName }, viewerId);
+  return <RichCard kind="duel" kicker="" title="Duel" className="stream-shared-card" testId="stream-duel-rich-card"><SharedBattleSurface replay={shown} createdAt={entry.createdAt} metadata={metadata} assets={assets} own={asked || isOwner(entry, viewerId)} rival={isOwner(entry, viewerId) && !metadata.targetPlayerId ? { id: metadata.opponentId, name: metadata.opponentName } : null} battleLabel={`${challengerName} vs ${metadata.opponentName || 'a rival'}`} finalTitle={title} finalDetail={detail} /></RichCard>;
 }
 
 function NpcSharedCard({ entry, viewerId, assets, areas }) {

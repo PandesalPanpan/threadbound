@@ -31,6 +31,7 @@ Read `CONTEXT.md`, `README.md`, and **`docs/THREADBOUND_MASTER_PLAN.md`** before
 - Follow `docs/PLAYER_EXPERIENCE_ACCEPTANCE.md`: optimize for recognition, scanability, clear next actions, and low mobile friction.
 - Put the result first. Prefer short labels and numeric deltas (`−4 HP`, `+20 Gold`, `+35 XP`, `32/40 HP`) over sentences that restate the same facts.
 - Preserve sufficient accessible text, but do not duplicate the same outcome in multiple visible paragraphs/cards.
+- When players will notice a change, add a line to `frontend/src/content/news.js`: what is new for them, in plain words.
 - Slash commands are optional compatibility shortcuts. Primary mobile actions must be tappable and common commands may be entered as exact plain words.
 - Routine automatic battles belong in one concise main receipt. Detailed turn-by-turn simulation belongs behind an expandable/modal Battle Details view rather than flooding the stream.
 

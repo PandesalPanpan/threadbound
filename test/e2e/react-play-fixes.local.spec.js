@@ -1,5 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { fillTheChat } from './helpers/crowd.js';
 
 const SHOTS = 'test-results/play-fixes';
 test.use({ viewport: { width: 390, height: 844 } });
@@ -39,7 +40,7 @@ async function expectInView(page, locator) {
   }).toBe(true);
 }
 
-test('an open Blackjack hand survives Hunts, 30 newer entries, reload, and logout', async ({ page }) => {
+test('an open Blackjack hand survives Hunts, 30 newer entries, reload, and logout', async ({ page, playwright, baseURL }) => {
   await login(page, 'o');
   await expect(page.getByTestId('resume-bar')).toHaveCount(0);
   const round = await openHand(page.request, 5);
@@ -51,7 +52,7 @@ test('an open Blackjack hand survives Hunts, 30 newer entries, reload, and logou
   await page.getByTestId('stream-context-hunt').click();
   await expect(page.getByTestId('stream-busy')).toHaveCount(0);
   await expect(resume).toBeVisible();
-  for (let index = 0; index < 32; index += 1) await page.request.post('/api/stream/messages', { data: { body: `filler ${index}` } });
+  await fillTheChat(playwright, baseURL);
   await page.reload();
   await expect(page.getByTestId('shared-blackjack-hit')).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/resume-bar.png` });

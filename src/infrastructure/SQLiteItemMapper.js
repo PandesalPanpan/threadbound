@@ -1,3 +1,5 @@
+import { materialFamilyForAsset } from '../content/GeneratedEquipmentCatalog.js';
+import { equipmentMaxHpBonus } from '../domain/CharacterStatPolicy.js';
 import { rarityTier } from '../domain/ItemRarityPolicy.js';
 
 function parseEffect(value) {
@@ -62,7 +64,8 @@ export function mapSQLiteItemRow(row) {
     weaponFamily: template.weaponFamily ? String(template.weaponFamily) : null,
     combatProfileCode: template.combatProfileCode ? String(template.combatProfileCode).trim().toLowerCase() : null,
     itemFamily: template.itemFamily ? String(template.itemFamily) : null,
-    materialFamily: template.materialFamily ? String(template.materialFamily) : null,
+    // Shop gear and older items never stored their material, but their art tells it.
+    materialFamily: template.materialFamily ? String(template.materialFamily) : materialFamilyForAsset(row.visual_asset_id),
     requiredLevel: positiveInteger(template.requiredLevel),
     areaNumber: positiveInteger(template.areaNumber),
     equipmentBudget: budget,
@@ -106,7 +109,5 @@ export function sqliteEquipmentRowsForPlayer(db, playerId) {
 }
 
 export function sqliteEquipmentMaxHpBonus(db, playerId) {
-  return sqliteEquipmentRowsForPlayer(db, playerId)
-    .map(mapSQLiteItemRow)
-    .reduce((sum, item) => sum + Number(item?.maxHpBonus || 0), 0);
+  return equipmentMaxHpBonus(sqliteEquipmentRowsForPlayer(db, playerId).map(mapSQLiteItemRow));
 }

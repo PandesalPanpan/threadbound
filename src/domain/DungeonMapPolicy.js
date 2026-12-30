@@ -2,18 +2,21 @@ import { pickFrom, seededRandom, shuffled } from './SeededRandom.js';
 
 /**
  * Eight rows. Every route passes the same number of fights, so choosing a route
- * is about elites, shops, rest, and which enemies to meet, never about length.
+ * is about elites, shops, rest, "?" rooms, and which enemies to meet, never about length.
  */
 const ROWS = Object.freeze([
   { width: [2, 3], stops: ['fight', 'fight', 'fight'], tier: 'early' },
   { width: [2, 3], stops: ['fight', 'fight', 'fight'], tier: 'early' },
   { width: [2, 3], stops: ['elite', 'fight', 'fight'], tier: 'middle' },
-  { width: [2, 3], stops: ['shop', 'rest', 'shop'] },
+  { width: [3, 3], stops: ['event', 'rest', 'shop'] },
   { width: [2, 3], stops: ['fight', 'fight', 'fight'], tier: 'middle' },
   { width: [2, 3], stops: ['fight', 'elite', 'fight'], tier: 'late' },
-  { width: [2, 2], stops: ['rest', 'shop'] },
+  { width: [2, 3], stops: ['rest', 'shop', 'event'] },
   { width: [1, 1], stops: ['boss'] },
 ]);
+
+/** The rows that change when Elites are more common. The number of rooms stays the same. */
+const MORE_ELITES = Object.freeze({ 2: ['elite', 'elite', 'fight'], 4: ['fight', 'elite', 'fight'], 5: ['elite', 'elite', 'fight'] });
 
 /** Walks both rows side by side: every node gets a way in and out, no path crosses. */
 function connectRows(from, to, random) {
@@ -30,9 +33,10 @@ function connectRows(from, to, random) {
   }
 }
 
-export function generateDungeonMap({ seed, groups }) {
+export function generateDungeonMap({ seed, groups, moreElites = false }) {
   const random = seededRandom(`map:${seed}`);
-  const rows = ROWS.map(({ width: [minimum, maximum], stops, tier }, row) => {
+  const rows = ROWS.map(({ width: [minimum, maximum], stops: usual, tier }, row) => {
+    const stops = (moreElites && MORE_ELITES[row]) || usual;
     const width = minimum + Math.floor(random() * (maximum - minimum + 1));
     const types = shuffled(stops.slice(0, width), random);
     let candidates = [];

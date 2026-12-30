@@ -1,19 +1,23 @@
 // Seeded balance check for branching Dungeon runs. No database and no network:
 // it plays whole runs through the same rules the server uses.
 //   npm run simulate:dungeon-runs -- [runs per lineup] [--json]
-//   npm run simulate:dungeon-runs -- [runs] --area    the four Area Dungeons
+//   npm run simulate:dungeon-runs -- [runs] --area      the four Area Dungeons
+//   npm run simulate:dungeon-runs -- [runs] --levels    Dungeon levels 1 to 5 for stronger and stronger teams
+//   --only=<name> keeps one lineup, or one Dungeon with --area and --levels
 import { itemRewardProfileForArea } from '../src/content/AreaContentCatalog.js';
 import { FRAYED_HOLLOW_RUN } from '../src/content/FrayedHollowRunContent.js';
 import { RUN_DUNGEONS } from '../src/content/RunDungeonCatalog.js';
 import { POTION_CATALOG } from '../src/content/PotionCatalog.js';
 import { FREE_RECRUITS, PAID_RECRUITS } from '../src/content/TeammateCatalog.js';
 import {
-  buyOffer, chooseCard, chooseNode, continueRun, createRun, drinkPotion, placeTeam, potionsLeft, resolveFight, restTeam, setReady,
+  buyOffer, chooseCard, chooseEventOption, chooseNode, continueRun, createRun, drinkPotion, placeTeam, potionsLeft, resolveFight, restTeam, setReady,
 } from '../src/domain/DungeonRunPolicy.js';
 import { openNodeIds } from '../src/domain/DungeonMapPolicy.js';
 import { emptyEquipmentLoadout } from '../src/domain/EquipmentSlotPolicy.js';
 import { buildFighter, teammateBaseMaxHealth } from '../src/domain/FighterPolicy.js';
 import { ItemGenerator } from '../src/domain/ItemGenerator.js';
+import { MAX_DUNGEON_LEVEL, rarityWeightsFrom } from '../src/domain/DungeonLevelPolicy.js';
+import { roomEventOptions } from '../src/domain/RunRoomEventPolicy.js';
 import { RUN_CARDS } from '../src/domain/RunCardCatalog.js';
 import { pathToFileURL } from 'node:url';
 
@@ -101,25 +105,61 @@ export function areaLineups(content) {
   return { ...two, 'One prepared player': { team: () => [heroes()[0], geared('tower-guard'), geared('trail-hunter'), geared('wayfarer-healer')], potions: 3 } };
 }
 
+/** Stat points of the better drops in each Area: Uncommon, Rare, Rare, Epic. */
+const GOOD_DROPS = [0, 2, 3, 3, 4];
+
+/** One piece in every slot, as `ItemGenerator` would roll it, with the upgrades a returning player has paid for. */
+function rolledGear(id, areaNumber, points, upgrades, weapon) {
+  const budget = points + areaNumber - 1;
+  const helmet = Math.floor(budget * 0.6); const armor = Math.floor(budget * 0.4);
+  return {
+    ...emptyEquipmentLoadout(),
+    ...(weapon ? { weapon: item(`${id}-weapon`, 'weapon', weapon(budget + upgrades)) } : {}),
+    helmet: item(`${id}-helmet`, 'helmet', { defenseBonus: helmet + upgrades, maxHpBonus: (budget - helmet) * 4 }),
+    armor: item(`${id}-armor`, 'armor', { defenseBonus: armor, maxHpBonus: (budget - armor + upgrades) * 4 }),
+    boots: item(`${id}-boots`, 'boots', { speedBonus: Math.ceil(budget * 0.6) + upgrades }),
+    accessory: item(`${id}-accessory`, 'accessory', { critChanceBonus: (budget + upgrades) / 100 }),
+  };
+}
+
+/** Who comes back for more: the fitting team, the same team well equipped, and one that has farmed this Dungeon for Epic drops. */
+export function levelLineups(content) {
+  const two = content.mustBeInArea;
+  const team = (level, wear) => () => (two
+    ? [hero({ level, equipment: wear('one', sword) }), hero({ id: 'partner', level, equipment: wear('two', bow) }), mate('tower-guard', { level, equipment: wear('guard') }), mate('wayfarer-healer', { level, equipment: wear('healer') })]
+    : [hero({ level, equipment: wear('one', sword) }), ...BALANCED.map((id) => mate(id, { level: level - 1, equipment: wear(id) }))]);
+  const potions = two ? 5 : 3;
+  const rolled = (points, upgrades) => (id, weapon) => rolledGear(id, content.areaNumber, points, upgrades, weapon);
+  return {
+    Fitting: two ? areaLineups(content)['Two prepared players'] : LINEUPS['Prepared team'],
+    'Well equipped': { team: team(content.recommendedLevel + 3, rolled(GOOD_DROPS[content.areaNumber], 2)), potions },
+    Veteran: { team: team(content.recommendedLevel + 6, rolled(Math.max(4, GOOD_DROPS[content.areaNumber] + 1), 3)), potions },
+  };
+}
+
 const health = (state) => state.team.reduce((sum, fighter) => sum + fighter.hp, 0) / state.team.reduce((sum, fighter) => sum + fighter.maxHp, 0);
 
 /** A careful but simple player: no lookahead, no perfect play, never leaves early. */
-export function playRun({ seed, lineup, cardIds = null, content = FRAYED_HOLLOW_RUN }) {
-  const context = { content, createItem: ({ random }) => new ItemGenerator({ rng: random, idFactory: () => `item-${random()}` }).generateReward({ ...itemRewardProfileForArea(content.areaNumber) }) };
+export function playRun({ seed, lineup, cardIds = null, content = FRAYED_HOLLOW_RUN, level = 1 }) {
+  const context = { content, createItem: ({ random, minimumRarity }) => {
+    const profile = itemRewardProfileForArea(content.areaNumber);
+    return new ItemGenerator({ rng: random, idFactory: () => `item-${random()}` }).generateReward({ ...profile, rarityWeights: rarityWeightsFrom(profile.rarityWeights, minimumRarity) });
+  } };
   const team = lineup.team();
   const players = team.filter((fighter) => fighter.kind === 'hero').map(({ id, name }) => ({ playerId: id, name }));
   const potion = POTION_CATALOG.findLast((entry) => entry.requiredArea <= content.areaNumber);
-  let state = createRun({ id: seed, seed, content, players, team });
+  let state = createRun({ id: seed, seed, content, players, team, level });
   if (lineup.formation) state = placeTeam(state, LEADER, lineup.formation(state.team));
   if (cardIds) state.cards.push(...cardIds);
   let potions = lineup.potions;
-  const stats = { status: 'active', deaths: 0, fights: 0, seconds: 0, lostAtRow: null, timeouts: 0, elites: 0 };
+  const stats = { status: 'active', deaths: 0, fights: 0, seconds: 0, lostAtRow: null, timeouts: 0, elites: 0, gold: 0 };
   while (state.status === 'active') {
     if (state.phase === 'map') {
       const open = openNodeIds(state.map, state.currentNodeId, state.phase).map((id) => state.map.nodes.find((node) => node.id === id));
       const want = (type) => {
         if (type === 'elite') return !lineup.avoidElites && health(state) > 0.7 ? 0 : 3;
         if (type === 'rest') return health(state) < 0.75 ? 0 : 2;
+        if (type === 'event') return 1.5;
         return 1;
       };
       open.sort((left, right) => want(left.type) - want(right.type) || left.col - right.col);
@@ -148,11 +188,21 @@ export function playRun({ seed, lineup, cardIds = null, content = FRAYED_HOLLOW_
         if (offer && (kind !== 'heal' || health(state) < 0.95)) state = buyOffer(state, LEADER, offer.sku).state;
       }
       state = continueRun(state, LEADER);
+    } else if (state.phase === 'event') {
+      const held = potions > 0 ? [potion] : [];
+      const options = roomEventOptions(state, state.map.nodes.find((node) => node.id === state.currentNodeId), { content, potions: held }).filter((option) => !option.blocked);
+      const pick = options.find(({ changes }) => (changes.healPercent && health(state) < 0.75)
+        || (changes.hurtPercent && health(state) > 0.7) || (changes.fight && !lineup.avoidElites && health(state) > 0.7) || (!changes.hurtPercent && (changes.cardId || changes.attack)));
+      if (pick) {
+        state = chooseEventOption(state, LEADER, pick.id, { content, potions: held }).state;
+        potions -= Number(Boolean(pick.changes.potionId));
+      } else state = continueRun(state, LEADER);
     } else {
       state = restTeam(state, LEADER, health(state) < 0.8 ? 'heal' : 'train').state;
     }
   }
   stats.status = state.status;
+  if (state.status !== 'lost') stats.gold = state.loot.gold;
   return stats;
 }
 
@@ -168,6 +218,7 @@ export function summarize(lineup, runs, options = {}) {
     winsWithDeathPercent: wins.length ? Math.round((wins.filter((result) => result.deaths > 0).length / wins.length) * 100) : null,
     deathsPerWin: wins.length ? Number((wins.reduce((sum, result) => sum + result.deaths, 0) / wins.length).toFixed(1)) : null,
     secondsPerFight: Number((total((result) => result.seconds) / fights).toFixed(1)),
+    goldPerWin: wins.length ? Math.round(wins.reduce((sum, result) => sum + result.gold, 0) / wins.length) : null,
     fightsPerRun: Number((fights / runs).toFixed(1)),
     timeouts: total((result) => result.timeouts),
     bossLossPercent: losses.length ? Math.round((losses.filter((result) => result.lostAtRow === 7).length / losses.length) * 100) : null,
@@ -183,6 +234,16 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     for (const content of RUN_DUNGEONS.filter((dungeon) => dungeon.mustBeInArea && dungeon.id.includes(only || ''))) {
       console.log(`\n${content.name} (level ${content.recommendedLevel})`);
       for (const [name, lineup] of Object.entries(areaLineups(content))) show(name, summarize(lineup, runs, { content }));
+    }
+    process.exit(0);
+  }
+  if (process.argv.includes('--levels')) {
+    for (const content of RUN_DUNGEONS.filter((dungeon) => dungeon.id.includes(only || ''))) {
+      console.log(`\n${content.name}`);
+      for (const [name, lineup] of Object.entries(levelLineups(content))) {
+        const rows = Array.from({ length: MAX_DUNGEON_LEVEL }, (_, index) => summarize(lineup, runs, { content, level: index + 1 }));
+        console.log(`${name.padEnd(14)} ${rows.map((row, index) => `L${index + 1} ${String(row.winPercent).padStart(3)}% (${row.goldPerWin ?? '-'} Gold, ${row.secondsPerFight}s, ${row.timeouts} timeouts)`).join('  ')}`);
+      }
     }
     process.exit(0);
   }

@@ -50,12 +50,19 @@ async function openPage(event) {
     if (response.ok && !response.redirected) event.waitUntil(keepPage(response.clone()).catch(() => {}));
     return response;
   }
-  event.waitUntil((async () => {
-    const response = await fetch(PAGE_KEY, { credentials: 'same-origin', cache: 'no-cache' });
-    if (await keepPage(response)) for (const client of await self.clients.matchAll()) client.postMessage({ type: 'new-version' });
-  })().catch(() => {}));
+  event.waitUntil(lookForNewer());
   return kept;
 }
+
+async function lookForNewer() {
+  try {
+    const response = await fetch(PAGE_KEY, { credentials: 'same-origin', cache: 'no-cache' });
+    if (await keepPage(response)) for (const client of await self.clients.matchAll()) client.postMessage({ type: 'new-version' });
+  } catch { /* Without a connection there is nothing newer to find. */ }
+}
+
+// A game that stays open asks when its server came back, which is when it may have been updated.
+self.addEventListener('message', (event) => { if (event.data?.type === 'look-for-newer') event.waitUntil(lookForNewer()); });
 
 /** Opens the kept game for the person Threaded's link names, if they are the one signed in here. */
 async function enterFromThreaded(event, user) {

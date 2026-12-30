@@ -40,8 +40,8 @@ export function getStream({ limit = 30, before = null } = {}) {
   return api(`/api/stream?${query.toString()}`);
 }
 
-export function postStreamMessage(body) {
-  return api('/api/stream/messages', { method: 'POST', body: JSON.stringify({ body }) });
+export function postStreamMessage(body, { said = false } = {}) {
+  return api('/api/stream/messages', { method: 'POST', body: JSON.stringify({ body, ...(said ? { said } : {}) }) });
 }
 
 export function postInventoryView() {

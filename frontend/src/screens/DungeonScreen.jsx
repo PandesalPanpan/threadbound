@@ -3,11 +3,12 @@ import gsap from 'gsap';
 import { BattleTheater } from '../battle/BattleTheater.jsx';
 import { standingReplay } from '../battle/standingReplay.js';
 import { getActiveRun, getRun, getRunPreview, runCommand, runFrom, startRun } from '../api/play.js';
+import { BestLevel, LevelPicker, RunEvent } from './DungeonDepth.jsx';
 import { FormationBoard } from './FormationBoard.jsx';
 import { fetchArt } from '../shell/getReady.js';
 import { guessRunCommand } from '../shell/optimistic.js';
 import { usePlay } from './playContext.js';
-import { NODE_KINDS, battleCost, canFight, itemStats, itemSummary, joinNames, layoutMap, nextRooms, placeFighter, placementsFor, riskLines, runEnding, runStage, sameRoom, groupThreat } from './presentation.js';
+import { NODE_KINDS, battleCost, canFight, itemStats, itemSummary, joinNames, layoutMap, nextRooms, placeFighter, placementsFor, riskLines, roomKind, runEnding, runStage, sameRoom, groupThreat } from './presentation.js';
 import { AreaStrip } from '../world/World.jsx';
 import { Traits } from './TeamScreen.jsx';
 import { Button, Candle, Confirm, Failure, Figure, Gold, Icon, ItemArt, Loading, Meter, Notice, ScreenHead, Sheet } from './ui.jsx';
@@ -81,7 +82,7 @@ async function sendCommand(shown, latest, action, body) {
 }
 
 /** Commands that change the Hero's HP, potions or Gold, or start or end a run, for the rest of the game to pick up. */
-const CHANGES_HERO = Object.freeze({ potion: {}, heal: {}, rest: {}, buy: {}, fight: { resume: true }, leave: { resume: true } });
+const CHANGES_HERO = Object.freeze({ potion: {}, heal: {}, rest: {}, event: {}, buy: {}, fight: { resume: true }, leave: { resume: true } });
 
 /** The team as candles. The room gets darker as they go out. */
 export function CandleRow({ team = [], fallen = [], viewerId }) {
@@ -129,7 +130,7 @@ function TeamHealth({ run, viewerId, busy, act, cost }) {
 function NextRooms({ run, busy, onGo }) {
   const rooms = nextRooms(run);
   if (!rooms.length) return null;
-  return <section className="run-ahead" data-testid="run-ahead"><h3>{rooms.length === 1 ? 'Next room' : 'Next rooms'}</h3><ul>{rooms.map((room) => { const kind = NODE_KINDS[room.type] || NODE_KINDS.fight; const enemies = groupThreat(room.threat); return <li key={room.id} className={`is-${room.type}`}><Icon id={kind.icon} size={34} /><div><b>{kind.name}</b>{enemies.length ? enemies.map((enemy) => <small key={enemy.name}><strong>{enemy.count > 1 ? `${enemy.count} × ` : ''}{enemy.name}</strong> {enemy.maxHp} HP, {enemy.attack} Attack</small>) : <small>{kind.note}</small>}</div>{onGo ? <Button disabled={busy} onClick={() => onGo(room)} testId={`run-ahead-${room.id}`} aria-label={`Go in: ${[kind.name, ...enemies.map((enemy) => enemy.name)].join(', ')}`}>Go in</Button> : null}</li>; })}</ul></section>;
+  return <section className="run-ahead" data-testid="run-ahead"><h3>{rooms.length === 1 ? 'Next room' : 'Next rooms'}</h3><ul>{rooms.map((room) => { const kind = roomKind(room); const enemies = groupThreat(room.threat); return <li key={room.id} className={`is-${room.type}`}><Icon id={kind.icon} size={34} /><div><b>{kind.name}</b>{enemies.length ? enemies.map((enemy) => <small key={enemy.name}><strong>{enemy.count > 1 ? `${enemy.count} × ` : ''}{enemy.name}</strong> {enemy.maxHp} HP, {enemy.attack} Attack</small>) : <small>{kind.note}</small>}</div>{onGo ? <Button disabled={busy} onClick={() => onGo(room)} testId={`run-ahead-${room.id}`} aria-label={`Go in: ${[kind.name, ...enemies.map((enemy) => enemy.name)].join(', ')}`}>Go in</Button> : null}</li>; })}</ul></section>;
 }
 
 function RiskList({ risk, team, title = 'If everyone falls' }) {
@@ -157,7 +158,7 @@ function Chooser({ shell, navigate }) {
     <ul className="run-doors">{dungeons.map(({ id, name, door }) => {
       const closed = door.mustBeInArea && door.areaNumber > reached;
       return <li key={id}><button type="button" disabled={Boolean(oldRun) || closed} data-area={door.areaNumber} data-testid={`dungeon-door-${id}`} onClick={() => navigate({ view: 'dungeon', place: id })}>
-        <Figure entity={{ ...door.boss, isBoss: true }} side="foe" size={96} base={false} /><span><strong>{name}</strong><small>{doorCopy(door)}</small>{closed ? <small>Reach {door.areaName} first</small> : door.opensArea && door.opensArea.number > reached ? <small className="run-doors__prize">Opens {door.opensArea.name}</small> : door.mustBeInArea && door.areaNumber !== here ? <small>In {door.areaName}</small> : null}</span>{closed ? <Icon id="icon.locked.v1" size={32} /> : null}</button></li>;
+        <Figure entity={{ ...door.boss, isBoss: true }} side="foe" size={96} base={false} /><span><strong>{name}</strong><small>{doorCopy(door)}</small>{closed ? <small>Reach {door.areaName} first</small> : door.opensArea && door.opensArea.number > reached ? <small className="run-doors__prize">Opens {door.opensArea.name}</small> : door.mustBeInArea && door.areaNumber !== here ? <small>In {door.areaName}</small> : null}<BestLevel best={door.bestLevel} /></span>{closed ? <Icon id="icon.locked.v1" size={32} /> : null}</button></li>;
     })}</ul>
     {dungeons.length ? null : <p className="play-muted">No Dungeon is open right now.</p>}
   </>;
@@ -176,6 +177,7 @@ function GoingIn({ name, area, shell }) {
 function Threshold({ dungeonId, area, shell, navigate, onEnter, busy }) {
   const load = useCallback(() => getRunPreview(dungeonId), [dungeonId]);
   const view = useRemoteView({ name: `door:${dungeonId}`, load, read: asIs });
+  const [picked, setPicked] = useState(null);
   const back = () => navigate('dungeon', { replace: true });
   const assets = shell.assets;
   // The map is the next thing to see.
@@ -184,19 +186,24 @@ function Threshold({ dungeonId, area, shell, navigate, onEnter, busy }) {
   if (view.status === 'loading') return <><ScreenHead title="Dungeon" onBack={back} /><Loading label="Listening at the door" /></>;
   if (view.status === 'failed') return <><ScreenHead title="Dungeon" onBack={back} /><Failure error={view.error} subject="This Dungeon" onRetry={() => view.reload()} /></>;
   const { dungeon, risk, canEnter, reason, problem, players = [] } = view.data;
+  const levels = dungeon?.levels || [];
+  // The hardest one they know they can beat. The next is one tap away, and says what it adds.
+  const level = picked || Math.max(1, levels.filter((entry) => entry.beaten).length);
+  const locked = levels[level - 1]?.open === false;
   const fix = problem === 'wrong_area' ? { label: 'Open the map', go: () => navigate({ view: 'town', place: 'travel' }) } : ['party_required', 'not_ready', 'party_too_big'].includes(problem) ? { label: 'Open your party', go: () => { navigate('home'); shell.run('party'); } } : null;
   return <div className="run-threshold">
     <ScreenHead title={dungeon?.name || 'Dungeon'} onBack={back} />
     <div className="run-door" data-area={area} aria-hidden="true"><Icon id="icon.dungeon.v1" size={168} />{dungeon?.boss ? <Figure entity={{ ...dungeon.boss, isBoss: true }} side="foe" size={120} base={false} /> : null}</div>
-    {dungeon?.boss || dungeon?.recommendedLevel ? <p className="run-lead">{dungeon.boss ? `${dungeon.boss.name} waits at the end.` : ''}{dungeon.recommendedLevel ? ` Best from level ${dungeon.recommendedLevel}.` : ''}</p> : null}
+    {dungeon?.boss || dungeon?.recommendedLevel ? <p className="run-lead">{dungeon.boss ? `${dungeon.boss.name} waits at the end.` : ''}{dungeon.recommendedLevel && level === 1 ? ` Best from level ${dungeon.recommendedLevel}.` : ''}</p> : null}
     {dungeon?.opensArea ? <p className="run-prize" data-testid="enter-opens">Win to open <b>{dungeon.opensArea.name}</b></p> : null}
-    {dungeon?.bossRage ? <Notice tone="bad" testId="enter-rage">{dungeon.boss.name} keeps winning. It now has +{dungeon.bossRage}% HP and Attack until someone beats it.</Notice> : null}
+    {levels.length ? <LevelPicker levels={levels} level={level} onPick={setPicked} leading={players.length < 2 || players[0].playerId === shell.dashboard?.character?.id} /> : null}
+    {dungeon?.bossRage && level === 1 ? <Notice tone="bad" testId="enter-rage">{dungeon.boss.name} keeps winning. It now has +{dungeon.bossRage}% HP and Attack until someone beats it.</Notice> : null}
     {players.length < 2 && !Number(risk?.teammates || 0) ? <Notice tone="bad" testId="enter-alone">You have no teammates. Almost nobody comes back alone. <button type="button" className="play-link" onClick={() => navigate('team')}>Hire someone first</button></Notice> : null}
     <RiskList risk={risk} team={risk?.fighters || []} title="If your team falls in here" />
     <p className="run-aside">A teammate who drops to 0 HP is dead for good, even if you win that fight. You can leave with your loot any time you are not in a fight.</p>
     {players.length > 1 ? <p className="run-aside" data-testid="enter-party">{joinNames(players.map((player) => player.name))} go in together, each with one teammate. If either of you leaves, the run ends for both.</p> : null}
     <p className="run-aside">Until you are out, you can't Shop, sell, upgrade, cook, put Gold in the Bank, or change your party. <button type="button" className="play-link" onClick={() => navigate({ view: 'town', place: 'bank' })}>Put Gold in the Bank first</button></p>
-    <div className="play-dock">{canEnter ? null : <p className="play-dock__note" data-testid="enter-blocked">{reason || 'You cannot enter yet.'}</p>}{fix ? <Button tone="primary" wide onClick={fix.go} testId="enter-fix">{fix.label}</Button> : null}<Button tone="danger" wide disabled={!canEnter || busy} onClick={onEnter} testId="enter-dungeon">Enter {dungeon?.name || 'the Dungeon'}</Button></div>
+    <div className="play-dock">{canEnter && !locked ? null : <p className="play-dock__note" data-testid="enter-blocked">{canEnter ? `Beat level ${level - 1} first.` : reason || 'You cannot enter yet.'}</p>}{fix ? <Button tone="primary" wide onClick={fix.go} testId="enter-fix">{fix.label}</Button> : null}<Button tone="danger" wide disabled={!canEnter || locked || busy} onClick={() => onEnter(level)} testId="enter-dungeon">Enter {dungeon?.name || 'the Dungeon'}{level > 1 ? `, level ${level}` : ''}</Button></div>
   </div>;
 }
 
@@ -214,15 +221,16 @@ function RunMap({ run, leader, busy, act, onLeave, hero }) {
     const focus = top((open[0] || here || nodes[0])?.step ?? 0);
     box.scrollTop = Math.max(0, focus - box.clientHeight * 0.55);
   }, [run.currentNodeId, run.id]);
-  const kind = chosen ? NODE_KINDS[chosen.type] || NODE_KINDS.fight : null;
+  const kind = chosen ? roomKind(chosen) : null;
   return <div className="run-map-screen">
     <div className="run-map" ref={scroller} tabIndex={0} aria-label="Dungeon map, boss at the top">
       <div className="run-map__field" style={{ height }}>
         <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden="true">{paths.map((path) => <path key={path.id} className={`is-${path.state}`} vectorEffect="non-scaling-stroke" d={`M${path.from.x} ${top(path.from.step)}C${path.from.x} ${top(path.from.step) - 46} ${path.to.x} ${top(path.to.step) + 46} ${path.to.x} ${top(path.to.step)}`} />)}</svg>
-        {nodes.map((node) => { const info = NODE_KINDS[node.type] || NODE_KINDS.fight; const current = node.id === run.currentNodeId; return <button type="button" key={node.id} className={`run-node is-${node.type} is-${node.state}${chosen?.id === node.id ? ' is-picked' : ''}`} style={{ left: `${node.x}%`, top: top(node.step) }} data-testid={`run-node-${node.id}`} data-state={node.state} aria-label={`${info.name}, room ${node.step + 1} of ${rows}${current ? ', you are here' : node.state === 'open' ? ', open' : node.state === 'done' ? ', cleared' : ', not reachable yet'}`} aria-pressed={chosen?.id === node.id} onClick={() => setPicked(node.id)}>{current && hero ? <Figure entity={hero} size={86} /> : <Icon id={info.icon} size={node.type === 'boss' ? 58 : 40} />}</button>; })}
+        {nodes.map((node) => { const info = roomKind(node); const current = node.id === run.currentNodeId; return <button type="button" key={node.id} className={`run-node is-${node.type} is-${node.state}${chosen?.id === node.id ? ' is-picked' : ''}`} style={{ left: `${node.x}%`, top: top(node.step) }} data-testid={`run-node-${node.id}`} data-state={node.state} aria-label={`${info.name}, room ${node.step + 1} of ${rows}${current ? ', you are here' : node.state === 'open' ? ', open' : node.state === 'done' ? ', cleared' : ', not reachable yet'}`} aria-pressed={chosen?.id === node.id} onClick={() => setPicked(node.id)}>{current && hero ? <Figure entity={hero} size={86} /> : node.event ? <span className="run-node__what" aria-hidden="true">?</span> : <Icon id={info.icon} size={node.type === 'boss' ? 58 : 40} />}</button>; })}
       </div>
     </div>
     <div className="play-dock run-choice" data-testid="run-choice">
+      {run.lastEvent?.text && run.lastEvent.nodeId === run.currentNodeId ? <p className="depth-note" role="status" data-testid="event-result">{run.lastEvent.text}</p> : null}
       {chosen ? <>
         <div className="run-choice__head"><h2>{kind.name}</h2><p>{chosen.state === 'done' ? 'Cleared.' : kind.note}</p></div>
         {chosen.threat?.length ? <ul className="run-threat" aria-label="Enemies here">{chosen.threat.map((enemy) => <li key={enemy.id}><Figure entity={enemy} side="foe" size={62} /><span><b>{enemy.count > 1 ? `${enemy.count} × ` : ''}{enemy.name}</b><small>{enemy.maxHp} HP, {enemy.attack} Attack</small>{enemy.behavior ? <small>{enemy.behavior}</small> : null}</span></li>)}</ul> : null}
@@ -305,7 +313,7 @@ function RunShop({ run, leader, busy, act }) {
 function Rest({ run, leader, busy, act }) {
   return <div className="run-rest"><div className="run-fire"><Icon id="icon.campfire.v1" size={150} /><div>{run.team.filter((fighter) => fighter.hp > 0).map((fighter, index) => <Figure key={fighter.id} entity={fighter} size={92} flip={index % 2 === 1} />)}</div></div>
     <h2 className="run-title">A moment by the fire</h2><p className="play-muted">There is time for one thing.</p>
-    <ul className="run-options"><li><button type="button" disabled={busy || !leader} onClick={() => act('rest', { choice: 'heal' })} data-testid="run-rest-heal"><Icon id="icon.healing.v1" size={48} /><span><strong>Heal</strong><small>Everyone alive gets back half their HP.</small></span></button></li><li><button type="button" disabled={busy || !leader} onClick={() => act('rest', { choice: 'train' })} data-testid="run-rest-train"><Icon id="icon.level-up.v1" size={48} /><span><strong>Train</strong><small>Stay hurt. The team gains +2 Attack for the rest of this run.</small></span></button></li></ul>
+    <ul className="run-options"><li><button type="button" disabled={busy || !leader} onClick={() => act('rest', { choice: 'heal' })} data-testid="run-rest-heal"><Icon id="icon.healing.v1" size={48} /><span><strong>Heal</strong><small>Everyone alive gets back {run.restHealPercent === undefined || run.restHealPercent === 50 ? 'half' : `${run.restHealPercent}% of`} their HP.</small></span></button></li><li><button type="button" disabled={busy || !leader} onClick={() => act('rest', { choice: 'train' })} data-testid="run-rest-train"><Icon id="icon.level-up.v1" size={48} /><span><strong>Train</strong><small>Stay hurt. The team gains +2 Attack for the rest of this run.</small></span></button></li></ul>
     <div className="play-dock">{leader ? null : <p className="play-dock__note">The leader decides how to spend the rest.</p>}<Button wide disabled={busy || !leader} onClick={() => act('continue')} testId="run-continue">Move on without resting</Button></div></div>;
 }
 
@@ -340,6 +348,7 @@ function RunEnd({ run, viewerId, carriedGold, busy, confirming, onDone, onTravel
   return <div className={`run-end is-${run.status}`} data-testid="run-end">
     <h1>{ending.title}</h1><p>{ending.copy}</p>
     {run.openedArea ? <section className="run-opened" data-testid="run-opened"><AreaStrip area={run.openedArea.number} /><p>New Area<strong>{run.openedArea.name}</strong></p></section> : null}
+    {run.openedLevel ? <section className="depth-opened" data-testid="run-opened-level"><strong>Level {run.openedLevel} is open</strong>{run.name} pays more now, and bites harder.</section> : null}
     {ending.fallen.length ? <section data-testid="run-fallen"><h2>{ending.fallen.length === 1 ? 'Dead' : `${ending.fallen.length} dead`}</h2><ul className="run-dead">{ending.fallen.map((fighter) => <li key={fighter.id}><Figure entity={fighter} size={104} base={false} /><Candle lit={false} size={52} /><span><b>{fighter.name}</b><small>Level {fighter.level} {fighter.roleLabel || fighter.role}</small></span></li>)}</ul></section> : <section data-testid="run-fallen"><h2>Nobody died</h2></section>}
     {ending.kept ? <section data-testid="run-kept"><h2>You keep</h2><Loot gold={ending.gold} items={ending.items} />{ending.shared ? <p className="play-muted">This is your share of what the two of you found.</p> : null}</section> : <><section data-testid="run-lost"><h2>Lost</h2><Loot gold={ending.lostGold} items={ending.lostItems} />{ending.carriedUnknown ? <p className="play-muted">And all the Gold you carried.</p> : null}</section><section data-testid="run-kept"><h2>You still have</h2><p>Your Hero, everything your Hero wears, and your Gold in the Bank.</p>{ending.savedItems.length ? <Loot items={ending.savedItems} /> : null}</section></>}
     <div className="play-dock">{run.openedArea ? <Button tone="primary" wide disabled={busy} onClick={onTravel} testId="run-travel">Go to {run.openedArea.name}</Button> : null}<Button tone={run.openedArea ? 'plain' : 'primary'} wide disabled={confirming} onClick={onDone} testId="run-done">{ending.kept ? 'Back to Town' : 'Hire a new team'}</Button></div>
@@ -403,7 +412,7 @@ export function DungeonScreen() {
   if (view.status === 'failed') return <><ScreenHead title="Dungeons" /><Failure error={view.error} subject="The Dungeon" onRetry={() => view.reload()}><Button onClick={() => { navigate('home'); shell.run('dungeon'); }}>Dungeons in chat</Button></Failure></>;
 
   if (!run) {
-    if (route.place) return <><Threshold key={route.place} dungeonId={route.place} area={areaOf(route.place)} shell={shell} navigate={navigate} busy={view.busy} onEnter={async () => { if (await view.act(() => startRun(route.place))) { shell.check({ resume: true }); navigate('dungeon', { replace: true }); } }} />{view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="run-error">{view.notice}</Notice> : null}</>;
+    if (route.place) return <><Threshold key={route.place} dungeonId={route.place} area={areaOf(route.place)} shell={shell} navigate={navigate} busy={view.busy} onEnter={async (level) => { if (await view.act(() => startRun(route.place, level))) { shell.check({ resume: true }); navigate('dungeon', { replace: true }); } }} />{view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="run-error">{view.notice}</Notice> : null}</>;
     return <Chooser shell={shell} navigate={navigate} />;
   }
 
@@ -435,7 +444,7 @@ export function DungeonScreen() {
   const hero = run.team.find((fighter) => fighter.kind === 'hero' && fighter.ownerPlayerId === viewerId) || run.team.find((fighter) => fighter.kind === 'hero');
   const props = { run, leader, busy: view.busy, act, viewerId };
   return <div className={`run is-${stage}`} ref={settled.ref} onClickCapture={settled.onClickCapture} data-area={areaOf(run.dungeonId)} data-testid={`run-${stage}`}>
-    <header className="run-head"><div><h1>{run.name}</h1><p>{here ? `Room ${here.step + 1} of ${rooms.rows}` : 'At the entrance'}</p></div><div className="run-head__loot"><Gold amount={run.loot?.gold} label="Gold found" /><span><Icon id="icon.chest.v1" size={24} /><b>{run.loot?.items?.length || 0}</b><span className="sr-only"> items found</span></span>{['map', 'aftermath'].includes(stage) ? null : <Button disabled={view.busy} onClick={() => setLeaving(true)} testId="run-leave">Leave</Button>}</div></header>
+    <header className="run-head"><div><h1>{run.name}</h1><p>{run.level > 1 ? `Level ${run.level} · ` : ''}{here ? `Room ${here.step + 1} of ${rooms.rows}` : 'At the entrance'}</p></div><div className="run-head__loot"><Gold amount={run.loot?.gold} label="Gold found" /><span><Icon id="icon.chest.v1" size={24} /><b>{run.loot?.items?.length || 0}</b><span className="sr-only"> items found</span></span>{['map', 'aftermath'].includes(stage) ? null : <Button disabled={view.busy} onClick={() => setLeaving(true)} testId="run-leave">Leave</Button>}</div></header>
     {stage === 'aftermath' ? null : <CandleRow team={run.team} fallen={run.fallen} viewerId={viewerId} />}
     {view.notice ? <Notice tone="bad" onClose={view.clearNotice} testId="run-error">{view.notice}</Notice> : null}
     {run.cards?.length && stage !== 'card' ? <details className="run-held"><summary>{run.cards.length} card{run.cards.length === 1 ? '' : 's'} in play</summary><ul>{run.cards.map((card) => <li key={card.id}><Icon id={cardIcon(card)} size={26} /><span><b>{card.name}</b> {card.description}</span></li>)}</ul></details> : null}
@@ -444,6 +453,7 @@ export function DungeonScreen() {
     {stage === 'card' ? <Cards {...props} /> : null}
     {stage === 'shop' ? <RunShop {...props} /> : null}
     {stage === 'rest' ? <Rest {...props} /> : null}
+    {stage === 'event' ? <RunEvent {...props} /> : null}
     {stage === 'aftermath' ? <Aftermath {...props} onContinue={() => setAftermath(battle.id)} onLeave={() => setLeaving(true)} /> : null}
     <Confirm open={leaving} title={`Leave ${run.name}?`} tone="primary" confirmLabel="Leave with loot" cancelLabel="Stay in here" busy={view.busy} onClose={() => setLeaving(false)} testId="leave-confirm" onConfirm={() => { setLeaving(false); act('leave'); }}>
       <p>{run.players.length > 1 ? 'Together you keep' : 'You keep'} {run.loot?.gold || 0} Gold and {run.loot?.items?.length || 0} item{run.loot?.items?.length === 1 ? '' : 's'}. {joinNames(run.team.filter((fighter) => fighter.kind === 'teammate' && fighter.hp > 0).map((fighter) => fighter.name)) || 'You'} {run.team.filter((fighter) => fighter.kind === 'teammate' && fighter.hp > 0).length === 1 ? 'comes' : 'come'} home alive. The run ends here{run.players.length > 1 ? ` for ${joinNames(run.players.map((player) => (player.playerId === viewerId ? 'you' : player.name)))}, and you split the Gold evenly` : ''}.</p>

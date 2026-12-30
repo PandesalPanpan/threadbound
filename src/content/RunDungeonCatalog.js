@@ -25,7 +25,7 @@ function rewards(gold, experience) {
   return Object.freeze({ fight: tier(1, gold / 8, 1, 0.25), elite: tier(2, gold / 8, 2, 1), boss: tier(5, 0, 6, 1) });
 }
 
-function areaRun({ id, name, power, gold, experience, attackStep, priceMultiplier, roster, fights }) {
+function areaRun({ id, name, power, gold, experience, attackStep, priceMultiplier, levelStrength, roster, fights }) {
   const area = areaContentForDungeon(id);
   const challenge = progressionChallengeForDungeon(id);
   return Object.freeze({
@@ -44,6 +44,7 @@ function areaRun({ id, name, power, gold, experience, attackStep, priceMultiplie
     groups: groups(fights),
     rowScaling: Object.freeze({ hpPercent: 4, attackEvery: 3, attackStep }),
     rewards: rewards(gold, experience),
+    levelStrength: Object.freeze(levelStrength),
     priceMultiplier,
   });
 }
@@ -51,6 +52,7 @@ function areaRun({ id, name, power, gold, experience, attackStep, priceMultiplie
 const BRIGHTBELL_TRIAL = areaRun({
   id: 'brightbell-trial', name: 'Brightbell Parade Trial', gold: 9, experience: 16, attackStep: 1, priceMultiplier: 1,
   power: { hp: 1, attack: 1, defense: 0 },
+  levelStrength: [37, 45, 58, 75],
   roster: [
     ['bouncebud-slime', 'Bouncebud Slime', 'marsh-blob', FRONT, 'thornwake', 46, 7],
     ['bellcap-mushroom', 'Bellcap Mushroom', 'cap-shambler', FAR, 'mire-song', 36, 8],
@@ -74,6 +76,7 @@ const BRIGHTBELL_TRIAL = areaRun({
 const EMBERGLASS_PROCESSION = areaRun({
   id: 'emberglass-procession', name: 'Emberglass Procession', gold: 22, experience: 46, attackStep: 2, priceMultiplier: 2.5,
   power: { hp: 1.15, attack: 0.95, defense: 1 },
+  levelStrength: [40, 45, 53, 60],
   roster: [
     ['emberwing-hornet', 'Emberwing Hornet', 'needle-gnat', FRONT, 'shadow-lunge', 32, 7, { defense: 0, speed: 16, critChance: 0.08, ...HUNTS_BACK_ROW }],
     ['cinder-harpy', 'Cinder Harpy', 'grim-sparrow', FAR, 'ember-burst', 37, 8, { speed: 13 }],
@@ -97,6 +100,7 @@ const EMBERGLASS_PROCESSION = areaRun({
 const KITEWIND_SUMMIT = areaRun({
   id: 'kitewind-summit', name: 'Kitewind Summit', gold: 46, experience: 86, attackStep: 2, priceMultiplier: 5,
   power: { hp: 1.19, attack: 1.36, defense: 2 },
+  levelStrength: [24, 28, 34, 39],
   roster: [
     ['gale-wolf', 'Gale Wolf', 'gloom-coyote', FRONT, 'shadow-lunge', 38, 7, { speed: 17, critChance: 0.1, ...HUNTS_BACK_ROW }],
     ['cloud-sentinel', 'Cloud Sentinel', 'tower-guard', FRONT, 'shield-break', 60, 7, { defense: 3, speed: 9 }],
@@ -120,6 +124,7 @@ const KITEWIND_SUMMIT = areaRun({
 const MIRRORFEN_DESCENT = areaRun({
   id: 'mirrorfen-descent', name: 'Mirrorfen Descent', gold: 84, experience: 150, attackStep: 3, priceMultiplier: 9,
   power: { hp: 1.36, attack: 1.5, defense: 3 },
+  levelStrength: [29, 34, 40, 45],
   roster: [
     ['glass-skulker', 'Glass Skulker', 'frost-blob', FRONT, 'shadow-lunge', 36, 7, { speed: 17, critChance: 0.12, ...HUNTS_BACK_ROW }],
     ['stitch-leech', 'Stitch Leech', 'bloom-leech', FRONT, 'blood-pact', 46, 7],
@@ -144,7 +149,7 @@ export const RUN_DUNGEONS = Object.freeze([FRAYED_HOLLOW_RUN, BRIGHTBELL_TRIAL, 
 const BY_ID = new Map(RUN_DUNGEONS.map((dungeon) => [dungeon.id, dungeon]));
 
 /** What a player needs to know to pick a door. */
-export function runDungeonDoor(dungeonId) {
+export function runDungeonDoor(dungeonId, bestLevel = 0) {
   const dungeon = runDungeon(dungeonId);
   if (!dungeon) return null;
   const boss = dungeon.enemies[dungeon.groups.boss[0].enemyIds[0]];
@@ -156,6 +161,7 @@ export function runDungeonDoor(dungeonId) {
     mustBeInArea: Boolean(dungeon.mustBeInArea),
     opensArea: dungeon.opensArea || null,
     boss: { id: boss.id, name: boss.name, visualAssetId: boss.visualAssetId },
+    bestLevel,
   };
 }
 

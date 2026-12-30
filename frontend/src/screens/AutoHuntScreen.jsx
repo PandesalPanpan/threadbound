@@ -45,7 +45,7 @@ function Plan({ last, busy, hp, potion, onHeal, onStart }) {
   return <>
     <ScreenHead title="Auto-Hunt" copy="Your team hunts while you are away." />
     {last ? <section className="auto-last" data-testid="auto-result"><h2>{last.stopText}</h2><Results totals={last.totals} /></section> : null}
-    <p className="play-muted">Pays half of hunting yourself. Nobody dies for good. You can't Hunt or enter a Dungeon until they are back.</p>
+    <p className="play-muted">Pays half of hunting yourself, and rare monsters stay away. Nobody dies for good. You can't Hunt or enter a Dungeon until they are back.</p>
     {CHOICES.map(({ name, label, options }) => <fieldset className="auto-choice" key={name}><legend>{label}</legend>
       <div className="town-chips">{options.map(([value, text]) => <button type="button" key={text} aria-pressed={plan[name] === value} data-testid={`auto-${name}-${value ?? 'any'}`} onClick={() => setPlan({ ...plan, [name]: value })}>{text}</button>)}</div>
     </fieldset>)}

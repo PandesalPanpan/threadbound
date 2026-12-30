@@ -42,6 +42,7 @@ chmod +x auto-update.sh && ./auto-update.sh on
 ```
 
 - Every 2 minutes the server looks for a newer `main` image. CI moves that image only after every check passes.
+- `https://<your address>/health` shows the running version as the commit it was built from.
 - A new version installs through `update.sh`, so the save file is backed up first and an unhealthy version is rolled back. It is not tried again until a newer version exists.
 - Nothing outside the server gets a login to it: no key is stored in GitHub.
 - `./auto-update.sh status` shows what is running and what happened last. `./auto-update.sh off` stops it.

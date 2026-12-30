@@ -1,23 +1,17 @@
 import { StreetService } from './application/StreetService.js';
-import { playerVisualAssetId } from './application/GameService.js';
-import { progressionForExperience } from './domain/LevelProgressionPolicy.js';
+import { playerLooks } from './application/PlayerLooks.js';
 import { SQLiteAreaRepository } from './infrastructure/SQLiteAreaRepository.js';
 import { SQLiteEquipmentRepository } from './infrastructure/SQLiteEquipmentRepository.js';
-import { SQLitePlayerProgressionRepository } from './infrastructure/SQLitePlayerProgressionRepository.js';
 
-const STATUS = Object.freeze({ invalid_spot: 422, walking_too_fast: 429, player_not_here: 404 });
+const STATUS = Object.freeze({ invalid_spot: 422, walking_too_fast: 429, invalid_emote: 422, emoting_too_fast: 429, player_not_here: 404 });
 
 /** Other players in the street of your Area. See docs/WORLD.md. */
 export function installStreetRoutes(app, { repository, ...options }) {
   const areas = new SQLiteAreaRepository({ database: repository.db });
   const equipment = new SQLiteEquipmentRepository({ database: repository.db });
-  const progression = new SQLitePlayerProgressionRepository({ database: repository.db });
   const { realtimeHub, eventBus } = app.locals;
 
-  const describe = (playerId) => {
-    const player = repository.getPlayer(playerId);
-    return player && { name: player.displayName, level: progressionForExperience(progression.get(playerId).experience).level, visualAssetId: playerVisualAssetId(playerId) };
-  };
+  const describe = playerLooks({ repository });
   const street = new StreetService({
     describe,
     areaOf: (playerId) => areas.get(playerId).currentAreaNumber,
@@ -26,7 +20,10 @@ export function installStreetRoutes(app, { repository, ...options }) {
     ...options,
   });
   realtimeHub.watchConnections(street);
-  eventBus.subscribe((event) => { if (event.type === 'AreaTraveled') street.travelled(event.playerId); });
+  eventBus.subscribe((event) => {
+    if (event.type === 'AreaTraveled') street.travelled(event.playerId);
+    if (event.type === 'HeroChanged') street.changed(event.playerId);
+  });
 
   const answer = (handler) => (request, response) => {
     const playerId = request.session?.threaded?.playerId;
@@ -43,6 +40,11 @@ export function installStreetRoutes(app, { repository, ...options }) {
 
   app.post('/api/street/walk', answer((playerId, request, response) => {
     street.walk(playerId, request.body?.x);
+    return response.status(204).end();
+  }));
+
+  app.post('/api/street/emote', answer((playerId, request, response) => {
+    street.emote(playerId, request.body?.emote, request.body?.at);
     return response.status(204).end();
   }));
 

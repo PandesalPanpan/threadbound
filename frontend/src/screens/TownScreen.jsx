@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { LeaderboardPanel } from '../components/panels/GameplayPanels.jsx';
 import { activeQuest, goldValue, healthValue } from '../shell/presentation.js';
+import { RaidBanner } from '../world/Raid.jsx';
 import { AreaStrip, World } from '../world/World.jsx';
 import { DailyGoals } from './DailyGoals.jsx';
 import { usePlay } from './playContext.js';
@@ -8,6 +9,7 @@ import { SLOT_LABELS, compareItems, itemSummary, questStory, roleCopy, serviceCo
 import { Button, Comparison, Figure, Gold, Icon, ItemArt, Loading, Meter, ScreenHead, Sheet } from './ui.jsx';
 
 const MOST_POTIONS = 20;
+const NOBODY = Object.freeze([]);
 
 /** How many to buy, with the whole price on the button below. */
 function Amount({ value, max, onChange }) {
@@ -36,7 +38,7 @@ function Shop({ shell }) {
     {groups.map(([name, list]) => list.length ? <section className="play-section" key={name}><header><h2>{name}</h2></header><ul className="play-list">{list.map((offer) => <li key={offer.sku} data-testid={`shop-offer-${offer.sku}`}><button type="button" className="play-row" onClick={() => { setCount(1); setPicked(offer.sku); }} aria-label={`Look at ${offer.name}, ${offer.cost} Gold`}><ItemArt item={{ ...offer, ...offer.item }} size={54} /><span><strong>{offer.name}</strong><small>{offer.kind === 'equipment' ? itemSummary(offer.item) : offer.description}</small></span><b className={offer.cost > gold ? 'is-short' : ''}>{offer.cost}<span className="sr-only"> Gold</span></b></button></li>)}</ul></section> : null)}
     <Sheet open={Boolean(chosen)} title={chosen?.name || ''} onClose={() => setPicked(null)} testId="shop-sheet">{chosen ? <>
       <div className="play-worn"><ItemArt item={{ ...chosen, ...chosen.item }} size={72} /><div>{chosen.item?.combatLoadout ? <p><strong>{chosen.item.combatLoadout.role}</strong> {roleCopy(chosen.item.combatLoadout.role)}</p> : <p>{chosen.kind === 'equipment' ? SLOT_LABELS[chosen.item?.slot] : chosen.description}</p>}{chosen.item?.effect?.code && chosen.item.effect.code !== 'none' ? <p>{chosen.item.effect.description}</p> : null}</div></div>
-      {chosen.kind === 'equipment' ? <><h3>{wornFor(chosen) ? `Instead of ${wornFor(chosen).name}` : 'You wear nothing here'}</h3><Comparison rows={compareItems(chosen.item, wornFor(chosen))} /></> : null}
+      {chosen.kind === 'equipment' ? <><h3>{wornFor(chosen) ? `Instead of ${wornFor(chosen).name}` : 'You wear nothing here'}</h3><Comparison rows={compareItems(chosen.item, wornFor(chosen), dashboard.character.equipment)} /></> : null}
       {potion ? <><p className="play-muted">You have {potion.quantity || 0}.{chosen.quantity * times > 1 ? ` This adds ${chosen.quantity * times}.` : ''}</p>{most > 1 ? <Amount value={times} max={most} onChange={setCount} /> : null}</> : null}
       <div className="play-actions is-stacked"><Button tone="primary" wide disabled={busy || chosen.available === false || chosen.cost > gold} onClick={() => buy(chosen, times)}>{chosen.available === false ? 'Not for sale right now' : chosen.cost > gold ? `${chosen.cost - gold} Gold short` : `Buy ${times > 1 ? `${times} ` : ''}for ${price} Gold`}</Button></div></> : null}</Sheet>
   </div>;
@@ -97,10 +99,9 @@ function Travel({ shell }) {
 function Rankings({ shell }) {
   const { navigate } = usePlay();
   // The Duel plays in chat, so go and watch it.
-  const send = async (command, path, options) => {
-    const payload = await shell.request(command, path, options);
-    if (payload && path.startsWith('/api/duels/')) navigate('home');
-    return payload;
+  const send = (command, path, options) => {
+    if (path.startsWith('/api/duels/')) navigate('home');
+    return shell.request(command, path, options);
   };
   return <div className="town-legacy"><LeaderboardPanel areas={shell.areas} assets={shell.assets} busy={shell.busy} onRequest={send} /></div>;
 }
@@ -114,6 +115,12 @@ export function TownScreen() {
   const { shell, route, navigate, back } = usePlay();
   const [speech, setSpeech] = useState(null);
   const { dashboard, areas, quests, shop } = shell;
+  // The street keeps the same props until something in it changes.
+  const areaNumber = Number(areas?.currentAreaNumber || 1);
+  const gates = useMemo(() => (dashboard.dungeons || []).filter((dungeon) => dungeon.door?.areaNumber === areaNumber), [dashboard.dungeons, areaNumber]);
+  const latest = useRef({});
+  const onOpen = useCallback((spot) => latest.current.visit(spot), []);
+  const onTalk = useCallback((npc) => latest.current.talk(npc), []);
   const character = dashboard.character;
   const place = PLACES[route.place];
   if (place) return <><ScreenHead title={place.title} onBack={() => back('town')} backLabel="Back to Town">{['shop', 'bank'].includes(route.place) ? <Gold amount={goldValue(character)} /> : null}</ScreenHead><place.View shell={shell} /></>;
@@ -132,12 +139,11 @@ export function TownScreen() {
     { place: 'travel', icon: 'icon.map.v1', title: 'Travel', copy: areas?.nextLockedArea ? `Next: ${areas.nextLockedArea.name}` : 'Every Area is open' },
     { place: 'leaderboard', icon: 'icon.royal-currency.v1', title: 'Leaderboard', copy: 'Find someone to Duel' },
   ];
-  const people = town?.npcs || [];
-  const areaNumber = Number(areas?.currentAreaNumber || 1);
-  const gates = (dashboard.dungeons || []).filter((dungeon) => dungeon.door?.areaNumber === areaNumber);
+  const people = town?.npcs || NOBODY;
   const visit = (spot) => {
     if (spot.dungeonId) navigate({ view: 'dungeon', place: spot.dungeonId });
     else if (spot.id === 'smith') navigate('bag');
+    else if (spot.id === 'raid') navigate('raid');
     else if (spot.id === 'codex') window.location.assign('/codex');
     else if (spot.id === 'games' || spot.id === 'field') { navigate('home'); shell.run(spot.id === 'games' ? 'gambling' : 'hunt'); }
     else navigate({ view: 'town', place: spot.id });
@@ -148,9 +154,11 @@ export function TownScreen() {
     const reply = await shell.request(`talk ${npc.name}`, `/api/towns/${encodeURIComponent(town.id)}/npcs/${encodeURIComponent(npc.id)}/interact`, { method: 'POST' });
     if (reply?.interaction) setSpeech((open) => (open?.npc.id === npc.id ? { npc, line: reply.interaction.dialogue } : open));
   };
+  latest.current = { visit, talk };
   return <>
     <ScreenHead title={town?.name || 'Town'} copy={areas?.currentArea?.name}><Gold amount={goldValue(character)} /></ScreenHead>
-    <World area={areaNumber} areaName={areas?.currentArea?.name || 'Town'} hero={character} people={people} wildlife={areas?.currentAreaContent?.wildlife || []} gates={gates} hot={{ quests: claimable + chests > 0, heal: health.current < health.max * 0.35 }} onOpen={visit} onTalk={talk} />
+    <World area={areaNumber} areaName={areas?.currentArea?.name || 'Town'} hero={character} people={people} wildlife={areas?.currentAreaContent?.wildlife || NOBODY} gates={gates} raid={dashboard.raid} hotQuests={claimable + chests > 0} hotHeal={health.current < health.max * 0.35} onOpen={onOpen} onTalk={onTalk} />
+    {dashboard.raid ? <RaidBanner raid={dashboard.raid} onOpen={() => navigate('raid')} /> : null}
     <ul className="town-places">{tiles.map((tile) => <li key={tile.place}><button type="button" className={tile.hot ? 'is-hot' : ''} onClick={() => navigate({ view: 'town', place: tile.place })} data-testid={`town-place-${tile.place}`}><Icon id={tile.icon} size={42} /><span><strong>{tile.title}</strong><small>{tile.copy}</small></span></button></li>)}
       <li><a href="/codex" data-testid="town-place-codex"><Icon id="icon.magic-necklace.v1" size={42} /><span><strong>Codex</strong><small>Everything you've met</small></span></a></li>
       <li><button type="button" onClick={() => { navigate('home'); shell.run('gambling'); }} data-testid="town-place-games"><Icon id="icon.crystal-currency.v1" size={42} /><span><strong>Games</strong><small>Blackjack and more, in chat</small></span></button></li></ul>

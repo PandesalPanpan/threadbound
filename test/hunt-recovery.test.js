@@ -96,7 +96,7 @@ test('changing Max HP does not re-price healing time that already passed', () =>
 });
 
 test('a fresh Level 1 player who heals and equips drops rarely loses one of their first five Hunts', () => {
-  const players = 40;
+  const players = 120;
   let beaten = 0;
   for (let index = 0; index < players; index += 1) {
     let seed = (index + 1) * 7919;

@@ -6,7 +6,7 @@ import { QUEST_CATALOG } from '../content/QuestCatalog.js';
 import { GuildHallService } from './GuildHallService.js';
 
 export class TownService {
-  constructor({ repository, eventBus = null, areaRepository = null, questRepository = null, townCatalog = null, guildHallService = null, arcManifestService = null } = {}) {
+  constructor({ repository, eventBus = null, areaRepository = null, questRepository = null, townCatalog = null, guildHallService = null, arcManifestService = null, leaderboardKeptMs = 0 } = {}) {
     if (!repository) throw new Error('TownService requires the game repository.');
     this.repository = repository;
     this.eventBus = eventBus;
@@ -19,6 +19,7 @@ export class TownService {
     this.guildHallService = guildHallService || new GuildHallService({
       repository: new SQLiteSimulatedAdventurerRepository({ database: repository.db }),
       gameRepository: repository,
+      keepRowsMs: leaderboardKeptMs,
     });
   }
 
@@ -28,7 +29,7 @@ export class TownService {
 
     const progression = this.areaRepository.get(playerId);
     const towns = this.#availableTowns(progression.currentAreaNumber)
-      .map((town) => this.#projectTown(town));
+      .map((town) => this.#projectTown(town, playerId));
 
     return Object.freeze({
       currentArea: progression.currentArea,
@@ -56,7 +57,7 @@ export class TownService {
       throw error;
     }
 
-    return this.#projectTown(town);
+    return this.#projectTown(town, playerId);
   }
 
   interact(playerId, townId, npcId) {
@@ -90,14 +91,18 @@ export class TownService {
     return interaction;
   }
 
-  #projectTown(town) {
-    const projected = typeof town?.toJSON === 'function'
+  #projectPlace(town) {
+    return typeof town?.toJSON === 'function'
       ? (this.townCatalog.projectTown ? this.townCatalog.projectTown(town) : town.toJSON())
       : structuredClone(town);
+  }
+
+  #projectTown(town, viewerId) {
+    const projected = this.#projectPlace(town);
     const hasGuildHall = Array.isArray(projected.services) && projected.services.includes('guild_hall');
     return Object.freeze({
       ...projected,
-      guildHall: hasGuildHall ? this.guildHallService.browse(projected.id) : null,
+      guildHall: hasGuildHall ? this.guildHallService.browse(projected.id, viewerId) : null,
     });
   }
 
@@ -108,7 +113,7 @@ export class TownService {
     }) || [];
     const remainingGenerated = new Set(generated);
     const mergedFoundation = foundation.map((town) => {
-      const base = this.#projectTown(town);
+      const base = this.#projectPlace(town);
       const sameHub = generated.filter((candidate) => candidate.areaNumber === town.areaNumber
         && candidate.name.trim().toLowerCase() === town.name.trim().toLowerCase());
       for (const candidate of sameHub) remainingGenerated.delete(candidate);

@@ -6,6 +6,7 @@ const DOING = Object.freeze({
   hunt: 'hunting',
   adventure: 'starting an Adventure',
   duel: 'starting a Duel',
+  raid: 'attacking the boss',
   dungeon: 'starting another Dungeon',
   hire: 'hiring',
   team: 'changing your team',
@@ -27,7 +28,7 @@ const LOCKS = Object.freeze({
   }),
   'auto-hunt': Object.freeze({
     instruction: 'Stop Auto-Hunt before',
-    blocks: Object.freeze(['hunt', 'adventure', 'dungeon', 'hire', 'team', 'equip', 'party']),
+    blocks: Object.freeze(['hunt', 'adventure', 'dungeon', 'raid', 'hire', 'team', 'equip', 'party']),
   }),
 });
 

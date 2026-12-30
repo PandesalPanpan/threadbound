@@ -1,4 +1,6 @@
 /** Plain-language and layout helpers for the play screens. No React, no DOM. */
+import { gearGain } from '../../../src/domain/BagPolicy.js';
+import { equipmentSetOf, setBonusStats, wornSets } from '../../../src/domain/EquipmentSetPolicy.js';
 
 export const SLOTS = Object.freeze(['weapon', 'helmet', 'armor', 'boots', 'accessory']);
 export const SLOT_LABELS = Object.freeze({ weapon: 'Weapon', helmet: 'Helmet', armor: 'Armor', boots: 'Boots', accessory: 'Accessory' });
@@ -41,14 +43,32 @@ export function itemSummary(item) {
   return [kind, ...itemStats(item).map((stat) => `${stat.text} ${stat.label}`)].join(', ');
 }
 
-/** What changes if `next` replaces `worn`: better, worse, or the same, per stat. */
-export function compareItems(next, worn) {
+/** What changes if `next` replaces `worn` in `equipment`: better, worse, or the same, per stat. Set bonuses won or lost count too. */
+export function compareItems(next, worn, equipment = {}) {
+  const setsNow = setBonusStats(equipment); const setsThen = setBonusStats({ ...equipment, [next.slot]: next });
   return STATS.map(([key, label, format]) => {
-    const before = itemStat(worn, key); const after = itemStat(next, key);
+    const before = itemStat(worn, key) + (setsNow[key] || 0); const after = itemStat(next, key) + (setsThen[key] || 0);
     const change = Math.round((after - before) * 10000) / 10000;
-    if (!before && !after) return null;
+    if (!change && !itemStat(worn, key) && !itemStat(next, key)) return null;
     return { label, change, tone: change > 0 ? 'up' : change < 0 ? 'down' : 'same', text: change ? amount(change, format) : 'same' };
   }).filter(Boolean);
+}
+
+const bonusText = ({ stats }) => STATS.filter(([key]) => stats[key]).map(([key, label, format]) => `${amount(stats[key], format)} ${label}`).join(', ');
+
+/** The sets worth showing for someone's gear: a bonus is on, or one more piece turns it on. */
+export function setLines(equipment = {}) {
+  return wornSets(equipment).filter(({ worn }) => worn > 1).map(({ id, name, worn, active, next }) => ({
+    id, name, worn, bonus: active.map(bonusText).join(', '), next: next ? `${next.pieces} pieces: ${bonusText(next)}` : null,
+  }));
+}
+
+/** The set one item belongs to, as it would be with that item on: pieces, and each bonus on or off. */
+export function itemSet(item, equipment = {}) {
+  const own = equipmentSetOf(item);
+  if (!own) return null;
+  const { worn } = wornSets({ ...equipment, [item.slot]: item }).find(({ id }) => id === own.id);
+  return { name: own.name, worn, bonuses: own.bonuses.map((bonus) => ({ pieces: bonus.pieces, text: bonusText(bonus), on: worn >= bonus.pieces })) };
 }
 
 export function isEquipped(item, equipment = {}) {
@@ -62,10 +82,10 @@ export function sortBag(items = [], order = 'new') {
 }
 
 /** The line under an item in the Bag: who has it, how the Hero would fight with it, or how it compares. */
-export function bagStatus(item, worn, role) {
+export function bagStatus(item, equipment, role) {
   if (item.wornBy) return { note: `On ${item.wornBy}`, tone: '' };
   if (item.slot === 'weapon' && item.combatLoadout && item.combatLoadout.profileCode !== role) return { note: item.combatLoadout.role, tone: '' };
-  const change = Math.round((Number(item.strength || 0) - Number(worn?.strength || 0)) * 10) / 10;
+  const change = gearGain(item, equipment);
   return change > 0 ? { note: `Better +${change}`, tone: 'is-up' } : change < 0 ? { note: `Worse −${-change}`, tone: 'is-down' } : { note: 'Equal', tone: '' };
 }
 
@@ -110,8 +130,15 @@ export const NODE_KINDS = Object.freeze({
   elite: { name: 'Elite', icon: 'icon.enemy-banner.v1', note: 'Harder than a normal fight. Win and pick a card.' },
   shop: { name: 'Shop', icon: 'icon.gold.v1', note: 'Spend Gold before you go deeper.' },
   rest: { name: 'Rest stop', icon: 'icon.campfire.v1', note: 'Heal the team, or train.' },
+  event: { name: 'Something else', icon: 'icon.quest-scroll.v1', note: 'You choose what happens. You see it all first.' },
   boss: { name: 'Boss', icon: 'icon.curse.v1', note: 'The end of the road. Nothing here is weak.' },
 });
+
+/** What to call a room, and its picture. A "?" room goes by what is in it. */
+export function roomKind(room) {
+  const kind = NODE_KINDS[room?.type] || NODE_KINDS.fight;
+  return room?.event ? { name: room.event.name, icon: room.event.visualAssetId, note: room.event.note } : kind;
+}
 
 /** Percentage positions for the map, first row at the bottom. */
 export function layoutMap(map) {
@@ -193,7 +220,7 @@ export function runEnding(run = {}, { viewerId = null, carriedGold = null } = {}
   const outOfTime = !kept && run.lastBattle?.outcome === 'draw';
   const fallen = run.fallen || [];
   return {
-    title: run.status === 'won' ? `${run.name} cleared` : run.status === 'left' ? 'You got out' : outOfTime ? 'Time ran out' : 'Everyone fell',
+    title: run.status === 'won' ? `${run.name}${run.level > 1 ? ` level ${run.level}` : ''} cleared` : run.status === 'left' ? 'You got out' : outOfTime ? 'Time ran out' : 'Everyone fell',
     copy: run.status === 'won' ? 'You beat the boss and carried everything out.' : run.status === 'left' ? 'You walked away with what you found.' : outOfTime ? 'A fight that reaches 60 seconds is lost, and the run with it.' : fallen.length ? 'Your Hero crawled home. Nobody else did.' : 'Your Hero crawled home with nothing.',
     kept, gold, items, fallen,
     shared: (run.players || []).length > 1,
@@ -229,7 +256,7 @@ export function runStage(run, { seenBattleId = null, aftermathId = null } = {}) 
   const battle = run.lastBattle;
   if (battle?.id && battle.arenaReplay && battle.id !== seenBattleId) return 'fight';
   if (battle?.id && battle.id !== aftermathId && run.phase !== 'finished') return 'aftermath';
-  return ['map', 'prepare', 'card', 'shop', 'rest', 'finished'].includes(run.phase) ? run.phase : 'map';
+  return ['map', 'prepare', 'card', 'shop', 'rest', 'event', 'finished'].includes(run.phase) ? run.phase : 'map';
 }
 
 export function canFight(run, playerId) {

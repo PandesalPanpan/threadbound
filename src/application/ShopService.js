@@ -2,6 +2,7 @@ import { activityBlocked } from '../domain/ActivityLockPolicy.js';
 import { randomUUID } from 'node:crypto';
 import { SHOP_OFFERS, SHOP_VENDOR } from '../content/ShopCatalog.js';
 import { arcTownShopOffers } from '../content/ArcTownShopCatalog.js';
+import { materialFamilyForAsset } from '../content/GeneratedEquipmentCatalog.js';
 import { SQLiteShopRepository } from '../infrastructure/SQLiteShopRepository.js';
 import { SQLiteArcManifestRepository } from '../infrastructure/SQLiteArcManifestRepository.js';
 import { SQLiteAreaRepository } from '../infrastructure/SQLiteAreaRepository.js';
@@ -63,6 +64,7 @@ export class ShopService {
         item: itemTemplate ? {
           slot: itemTemplate.slot || null,
           rarity: itemTemplate.rarity || 'common',
+          materialFamily: materialFamilyForAsset(itemTemplate.visualAssetId),
           attackBonus: Number(itemTemplate.attackBonus || 0),
           defenseBonus: Number(itemTemplate.defenseBonus || 0),
           maxHpBonus: Number(itemTemplate.maxHpBonus ?? itemTemplate.maxHealthBonus ?? 0),

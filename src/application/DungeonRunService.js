@@ -3,9 +3,10 @@ import { itemRewardProfileForArea } from '../content/AreaContentCatalog.js';
 import { runDungeon } from '../content/RunDungeonCatalog.js';
 import { potionById } from '../content/PotionCatalog.js';
 import {
-  buyOffer, chooseCard, chooseNode, continueRun, createRun, drinkPotion, enemiesAt, goldShares, leaveRun,
+  buyOffer, chooseCard, chooseEventOption, chooseNode, continueRun, createRun, drinkPotion, enemiesAt, goldShares, leaveRun,
   placeTeam, resolveFight, restTeam, runError, RUN_RULES, setReady,
 } from '../domain/DungeonRunPolicy.js';
+import { levelName, MAX_DUNGEON_LEVEL, openLevel, projectDungeonLevels, rarityWeightsFrom, runLevel } from '../domain/DungeonLevelPolicy.js';
 import { progressionBossEnrage } from '../domain/ProgressionBossEnragePolicy.js';
 import { RECOVERY_PAUSED_AT } from '../domain/FighterRecoveryPolicy.js';
 import { ItemGenerator } from '../domain/ItemGenerator.js';
@@ -13,10 +14,11 @@ import { publicCard } from '../domain/RunCardCatalog.js';
 import { TEAM_RULES } from '../domain/TeammateRosterPolicy.js';
 import { SQLiteAreaRepository } from '../infrastructure/SQLiteAreaRepository.js';
 import { SQLiteBankRepository } from '../infrastructure/SQLiteBankRepository.js';
+import { SQLiteDungeonLevelRepository } from '../infrastructure/SQLiteDungeonLevelRepository.js';
 import { SQLiteDungeonRunRepository } from '../infrastructure/SQLiteDungeonRunRepository.js';
 import { isItemLossProtected } from '../infrastructure/SQLiteEquipmentRepository.js';
 import { SQLiteProgressionBossEnrageRepository } from '../infrastructure/SQLiteProgressionBossEnrageRepository.js';
-import { healingPlan, projectRun, usablePotions } from './DungeonRunReadModel.js';
+import { healingPlan, ownedPotions, projectRun, usablePotions } from './DungeonRunReadModel.js';
 import { GameCommandRunner } from './GameCommandRunner.js';
 import { TeamReader } from './TeamReader.js';
 
@@ -31,17 +33,21 @@ export class DungeonRunService {
     this.reader = teamReader || new TeamReader({ repository });
     this.teams = this.reader.teamRepository;
     this.runs = new SQLiteDungeonRunRepository({ database: repository.db });
+    this.levels = new SQLiteDungeonLevelRepository({ database: repository.db });
     this.bank = new SQLiteBankRepository({ database: repository.db });
     this.areas = new SQLiteAreaRepository({ database: repository.db });
     this.rage = new SQLiteProgressionBossEnrageRepository({ database: repository.db });
     this.locks = repository.activityLocks;
     this.commands = commandRunner || new GameCommandRunner({ repository });
-    this.createItem = ({ random, content }) => new ItemGenerator({ rng: random, idFactory: this.idFactory })
-      .generateReward({ source: content.id, ...itemRewardProfileForArea(content.areaNumber) });
+    this.createItem = ({ random, content, minimumRarity = null }) => {
+      const profile = itemRewardProfileForArea(content.areaNumber);
+      return new ItemGenerator({ rng: random, idFactory: this.idFactory })
+        .generateReward({ source: content.id, ...profile, rarityWeights: rarityWeightsFrom(profile.rarityWeights, minimumRarity) });
+    };
   }
 
   active(playerId) {
-    const saved = this.runs.getActiveForPlayer(playerId);
+    const saved = this.#dressed(this.runs.getActiveForPlayer(playerId));
     return { run: saved ? this.#view(saved, playerId) : null };
   }
 
@@ -68,6 +74,8 @@ export class DungeonRunService {
         recommendedLevel: content.recommendedLevel,
         boss: { id: boss.id, name: boss.name, visualAssetId: boss.visualAssetId },
         bossRage: this.#bossRage(content),
+        // The leader goes first, and goes only where the leader may go.
+        levels: projectDungeonLevels(content, this.levels.best(entry.players[0].playerId, content.id)),
         opensArea: content.opensArea && entry.players.some((player) => this.areas.get(player.playerId).highestUnlockedAreaNumber < content.opensArea.number) ? content.opensArea : null,
       },
       risk: {
@@ -83,12 +91,14 @@ export class DungeonRunService {
     };
   }
 
-  start(playerId, { dungeonId }, idempotencyKey) {
+  start(playerId, { dungeonId, level = 1 }, idempotencyKey) {
     const content = this.#content(dungeonId);
-    const outcome = this.commands.run({ playerId, idempotencyKey, action: 'run-start', payload: { dungeonId } }, () => {
+    if (!Number.isInteger(level) || level < 1 || level > MAX_DUNGEON_LEVEL) throw runError('invalid_level', `Choose a level from 1 to ${MAX_DUNGEON_LEVEL}.`);
+    const outcome = this.commands.run({ playerId, idempotencyKey, action: 'run-start', payload: { dungeonId, ...(level > 1 ? { level } : {}) } }, () => {
       const { players, team, party, problem } = this.#entry(playerId, content);
       if (problem) throw problem;
-      const state = createRun({ id: this.idFactory(), seed: this.seedFactory(), content, players, team, bossRage: this.#bossRage(content) });
+      if (level > openLevel(this.levels.best(playerId, content.id))) throw runError('level_locked', `Beat level ${level - 1} first.`);
+      const state = createRun({ id: this.idFactory(), seed: this.seedFactory(), content, players, team, level, bossRage: level === 1 ? this.#bossRage(content) : 0 });
       this.runs.create(state, this.#timestamp());
       for (const player of players) {
         this.locks.acquireInTransaction(player.playerId, { kind: 'dungeon-run', referenceId: state.id, activity: 'dungeon' });
@@ -97,7 +107,7 @@ export class DungeonRunService {
       this.#saveHealth(state, RECOVERY_PAUSED_AT);
       const mates = team.length - players.length;
       return this.#receipt(state, playerId, 'DungeonRunStarted',
-        `${players.map((player) => player.name).join(' and ')} entered ${content.name}${mates ? ` with ${plural(mates, 'teammate')}` : ' alone'}.`);
+        `${players.map((player) => player.name).join(' and ')} entered ${levelName(content, level)}${mates ? ` with ${plural(mates, 'teammate')}` : ' alone'}.`);
     });
     // A repeated start answers with the run it created, or with nothing once that run is over.
     const saved = this.runs.getActiveForPlayer(playerId);
@@ -131,14 +141,16 @@ export class DungeonRunService {
       if (state.status === 'lost') {
         return {
           state,
-          text: `${who} fell in ${content.name}${deaths} · all carried Gold and run loot lost · Bank safe.`,
+          text: `${who} fell in ${levelName(content, runLevel(state))}${deaths} · all carried Gold and run loot lost · Bank safe.`,
         };
       }
       const { rewards } = state.lastBattle;
       if (state.status === 'won') {
         state.openedAreaFor = this.#openNextArea(state, content);
-        const opened = state.openedAreaFor.length ? ` · ${content.opensArea.name} is open` : '';
-        return { state, text: `${who} cleared ${content.name} · ${this.#lootText(state)}${opened}${deaths}.` };
+        const level = runLevel(state);
+        state.newBestFor = state.players.map((player) => player.playerId).filter((id) => this.levels.recordInTransaction(id, content.id, level));
+        const opened = `${state.openedAreaFor.length ? ` · ${content.opensArea.name} is open` : ''}${state.newBestFor.length && level < MAX_DUNGEON_LEVEL ? ` · Level ${level + 1} is open` : ''}`;
+        return { state, text: `${who} cleared ${levelName(content, level)} · ${this.#lootText(state)}${opened}${deaths}.` };
       }
       const stop = state.map.nodes.find((node) => node.id === state.lastBattle.nodeId);
       return {
@@ -167,6 +179,20 @@ export class DungeonRunService {
     return this.#command(playerId, runId, version, key, 'rest', { choice }, ({ state: before }) => {
       const { state, healed } = restTeam(before, playerId, choice);
       return { state, text: `${this.#who(state)} ${choice === 'heal' ? `rested · +${healed} HP` : `trained · +${RUN_RULES.trainAttack} Attack this run`}.` };
+    });
+  }
+
+  /** One option of a "?" room. */
+  event(playerId, runId, { version, optionId }, key) {
+    return this.#command(playerId, runId, version, key, 'event', { optionId }, ({ state: before, content }) => {
+      const potions = ownedPotions(this.repository.listConsumables(playerId), content);
+      const { state, option, text } = chooseEventOption(before, playerId, optionId, { content, potions });
+      const { potionId } = option.changes;
+      if (potionId) {
+        if (!this.runs.spendPotion(playerId, potionId)) throw runError('no_potions_left', 'You have no potion to give.');
+        this.repository.addConsumable(playerId, potionId, 0); // refreshes the older potion counter
+      }
+      return { state, text: text && `${this.#who(state)} · ${option.name} · ${text}.` };
     });
   }
 
@@ -266,13 +292,13 @@ export class DungeonRunService {
     if (state.status === 'won') {
       this.repository.incrementWorldProgress(content.worldProgressKey, 1);
       const participantIds = state.players.map((player) => player.playerId);
-      const completed = { type: 'DungeonCompleted', dungeonId: content.id, runId: state.id, participantIds, silentStream: true };
+      const completed = { type: 'DungeonCompleted', dungeonId: content.id, runId: state.id, level: runLevel(state), participantIds, silentStream: true };
       events.push(completed, ...participantIds.map((playerId) => ({ ...completed, playerId })));
       for (const playerId of state.openedAreaFor || []) {
         events.push({ type: 'AreaUnlocked', playerId, participantIds, runId: state.id, dungeonId: content.id, areaNumber: content.opensArea.number, silentStream: true });
       }
     } else if (state.status === 'lost') {
-      events.push({ type: 'DungeonFailed', dungeonId: content.id, runId: state.id, participantIds: state.players.map((player) => player.playerId), silentStream: true });
+      events.push({ type: 'DungeonFailed', dungeonId: content.id, runId: state.id, level: runLevel(state), participantIds: state.players.map((player) => player.playerId), silentStream: true });
     }
     this.locks.releaseInTransaction(state.id);
     const party = this.repository.getPartyForPlayer(state.players[0].playerId);
@@ -392,7 +418,13 @@ export class DungeonRunService {
   #load(playerId, runId) {
     const saved = this.runs.getForPlayer(runId, playerId);
     if (!saved) throw runError('run_not_found', 'That run was not found.');
-    return saved;
+    return this.#dressed(saved);
+  }
+
+  /** The Heroes as they look now, also when they changed it during the run. A fight already fought keeps its own picture. */
+  #dressed(saved) {
+    const { styles } = this.reader;
+    return saved && { ...saved, state: { ...saved.state, team: styles.dress(saved.state.team), fallen: styles.dress(saved.state.fallen) } };
   }
 
   #view(saved, viewerId, { replay = true } = {}) {
@@ -401,6 +433,7 @@ export class DungeonRunService {
       viewerId,
       carriedGold: this.repository.getPlayer(viewerId).threadDust,
       consumables: this.repository.listConsumables(viewerId),
+      consumablesOf: (playerId) => this.repository.listConsumables(playerId),
       replay: replay && saved.state.lastBattle ? this.runs.getReplay(saved.state.id) : null,
     });
   }

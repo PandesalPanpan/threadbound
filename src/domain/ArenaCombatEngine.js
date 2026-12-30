@@ -98,8 +98,8 @@ function normalizeUnit(source, team, index) {
   const id = String(source.id || source.playerId || source.combatantId || '').trim();
   if (!id) throw new Error(`${team} combatant ${index + 1} requires an id.`);
   const speed = normalizeArenaSpeed(source.speed ?? 10, id);
-  const maxHp = integerStat(source.maxHp ?? source.maxHealth, `${id} maxHp`, { minimum: 1 });
-  const hp = integerStat(source.hp ?? source.currentHealth ?? maxHp, `${id} hp`);
+  const maxHp = integerStat(source.maxHp ?? source.maxHealth, `${id} maxHp`, { minimum: 1, maximum: ARENA_COMBAT_RULES.maxUnitHp });
+  const hp = integerStat(source.hp ?? source.currentHealth ?? maxHp, `${id} hp`, { maximum: ARENA_COMBAT_RULES.maxUnitHp });
   if (hp > maxHp) throw new Error(`${id} hp cannot exceed maxHp.`);
   const attack = integerStat(source.attack ?? source.attackPower ?? source.retaliation ?? 1, `${id} Attack`, { minimum: 1 });
   const defense = integerStat(source.defense ?? 0, `${id} Defense`);
@@ -465,7 +465,8 @@ function selectTarget(unit, friends, opponents, { context, seed, actionIndex, re
       policy: { profile: unit.targetingProfile, weights: [], roll: null },
     };
   }
-  if (unit.team === 'enemies') {
+  // Two teams of adventurers pick their targets the same way, so neither side of a Duel has an edge.
+  if (unit.team === 'enemies' && !context.evenSides) {
     const selection = selectEnemyTarget({
       enemy: unit,
       participants: opponents.map((opponent) => ({ ...opponent, playerId: opponent.playerId || opponent.id })),
@@ -558,6 +559,15 @@ function withHealingFatigue(action, loss) {
     selfHealing: tired(action.selfHealing),
     ...(action.allyHealing ? { allyHealing: action.allyHealing.map((entry) => ({ ...entry, healing: tired(entry.healing) })) } : {}),
   };
+}
+
+/**
+ * Whose fighter acts first when two are ready at the same moment. Fighters with the
+ * same rhythm stay tied for a whole Duel, so a fixed pattern would favor one side.
+ */
+function goesFirst(tick, seed, context) {
+  const enemiesFirst = context.evenSides ? (hash32(`${seed}:${tick}`) >>> 16) % 2 === 0 : tick % 2 === 0;
+  return enemiesFirst ? 'enemies' : 'players';
 }
 
 function createBattleStepper({ units, turns, context, seed, random, actionIndexRef, recentAttackerRef }) {
@@ -762,7 +772,7 @@ export function simulateArenaCombat({
     const tickEvents = [];
     for (const unit of units) advanceMotion(unit, atMs);
 
-    const preferredTeam = tick % 2 === 0 ? 'enemies' : 'players';
+    const preferredTeam = goesFirst(tick, battleSeed, safeContext);
     const due = units.filter((unit) => unit.hp > 0 && !unit.motion
       && (atMs >= unit.nextActionAtMs || atMs >= unit.nextMoveAtMs))
       .sort((left, right) => Math.min(left.nextActionAtMs, left.nextMoveAtMs) - Math.min(right.nextActionAtMs, right.nextMoveAtMs)

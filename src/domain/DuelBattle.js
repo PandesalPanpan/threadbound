@@ -1,87 +1,52 @@
 import { simulateArenaCombat } from './ArenaCombatEngine.js';
-import { prepareAutomaticBattleCombatant } from './AutomaticBattleSkillCatalog.js';
-import { BATTLE_FIGMA_VISUAL_ASSET_IDS, resolveVisualAssetId } from '../content/VisualAssetCatalog.js';
+import { fighterCombatant } from './FighterPolicy.js';
+import { applyTeamTraits } from './TraitPolicy.js';
 
-function combatant(value, label) {
-  if (!value || typeof value !== 'object') throw new Error(`Duel requires ${label}.`);
-  const id = String(value.id || '').trim();
-  const name = String(value.displayName || value.name || '').trim();
-  if (!id) throw new Error(`Duel ${label} requires an id.`);
-  if (!name) throw new Error(`Duel ${label} requires a name.`);
-  const stats = value.stats || value;
-  const maxHp = Math.max(1, Math.floor(Number(stats.maxHp || value.maxHp || 0)));
-  if (!Number.isFinite(maxHp) || maxHp < 1) throw new Error(`Duel ${label} requires positive Max HP.`);
-  // A weapon family's allowlisted signature skill takes precedence. Unarmed
-  // Guild Hall rivals share the same fallback as a new unarmed player so the
-  // starter duel remains a fair stat check rather than an arbitrary enemy-only
-  // skill advantage.
-  const defaultSkill = 'threadsong';
-  const family = value.weaponFamily
-    || value.equipment?.weapon?.weaponFamily
-    || value.equipment?.weapon?.family
-    || value.equippedItem?.weaponFamily
-    || value.equippedItem?.family;
-  const visualAssetId = value.visualAssetId
-    || resolveVisualAssetId({ id, spriteVariant: value.spriteVariant }, 'character')
-    || (label === 'challenger' ? BATTLE_FIGMA_VISUAL_ASSET_IDS['rune-bard'] : BATTLE_FIGMA_VISUAL_ASSET_IDS['bramble-druid']);
-  return prepareAutomaticBattleCombatant({
-    id,
-    team: label === 'challenger' ? 'players' : 'enemies',
-    name,
-    displayName: name,
-    hp: maxHp,
-    maxHp,
-    attack: Math.max(1, Math.floor(Number(stats.attack || value.attack || 1))),
-    defense: Math.max(0, Math.floor(Number(stats.defense || value.defense || 0))),
-    speed: Math.max(1, Math.floor(Number(stats.speed || value.speed || 1))),
-    critChance: Math.max(0, Math.min(1, Number(stats.critChance || value.critChance || 0))),
-    equipment: value.equipment || {},
-    equippedItem: value.equippedItem || value.equipment?.weapon || null,
-    weaponFamily: family || null,
-    skillCode: value.skillCode || value.signatureSkillId || null,
-    skills: value.skills || [],
-    visualAssetId,
-    resistances: value.resistances || {},
-    tags: ['adventurer', label],
-  }, { defaultSkill });
+const LAST_TILE = 7;
+/** Healers tire as in a Dungeon, so two healers cannot keep a Duel going forever. */
+const HEALING_FATIGUE = 2;
+/** Both teams are set up from the bottom of the board. The opponent's is turned around to face the other. */
+const across = ({ x, y }) => ({ x: LAST_TILE - x, y: LAST_TILE - y });
+
+function side(captain, label) {
+  const fighters = captain?.fighters || [];
+  if (!captain?.id || fighters[0]?.id !== captain.id) throw new Error(`Duel requires ${label} to lead their own team.`);
+  // Everyone steps into the ring rested, whatever a Hunt did to them.
+  const rested = fighters.map((fighter) => ({ ...fighterCombatant(fighter), hp: fighter.maxHp, healingFatigue: HEALING_FATIGUE, tags: ['adventurer', label] }));
+  return applyTeamTraits(rested, fighters);
 }
 
 /**
- * Canonical Duel battle policy.
- *
- * Duel is a stat-check activity: both adventurers enter at full projected HP,
- * the shared automatic battle engine owns all turns, Speed, Crit, equipment
- * effects and resistance handling, and the battle does not mutate either
- * combatant's normal Hunt/Adventure health or economy state.
+ * Two teams of adventurers, each led by a Hero, meet at full HP. Both sides follow
+ * the same rules in every way: traits, how they are placed, and how they choose
+ * whom to attack. The Duel belongs to the captains, so they are who wins or loses,
+ * whoever is left standing. Nothing here changes anyone's saved HP.
  */
-export function resolveDuelBattle({ challenger, opponent, duelId = null, placements = {}, random = Math.random } = {}) {
-  const left = combatant(challenger, 'challenger');
-  const right = combatant(opponent, 'opponent');
-  if (left.id === right.id) {
-    const error = new Error('You cannot Duel yourself.');
-    error.code = 'duel_self_target';
-    throw error;
+export function resolveDuelBattle({ challenger, opponent, duelId = null } = {}) {
+  if (challenger?.id && challenger.id === opponent?.id) {
+    throw Object.assign(new Error('You cannot Duel yourself.'), { code: 'duel_self_target' });
   }
-
+  const players = side(challenger, 'challenger');
+  const enemies = side(opponent, 'opponent').map((combatant) => ({ ...combatant, team: 'enemies' }));
+  const placements = Object.fromEntries([
+    ...challenger.fighters.map((fighter) => [fighter.id, fighter.position]),
+    ...opponent.fighters.map((fighter) => [fighter.id, across(fighter.position)]),
+  ]);
   const battle = simulateArenaCombat({
-    players: [left],
-    enemies: [right],
+    players,
+    enemies,
     placements,
-    context: { activity: 'duel', battleId: duelId || null, challengerId: left.id, opponentId: right.id, formationSnapshot: placements },
+    context: { activity: 'duel', battleId: duelId, challengerId: challenger.id, opponentId: opponent.id, evenSides: true, formationSnapshot: placements },
   });
-
-  const outcome = battle.outcome === 'draw'
-    ? 'draw'
-    : battle.winnerId === left.id
-      ? 'win'
-      : 'loss';
-
+  const outcome = { victory: 'win', defeat: 'loss' }[battle.outcome] || 'draw';
+  const winnerId = { win: challenger.id, loss: opponent.id }[outcome] || null;
+  const loserId = { win: opponent.id, loss: challenger.id }[outcome] || null;
   return Object.freeze({
     outcome,
-    challengerId: left.id,
-    opponentId: right.id,
-    winnerId: battle.winnerId || null,
-    loserId: battle.loserId || null,
-    battle,
+    challengerId: challenger.id,
+    opponentId: opponent.id,
+    winnerId,
+    loserId,
+    battle: { ...battle, winnerId, loserId },
   });
 }

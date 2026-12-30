@@ -1,8 +1,8 @@
 import { Character } from '../domain/Character.js';
 import { projectAutomaticBattleResult } from './AutomaticBattleReadModel.js';
+import { heroStyles } from './PlayerLooks.js';
 import { TeamReader } from './TeamReader.js';
-import { itemRewardProfileForArea, pickAreaHuntEncounter } from '../content/AreaContentCatalog.js';
-import { heroVisualAssetId } from '../content/HeroVisualCatalog.js';
+import { huntEncountersForArea, itemRewardProfileForArea, pickAreaHuntEncounter } from '../content/AreaContentCatalog.js';
 import { selectPotionForUse } from '../content/PotionCatalog.js';
 import { resolveActivityCooldown } from '../domain/ActivityCooldownPolicy.js';
 import { resolveNormalDeathPenalty } from '../domain/DeathPenaltyPolicy.js';
@@ -15,6 +15,7 @@ import { ItemGenerator } from '../domain/ItemGenerator.js';
 import { fighterCombatant } from '../domain/FighterPolicy.js';
 import { resolveAutomaticHunt } from '../domain/HuntEncounter.js';
 import { progressionForExperience } from '../domain/LevelProgressionPolicy.js';
+import { isRareHuntRoll, rareLootWeights } from '../domain/RareMonsterPolicy.js';
 import { applyTeamTraits } from '../domain/TraitPolicy.js';
 import { SQLiteBankRepository } from '../infrastructure/SQLiteBankRepository.js';
 import { SQLiteAreaRepository } from '../infrastructure/SQLiteAreaRepository.js';
@@ -74,6 +75,7 @@ export class HuntService {
     this.progressionRepository = progressionRepository || new SQLitePlayerProgressionRepository({ database: repository.db });
     this.equipmentRepository = equipmentRepository || new SQLiteEquipmentRepository({ database: repository.db });
     this.cooldownRepository = cooldownRepository || new SQLiteHuntCooldownRepository({ database: repository.db });
+    this.styles = heroStyles(repository);
     this.streakRepository = new SQLiteHuntStreakRepository({ database: repository.db });
     this.bankRepository = bankRepository || new SQLiteBankRepository({ database: repository.db });
     this.areaRepository = new SQLiteAreaRepository({ database: repository.db });
@@ -133,7 +135,9 @@ export class HuntService {
     let cooldown = null;
 
     const stats = fightBuffs.stats;
-    const encounter = pickAreaHuntEncounter(area.currentAreaNumber, this.rng());
+    const huntRoll = this.rng();
+    const encounter = pickAreaHuntEncounter(area.currentAreaNumber, huntRoll);
+    const rare = !auto && isRareHuntRoll(huntRoll, huntEncountersForArea(area.currentAreaNumber).length);
     // Teammates at 0 HP sit out until they recover.
     const team = this.teamReader.team(playerId, now).filter((fighter) => fighter.kind === 'hero' || fighter.hp > 0);
     const [heroFighter, ...teammates] = team;
@@ -146,7 +150,7 @@ export class HuntService {
       maxHp: stats.maxHp,
       speed: stats.speed,
       critChance: stats.critChance,
-      visualAssetId: heroVisualAssetId(player.id),
+      visualAssetId: this.styles.visualAssetId(player.id),
       equipment,
       equippedItem: equipped,
     };
@@ -166,6 +170,7 @@ export class HuntService {
       teammates: teammateCombatants,
       currentHealth: player.currentHealth,
       encounter,
+      rare,
       context: {
         battleId: `hunt:${playerId}:${new Date(now.getTime() + cooldownPolicy.effectiveCooldownSeconds * 1000).toISOString()}`,
         areaId: area.currentArea?.id || null,
@@ -184,9 +189,11 @@ export class HuntService {
     let deathPenalty = null;
     let growth = null;
     if (result.victory && this.rng() < result.dropChance) {
+      const loot = itemRewardProfileForArea(area.currentAreaNumber);
       item = capAdventureLoot(this.itemGenerator.generateReward({
         source: 'hunt',
-        ...itemRewardProfileForArea(area.currentAreaNumber),
+        ...loot,
+        ...(rare ? { rarityWeights: rareLootWeights(loot.rarityWeights) } : {}),
       }));
     }
     if (result.victory && this.rng() < 0.2 * (auto ? rewardShare : 1)) healthPotionsFound = 1;
@@ -328,7 +335,8 @@ export class HuntService {
       ...(auto ? { silentStream: true } : {}),
       playerId,
       enemyId: result.enemy.id,
-      enemyName: result.enemyCount > 1 ? `${result.enemy.name} ×${result.enemyCount}` : result.enemy.name,
+      enemyName: result.enemyCount > 1 && !rare ? `${result.enemy.name} ×${result.enemyCount}` : result.enemy.name,
+      ...(rare ? { rare } : {}),
       enemyHp: result.enemy.hp,
       attackPower: result.attackPower,
       attacksRequired: result.attacksRequired,
@@ -359,7 +367,7 @@ export class HuntService {
       battle: result.battle,
       battleReplay,
       battleLoadout,
-      playerVisualAssetId: heroVisualAssetId(player.id),
+      playerVisualAssetId: this.styles.visualAssetId(player.id),
       enemyVisualAssetId: result.enemy.visualAssetId || null,
       huntCooldownSeconds: cooldownPolicy.effectiveCooldownSeconds,
       huntBaseCooldownSeconds: cooldownPolicy.baseCooldownSeconds,

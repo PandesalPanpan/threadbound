@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { StreetService } from '../src/application/StreetService.js';
-import { MOST_NAMED, STREET_WIDTH, streetSpot, takeWalk } from '../src/domain/StreetPolicy.js';
+import { EMOTES, MOST_NAMED, STREET_WIDTH, streetSpot, takeWalk } from '../src/domain/StreetPolicy.js';
 
 /** A street whose players' phones keep every message they get. */
 function street(t, { party = {} } = {}) {
@@ -146,6 +146,49 @@ test('a walk must be a place, and nobody may walk faster than the allowance', (t
   assert.equal(takeWalk({ left: 0, at: 1000 }, 60_000).left, 2, 'waiting never saves up more than the start');
   service.walk('not-connected', 5);
   assert.equal(service.people.size, 1);
+});
+
+test('emotes travel with the beat, only to the street they were shown in, and are kept nowhere', (t) => {
+  const { open, news, pass, service, travel } = street(t);
+  ['ana', 'bo', 'cy'].forEach(open);
+  travel('cy', 2);
+  pass(300);
+  ['ana', 'bo', 'cy'].forEach(news);
+  service.emote('bo', 'dance');
+  service.walk('bo', 700);
+  service.emote('ana', 'wave', 'bo');
+  assert.deepEqual(news('ana'), []);
+  pass(300);
+  const [told, ...more] = news('ana');
+  assert.deepEqual([told.moved, told.acted, more], [[['bo', 700]], [['bo', 'dance'], ['ana', 'wave', 'bo']], []]);
+  assert.deepEqual(news('cy'), []);
+  service.walk('bo', 720);
+  pass(300);
+  assert.equal(news('ana')[0].acted, undefined, 'an emote is told once');
+
+  service.emote('bo', 'wave', 'cy');
+  pass(300);
+  assert.deepEqual(news('ana')[0].acted, [['bo', 'wave']], 'nobody learns who is elsewhere');
+  service.emote('cy', 'cheer');
+  open('di');
+  travel('di', 2);
+  news('di');
+  pass(300);
+  assert.deepEqual(news('di').flatMap((message) => message.acted || []), [], 'an emote nobody saw is not told later');
+});
+
+test('only known emotes, and no faster than the allowance', (t) => {
+  const { open, pass, service } = street(t);
+  ['ana', 'bo'].forEach(open);
+  for (const bad of [undefined, null, '', 'WAVE', '<b>', 'constructor', ['wave'], {}, 7]) assert.throws(() => service.emote('ana', bad), { code: 'invalid_emote' });
+  assert.ok(EMOTES.length <= 6);
+  EMOTES.slice(0, 3).forEach((name) => service.emote('ana', name));
+  assert.throws(() => service.emote('ana', 'wave'), { code: 'emoting_too_fast' });
+  service.walk('ana', 5);
+  pass(1_000);
+  service.emote('ana', 'wave', { id: 'bo' });
+  service.emote('not-connected', 'wave');
+  assert.equal(service.people.size, 2);
 });
 
 test('an unknown player is simply not in the street', (t) => {

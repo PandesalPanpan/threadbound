@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BAG_SELL_LIMIT, betterGear, sellBlock, spareGear } from '../../../src/domain/BagPolicy.js';
 import { api } from '../api/client.js';
 import { goldValue, healthValue } from '../shell/presentation.js';
+import { ItemSet, SetList } from './EquipmentSets.jsx';
 import { usePlay } from './playContext.js';
 import { SLOTS, SLOT_ICONS, SLOT_LABELS, bagStatus, compareItems, isEquipped, itemStats, roleCopy, sortBag } from './presentation.js';
 import { Button, Comparison, Confirm, Gold, Icon, ItemArt, Meter, ScreenHead, Sheet } from './ui.jsx';
@@ -76,11 +77,12 @@ function SellSeveral({ items, equipment, teamSize, shelf, fresh, picked, setPick
 }
 
 /** What one tap on "Wear the best" changed, with the rule that chose it. */
-function BestSheet({ best, onClose }) {
+function BestSheet({ best, equipment, onClose }) {
   return <Sheet open={Boolean(best)} title={best ? `Now wearing ${plural(best.changes.length, 'better item')}` : ''} onClose={onClose} testId="bag-best">{best ? <>
     <ul className="play-list">{best.changes.map(({ slot, item, before }) => <li key={slot}><ItemArt item={item} size={52} /><div><strong>{item.name}</strong><small>{before ? `Instead of ${before.name}` : SLOT_LABELS[slot]}</small><Comparison rows={compareItems(item, before)} /></div></li>)}</ul>
+    <SetList equipment={equipment} testId="bag-best-sets" />
     {best.otherWeapon ? <p className="bag-why">{best.otherWeapon.name} is stronger, but {best.otherWeapon.combatLoadout?.role}. It would change how you fight, so that choice is yours.</p> : null}
-    <p className="bag-why">Picked by Strength: 1 Attack, 1 Defense, 1 Speed, 4 Max HP or 1% Crit each count as 1, and a special effect adds 1.</p>
+    <p className="bag-why">Picked by Strength: 1 Attack, 1 Defense, 1 Speed, 4 Max HP or 1% Crit each count as 1, and a special effect adds 1. Set bonuses count too.</p>
     <div className="play-actions"><Button tone="primary" wide onClick={onClose}>Good</Button></div></> : null}</Sheet>;
 }
 
@@ -128,18 +130,20 @@ export function BagScreen() {
   return <>
     <ScreenHead title="Bag" copy={plural(items.length)}><Gold amount={gold} /></ScreenHead>
     <section className="bag-worn" aria-label="What you wear"><ul className="play-gear">{SLOTS.map((name) => { const item = equipment[name]; return <li key={name}><button type="button" onClick={() => (item ? setOpenId(item.id) : setSlot(name))} aria-label={`${SLOT_LABELS[name]}: ${item?.name || 'empty'}`} data-testid={`bag-slot-${name}`}>{item ? <ItemArt item={item} size={52} /> : <span className="play-item-art is-empty" style={{ width: 52, height: 52 }}><Icon id={SLOT_ICONS[name]} size={30} /></span>}<small>{SLOT_LABELS[name]}</small></button></li>; })}</ul>
+      <SetList equipment={equipment} />
       {better.changes.length ? <Button tone="primary" wide testId="bag-wear-best" disabled={busy} onClick={wearBest}>Wear the best ({better.changes.length} better)</Button>
         : items.length ? <p className="play-muted" data-testid="bag-best-worn">You wear your best.{better.otherWeapon ? ` ${better.otherWeapon.name} is stronger, but ${better.otherWeapon.combatLoadout?.role}.` : ''}</p> : null}</section>
     <section className="play-section"><header><h2>Potions</h2><p>{health.current}/{health.max} HP</p></header><Meter value={health.current} max={health.max} />{potions.length ? null : <div className="bag-none"><p className="play-muted">No potions left. You recover slowly on your own.</p><Button onClick={() => navigate({ view: 'town', place: 'heal' })}>Buy</Button></div>}<ul className="play-list">{potions.map((potion) => <li key={potion.id}><ItemArt item={potion} size={48} /><div><strong>{potion.name}</strong><small>+{potion.heal} HP, {potion.quantity} left</small></div><Button tone="primary" disabled={busy || health.current >= health.max} onClick={() => { shell.heal(potion.id); }}>Drink</Button></li>)}</ul></section>
     <section className="play-section" ref={gear}><header><h2>Equipment</h2>{loose.length > 1 ? <Button testId="bag-sell-several" disabled={busy} onClick={() => setPicked(new Set())}>Sell several</Button> : null}</header>
       {loose.length ? <Shelf {...shelf} items={loose} /> : null}
-      {shown.length ? <ul className="bag-grid">{shown.map((item) => <Tile key={item.id} item={item} isNew={fresh.has(item.id)} {...bagStatus(item, equipment[item.slot], role)} onClick={() => { fresh.delete(item.id); setOpenId(item.id); }} />)}</ul>
+      {shown.length ? <ul className="bag-grid">{shown.map((item) => <Tile key={item.id} item={item} isNew={fresh.has(item.id)} {...bagStatus(item, equipment, role)} onClick={() => { fresh.delete(item.id); setOpenId(item.id); }} />)}</ul>
         : <div className="play-empty"><p>{slot !== 'all' && loose.length ? `No other ${SLOT_LABELS[slot].toLowerCase()} in your Bag.` : items.length ? 'You wear all you own. Win a Hunt or buy something.' : 'Your Bag is empty. Win a Hunt or buy something to fill it.'}</p><Button tone="primary" onClick={() => navigate({ view: 'town', place: 'shop' })}>Go to the Shop</Button></div>}
     </section>
     <Sheet open={Boolean(chosen) && !selling} title={chosen?.name || ''} onClose={() => setOpenId(null)} testId="bag-item-sheet">{chosen ? <>
       <div className="play-worn"><ItemArt item={chosen} size={76} /><div><p className="play-tags"><span>{chosen.rarity || 'common'}</span><span>{SLOT_LABELS[chosen.slot] || 'Item'}</span><span>Strength {chosen.strength}</span>{chosen.progression?.level ? <span>Upgraded {chosen.progression.level}/{chosen.progression.maxLevel}</span> : null}</p>{chosen.combatLoadout ? <p><strong>{chosen.combatLoadout.role}</strong> {roleCopy(chosen.combatLoadout.role)}</p> : null}{chosen.effect?.code && chosen.effect.code !== 'none' ? <p>{chosen.effect.description}</p> : null}{chosen.wornBy ? <p>{chosen.wornBy} wears this.</p> : null}</div></div>
       <h3>{wearing ? 'You are wearing this' : worn ? `Compared with ${worn.name}` : 'You wear nothing here'}</h3>
-      {wearing ? <ul className="play-compare">{itemStats(chosen).map((stat) => <li key={stat.label} className="is-same"><span>{stat.label}</span><b>{stat.text}</b></li>)}</ul> : <Comparison rows={compareItems(chosen, worn)} />}
+      {wearing ? <ul className="play-compare">{itemStats(chosen).map((stat) => <li key={stat.label} className="is-same"><span>{stat.label}</span><b>{stat.text}</b></li>)}</ul> : <Comparison rows={compareItems(chosen, worn, equipment)} />}
+      <ItemSet item={chosen} equipment={equipment} wearing={wearing} />
       <div className="play-actions is-stacked">
         {wearing ? others ? <Button wide onClick={() => { setSlot(chosen.slot); setSort('strong'); setOpenId(null); gear.current?.scrollIntoView?.({ block: 'start' }); }}>See {others} other{others === 1 ? '' : 's'}</Button> : null
           : <Button tone="primary" wide disabled={busy} onClick={async () => { setOpenId(null); if (!await shell.quick.equip(chosen)) setOpenId((open) => open ?? chosen.id); }}>Equip</Button>}
@@ -148,6 +152,6 @@ export function BagScreen() {
       </div>
     </> : null}</Sheet>
     <Confirm open={Boolean(selling)} title={`Sell ${selling?.name}?`} confirmLabel={`Sell for ${selling?.sellValue} Gold`} cancelLabel="Keep it" busy={busy} onClose={() => setSelling(null)} testId="sell-confirm" onConfirm={sellOne}><p>You get {selling?.sellValue} Gold, and it is gone.</p></Confirm>
-    <BestSheet best={best} onClose={() => setBest(null)} />
+    <BestSheet best={best} equipment={equipment} onClose={() => setBest(null)} />
   </>;
 }

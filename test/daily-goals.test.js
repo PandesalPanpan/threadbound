@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ActivityStreamService } from '../src/application/ActivityStreamService.js';
 import { DailyGoalService } from '../src/application/DailyGoalService.js';
+import { DuelService } from '../src/application/DuelService.js';
 import { DungeonRunService } from '../src/application/DungeonRunService.js';
 import { EventBus } from '../src/application/EventBus.js';
 import { GameService } from '../src/application/GameService.js';
@@ -212,5 +213,18 @@ test('two players in a party get a goal to fight together, and one won fight cou
   parties.leaveParty(ben);
   assert.equal(f.view(ada).goals[1].label, 'Win 2 Dungeon fights');
   assert.equal(f.view(ada).goals[1].current, 1);
+  f.close();
+});
+
+test('a Duel between two players counts once for each of them', () => {
+  const f = fixture({ players: ['Ada', 'Ben', 'Cal'] });
+  const [ada, ben] = f.ids;
+  const progress = () => f.ids.map((id) => f.view(id).goals.find((goal) => goal.label === 'Finish a Duel').current);
+  assert.deepEqual(progress(), [0, 0, 0]);
+  const duels = new DuelService({ repository: f.repository, eventBus: { publish() {} }, now: f.now });
+  const event = duels.fightPlayers(ada, ben, 'goal-duel');
+  f.eventBus.publish(event);
+  f.eventBus.publish(event);
+  assert.deepEqual(progress(), [1, 1, 0]);
   f.close();
 });

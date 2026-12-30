@@ -1,8 +1,12 @@
 import { potionById } from '../content/PotionCatalog.js';
 import { projectHuntReceipt } from './HuntReceiptReadModel.js';
 import { projectCombatLoadout } from '../domain/CombatLoadoutPolicy.js';
+import { takeOne } from '../domain/AllowancePolicy.js';
 
 const MAX_CHAT_LENGTH = 500;
+/** Every message goes to every phone. Typed commands count too, so this only stops a flood. */
+const CHAT_PACE = Object.freeze({ atOnce: 10, everyMs: 1000 });
+const MOST_PACED = 2000;
 
 function titleize(value) {
   return String(value || '')
@@ -87,7 +91,9 @@ function relicTriggerCopy(trigger) {
 }
 
 export class ActivityStreamService {
-  constructor({ streamRepository, gameRepository }) {
+  constructor({ streamRepository, gameRepository, now = Date.now }) {
+    this.now = now;
+    this.pace = new Map();
     this.streamRepository = streamRepository;
     this.gameRepository = gameRepository;
   }
@@ -100,7 +106,8 @@ export class ActivityStreamService {
     return this.streamRepository.listPage({ limit, beforeId: before || null });
   }
 
-  postChat({ playerId, body }) {
+  /** `said` marks words spoken in the street, so "help" there is something to say and never a command. */
+  postChat({ playerId, body, said = false }) {
     const player = this.gameRepository.getPlayer(playerId);
     if (!player) throw new Error('Player not found.');
     const message = String(body ?? '').trim();
@@ -114,12 +121,16 @@ export class ActivityStreamService {
       error.code = 'invalid_chat_message';
       throw error;
     }
+    const allowance = takeOne(this.pace.get(player.id), this.now(), CHAT_PACE);
+    if (!allowance) throw Object.assign(new Error('Slow down a little.'), { code: 'chatting_too_fast' });
+    if (this.pace.size >= MOST_PACED) this.pace.clear();
+    this.pace.set(player.id, allowance);
     return this.streamRepository.append({
       kind: 'chat',
       actorPlayerId: player.id,
       actorName: player.displayName,
       body: message,
-      metadata: { source: 'player_chat' },
+      metadata: { source: said ? 'street' : 'player_chat' },
     });
   }
 
@@ -445,7 +456,7 @@ export class ActivityStreamService {
         return {
           actorPlayerId: event.playerId,
           actorName: 'THREADBOUND',
-          body: `${actorName || 'Adventurer'} dueled ${event.opponentName || 'a Guild Hall adventurer'}. ${event.receiptText || titleize(event.outcome)} · ${recordText}.`,
+          body: `${actorName || 'Adventurer'} dueled ${event.opponentName || 'a Guild Hall adventurer'} and ${{ win: 'won', loss: 'lost' }[event.outcome] || 'drew'} · ${recordText}.`,
         };
       }
       case 'HealthPotionUsed':

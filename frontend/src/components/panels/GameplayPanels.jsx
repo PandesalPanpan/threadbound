@@ -1,5 +1,7 @@
 import { openPlayView } from '../../screens/playRoute.js';
 import { useState } from 'react';
+import { usePlay } from '../../screens/playContext.js';
+import { AskForDuel } from '../../world/Duels.jsx';
 import { commandKey } from '../../api/client.js';
 import { compactText, findDungeon, resolveShellAsset } from '../../shell/presentation.js';
 import { PanelButton, RichCard, StateMessage } from '../common/RichCard.jsx';
@@ -44,6 +46,7 @@ export function HelpPanel({ onCommand }) {
     ['retreat', 'lv', 'Leave the Dungeon between rooms.'],
     ['codex', 'cx', 'Look up monsters, items, and Areas.'],
     ['world', null, 'World progress and your achievements.'],
+    ['news', null, 'What changed in the latest updates.'],
   ];
   return <RichCard kind="help" title="What you can do" subtitle="Tap one, or type its name in chat."><div className="shell-command-list">{commands.map(([command, alias, description]) => <button type="button" key={command} onClick={() => onCommand(command)}><strong>{commandTitle(command)}</strong><span>{description}{alias ? ` Short: ${alias}` : ''}</span><b>›</b></button>)}</div></RichCard>;
 }
@@ -161,10 +164,13 @@ function SimulatedProfile({ entry, assets }) {
 }
 
 export function LeaderboardPanel({ areas, assets, profileQuery = '', onRequest, busy = false }) {
+  const viewer = usePlay().shell?.dashboard?.character;
+  const viewerId = viewer?.id;
   const [selected, setSelected] = useState(null);
   const guildHall = guildHallFromAreas(areas);
   if (!guildHall) return <RichCard kind="leaderboard" title="Leaderboard"><StateMessage title="Guild Hall unavailable" copy="Travel to an Area with a Guild Hall." /></RichCard>;
-  const entries = guildHall.leaderboard || [];
+  // Your own row follows your last tap.
+  const entries = (guildHall.leaderboard || []).map((entry) => (entry.id === viewerId ? { ...entry, visualAssetId: viewer.visualAssetId, title: viewer.title } : entry));
   const queriedProfile = profileQuery ? entries.find((entry) => [entry.id, entry.name].some((value) => String(value || '').trim().toLowerCase() === profileQuery.trim().toLowerCase() && entry.isSimulated)) : null;
   const visibleProfile = selected || queriedProfile;
   const duel = async (entry) => {
@@ -174,7 +180,7 @@ export function LeaderboardPanel({ areas, assets, profileQuery = '', onRequest, 
     const payload = await onRequest(`profile ${entry.name}`, '/api/areas');
     if (payload) setSelected(entry);
   };
-  return <RichCard kind="leaderboard" title="Leaderboard" subtitle={`${guildHall.name || 'Guild Hall'} rankings`} testId="leaderboard-rich-card"><div className="shell-leaderboard-list" data-testid="leaderboard-list">{entries.map((entry) => <article className="shell-leaderboard-row" key={entry.id} data-testid={`leaderboard-row-${entry.id}`}><span className="shell-leaderboard-place">#{entry.placement}</span><AssetThumb entity={entry} assets={assets} kinds={['character', 'npc']} alt={`${entry.name} portrait`} className="shell-leaderboard-avatar" /><div className="shell-leaderboard-copy"><div className="shell-leaderboard-name"><strong>{entry.name}</strong><span>{entry.isSimulated ? 'Rival' : 'Player'}</span>{entry.strongRival ? <em>Veteran rival</em> : null}</div><div className="shell-leaderboard-metrics">{leaderboardMetric('Lv', entry.level)}{leaderboardMetric('Hunts', entry.huntCount)}{leaderboardMetric('Area', entry.highestUnlockedAreaNumber)}{leaderboardMetric('Achievements', entry.achievementCount)}</div><div className="shell-leaderboard-metrics">{leaderboardMetric('ATK', entry.power?.attack)}{leaderboardMetric('DEF', entry.power?.defense)}{leaderboardMetric('Gear', `${entry.power?.equippedCount || 0}/5`)}</div></div>{entry.isSimulated ? <div className="shell-leaderboard-actions" aria-label={`${entry.name} actions`}><PanelButton disabled={busy} onClick={() => selected?.id === entry.id ? setSelected(null) : inspect(entry)} testId={`leaderboard-profile-${entry.id}`}>{selected?.id === entry.id ? 'Close' : 'Profile'}</PanelButton><PanelButton primary disabled={busy} onClick={() => duel(entry)} testId={`leaderboard-duel-${entry.id}`}>{entry.strongRival ? 'Duel rival' : 'Duel'}</PanelButton></div> : null}{visibleProfile?.id === entry.id ? <SimulatedProfile entry={entry} assets={assets} /> : null}</article>)}</div></RichCard>;
+  return <RichCard kind="leaderboard" title="Leaderboard" subtitle="Duels are team against team. A rival brings as many teammates as you do." testId="leaderboard-rich-card"><div className="shell-leaderboard-list" data-testid="leaderboard-list">{entries.map((entry) => <article className="shell-leaderboard-row" key={entry.id} data-testid={`leaderboard-row-${entry.id}`}><span className="shell-leaderboard-place">#{entry.placement}</span><AssetThumb entity={entry} assets={assets} kinds={['character', 'npc']} alt={`${entry.name} portrait`} className="shell-leaderboard-avatar" /><div className="shell-leaderboard-copy"><div className="shell-leaderboard-name"><strong>{entry.name}</strong>{entry.title ? <b className="hero-title">{entry.title}</b> : null}<span>{entry.isSimulated ? 'Rival' : 'Player'}</span>{entry.strongRival ? <em>Veteran rival</em> : null}</div><div className="shell-leaderboard-metrics">{leaderboardMetric('Lv', entry.level)}{leaderboardMetric('Hunts', entry.huntCount)}{leaderboardMetric('Area', entry.highestUnlockedAreaNumber)}{leaderboardMetric('Achievements', entry.achievementCount)}</div><div className="shell-leaderboard-metrics">{leaderboardMetric('ATK', entry.power?.attack)}{leaderboardMetric('DEF', entry.power?.defense)}{leaderboardMetric('Gear', `${entry.power?.equippedCount || 0}/5`)}</div></div>{entry.isSimulated ? <div className="shell-leaderboard-actions" aria-label={`${entry.name} actions`}><PanelButton disabled={busy} onClick={() => selected?.id === entry.id ? setSelected(null) : inspect(entry)} testId={`leaderboard-profile-${entry.id}`}>{selected?.id === entry.id ? 'Close' : 'Profile'}</PanelButton><PanelButton primary disabled={busy} onClick={() => duel(entry)} testId={`leaderboard-duel-${entry.id}`}>{entry.strongRival ? 'Duel rival' : 'Duel'}</PanelButton></div> : null}{!entry.isSimulated && entry.id !== viewerId ? <div className="shell-leaderboard-actions" aria-label={`${entry.name} actions`}><AskForDuel player={{ id: entry.id, name: entry.name, level: entry.level, visualAssetId: entry.visualAssetId }} Tap={PanelButton} /></div> : null}{visibleProfile?.id === entry.id ? <SimulatedProfile entry={entry} assets={assets} /> : null}</article>)}</div></RichCard>;
 }
 
 export function QuestPanel({ quests, onRequest, busy = false }) {

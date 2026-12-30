@@ -609,7 +609,7 @@ test('two Weavers clear the first Area gate, travel, and meet a stronger Area 2 
     await expect(finalDuelReplay.locator('[data-testid^="shared-battle-mana-"]')).toHaveCount(2);
     await expect(finalDuel.locator('[data-testid^="duel-loadout-"]')).not.toHaveCount(0);
     await expect(finalDuelReplay).toHaveAttribute('data-replay-state', 'complete', { timeout: 30000 });
-    await expect(finalDuelReplay.getByTestId('shared-battle-result')).toContainText(/VICTORY|DEFEAT|DRAW/);
+    await expect(finalDuelReplay.getByTestId('shared-battle-result')).toContainText(/Victory.*You beat|Defeat.*beat you|Draw.*Nobody won/);
   } finally {
     for (const context of [leaderContext, partnerContext]) {
       try {

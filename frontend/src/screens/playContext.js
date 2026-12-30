@@ -4,6 +4,14 @@ import { createContext, useContext, useSyncExternalStore } from 'react';
 export const PlayContext = createContext({ route: { view: 'home' }, navigate: () => {}, back: () => {}, shell: null, homeActive: true });
 export const usePlay = () => useContext(PlayContext);
 
+/** The art list by itself. It never changes while playing, so figures and icons are not drawn again for every chat message. */
+export const AssetsContext = createContext([]);
+export const useAssets = () => useContext(AssetsContext);
+
+/** The player's own Hero, only as id and picture. It changes when they choose another look. */
+export const OwnHeroContext = createContext({ id: null, visualAssetId: null });
+export const useOwnHero = () => useContext(OwnHeroContext);
+
 /** Fights already in the chat, by battle id, so one can open full screen. */
 const fights = new Map();
 const listeners = new Set();

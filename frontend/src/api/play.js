@@ -34,9 +34,9 @@ export const getActiveRun = () => api('/api/dungeon-runs/active');
 /** Also answers for a finished run, which `active` no longer knows about. */
 export const getRun = (runId) => api(`/api/dungeon-runs/${segment(runId)}`);
 export const getRunPreview = (dungeonId) => api(`/api/dungeon-runs/preview/${segment(dungeonId)}`);
-export const startRun = (dungeonId) => mutate('/api/dungeon-runs', { dungeonId });
+export const startRun = (dungeonId, level = 1) => mutate('/api/dungeon-runs', { dungeonId, level });
 
-export const RUN_ACTIONS = Object.freeze(['move', 'formation', 'ready', 'fight', 'card', 'buy', 'rest', 'potion', 'heal', 'continue', 'leave']);
+export const RUN_ACTIONS = Object.freeze(['move', 'formation', 'ready', 'fight', 'card', 'buy', 'rest', 'event', 'potion', 'heal', 'continue', 'leave']);
 
 /** Every run command carries the version the player was looking at. */
 export function runCommand(run, action, body = {}) {
@@ -47,6 +47,10 @@ export function runCommand(run, action, body = {}) {
 export const getAutoHunt = () => api('/api/auto-hunt');
 export const startAutoHunt = (settings) => mutate('/api/auto-hunt', settings);
 export const stopAutoHunt = () => mutate('/api/auto-hunt/stop');
+
+export const getRaid = () => api('/api/raid');
+export const attackRaid = (raidId) => mutate(`/api/raid/${segment(raidId)}/attack`);
+export const openRaidChest = (raidId) => mutate(`/api/raid/${segment(raidId)}/chest`);
 
 /** The view inside a reply, whether the server sends it bare or under a name. */
 export const teamFrom = (payload) => payload?.team?.fighters ? payload.team : payload?.fighters ? payload : null;

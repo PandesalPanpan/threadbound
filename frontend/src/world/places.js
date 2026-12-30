@@ -33,6 +33,19 @@ export function landFor({ gates = [], people = [] }) {
   ];
 }
 
+/** Where the Hero stops: beside a person, before the hunting field so its sign stays free, and in front of any other door. */
+export function standBy(spot, from) {
+  if (spot.kind === 'field') return spot.x - 104;
+  return spot.npc ? spot.x + (from < spot.x ? -46 : 46) : spot.x;
+}
+
+/** Next to another Hero, on the side you come from, without making them step aside. Whoever is there already stays. */
+export function placeBeside(x, from) {
+  if (Math.abs(from - x) <= SPOT_WIDTH * 1.5) return from;
+  const left = x - SPOT_WIDTH;
+  return from < x && left >= 40 || x + SPOT_WIDTH > LAND.width - 40 ? left : x + SPOT_WIDTH;
+}
+
 /** A short dash, never a wait: at most a quarter of a second, however far. */
 export function runTime(from, to) {
   return Math.min(260, Math.round(Math.abs(to - from) * 0.9));

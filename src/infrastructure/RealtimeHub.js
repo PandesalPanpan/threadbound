@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
 
+/** Phones only listen here. Nothing they send is read, so nothing long is accepted. */
+const MOST_HEARD_BYTES = 1024;
+
 export class RealtimeHub {
   constructor({ heartbeatMs = 15000, tokenTtlMs = 60000 } = {}) {
     this.sseClients = new Map();
@@ -66,7 +69,7 @@ export class RealtimeHub {
 
   attachWebSocketServer(server, { path = '/ws' } = {}) {
     if (this.webSocketServer) return this.webSocketServer;
-    const socketServer = new WebSocketServer({ noServer: true });
+    const socketServer = new WebSocketServer({ noServer: true, maxPayload: MOST_HEARD_BYTES });
     this.webSocketServer = socketServer;
 
     server.on('upgrade', (request, socket, head) => {

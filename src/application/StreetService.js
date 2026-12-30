@@ -1,4 +1,4 @@
-import { MOST_NAMED, streetSpot, takeWalk } from '../domain/StreetPolicy.js';
+import { MOST_NAMED, streetEmote, streetSpot, takeWalk } from '../domain/StreetPolicy.js';
 
 function refuse(code, message) {
   return Object.assign(new Error(message), { code });
@@ -33,7 +33,7 @@ export class StreetService {
     if (!person) {
       const looks = this.describe(playerId);
       if (!looks) return;
-      person = { id: playerId, ...looks, x: null, area: null, connections: 0, allowance: null, leaving: null };
+      person = { id: playerId, ...looks, x: null, area: null, connections: 0, allowance: null, emotes: null, acting: null, leaving: null };
       this.people.set(playerId, person);
       this.#enter(person, this.areaOf(playerId));
     }
@@ -67,6 +67,14 @@ export class StreetService {
     this.send(this.#scene(person), [playerId]);
   }
 
+  /** A new look or title. Everyone here gets the person anew, as when somebody arrives. */
+  changed(playerId) {
+    const person = this.people.get(playerId);
+    if (!person) return;
+    Object.assign(person, { title: null }, this.describe(playerId));
+    this.#tell(person, 'came');
+  }
+
   walk(playerId, x) {
     const spot = streetSpot(x);
     if (spot === null) throw refuse('invalid_spot', 'That is not a place on the street.');
@@ -78,6 +86,21 @@ export class StreetService {
     if (person.x === spot) return;
     person.x = spot;
     this.#tell(person, 'moved');
+  }
+
+  /** A wave or a dance, for whoever is looking now. It is kept nowhere. `atId` is someone it is meant for, if they are here. */
+  emote(playerId, name, atId = null) {
+    const emote = streetEmote(name);
+    if (!emote) throw refuse('invalid_emote', 'Your Hero does not know that one.');
+    const person = this.people.get(playerId);
+    if (!person) return;
+    const emotes = takeWalk(person.emotes, this.now());
+    if (!emotes) throw refuse('emoting_too_fast', 'Slow down a little.');
+    person.emotes = emotes;
+    // Alone in the street, nobody is there to see it, now or in a moment.
+    if (this.streets.get(person.area).size === 1) return;
+    person.acting = this.together(playerId, atId) ? [emote, atId] : [emote];
+    this.#tell(person, 'acted');
   }
 
   /** Both players are in the same street right now. Any other answer would tell who is online elsewhere. */
@@ -108,6 +131,7 @@ export class StreetService {
 
   #enter(person, area) {
     person.area = area;
+    person.acting = null;
     if (!this.streets.has(area)) this.streets.set(area, new Map());
     this.streets.get(area).set(person.id, person);
     this.#tell(person, 'came');
@@ -123,8 +147,9 @@ export class StreetService {
   #tell(person, what) {
     if (!this.news.has(person.area)) this.news.set(person.area, new Map());
     const news = this.news.get(person.area);
-    // Someone who arrived in this beat is told about in full, wherever they walked since.
-    if (what !== 'moved' || news.get(person.id) !== 'came') news.set(person.id, what);
+    // Someone who arrived in this beat is told about in full, wherever they walked since. An emote only adds to what is told.
+    const told = news.get(person.id);
+    if (!told || !['moved', 'acted'].includes(what) || (told === 'acted' && what === 'moved')) news.set(person.id, what);
     if (this.beat) return;
     this.beat = setTimeout(() => this.#flush(), this.beatMs);
     this.beat.unref?.();
@@ -140,9 +165,14 @@ export class StreetService {
       if (!street || (street.size === 1 && changes.size === 1 && changes.has([...street.keys()][0]))) continue;
       const message = { type: 'street', area, count: street.size, came: [], moved: [], left: [] };
       for (const [id, what] of changes) {
+        const person = street.get(id);
+        if (person?.acting) {
+          (message.acted ||= []).push([id, ...person.acting]);
+          person.acting = null;
+        }
         if (what === 'left') message.left.push(id);
-        else if (what === 'came') message.came.push(seen(street.get(id)));
-        else message.moved.push([id, street.get(id).x]);
+        else if (what === 'came') message.came.push(seen(person));
+        else if (what === 'moved') message.moved.push([id, person.x]);
       }
       this.send(message, [...street.keys()]);
     }
@@ -150,6 +180,6 @@ export class StreetService {
 }
 
 /** Everything other players learn. The Leaderboard shows the same. */
-function seen({ id, name, level, visualAssetId, x }) {
-  return { id, name, level, visualAssetId, x };
+function seen({ id, name, level, title, visualAssetId, x }) {
+  return { id, name, level, ...(title ? { title } : {}), visualAssetId, x };
 }

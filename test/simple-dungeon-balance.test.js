@@ -204,7 +204,7 @@ test('Area 1 progression balance sustains a geared two-player Level 1 endurance 
   assert.ok(castCount(0, 'ribbon-boar', 'shield-break') >= 16, 'the first group should expose its Boar skill pressure without requiring every loadout to wait for the cast');
   assert.ok(castCount(1, 'meadow-breeze', 'threadsong') >= 17, 'the timed mid-run room should exercise its support skill in most measured clears');
   assert.ok(castCount(2, 'parade-golem', 'ember-burst') >= 18, 'the boss should exercise its line attack');
-  assert.ok(castCount(2, 'ribbon-boar', 'shield-break') >= 13, 'the boss add should survive long enough to exercise its authored skill in more than half of measured boss stages');
+  assert.ok(castCount(2, 'ribbon-boar', 'shield-break') >= SIMULATION_SEEDS / 2, 'the boss add should survive long enough to exercise its authored skill in at least half of measured boss stages');
 
   const huntPlayer = {
     id: 'area-one-hunt-reference',

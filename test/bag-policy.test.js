@@ -61,6 +61,6 @@ test('the Bag sorts by strength on request, keeps teammates’ gear last, and sa
   const items = [gear('new', 'helmet', { defenseBonus: 1 }), gear('mates', 'helmet', { defenseBonus: 9 }, { wornBy: 'Orla' }), gear('strong', 'helmet', { defenseBonus: 5 })];
   assert.deepEqual(ids(sortBag(items)), ['new', 'strong', 'mates']);
   assert.deepEqual(ids(sortBag(items, 'strong')), ['strong', 'new', 'mates']);
-  assert.deepEqual(sortBag(items).map((item) => bagStatus(item, worn, 'frontline').note), ['Worse −2', 'Better +2', 'On Orla']);
-  assert.equal(bagStatus(weapon('bow', 9, 'ranged'), null, 'frontline').note, 'ranged');
+  assert.deepEqual(sortBag(items).map((item) => bagStatus(item, { helmet: worn }, 'frontline').note), ['Worse −2', 'Better +2', 'On Orla']);
+  assert.equal(bagStatus(weapon('bow', 9, 'ranged'), {}, 'frontline').note, 'ranged');
 });

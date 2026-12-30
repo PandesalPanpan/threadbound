@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { GuildHallService } from '../src/application/GuildHallService.js';
+import { SQLiteSimulatedAdventurerRepository } from '../src/infrastructure/SQLiteSimulatedAdventurerRepository.js';
 import { rankLeaderboardEntries } from '../src/domain/LeaderboardRankingPolicy.js';
 import { TownService } from '../src/application/TownService.js';
 import { SQLiteActivityStreamRepository } from '../src/infrastructure/SQLiteActivityStreamRepository.js';
@@ -87,5 +89,39 @@ test('Guild Hall leaderboard combines humans and simulated adventurers from pers
     assert.equal(leaderboard[0].id, 'guild-rook', 'the intentionally strong veteran should lead the foundation standings');
   } finally {
     repository.close();
+  }
+});
+
+test('a crowded leaderboard stays small and quick, and you always see yourself as you are now', () => {
+  let index = 0;
+  const repository = new SQLiteGameRepository({ filename: ':memory:', idFactory: () => `human-${String(++index).padStart(3, '0')}` });
+  try {
+    let at = Date.UTC(2026, 0, 1);
+    const players = Array.from({ length: 80 }, (_, count) => repository.getOrCreatePlayer({ threadedUserId: `user-${count}`, displayName: `Player ${count}` }));
+    const progression = new SQLitePlayerProgressionRepository({ database: repository.db });
+    for (const player of players.slice(0, 70)) progression.addExperience(player.id, 160);
+    const guildHall = new GuildHallService({ repository: new SQLiteSimulatedAdventurerRepository({ database: repository.db }), gameRepository: repository, nowFactory: () => new Date(at), keepRowsMs: 10_000 });
+    const board = (viewer) => guildHall.browse('area-1-town', viewer.id).leaderboard;
+    const [me, friend, last] = [players[0], players[1], players.at(-1)];
+
+    const seen = board(last);
+    assert.equal(seen.filter((entry) => entry.placement > 50 && !entry.isSimulated).length, 1);
+    assert.ok(seen.find((entry) => entry.id === last.id).placement > 70, 'the real place, not the last one shown');
+    assert.equal(seen.filter((entry) => entry.isSimulated).length, 3, 'every rival can be found for a Duel');
+
+    let built = 0;
+    const getPlayer = repository.getPlayer.bind(repository);
+    repository.getPlayer = (id) => { built += 1; return getPlayer(id); };
+    progression.addExperience(me.id, 5000);
+    progression.addExperience(friend.id, 9000);
+    const level = (entries, player) => entries.find((entry) => entry.id === player.id).level;
+    const mine = board(me);
+    assert.ok(level(mine, me) > level(seen, me), 'my own new level shows at once');
+    assert.equal(level(mine, friend), level(seen, friend), 'somebody else may be a few seconds old');
+    assert.ok(built <= 2, `only my own row was built again, not ${built}`);
+    at += 10_000;
+    assert.ok(level(board(me), friend) > level(mine, friend));
+  } finally {
+    repository.db.close();
   }
 });

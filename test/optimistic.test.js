@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sameContent } from '../frontend/src/shell/sameContent.js';
-import { guessBank, guessDismiss, guessEquip, guessHire, guessLock, guessPotion, guessPurchase, guessQuestAccepted, guessRunCommand, guessSell, guessTeamEquip, guessUpgrade, guessWearBest, isArriving, withGuesses } from '../frontend/src/shell/optimistic.js';
+import { guessBank, guessDismiss, guessEquip, guessHire, guessLock, guessLook, guessPotion, guessPurchase, guessQuestAccepted, guessRunCommand, guessSell, guessTeamEquip, guessTitle, guessTitlesSeen, guessUpgrade, guessWearBest, isArriving, withGuesses } from '../frontend/src/shell/optimistic.js';
 import { battleCost, nextRooms } from '../frontend/src/screens/presentation.js';
 import { createPlayServer } from './fixtures/play-contract.js';
 
@@ -159,4 +159,12 @@ test('an unchanged chat entry is recognised, and any difference is not', () => {
   assert.equal(sameContent({ a: undefined }, { b: undefined }), false);
   assert.equal(sameContent({ a: [] }, { a: {} }), false);
   assert.equal(sameContent(undefined, entry()), false);
+});
+
+test('a look and a title show on the tap and touch nothing else', () => {
+  const answer = { ...dashboard({ visualAssetId: 'character.road-sellsword.v1', title: null }), titleNews: [{ id: 'wolfbane', name: 'Wolfbane' }] };
+  const shown = withGuesses(answer, [guessLook({ visualAssetId: 'character.trail-hunter.v1' }), guessTitle({ id: 'wolfbane', name: 'Wolfbane' })]);
+  assert.deepEqual(shown, { ...answer, titleNews: [], character: { ...answer.character, visualAssetId: 'character.trail-hunter.v1', title: 'Wolfbane' } });
+  assert.equal(withGuesses(shown, [guessTitle(null)]).character.title, null);
+  assert.deepEqual(withGuesses(answer, [guessTitlesSeen()]), { ...answer, titleNews: [] });
 });

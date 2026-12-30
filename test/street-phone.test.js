@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { STREET_WIDTH } from '../src/domain/StreetPolicy.js';
 import { TOWN_CATALOG, projectTown } from '../src/content/TownCatalog.js';
-import { LAND, MOST_DRAWN, landFor, placeNeighbours, standingSpots } from '../frontend/src/world/places.js';
+import { LAND, MOST_DRAWN, landFor, placeBeside, placeNeighbours, standBy, standingSpots } from '../frontend/src/world/places.js';
 import { createStreet } from '../frontend/src/world/street.js';
 
 const person = (id, x = null) => ({ id, name: id, level: 1, x });
@@ -95,4 +95,30 @@ test('walks are reported rarely, always the last one, and only when somebody is 
   street.receive({ type: 'street', area: 2, you: 'me', x: null, count: 2, came: [person('bo')] });
   pass(5_000);
   assert.deepEqual(state.reports, [100, 300], 'a place in the last Area means nothing here');
+});
+
+test('the Hero never stands on the Hunt sign, and walks up to others without pushing them aside', () => {
+  const field = everyArea[0].find((spot) => spot.kind === 'field');
+  assert.ok(field.x - standBy(field, 735) > 90);
+  assert.deepEqual([standBy({ npc: {}, x: 500 }, 100), standBy({ npc: {}, x: 500 }, 900), standBy({ kind: 'shop', x: 880 }, 100)], [454, 546, 880]);
+  const spots = standingSpots(everyArea[0]);
+  for (const x of spots) for (const from of [0, x - 100, x, x + 100, LAND.width]) {
+    const beside = placeBeside(x, from);
+    assert.ok(beside === from || (beside >= 40 && beside <= LAND.width - 40 && Math.abs(beside - x) === 88));
+    if (beside !== from) assert.equal(placeNeighbours([person('ana', x)], { spots, mine: beside }).get('ana').x, x);
+  }
+});
+
+test('emotes reach the drawing once, never your own, and are sent only when somebody is there', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const seen = [];
+  const sent = [];
+  const street = createStreet({ report: () => {}, act: (...act) => sent.push(act), emoted: (...act) => seen.push(act), away: () => false });
+  street.emote('wave');
+  street.receive({ type: 'street', area: 1, you: 'me', x: null, count: 2, came: [person('ana')] });
+  street.emote('wave', 'ana');
+  assert.deepEqual(sent, [['wave', 'ana']]);
+  street.receive({ type: 'street', area: 1, count: 2, came: [], moved: [], left: [], acted: [['ana', 'dance'], ['me', 'cheer'], ['ana', 'wave', 'me']] });
+  street.receive({ type: 'street', area: 2, count: 2, came: [], moved: [], left: [], acted: [['far', 'dance']] });
+  assert.deepEqual(seen, [['ana', 'dance', false], ['ana', 'wave', true]]);
 });

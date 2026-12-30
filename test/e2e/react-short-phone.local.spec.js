@@ -1,5 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { fillTheChat } from './helpers/crowd.js';
 import { createPlayServer } from '../fixtures/play-contract.js';
 import { expectPhoneReady, installPlayServer, signIn } from './helpers/play-mock.js';
 
@@ -93,9 +94,9 @@ test("another player's message does not pull a running fight off the screen", as
   await other.close();
 });
 
-test('a Hunt comes into view from far up the chat, and long cards open at their title', async ({ page }) => {
+test('a Hunt comes into view from far up the chat, and long cards open at their title', async ({ page, playwright, baseURL }) => {
   await start(page, 'm', SHORT_PHONES[0]);
-  for (let index = 0; index < 32; index += 1) await page.request.post('/api/stream/messages', { data: { body: `filler ${index}` } });
+  await fillTheChat(playwright, baseURL);
   await page.reload();
   const log = page.getByTestId('adventure-stream-log');
   await expect(log).toContainText('filler 31');

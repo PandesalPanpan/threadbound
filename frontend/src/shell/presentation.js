@@ -64,6 +64,9 @@ export const COMMAND_ALIASES = Object.freeze({
   wallet: 'honey',
   codex: 'codex',
   cx: 'codex',
+  news: 'news',
+  updates: 'news',
+  changelog: 'news',
 });
 
 export const QUICK_COMMANDS = Object.freeze([

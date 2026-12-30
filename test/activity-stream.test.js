@@ -36,6 +36,20 @@ test('chat rejects empty and oversized messages', () => {
   assert.throws(() => service.postChat({ playerId: a.id, body: 'x'.repeat(MAX_CHAT_LENGTH + 1) }), (error) => error.code === 'invalid_chat_message');
 });
 
+test('one player cannot flood every phone with messages, and nobody else is held up', () => {
+  const { service, a, b } = setup();
+  let at = 1_000_000;
+  service.now = () => at;
+  const say = (player) => service.postChat({ playerId: player.id, body: 'hi' });
+  for (let count = 0; count < 10; count += 1) say(a);
+  assert.throws(() => say(a), (error) => error.code === 'chatting_too_fast');
+  assert.equal(say(b).body, 'hi');
+  at += 1000;
+  say(a);
+  assert.throws(() => say(a), (error) => error.code === 'chatting_too_fast');
+  assert.equal(service.recent().length, 12);
+});
+
 test('status, inventory, and shop views are immutable public snapshots', () => {
   const { service, a } = setup();
   const status = service.recordStatusView({

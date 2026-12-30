@@ -1,0 +1,62 @@
+/* What Heroes in the street say and show. Only transform and opacity move, and it is gone in seconds. */
+.act { position: relative; display: block; }
+.act__body { display: block; transform-origin: 50% 88%; }
+/* One round each, as long as the symbol: the phone's main thread wakes up wherever an animation starts, repeats, or ends. */
+.act__body.is-wave { animation: act-wave 1.6s ease-in-out; }
+.act__body.is-cheer { animation: act-cheer 1.6s ease-out; }
+.act__body.is-laugh { animation: act-laugh 1.6s ease-in-out; }
+.act__body.is-dance { animation: act-dance 1.6s ease-in-out; }
+.act__body.is-thumbs { animation: act-thumbs 1.6s ease-out; }
+.act__body.is-sleepy { animation: act-sleepy 1.6s ease-in-out; }
+@keyframes act-wave { 0%, 80%, 100% { transform: none; } 16%, 48% { transform: rotate(-7deg); } 32%, 64% { transform: rotate(7deg); } }
+@keyframes act-cheer { 0%, 28%, 56%, 84%, 100% { transform: none; } 14%, 42%, 70% { transform: translateY(-18px) scale(1.03, 1.06); } }
+@keyframes act-laugh { 0%, 24%, 48%, 72%, 100% { transform: none; } 12%, 36%, 60%, 84% { transform: translateY(-5px) rotate(3deg); } }
+@keyframes act-dance { 0%, 22%, 44%, 66%, 88%, 100% { transform: none; } 11%, 55% { transform: translate(-10px, -8px) rotate(-9deg); } 33%, 77% { transform: translate(10px, -8px) rotate(9deg); } }
+@keyframes act-thumbs { 0%, 40%, 100% { transform: none; } 16% { transform: translateY(-14px) scale(1.04); } }
+@keyframes act-sleepy { 0%, 100% { transform: none; } 45%, 75% { transform: translateY(3px) rotate(11deg); } }
+
+.act__symbol { position: absolute; z-index: 1; top: -26px; left: calc(50% + 4px); pointer-events: none; animation: act-symbol 1.6s ease-out both; }
+@keyframes act-symbol { 0% { transform: translateY(16px) scale(.3); opacity: 0; } 18% { transform: translateY(-3px) scale(1.15); opacity: 1; } 28%, 80% { transform: none; opacity: 1; } 100% { transform: translateY(-12px); opacity: 0; } }
+/* The symbol makes room for the words. */
+.act:has(.act__over) .act__symbol { top: 34px; left: 72%; }
+.act svg, .street-bar svg { display: block; }
+.emote-art :is(path, circle, ellipse), .world .emote-art :is(path, circle, ellipse) { fill: var(--bone); stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.emote-art.emote-art .is-gold { fill: var(--gold); }
+.emote-art.emote-art .is-moss { fill: var(--moss); }
+.emote-art.emote-art .is-slate { fill: var(--slate); }
+.emote-art.emote-art .is-dark { fill: #7c2b26; }
+.emote-art.emote-art .is-line { fill: none; }
+.emote-art.emote-art .is-thick { stroke-width: 13; }
+.emote-art.emote-art .is-chalk { fill: none; stroke: var(--bone); stroke-width: 5.5; }
+
+/* A bubble is simply there: moving it in would cost more than everything else about it. It stands a line higher for every one beside it, and leans in from the edge of the screen. */
+.act__over { position: absolute; z-index: 2; bottom: calc(100% + 2px + 50px * var(--line)); left: 50%; width: 156px; margin-left: calc(-78px + var(--shift)); display: grid; justify-items: center; pointer-events: none; text-align: center; }
+.world__hero .act__over { bottom: calc(100% - 14px + 50px * var(--line)); }
+.act__over > span { position: relative; max-width: 156px; padding: 4px 8px; color: var(--paper-ink); background: var(--bone); border: 2px solid var(--ink); border-radius: 9px; font-size: 14px; font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; }
+.act__over > span > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.act__over.is-say::after, .act__over.is-wave::after { content: ''; position: absolute; bottom: -5px; left: calc(50% - var(--shift) - 6px); width: 10px; height: 10px; background: var(--bone); border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.act__over.is-wave > span { font-style: italic; }
+.act__over.is-moment > span { background: var(--gold); font-size: 16px; font-weight: 800; }
+.act__over.is-moment { animation: act-moment .5s ease-out; }
+.act__over.is-moment::before { content: ''; position: absolute; top: calc(50% - 60px); left: calc(50% - 60px); width: 120px; height: 120px; border-radius: 50%; background: repeating-conic-gradient(var(--gold) 0 14deg, transparent 14deg 36deg); opacity: 0; animation: act-rays .9s ease-out; }
+@keyframes act-moment { 0% { transform: translateY(14px) scale(.4); opacity: 0; } 55% { transform: translateY(-4px) scale(1.15); opacity: 1; } }
+@keyframes act-rays { 0% { transform: scale(.2); opacity: .95; } 100% { transform: scale(1.35) rotate(24deg); opacity: 0; } }
+/* Words pass in front of the signs and of whoever stands beside them. */
+.world__other:has(.act__over) { z-index: 3; }
+
+.play-screen > .street-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-inline: -16px !important; padding: 6px 8px; max-width: none; background: var(--ink); }
+.street-bar button { display: grid; flex: 0 0 auto; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--bone); background: none; border: 0; border-radius: 6px; }
+.street-bar button:active { background: var(--panel-2); }
+.street-bar button.is-say { flex: 1 1 52px; max-width: 160px; margin-right: 2px; background: var(--panel); font-weight: 750; }
+.street-bar input { flex: 1 1 0; min-width: 0; height: 44px; padding: 0 12px; color: var(--paper-ink); background: var(--paper); border: 0; border-radius: 6px; font: 600 16px var(--tb-font); }
+.street-bar input::placeholder { color: #6d5d50; }
+.street-bar button.is-send { width: 60px; color: var(--paper-ink); background: var(--gold); font-weight: 750; }
+.street-bar button:disabled { opacity: .5; }
+.street-bar p { flex: 1 0 100%; padding: 2px 4px; color: #ef9a8c; }
+
+/* The two ends of the street, one tap away. */
+.world__ways { position: absolute; z-index: 4; top: 8px; right: 8px; display: flex; gap: 6px; }
+.world__ways button { min-height: 44px; padding: 0 12px; color: var(--bone); background: rgba(23, 28, 34, .82); border: 0; border-radius: 6px; font-size: 15px; font-weight: 700; }
+.world__ways button[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .act__body, .act__symbol, .act__over, .act__over::before { animation: none !important; } }

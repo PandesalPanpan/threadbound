@@ -71,6 +71,7 @@ jobs:
         with:
           push: true
           labels: org.opencontainers.image.revision=${{ github.sha }}
+          build-args: THREADBOUND_VERSION=${{ github.sha }}
           tags: |
             ghcr.io/pandesalpanpan/threadbound:sha-${{ github.sha }}
             ${{ steps.newest.outputs.tag }}
