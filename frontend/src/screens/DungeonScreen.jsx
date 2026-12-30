@@ -10,7 +10,7 @@ import { guessRunCommand } from '../shell/optimistic.js';
 import { usePlay } from './playContext.js';
 import { NODE_KINDS, battleCost, canFight, itemStats, itemSummary, joinNames, layoutMap, nextRooms, placeFighter, placementsFor, riskLines, roomKind, runEnding, runStage, sameRoom, groupThreat } from './presentation.js';
 import { AreaStrip } from '../world/World.jsx';
-import { Traits } from './TeamScreen.jsx';
+import { Traits } from './Traits.jsx';
 import { Button, Candle, Confirm, Failure, Figure, Gold, Icon, ItemArt, Loading, Meter, Notice, ScreenHead, Sheet } from './ui.jsx';
 import { prepareView, rememberedView, useRemoteView } from './useRemoteView.js';
 
@@ -259,7 +259,7 @@ function Prepare({ run, viewerId, busy, act }) {
   return <div className="run-prepare">
         <FormationBoard fighters={team} enemies={enemies} ownerPlayerId={viewerId} selectedId={selectedId} onSelect={setSelectedId} onPlace={place} disabled={busy || (party && me?.ready)} label="The room. Enemies at the top, your team at the bottom." />
     <ul className="run-threat" aria-label="Enemies here">{groupThreat(run.enemies).map((enemy) => <li key={enemy.name}><Figure entity={enemy} side="foe" size={56} base={false} /><span><b>{enemy.count > 1 ? `${enemy.count} × ` : ''}{enemy.name}</b><small>{enemy.maxHp} HP, {enemy.attack} Attack</small>{enemy.behavior ? <small>{enemy.behavior}</small> : null}</span></li>)}</ul>
-    <Traits traits={run.traits} />
+    <Traits traits={run.traits} fighters={run.team} />
     <ul className="run-hp">{run.team.filter((fighter) => fighter.hp > 0).map((fighter) => <li key={fighter.id}><b>{fighter.id === ownHero?.id ? 'You' : fighter.name}</b><Meter value={fighter.hp} max={fighter.maxHp} label={`${fighter.hp} of ${fighter.maxHp} HP`} /><span>{fighter.hp}/{fighter.maxHp}</span></li>)}</ul>
     {potions.length ? null : <p className="play-muted">{run.potionsLeft === 0 ? 'You used all 3 potions for this run.' : 'No potions with you. Each player can use 3 in one run.'}</p>}
     <RiskList risk={run.risk} team={run.team} />

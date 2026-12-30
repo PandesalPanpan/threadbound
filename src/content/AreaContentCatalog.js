@@ -217,6 +217,12 @@ function pickFrom(pool, roll, areaNumber, activity) {
   return pool[Math.floor(clampRoll(roll) * pool.length)] || pool[0];
 }
 
+/** What the training rule needs to know: the highest level an Area is made for, and whether another follows. */
+export function areaTraining(areaNumber) {
+  const area = areaContentForNumber(areaNumber);
+  return { topLevel: area.recommendedLevel.max, lastArea: area.number === AREA_CONTENT.length };
+}
+
 export function huntEncountersForArea(areaNumber) {
   return areaContentForNumber(areaNumber).huntEncounters;
 }

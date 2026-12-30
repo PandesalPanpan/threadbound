@@ -53,6 +53,11 @@ export class SQLiteDungeonRunRepository {
     `).get(playerId).cleared);
   }
 
+  /** Whether this player ever went into a Dungeon, however it ended. */
+  hasEntered(playerId) {
+    return Boolean(this.db.prepare('SELECT 1 FROM branching_run_players WHERE player_id = ?1 UNION ALL SELECT 1 FROM dungeon_run_participants WHERE player_id = ?1 LIMIT 1').get(playerId));
+  }
+
   create(state, now) {
     this.db.prepare(`
       INSERT INTO branching_runs (id, dungeon_id, status, version, state_json, created_at, updated_at)

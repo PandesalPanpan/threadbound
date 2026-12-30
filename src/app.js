@@ -36,6 +36,7 @@ import { InventoryService } from './application/InventoryService.js';
 import { PartyService } from './application/PartyService.js';
 import { ArenaFormationService } from './application/ArenaFormationService.js';
 import { AreaService } from './application/AreaService.js';
+import { VisitService } from './application/VisitService.js';
 import { TownService } from './application/TownService.js';
 import { QuestService } from './application/QuestService.js';
 import { ResumeService } from './application/ResumeService.js';
@@ -204,6 +205,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   });
   const dailyGoalService = new DailyGoalService({ repository, eventBus, progressionRepository });
   // Listens after the chat and the daily goals, so their counts are up to date.
+  const visitService = new VisitService({ repository });
   const heroService = new HeroService({ repository, eventBus });
   const duelService = new DuelService({ repository, eventBus });
   const duelChallengeService = new DuelChallengeService({ repository, duelService, describe: playerLooks({ repository, progressionRepository }) });
@@ -377,6 +379,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
 
   app.get('/api/dashboard', requireConnection, (request, response) => {
     const connection = request.session.threaded;
+    visitService.note(connection.playerId);
     const dashboard = gameService.dashboard(connection.playerId);
     const runUpgrades = decorateRunUpgradeOffers(dashboard.activeRun, dashboard.runUpgrades);
     const actionPreviews = request.query.previews === '1' && dashboard.activeRun && !dashboard.activeRun.simpleCombat
