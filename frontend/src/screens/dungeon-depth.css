@@ -1,39 +1,40 @@
 /* Dungeon levels, and the "?" rooms of a run. */
-.run-doors .depth-best { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; color: var(--gold); font-weight: 700; }
+.run-doors .depth-best { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; color: inherit; font-weight: 700; }
 .depth-best span { display: inline-flex; gap: 4px; }
-.depth-best i { width: 12px; height: 12px; background: rgba(10, 7, 9, .45); border: 2px solid var(--gold); transform: rotate(45deg) scale(.78); }
+.depth-best i { width: 12px; height: 12px; background: rgba(255, 255, 255, .6); border: 2px solid var(--gold-edge); transform: rotate(45deg) scale(.78); }
 .depth-best i.is-beaten { background: var(--gold); }
 
-.depth-teaser { margin-block: 12px; padding: 10px 14px; color: var(--soft); text-align: center; border: 2px dashed var(--soft); border-radius: 6px; }
-.depth-teaser b { color: var(--gold); }
+.depth-teaser { margin-block: 12px; padding: 10px 14px; color: var(--soft); text-align: center; border: 2px dashed var(--line); border-radius: var(--round); }
+.depth-teaser b { color: var(--gold-text); }
 
-.depth-levels { margin-block: 12px; padding: 12px; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
+.depth-levels { margin-block: 12px; padding: 12px; }
 .depth-levels [role='radiogroup'] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.depth-levels button { min-width: 0; min-height: 58px; padding: 4px 0; color: var(--bone); background: var(--panel-2); border: 2px solid var(--ink); border-radius: 6px; }
+.depth-levels button { min-width: 0; min-height: 58px; padding: 4px 0; color: var(--bone); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--round-button); }
 .depth-levels button b, .depth-levels button small { display: block; line-height: 1.15; }
 .depth-levels button b { font-size: 21px; }
-.depth-levels button small { font-size: 12px; }
-.depth-levels button.is-beaten small { color: var(--gold); }
-.depth-levels button.is-open { background: #7a5a2c; }
-.depth-levels button.is-locked b, .depth-levels button.is-locked small { opacity: .6; }
-.depth-levels button[aria-checked='true'] { outline: 3px solid var(--gold); outline-offset: 1px; }
+.depth-levels button small { font-size: 13px; }
+.depth-levels button.is-beaten small { color: var(--gold-text); }
+.depth-levels button.is-open { background: #ffe7a3; border-color: var(--gold-edge); }
+.depth-levels button.is-locked { color: var(--off-ink); background: var(--off); border-color: var(--off-edge); }
+.depth-levels button.is-locked small { color: inherit; }
+.depth-levels button[aria-checked='true'] { outline: 3px solid var(--gold-edge); outline-offset: 1px; }
 .depth-levels__what { display: grid; gap: 6px; margin-top: 12px; }
 .depth-levels__what p { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 10px; margin: 0; font-size: 16px; }
 .depth-levels__what .is-new { font-weight: 700; }
-.depth-levels__what .is-pay { color: var(--gold); }
+.depth-levels__what .is-pay { color: var(--gold-text); font-weight: 700; }
 
-.run-node__what { color: var(--bone); font-size: 34px; font-weight: 800; line-height: 1; }
-.depth-note { margin-bottom: 8px; color: var(--gold); font-weight: 700; }
+.run-node:not(.is-open) .run-node__what { color: #241c55; }
+.run-node__what { color: #4a2d04; font-size: 34px; font-weight: 800; line-height: 1; }
+.depth-note { margin-bottom: 8px; color: var(--gold-text); font-weight: 700; }
 
 .depth-event > .play-icon { margin: 8px auto 0; }
 .depth-event .run-options button { grid-template-columns: minmax(0, 1fr); }
-.depth-event .run-options button:disabled strong { opacity: .6; }
 .depth-event .run-options small { margin-top: 3px; font-size: 16px; line-height: 1.3; }
-.depth-event .run-options small.is-good { color: #a9d98a; }
-.depth-event .run-options small.is-bad { color: #f0a08c; }
-.depth-event .run-options small.is-chance { color: #9cc7ee; }
+.depth-event .run-options small.is-good { color: var(--up); }
+.depth-event .run-options small.is-bad { color: var(--down); }
+.depth-event .run-options small.is-chance { color: var(--link); }
 .depth-event__foes { display: grid; gap: 4px; margin: 6px 0; }
 .depth-event__foes > span { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 4px; }
 
-.depth-opened { padding: 14px; text-align: center; border: 2px solid var(--gold); border-radius: 6px; }
-.depth-opened strong { display: block; color: var(--gold); font-size: 22px; }
+.depth-opened { padding: 14px; color: var(--gold-ink); text-align: center; background: var(--gold-face); border-radius: var(--round); }
+.depth-opened strong { display: block; font-size: 22px; }

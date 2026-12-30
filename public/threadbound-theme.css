@@ -411,6 +411,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 html .home-shell .page-hero { overflow: visible; border-radius: 0; box-shadow: none; }
 html .home-shell .page-hero::after { content: none; }
 html .home-shell > .panel { padding: 16px; }
+/* The sign-in page looks like the game: a pale blue ground, a cream card, a gold button. */
+html.threadbound-v2.threadbound-v2-home { color-scheme: light; background: #dce8f3; }
+html.threadbound-v2.threadbound-v2-home body { color: #22304a; background: linear-gradient(#e3edf6, #d0dfed) fixed; }
+html.threadbound-v2-home .home-shell :is(.eyebrow, .page-hero p) { color: #3f4d63; font-size: 15px; letter-spacing: 0; text-transform: none; }
+html.threadbound-v2-home .home-shell .page-hero, html.threadbound-v2-home .home-shell .page-hero h1 { color: #22304a; background: none; border-color: transparent; -webkit-text-fill-color: currentColor; text-shadow: none; }
+html.threadbound-v2-home .home-shell > .panel { color: #2d2f42; background: #fdf7ea; border: 1px solid #dcc89e; border-radius: 14px; box-shadow: 0 3px 0 #d3bd8e; }
+html.threadbound-v2-home .home-shell > .panel :is(h2, strong) { color: #2d2f42; }
+html.threadbound-v2-home .home-shell > .panel :is(p, small) { color: #655d58; font-size: 14px; }
+html.threadbound-v2-home .home-shell > .panel a:not(.primary-link) { color: #1d5a97; }
+html.threadbound-v2-home .home-shell > .panel :is(button, .primary-link) { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin: 0 6px 10px 0; padding: 0 18px; color: #4a2d04; background: linear-gradient(#ffe391, #f8c144 46%, #f5b433); border: 1px solid #ad700c; border-radius: 12px; box-shadow: 0 3px 0 #ad700c, inset 0 1px 0 rgba(255, 255, 255, .65); font-size: 16px; font-weight: 750; text-decoration: none; }
+html.threadbound-v2-home .home-shell > .panel :is(button, .primary-link):active { transform: translateY(3px); box-shadow: none; }
 .signout { margin: 15px 0; }
 
 .mobile-game-nav { display: none; }

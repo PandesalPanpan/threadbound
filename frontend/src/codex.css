@@ -1,17 +1,17 @@
 /* The Codex: a collection book in the look of the game. */
-.codex { min-height: 100dvh; color: var(--bone); background: var(--ground); font-size: 15px; }
+.codex { min-height: 100dvh; color: var(--bone); background: linear-gradient(var(--ground-high), var(--ground-low)) fixed; font-size: 15px; }
 .codex h1, .codex h2, .codex h3, .codex p { margin: 0; letter-spacing: 0; }
 .codex button { cursor: pointer; font: inherit; }
-.codex-top { position: sticky; z-index: 2; top: 0; display: grid; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 14px 10px; background: var(--ink); }
+.codex-top { position: sticky; z-index: 2; top: 0; display: grid; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 14px 10px; background: var(--bar); }
 .codex-top nav { display: flex; align-items: center; gap: 12px; }
-.codex-top nav a { display: inline-flex; align-items: center; min-height: 44px; padding-right: 8px; color: var(--gold); font-weight: 700; }
+.codex-top nav a { display: inline-flex; align-items: center; min-height: 44px; padding-right: 8px; color: var(--link); font-weight: 700; }
 .codex-top h1 { font-size: 21px; font-weight: 800; }
-.codex-top input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 14px; color: var(--bone); background: var(--ground); border: 0; border-radius: 6px; font: inherit; font-size: 16px; }
-.codex-top input::placeholder { color: var(--soft); }
+.codex-top input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 14px; color: #2d2f42; background: #f4f8fd; border: 1px solid var(--button-edge); border-radius: var(--round-button); font: inherit; font-size: 16px; }
+.codex-top input::placeholder { color: #5d6474; }
 .codex-chips { display: flex; gap: 8px; margin: 0 -14px; padding: 0 14px 2px; overflow-x: auto; scrollbar-width: none; }
 .codex-chips::-webkit-scrollbar { display: none; }
-.codex-chips button { flex: 0 0 auto; min-height: 44px; padding: 0 14px; color: var(--soft); background: transparent; border: 2px solid var(--line); border-radius: 6px; font-weight: 700; }
-.codex-chips button[aria-pressed='true'] { color: var(--paper-ink); background: var(--gold); border-color: var(--gold); }
+.codex-chips button { flex: 0 0 auto; min-height: 44px; padding: 0 14px; color: var(--bone); background: var(--inset); border: 1px solid var(--line); border-radius: 22px; font-weight: 700; }
+.codex-chips button[aria-pressed='true'] { color: var(--gold-ink); background: var(--gold-face); border-color: var(--gold-edge); }
 
 .codex-body { max-width: 1240px; margin: 0 auto; }
 .codex-list { padding: 12px 14px calc(28px + env(safe-area-inset-bottom)); }
@@ -20,49 +20,46 @@
 .codex-empty { padding: 28px 0; color: var(--soft); text-align: center; }
 
 .codex-goals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.codex-goals button { display: grid; gap: 4px; padding: 10px; color: var(--bone); text-align: left; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
+.codex-goals button { display: grid; gap: 4px; padding: 10px; text-align: left; }
 .codex-goals span { overflow: hidden; color: var(--soft); font-size: 13px; text-overflow: ellipsis; }
 .codex-goals strong { font-size: 24px; font-weight: 800; line-height: 1; }
 .codex-goals small { font-size: 13px; font-weight: 600; }
-.codex-goals i { height: 6px; overflow: hidden; background: var(--ink); border-radius: 3px; }
+.codex-goals i { height: 8px; overflow: hidden; background: var(--track); border-radius: 4px; }
 .codex-goals b { display: block; height: 100%; background: var(--gold); transform-origin: left; }
 
 .codex-group { margin-top: 22px; }
 .codex-group > header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .codex-group h2 { font-size: 18px; font-weight: 800; }
-.codex-group > header button { min-height: 44px; padding: 0 0 0 16px; color: var(--gold); background: none; border: 0; font-weight: 700; }
+.codex-group > header button { min-height: 44px; padding: 0 0 0 16px; color: var(--link); background: none; border: 0; font-weight: 700; }
 
 .codex-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
-.codex-tile { display: grid; grid-template-rows: auto 1fr; gap: 6px; padding: 6px 6px 9px; color: var(--bone); text-align: center; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
+.codex-tile { display: grid; grid-template-rows: auto 1fr; gap: 6px; padding: 6px 6px 9px; text-align: center; }
 .codex-tile strong { display: block; font-size: 14px; font-weight: 700; line-height: 1.2; }
 .codex-tile small { display: block; margin-top: 3px; color: var(--soft); font-size: 13px; }
 .codex-rows { display: grid; gap: 8px; }
 .codex-tiles + .codex-rows { margin-top: 8px; }
-.codex-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px 8px 8px; color: var(--bone); text-align: left; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
+.codex-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px 8px 8px; text-align: left; }
 .codex-row strong { display: block; font-size: 15px; line-height: 1.25; }
 .codex-row small { display: -webkit-box; margin-top: 2px; overflow: hidden; color: var(--soft); font-size: 13px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.codex-tile[aria-current], .codex-row[aria-current] { border-color: var(--gold); }
-.codex-tile:active, .codex-row:active, .codex-goals button:active { transform: translateY(1px); }
-.codex-more { width: 100%; min-height: 48px; margin-top: 10px; color: var(--bone); background: var(--panel-2); border: 2px solid var(--ink); border-radius: 6px; font-weight: 700 !important; }
+.codex-tile[aria-current], .codex-row[aria-current] { background: #ffedbb; border-color: var(--gold-edge); box-shadow: inset 0 0 0 2px var(--gold), 0 3px 0 var(--gold-edge); }
+.codex-tile:active, .codex-row:active, .codex-goals button:active { transform: translateY(3px); box-shadow: none; }
+.codex-more { width: 100%; min-height: 48px; margin-top: 10px; color: var(--button-ink); background: var(--button-face); border: 1px solid var(--button-edge); border-radius: var(--round-button); box-shadow: 0 3px 0 var(--button-edge); font-weight: 700 !important; }
+.codex-more:active { transform: translateY(3px); box-shadow: none; }
 
-.codex-art { display: grid; place-items: center; overflow: hidden; background: var(--panel-2); border-radius: 4px; }
+.codex-art { display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 38%, var(--tile), var(--tile-low)); border-radius: 10px; }
 .codex-tile .codex-art { height: 92px; }
 .codex-art img { width: 80px; height: 80px; object-fit: contain; }
 .codex-tile .is-items img { width: 60px; height: 60px; }
 .codex-row .codex-art { width: 44px; height: 44px; }
 .codex-row .codex-art img { width: 32px; height: 32px; }
-.codex-art.is-enemies { background: #6f8a5b; }
-.codex-art.is-bosses { background: #6a3a3a; }
-.codex-art.is-uncommon { background: #55754a; }
-.codex-art.is-rare { background: #41658c; }
-.codex-art.is-epic { background: #6a4c86; }
-.codex-art.is-legendary { background: #96702a; }
+.codex-art.is-enemies { --tile: #e4f5cd; --tile-low: #9ccf77; --tile-edge: #4f9135; }
+.codex-art.is-bosses { --tile: #ffe3da; --tile-low: #ee9c8b; --tile-edge: #a5352a; }
 /* Someone still to be met: the shape is known, the rest is yours to find out. */
-.codex-art.is-unmet { background: var(--ink); }
-.codex-art.is-unmet img { filter: brightness(0) invert(.36); }
+.codex-art.is-unmet { --tile: #dfe5ea; --tile-low: #c3ccd6; --tile-edge: #a9b4c0; }
+.codex-art.is-unmet img { filter: brightness(0); opacity: .42; }
 
-.codex-detail { display: grid; align-content: start; gap: 16px; padding: 14px; background: var(--ground); }
-.codex-detail > .codex-art { height: 210px; border: 2px solid var(--ink); border-radius: 6px; }
+.codex-detail { display: grid; align-content: start; gap: 16px; padding: 14px; }
+.codex-detail > .codex-art { height: 210px; border: 2px solid var(--tile-edge); border-radius: var(--round); }
 .codex-detail > .codex-art img { width: 184px; height: 184px; }
 .codex-detail > :is(.is-items, .is-achievements, .is-lore, .is-history) { height: 150px; }
 .codex-detail > :is(.is-items, .is-achievements, .is-lore, .is-history) img { width: 104px; height: 104px; }
@@ -71,16 +68,16 @@
 .codex-detail h3 { margin-bottom: 4px; font-size: 16px; font-weight: 800; }
 .codex-detail p { max-width: 62ch; line-height: 1.5; }
 .codex-status-tag { color: var(--soft); font-weight: 700; }
-.codex-status-tag.is-done { color: var(--moss); }
+.codex-status-tag.is-done { color: var(--up); }
 .codex-detail dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 0; }
-.codex-detail dl div { padding: 9px 11px; background: var(--panel); border: 2px solid var(--ink); border-radius: 6px; }
+.codex-detail dl div { padding: 9px 11px; background: var(--inset); border-radius: 10px; }
 .codex-detail dt { color: var(--soft); font-size: 13px; }
 .codex-detail dd { margin: 2px 0 0; font-size: 18px; font-weight: 800; }
 .codex-date { color: var(--soft); font-size: 13px; }
-.codex-back { justify-self: start; min-height: 44px; padding: 0 16px 0 0; color: var(--gold); background: none; border: 0; font-weight: 700 !important; }
+.codex-back { justify-self: start; min-height: 44px; padding: 0 16px 0 0; color: var(--link); background: none; border: 0; font-weight: 700 !important; }
 
 @media (max-width: 899px) {
-  .codex-detail { position: fixed; z-index: 3; inset: 0; padding: calc(8px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; animation: codex-open .18s ease-out; }
+  .codex-detail { position: fixed; z-index: 3; border: 0; border-radius: 0; box-shadow: none; inset: 0; padding: calc(8px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; animation: codex-open .18s ease-out; }
   @keyframes codex-open { from { opacity: 0; transform: translateY(16px); } }
 }
 @media (min-width: 900px) {
