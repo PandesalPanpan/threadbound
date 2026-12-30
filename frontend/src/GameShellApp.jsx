@@ -822,15 +822,6 @@ export function GameShellApp() {
     } catch (caught) { setError(caught.message); }
   }, [entries]);
 
-  const contextualActions = useMemo(() => {
-    if (dashboard?.activeRun) return [{ command: 'status', label: 'Status', hint: 'Your HP and gear' }];
-    if (resumeItems.some((item) => item.kind === 'dungeon-run')) return [{ command: 'dungeon', label: 'Dungeon', hint: 'Your team is waiting', onOpen: openDungeonRun }, { command: 'gambling', label: 'Games', hint: 'Play for Gold' }];
-    if (resumeItems.some((item) => item.kind === 'auto-hunt')) return [{ command: 'auto-hunt', label: 'Auto-Hunt', hint: 'Your team is out', onOpen: openAutoHunt }, { command: 'gambling', label: 'Games', hint: 'Play for Gold' }];
-    if (Number(dashboard?.character?.currentHealth) === 0) return [{ command: 'recovery', label: 'Heal', hint: 'You have 0 HP' }, { command: 'gambling', label: 'Games', hint: 'Play while you heal' }];
-    if (dashboard?.simpleLoop?.huntAvailable) return [{ command: 'hunt', label: 'Hunt', hint: 'Quick battle' }, { command: 'dungeon', label: 'Dungeon', hint: 'Risk your team', onOpen: openDungeonRun }, { command: 'auto-hunt', label: 'Auto-Hunt', hint: 'While you are away', onOpen: openAutoHunt }];
-    return [{ command: 'inventory', label: 'Inventory', hint: 'Gear and potions' }, { command: 'quest', label: 'Quest', hint: 'What to do next' }];
-  }, [dashboard, resumeItems]);
-
   if (!dashboard) {
     return <main className="splash" role="status"><img src="/icons/icon-192.png" alt="" width="104" height="104" />Threadbound<i />{error ? <p data-testid="stream-error">{error}</p> : null}</main>;
   }
@@ -849,6 +840,15 @@ export function GameShellApp() {
   const huntPlaying = Boolean(beforeHunt?.character) && (huntId === beforeHunt.huntId || !shownFightIds.has(huntId));
   const chatDashboard = huntPlaying ? { ...presentedDashboard, character: beforeHunt.character, huntStreak: beforeHunt.huntStreak, dailyGoals: beforeHunt.dailyGoals }
     : suspenseGold !== null ? { ...presentedDashboard, character: { ...presentedDashboard.character, gold: suspenseGold, threadDust: suspenseGold } } : presentedDashboard;
+  // Asks for the HP on show, so "Heal" never tells how a fight ends while it is still playing.
+  const contextualActions = (() => {
+    if (dashboard.activeRun) return [{ command: 'status', label: 'Status', hint: 'Your HP and gear' }];
+    if (resumeItems.some((item) => item.kind === 'dungeon-run')) return [{ command: 'dungeon', label: 'Dungeon', hint: 'Your team is waiting', onOpen: openDungeonRun }, { command: 'gambling', label: 'Games', hint: 'Play for Gold' }];
+    if (resumeItems.some((item) => item.kind === 'auto-hunt')) return [{ command: 'auto-hunt', label: 'Auto-Hunt', hint: 'Your team is out', onOpen: openAutoHunt }, { command: 'gambling', label: 'Games', hint: 'Play for Gold' }];
+    if (Number(chatDashboard.character.currentHealth) === 0) return [{ command: 'recovery', label: 'Heal', hint: 'You have 0 HP' }, { command: 'gambling', label: 'Games', hint: 'Play while you heal' }];
+    if (dashboard.simpleLoop?.huntAvailable) return [{ command: 'hunt', label: 'Hunt', hint: 'Quick battle' }, { command: 'dungeon', label: 'Dungeon', hint: 'Risk your team', onOpen: openDungeonRun }, { command: 'auto-hunt', label: 'Auto-Hunt', hint: 'While you are away', onOpen: openAutoHunt }];
+    return [{ command: 'inventory', label: 'Inventory', hint: 'Gear and potions' }, { command: 'quest', label: 'Quest', hint: 'What to do next' }];
+  })();
   // The streak stays a surprise until its fight has played, like the HP and Gold above.
   const streak = chatDashboard.huntStreak;
   const composerActions = contextualActions.map((action) => action.command === 'hunt' && streak?.current > 0
