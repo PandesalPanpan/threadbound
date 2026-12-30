@@ -633,7 +633,7 @@ SLUG = {'idle': slug_idle, 'walk': slug_walk, 'attack': slug_attack}
 
 def toad(belly, back, warts, iris, wide=.62, tall=.95, eye_size=.17, legs=1.0, feet=None, sulk=-.12, slant=14, shut=.3, fangs=(), slit=True, wart_spots=(), rim='#8a3d10'):
     """A squat hopper. Bones: body, legL, legR (hind legs), tongue, gape."""
-    rig = Critter(yaw=-8, shift=-0.1, rise=0.12)
+    rig = Critter(yaw=-8, shift=-0.1, rise=0.16)
     rig.bone('body', 'root', (0, 0, 0))
     rig.bone('face', 'body', (0, -.3, tall * .8))
     hide = fade(belly, back, tall * .28, tall * .72, .32, glow=.06, rim=.45, spec=.4)
@@ -707,7 +707,7 @@ TOAD = {'idle': toad_idle, 'walk': toad_walk, 'attack': toad_attack}
 
 def bog_titanling():
     """A toad as big as a hill: moss, reeds and mushrooms on its shoulders, fists like boulders."""
-    rig = Critter(yaw=-8, shift=-0.16, rise=0.08)
+    rig = Critter(yaw=-8, shift=-0.17, rise=0.11)
     hide = fade('#ffeeb0', '#2f9d7c', .62, 1.2, .45, glow=.05, rim=.45)
     skin_color, stone, moss = mat('#2f9d7c', .45), mat('#8fa3b8', .6), fade('#4fb52f', '#a6e34a', 1.3, 2.2, .8)
     rig.bone('body', 'root', (0, 0, .35))
@@ -762,7 +762,7 @@ TITAN = {'idle': titan_idle, 'walk': titan_walk, 'attack': titan_attack}
 
 def toadstool(cap_low, cap_high, gills, spots, stem_low='#ffd9a0', stem_high='#fff4dc', cap_wide=.82, cap_tall=.82, bell=.18, tall=.98, arms=True, frill=True, iris='#7a2a1c', feet='#d98c4a', slant=20, shut=.3, spot_list=()):
     """A walking mushroom. Bones: body, cap, face, armL/R, legL/R."""
-    rig = Critter(yaw=-8, shift=-0.04)
+    rig = Critter(yaw=-8, shift=-0.08)
     rig.bone('body', 'root', (0, 0, .16))
     rig.bone('face', 'body', (0, -.4, .6))
     rig.bone('cap', 'body', (0, 0, tall))
@@ -830,7 +830,7 @@ SHROOM = {'idle': shroom_idle, 'walk': shroom_walk, 'attack': shroom_attack}
 
 def bloom_leech():
     """An arched leech whose head is a flower: petals for a mane, good teeth, neat cream stitches."""
-    rig = Critter(yaw=10, shift=-0.08)
+    rig = Critter(yaw=10, shift=-0.1)
     rig.bone('body', 'root', (0, .3, 0))
     rig.bone('head', 'body', (0, -.32, .92))
     skin_ = fade('#b9f5c0', '#1fb58d', .05, .95, .3, glow=.08, rim=.5, spec=.4)
@@ -1043,20 +1043,19 @@ def moss_maw():
 
 
 def grave_maw():
-    """The graveyard that eats: horns, headstones down its back, cold light in its throat."""
+    """The burrower that eats everything: horns, a ridge of crystal, cold light in its throat."""
     low = fade('#5a3fb0', '#8d6bf0', .1, .8, .45, glow=.06, rim=.45)
     high = fade('#7c56ea', '#4a349c', 0, .85, .42, glow=.06, rim=.5)
     rig, skin, bowl, hinge = great_maw(low, high, '#2a1a5e', 1.12, .86, .6, 9, .32, iris='#36f0d0', ring='#0f8f88', lid='#3f2c8c', eye_size=.21, throat='#2ff0d2', tongue='#ff6fae', slant=26)
-    bone, stone, dark = fade('#c99a5a', '#fff3d6', 0, 1, .4), fade('#8fa0ba', '#d5dfec', 0, 1, .6), mat('#6b7a96', .6)
     for side in (-1, 1):
         group(rig, 'head', tube([(side * .62, -.1, hinge + .6), (side * .98, -.12, hinge + .78), (side * 1.14, -.24, hinge + 1.06), (side * .98, -.42, hinge + 1.32)], .19, mat('#fff0cf', .4), [1.15, 1, .66, .12]),
               lathe((side * .7, -.1, hinge + .64), [(.2, -.05), (.235, 0), (.2, .06)], gilt(), (0, side * 62, 0)))
-    for x, y, z, w, h, lean, turn in ((0, .05, hinge + .8, .56, .74, 0, 0), (-.5, .3, hinge + .66, .44, .62, -24, 14), (.52, .32, hinge + .66, .44, .6, 25, -12)):
-        arch = [(-w / 2, 0), (w / 2, 0), (w / 2, h * .62)] + [(math.cos(k / 8 * math.pi) * w / 2, h * .62 + math.sin(k / 8 * math.pi) * h * .38) for k in range(1, 8)] + [(-w / 2, h * .62)]
-        tomb = [slab((0, 0, 0), arch, .15, mat('#b4c1d4', .6), bevel=.035), slab((0, -.085, h * .5), [(-.035, -h * .25), (.035, -h * .25), (.035, h * .02), (.11, h * .02), (.11, h * .13), (.035, h * .13), (.035, h * .27), (-.035, h * .27), (-.035, h * .13), (-.11, h * .13), (-.11, h * .02), (-.035, h * .02)], .04, dark, bevel=.008), ball((0, 0, .02), (w * .62, .16, .08), mat('#6fc23c', .7))]
-        group(rig, 'head', moved(tomb, (x, y, z), (-4, lean, turn)))
+    # A ridge of glowing crystal down its back, the same cold light as in its throat.
+    gem = fade('#139fc0', '#4fe8d8', hinge + .8, hinge + 1.7, .15, glow=.12, rim=.25)
+    for foot, tip, r in (((0, .05, .72), (0, .1, 1.62), .2), ((-.24, .12, .7), (-.36, .2, 1.32), .15), ((.25, .12, .7), (.4, .2, 1.26), .15), ((-.5, .3, .58), (-.76, .42, 1.12), .15), ((.52, .3, .58), (.8, .42, 1.08), .14), ((.06, .45, .66), (.1, .7, 1.36), .17)):
+        group(rig, 'head', crystal(Vector(foot) + Vector((0, 0, hinge)), Vector(tip) + Vector((0, 0, hinge)), r, gem))
     paw = mat('#7552e0', .45)
-    rig.shift, rig.rise = -.17, .13
+    rig.shift, rig.rise = -.16, .19
     for name, side in (('R', -1), ('L', 1)):
         rig.bone(f'arm{name}', 'root', (side * .95, .1, .7))
         group(rig, f'arm{name}', melt([limb((side * .92, .15, .62), (side * 1.3, -.12, .6), .2, .2, paw), limb((side * 1.3, -.12, .6), (side * 1.22, -.55, .2), .2, .23, paw), ball((side * 1.2, -.66, .17), (.29, .27, .17), paw)], paw, .035, 5), *[spike((side * 1.2 + d * .19, -.84 + abs(d) * .06, .16), (side * 1.2 + d * .23, -1.1 + abs(d) * .06, .04), .085, mat(IVORY, .3)) for d in (-1, 0, 1)])
@@ -1116,7 +1115,7 @@ def mandibles(rig, bone, at, material, size=.2, gap=.11):
 
 def pebble_beetle():
     """A beetle wearing a dry-stone wall."""
-    rig = Critter(yaw=10)
+    rig = Critter(yaw=10, rise=0.05)
     rig.bone('body', 'root', (0, 0, .2))
     rig.bone('head', 'body', (0, -.45, .42))
     teal = fade('#ffcf7a', '#f08a2c', .15, .6, .35, glow=.06)
@@ -1146,7 +1145,7 @@ def pebble_beetle():
 
 def red_scarab():
     """Polished lacquer and gold, with a horn like a trident."""
-    rig = Critter(yaw=14)
+    rig = Critter(yaw=14, rise=0.08)
     rig.bone('body', 'root', (0, 0, .2))
     rig.bone('head', 'body', (0, -.5, .5))
     red = fade('#ff7a3d', '#e3122f', .25, .9, .16, glow=.08, rim=.5, spec=.5)
@@ -1201,7 +1200,7 @@ def mold_mite():
 
 def mud_tick():
     """Round, striped and full of itself, with pincers in front."""
-    rig = Critter(yaw=-4)
+    rig = Critter(yaw=-4, rise=0.05)
     rig.bone('body', 'root', (0, 0, .3))
     rig.bone('head', 'body', (0, -.5, .45))
     dark, light = fade('#8a4a26', '#a85c2e', .2, 1.0, .35, glow=.06), mat('#ffd08a', .4)
@@ -1229,7 +1228,7 @@ def mud_tick():
 
 def root_ant():
     """A forager in a leaf cap, jaws first."""
-    rig = Critter(yaw=12, shift=-0.12)
+    rig = Critter(yaw=12, shift=-0.16, rise=0.02)
     rig.bone('body', 'root', (0, 0, .45))
     rig.bone('head', 'body', (0, -.35, .62))
     rig.bone('tail', 'body', (0, .3, .55))
@@ -1260,7 +1259,7 @@ def root_ant():
 
 def scrap_roach():
     """Armour from the tip: brass plates, a cog and a bolt that will not come off."""
-    rig = Critter(yaw=16, shift=-0.0)
+    rig = Critter(yaw=16, shift=-0.06, rise=0.05)
     rig.bone('body', 'root', (0, 0, .25))
     rig.bone('head', 'body', (0, -.55, .4))
     rig.bone('cog', 'body', (-.05, .1, .86))
@@ -1283,7 +1282,7 @@ def scrap_roach():
     skin = Skin(skull)
     group(rig, 'head', pair(skin, .16, .48, .145, iris='#13808a', ring='#0b4a55', lid='#8a4a22', shut=.34, slant=20, look=(.12, 0)), mouth(skin, .02, .3, .13, .07, .15, fangs=(-.5, .5), size=.55, tongue=None))
     group(rig, 'head', lathe((.0, -.6, .6), [(.3, -.05), (.31, .02), (.2, .13), (0, .17)], mat('#9fc6d6', .28, .35), (16, 0, 0)), ball((0, -.62, .78), .05, mat('#ff9a3c', .3, .3)))
-    feelers(rig, 'head', (0, -.72, .68), (.62, -.8, 1.12), mat('#a85a2a', .4), gap=.15, thick=.03)
+    feelers(rig, 'head', (0, -.72, .68), (.5, -.8, 1.14), mat('#a85a2a', .4), gap=.15, thick=.03)
     bug_legs(rig, mat('#c97a3c', .4), mat('#7a4020', .5), ((.36, -.3, .32), (.44, .1, .32), (.4, .5, .32)), .34, .14, .056)
     return rig
 
@@ -1422,7 +1421,7 @@ def fly_attack(t):
     reach = keys(t, (0, 0), (F[2], -.16), (F[3], .12), (F[4], .14), (1, 0))
     high = keys(t, (0, 0), (F[2], .08), (F[3], .06), (F[4], .04), (1, 0))
     glow = keys(t, (0, 1), (F[2], .92), (F[3], 1.16), (F[4], 1.1), (1, 1))
-    return {'>': reach, 'root': {'loc': (0, 0, high)}, 'body': {'rot': (body, 0, 0)}, 'head': {'rot': (-body * .6, 0, 0)}, 'tail': {'rot': (tail, 0, 0), 'scale': glow}, **_flap(t, 26, 3.5), '~': {'pull': (0, body * .006, 0)}}
+    return {'>': reach, 'root': {'loc': (0, 0, high)}, 'body': {'rot': (body, 0, 0)}, 'head': {'rot': (-body * .6, 0, 0)}, 'tail': {'rot': (tail, 0, 0), 'scale': glow}, **_flap(t, 26, 3), '~': {'pull': (0, body * .006, 0)}}
 
 
 FLY = {'idle': fly_idle, 'walk': fly_walk, 'attack': fly_attack}
@@ -1653,7 +1652,7 @@ def golem_walk(t):
 
 def golem_attack(t):
     """Both fists overhead, then into the ground; the core flares."""
-    arms = keys(t, (0, 0), (F[2], 122), (F[3], 30), (F[4], 12), (F[5], 8), (1, 0))
+    arms = keys(t, (0, 0), (F[2], 108), (F[3], 30), (F[4], 12), (F[5], 8), (1, 0))
     lean = keys(t, (0, 0), (F[2], -11), (F[3], 17), (F[4], 15), (F[6], 1), (1, 0))
     drop = keys(t, (0, 0), (F[2], .02), (F[3], -.05), (F[4], -.06), (1, 0))
     return {'>': keys(t, (0, 0), (F[2], -.05), (F[3], .05), (F[4], .06), (1, 0)), 'hips': {'loc': (0, 0, drop), 'rot': (lean * .5, 0, 0)}, 'chest': {'rot': (lean * .8, 0, 0)}, 'head': {'rot': (-lean * .7, 0, 0)}, 'core': {'scale': keys(t, (0, 1), (F[2], 1.16), (F[3], 1.1), (1, 1))}, 'armL': {'rot': (-arms, 0, -arms * .06)}, 'armR': {'rot': (-arms, 0, arms * .06)}, 'fistL': {'rot': (keys(t, (0, 0), (F[2], -24), (F[3], 0), (1, 0)), 0, 0)}, 'fistR': {'rot': (keys(t, (0, 0), (F[2], -24), (F[3], 0), (1, 0)), 0, 0)}, 'legL': {'rot': (lean * .4, 0, 0)}, 'legR': {'rot': (-lean * .4, 0, 0)}}
@@ -1666,7 +1665,7 @@ GOLEM = {'idle': golem_idle, 'walk': golem_walk, 'attack': golem_attack}
 
 def watcher_prime():
     """One vast eye, a crown of horns, a ring of broken mirrors and arms that see."""
-    rig = Critter(yaw=-14, shift=0.07, rise=-0.1)
+    rig = Critter(yaw=-14, shift=0.04, rise=-0.1)
     rig.bone('body', 'root', (0, 0, 1.55))
     rig.bone('eye', 'body', (0, -.45, 1.55))
     rig.bone('lidT', 'body', (0, -.1, 1.55))
