@@ -2,12 +2,14 @@ import { Character } from '../domain/Character.js';
 import { projectAutomaticBattleResult } from './AutomaticBattleReadModel.js';
 import { heroStyles } from './PlayerLooks.js';
 import { TeamReader } from './TeamReader.js';
-import { huntEncountersForArea, itemRewardProfileForArea, pickAreaHuntEncounter } from '../content/AreaContentCatalog.js';
+import { areaTraining, huntEncountersForArea, itemRewardProfileForArea, pickAreaHuntEncounter } from '../content/AreaContentCatalog.js';
 import { selectPotionForUse } from '../content/PotionCatalog.js';
 import { resolveActivityCooldown } from '../domain/ActivityCooldownPolicy.js';
 import { resolveNormalDeathPenalty } from '../domain/DeathPenaltyPolicy.js';
 import { applyFightBuffs } from '../domain/FightBuffPolicy.js';
 import { resolveHealAction } from '../domain/HealingPolicy.js';
+import { easeForNewcomer, refillsHealth } from '../domain/NewcomerPolicy.js';
+import { trainingExperience, trainingShare } from '../domain/AreaTrainingPolicy.js';
 import { HUNT_COOLDOWN_SECONDS } from '../domain/HuntCooldownPolicy.js';
 import { huntStreakChest, nextHuntStreak, projectHuntStreak } from '../domain/HuntStreakPolicy.js';
 import { capAdventureLoot } from '../domain/AdventureRewardPolicy.js';
@@ -126,7 +128,7 @@ export class HuntService {
     if (Number.isNaN(now.getTime())) throw new Error('Hunt time must be a valid date.');
     const storedCooldown = auto ? { ready: true } : this.cooldownRepository.get(playerId, { now });
     if (!storedCooldown.ready) {
-      const error = new Error(`Hunt is recharging. Ready in ${storedCooldown.remainingSeconds}s (${storedCooldown.nextReadyAt}).`);
+      const error = new Error(`Hunt is recharging. Ready in ${storedCooldown.remainingSeconds}s.`);
       error.code = 'hunt_cooldown';
       error.nextReadyAt = storedCooldown.nextReadyAt;
       error.remainingSeconds = storedCooldown.remainingSeconds;
@@ -136,11 +138,11 @@ export class HuntService {
 
     const stats = fightBuffs.stats;
     const huntRoll = this.rng();
-    const encounter = pickAreaHuntEncounter(area.currentAreaNumber, huntRoll);
     const rare = !auto && isRareHuntRoll(huntRoll, huntEncountersForArea(area.currentAreaNumber).length);
     // Teammates at 0 HP sit out until they recover.
     const team = this.teamReader.team(playerId, now).filter((fighter) => fighter.kind === 'hero' || fighter.hp > 0);
     const [heroFighter, ...teammates] = team;
+    const encounter = easeForNewcomer(pickAreaHuntEncounter(area.currentAreaNumber, huntRoll), heroFighter.level);
     let heroCombatant = {
       id: player.id,
       name: character.displayName,
@@ -181,7 +183,11 @@ export class HuntService {
     });
     // Rounding by chance keeps the average exact when a Hunt pays only 1 or 2.
     const share = (amount) => Math.floor(amount * rewardShare + this.rng());
-    const result = auto ? { ...fight, gold: share(fight.gold), experience: share(fight.experience), dropChance: fight.dropChance * rewardShare } : fight;
+    const paid = auto ? { ...fight, gold: share(fight.gold), experience: share(fight.experience), dropChance: fight.dropChance * rewardShare } : fight;
+    // Everyone learns by their own level, so a new teammate still grows beside a strong Hero.
+    const learned = (fighter) => trainingShare({ level: fighter.level, auto, ...areaTraining(area.currentAreaNumber) });
+    const outgrown = paid.victory && learned(heroFighter) < 1;
+    const result = { ...paid, experience: trainingExperience(paid.experience, learned(heroFighter)) };
     const battleReplay = projectAutomaticBattleResult(result.battle, { viewerId: player.id });
     const battleLoadout = battleLoadoutSnapshot(equipment);
     let item = null;
@@ -209,7 +215,7 @@ export class HuntService {
         cooldownSeconds: cooldownPolicy.effectiveCooldownSeconds,
       });
       if (!cooldown.claimed) {
-        const error = new Error(`Hunt is recharging. Ready in ${cooldown.remainingSeconds}s (${cooldown.nextReadyAt}).`);
+        const error = new Error(`Hunt is recharging. Ready in ${cooldown.remainingSeconds}s.`);
         error.code = 'hunt_cooldown';
         error.nextReadyAt = cooldown.nextReadyAt;
         error.remainingSeconds = cooldown.remainingSeconds;
@@ -222,6 +228,10 @@ export class HuntService {
           currentHealthAfterCombat: result.remainingHp,
           healthUpdatedAt: player.healthRecoveredAt,
         });
+        if (refillsHealth(growth.progression.level - growth.levelsGained, growth.progression.level)) {
+          growth = { ...growth, currentHealth: growth.maxHealth };
+          this.repository.setPlayerHealth(playerId, growth.maxHealth, now.toISOString());
+        }
         if (item) this.repository.addItem(playerId, item);
         if (healthPotionsFound) this.repository.addConsumable(playerId, 'minor-health-potion', healthPotionsFound);
       } else if (result.remainingHp <= 0) {
@@ -250,7 +260,7 @@ export class HuntService {
       const teamRecoveredAt = this.teamReader.recoveredAt(playerId, now);
       for (const teammate of result.team) {
         this.teamReader.teamRepository.setHealth(teammate.id, teammate.hp, teamRecoveredAt.get(teammate.id));
-        if (result.victory) this.teamReader.teamRepository.addExperience(teammate.id, result.experience);
+        if (result.victory) this.teamReader.teamRepository.addExperience(teammate.id, trainingExperience(paid.experience, learned(teammates.find((fighter) => fighter.id === teammate.id))));
       }
       const fightBuffsConsumed = this.fightBuffRepository.consumeFightInTransaction(playerId);
       const progression = progressionForExperience(this.progressionRepository.get(playerId).experience);
@@ -323,7 +333,7 @@ export class HuntService {
         const currentCooldown = this.cooldownRepository.get(playerId, { now });
         error.nextReadyAt = currentCooldown.nextReadyAt || error.nextReadyAt;
         error.remainingSeconds = currentCooldown.remainingSeconds;
-        error.message = `Hunt is recharging. Ready in ${error.remainingSeconds}s (${error.nextReadyAt}).`;
+        error.message = `Hunt is recharging. Ready in ${error.remainingSeconds}s.`;
       }
       throw error;
     }
@@ -355,6 +365,7 @@ export class HuntService {
       deathPenaltyPercent: deathPenalty?.lossPercent || 0,
       experienceGained: result.experience,
       xp: result.experience,
+      ...(outgrown ? { outgrown } : {}),
       experience: progression.experience,
       level: progression.level,
       leveledUp: levelsGained > 0,

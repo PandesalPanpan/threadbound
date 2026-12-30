@@ -14,7 +14,7 @@ export function HuntWaiting({ hero, kind = 'hunt', full = false }) {
   return <section data-kind={kind} className={`hunt-waiting${full ? ' is-full' : ''}`} data-testid="hunt-waiting" role={full ? 'status' : undefined}>
     <div className="hunt-waiting__ground" aria-hidden="true" dangerouslySetInnerHTML={ground} />
     <div className="hunt-waiting__field" aria-hidden="true" />
-    <div className="hunt-waiting__hero" aria-hidden="true"><Figure entity={hero} size={full ? 190 : 128} /></div>
+    <div className="hunt-waiting__hero" aria-hidden="true"><Figure entity={hero} size={full ? 190 : 128} move="walk" /></div>
     <strong>{SETTING_OFF[kind]}</strong>
   </section>;
 }

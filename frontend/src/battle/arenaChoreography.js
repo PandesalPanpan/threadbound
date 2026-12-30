@@ -362,6 +362,28 @@ function addHit(pose, beat, hit, time) {
   pose.flash = Math.max(pose.flash, age < hold ? 1 : 1 - span(age, hold, hold + 90));
 }
 
+const FRAMES = 8;
+/** The frame of the attack drawing that shows the blow landing or the shot leaving. */
+const BLOW = 0.55;
+
+/** Which drawing of the figure fits this moment: standing, walking, or mid-blow. */
+function drawingOf(track, position, time) {
+  if (position.walking) return { move: 'walk', frame: Math.floor((position.walking % 1) * FRAMES) };
+  let seed = 0;
+  for (const character of track.id) seed = (seed * 31 + character.charCodeAt(0)) % 997;
+  return { move: 'idle', frame: Math.floor(time / 170 + seed) % FRAMES };
+}
+
+function drawBlow(pose, beat, time) {
+  const landing = beat.at - number(beat.flight);
+  const start = landing - Math.max(200, number(beat.windup));
+  const end = landing + 380;
+  if (time < start || time >= end) return;
+  const done = time < landing ? BLOW * span(time, start, landing) : BLOW + (1 - BLOW) * span(time, landing, end);
+  pose.move = 'attack';
+  pose.frame = Math.min(FRAMES - 1, Math.floor(done * FRAMES));
+}
+
 /** Idle life: each figure breathes on its own phase, faster when hurt. */
 function addBreath(pose, track, time, hpRatio) {
   let seed = 0;
@@ -428,7 +450,9 @@ export function sampleBattle(plan, time, { reduced = false } = {}) {
   for (const track of plan.tracks.values()) {
     const position = positionAt(track, time, { reduced });
     const pose = { ...REST, ...position, facing: facingAt(track, time), dead: track.deathAt !== null && time >= track.deathAt };
+    Object.assign(pose, { move: 'idle', frame: 0 });
     if (!reduced && !pose.dead) {
+      Object.assign(pose, drawingOf(track, position, time));
       addBreath(pose, track, time, 1);
       if (position.walking) {
         pose.lift += 0.09 * Math.abs(Math.sin(position.walking * Math.PI * 2));
@@ -453,6 +477,7 @@ export function sampleBattle(plan, time, { reduced = false } = {}) {
     const age = time - beat.at;
     const actor = beat.actorId ? poses.get(beat.actorId) : null;
     if (actor && !actor.dead) {
+      if (!reduced && beat.kind !== 'tick') drawBlow(actor, beat, time);
       if (reduced) actor.glow = Math.max(actor.glow, beat.kind === 'tick' ? 0 : 0.6);
       else if (beat.kind === 'strike') addStrike(actor, beat, time);
       else if (beat.kind === 'shoot') addShot(actor, beat, time);

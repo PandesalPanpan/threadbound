@@ -6,3 +6,4 @@ tmp/
 test-results/
 playwright-report/
 .DS_Store
+__pycache__/

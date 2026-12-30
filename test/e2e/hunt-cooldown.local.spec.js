@@ -24,8 +24,7 @@ test('Hunt uses the server-owned short cooldown and reports exact next-ready sta
     expect(secondResponse.status()).toBe(409);
     const blocked = await secondResponse.json();
     expect(blocked.error).toBe('hunt_cooldown');
-    expect(blocked.message).toMatch(/^Hunt is recharging\. Ready in \d+s \(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\)\.$/);
-    expect(blocked.message).toContain(first.hunt.cooldown.nextReadyAt);
+    expect(blocked.message).toMatch(/^Hunt is recharging\. Ready in \d+s\.$/);
 
     const streamResponse = await context.request.get('/api/stream?limit=10');
     expect(streamResponse.ok()).toBe(true);

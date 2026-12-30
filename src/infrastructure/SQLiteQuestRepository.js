@@ -59,6 +59,10 @@ export class SQLiteQuestRepository {
     `).all(playerId).map(rowToProgress));
   }
 
+  hasTaken(playerId) {
+    return Boolean(this.db.prepare('SELECT 1 FROM player_quests WHERE player_id = ? LIMIT 1').get(playerId));
+  }
+
   accept(playerId, questId, acceptedAt = new Date().toISOString(), objectiveProgress = [], definition = null) {
     this.#requirePlayer(playerId);
     const result = this.db.prepare(`
