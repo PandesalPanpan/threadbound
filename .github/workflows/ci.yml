@@ -32,6 +32,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
         timeout-minutes: 6 # It once hung here with no end.
       - run: npm run test:e2e:${{ matrix.suite }}
+      - name: What was on the screen when a test failed
+        if: failure()
+        run: find test-results -name error-context.md -exec sh -c 'echo "== $1"; sed "/^# Test source/,\$d" "$1"' _ {} \;
       - uses: actions/upload-artifact@v4
         if: always()
         with:

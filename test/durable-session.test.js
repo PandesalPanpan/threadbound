@@ -85,6 +85,17 @@ test('a busy session is saved again only once its expiry has moved noticeably', 
   }
 });
 
+test('a request that finishes after signing out does not sign the player in again', () => {
+  const repository = new SQLiteGameRepository({ filename: ':memory:' });
+  const store = new SQLiteSessionStore({ database: repository.db });
+  const session = { cookie: { maxAge: 60_000 }, threaded: { playerId: 'player-1' } };
+  store.set('sid', session);
+  store.destroy('sid');
+  store.touch('sid', session);
+  store.get('sid', (error, found) => { assert.equal(error, null); assert.equal(found, null); });
+  repository.close();
+});
+
 test('authenticated browser session survives app and repository restart with the same cookie', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'threadbound-session-restart-'));
   const filename = join(directory, 'threadbound.sqlite');

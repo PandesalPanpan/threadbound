@@ -59,6 +59,29 @@ SHORT_PHONES.forEach((size, index) => {
   });
 });
 
+test('a lost Hunt keeps its ending to itself until the fight is over, then offers to Heal', async ({ page }) => {
+  await start(page, 'n', SHORT_PHONES[0]);
+  // Fights are real, so this one goes on until the Hero falls, and only the last fight reaches the phone.
+  await page.route('**/api/hunt', async (route) => {
+    for (let hunt = 0; hunt < 80; hunt += 1) {
+      const response = await page.request.post('/api/hunt');
+      const { character } = await (await page.request.get('/api/dashboard')).json();
+      if (character.currentHealth === 0) { await route.fulfill({ response }); return; }
+    }
+    throw new Error('This Hero never lost.');
+  });
+  const hunt = page.getByTestId('stream-context-hunt');
+  await hunt.click();
+  const fight = ownFight(page);
+  await expect(fight).toHaveAttribute('data-replay-state', 'playing');
+  await expect(page.getByTestId('hunt-waiting')).toHaveCount(0);
+  await expect(hunt).not.toHaveAttribute('aria-busy');
+  await expect(page.getByTestId('stream-context-recovery')).toHaveCount(0);
+  await fight.getByRole('button', { name: 'Skip to battle result' }).click();
+  await expect(page.getByTestId('stream-context-recovery')).toContainText('Heal');
+  await expect(hunt).toHaveCount(0);
+});
+
 test('half speed really is half, and chat and full screen share one speed', async ({ page }) => {
   await start(page, 'f', SHORT_PHONES[0]);
   await page.getByTestId('stream-context-hunt').click();

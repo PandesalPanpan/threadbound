@@ -61,7 +61,8 @@ test('after the first sign-in, Threaded\'s link opens the game from the phone', 
   await expect.poll(() => noted(page)).toBe(other);
 
   // An ended session signs in again instead of leaving the player at the front door.
-  await context.clearCookies();
+  // It ends on the server: a late answer would put a cleared cookie back.
+  await page.request.post('/disconnect');
   await page.goto(`/auth/threaded?user=${other}`);
   await expect(page).toHaveURL(new RegExp(`^${THREADED}/oauth/authorize`));
   await signInFully(page);

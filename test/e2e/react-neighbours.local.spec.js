@@ -17,7 +17,8 @@ test('two players see each other in Town: one walks, they meet, one leaves', asy
   const anaOnBos = bo.getByTestId(`neighbour-${anaId}`);
   await expect(boOnAnas).toHaveText('Bo Thornwick');
   await expect(anaOnBos).toHaveAccessibleName(/^Ana Fern, level \d+$/);
-  await expect(ana.getByTestId('street-count')).toHaveText(/^\d+ others? here$/);
+  // Players of the test before this one stay for a moment after they close the game, and Bo's tap could land on one.
+  for (const page of [ana, bo]) await expect(page.getByTestId('street-count')).toHaveText('1 other here', { timeout: 10_000 });
 
   // Bo runs to the Games tent. Ana's street moves that one Hero, and Ana stays where she was.
   const land = ana.locator('.world__land');

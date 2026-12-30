@@ -29,11 +29,18 @@ test('a Dungeon opens room by room on the tap, and a Fight gives nothing away', 
   await enter();
   await expect(page.getByTestId('run-map')).toBeVisible();
 
-  // Refused: back to the map, with the reason.
+  // Refused: back to the map at once, with the reason, however slow the next look at the server is.
   await refuse(page, '**/dungeon-runs/*/move', 'The door is stuck.');
+  let answerLook;
+  const slowLook = new Promise((resolve) => { answerLook = resolve; });
+  await page.route('**/api/dungeon-runs/active', async (route) => { await slowLook; await route.fallback(); });
   await page.getByTestId('run-go').click();
   await expect(page.getByTestId('run-error')).toContainText('The door is stuck.');
   await expect(page.getByTestId('run-map')).toBeVisible();
+  const looked = page.waitForResponse('**/api/dungeon-runs/active');
+  answerLook();
+  await looked;
+  await page.unroute('**/api/dungeon-runs/active');
 
   const go = await hold(page, '**/dungeon-runs/*/move');
   await page.getByTestId('run-go').click();

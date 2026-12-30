@@ -27,6 +27,8 @@ test('two players talk, wave, and dance in the street', async ({ browser }) => {
   await expect(finn.getByTestId('street-words')).toHaveValue('');
   await expectPhoneReady(finn, expect);
   await expect(finnOnWrens.locator('.act__over')).toHaveCount(0);
+  // Players of the test before this one stay for a moment after they close the game. Their leaving would be drawn too.
+  await expect(wren.locator('.world__other')).toHaveCount(1, { timeout: 10_000 });
   // One bubble draws one Hero. The street stays as it is.
   await wren.evaluate(() => { window.drawn = []; new MutationObserver((changes) => window.drawn.push(...changes.map(({ target }) => Boolean(target.closest?.('.act'))))).observe(document.querySelector('.world__land'), { childList: true, subtree: true, attributes: true }); });
   letGo();
