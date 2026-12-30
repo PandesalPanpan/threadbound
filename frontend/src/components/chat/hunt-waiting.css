@@ -1,10 +1,9 @@
 /* As tall as the fight that takes its place, so nothing jumps when the fight arrives. */
-.hunt-waiting { --light: #839a68; --dark: #788f5f; --field: .7; --lift: -70px; position: relative; height: clamp(200px, 100cqh - 29px, 566px); overflow: hidden; contain: strict; color: #fff; background: #1c4577; border-radius: 14px; }
+.hunt-waiting { --light: #92d164; --dark: #80c059; --field: .7; --lift: -70px; position: relative; height: clamp(200px, 100cqh - 29px, 566px); overflow: hidden; contain: strict; color: #fff; background: #1c4577; border-radius: 14px; }
 .hunt-waiting.is-full { --field: 1.15; --lift: 0px; height: 100%; min-height: 270px; border: 0; border-radius: 0; }
 .hunt-waiting__ground { position: absolute; left: 0; top: var(--lift); transform-origin: 0 0; transform: scale(var(--field)) translate3d(-680px, 0, 0); }
-.hunt-waiting[data-kind='duel'] { --light: #c3a26c; --dark: #b89762; }
+.hunt-waiting[data-kind='duel'] { --light: #f5deaa; --dark: #e4c992; }
 .is-full .hunt-waiting__hero { bottom: 30%; }
-.hunt-waiting__ground svg { display: block; }
 /* Only the field moves. Two tiles further on it looks the same, so the run never seems to restart. */
 .hunt-waiting__field { position: absolute; left: 0; top: calc(288px * var(--field) + var(--lift)); width: 3000px; height: 1600px; background: repeating-conic-gradient(var(--dark) 0 25%, var(--light) 0 50%) 0 0 / 160px 160px; transform-origin: 0 0; animation: hunt-field .7s linear infinite; will-change: transform; }
 .hunt-waiting__hero { position: absolute; left: 50%; bottom: 34%; transform: translateX(-50%); }

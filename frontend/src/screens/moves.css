@@ -5,5 +5,5 @@
 .play-moves.is-attack > span { top: -200%; animation: play-moves-once .56s steps(7) both; }
 @keyframes play-moves-frames { to { transform: translate3d(-100%, 0, 0); } }
 @keyframes play-moves-once { to { transform: translate3d(-87.5%, 0, 0); } }
-.play-figure.is-moving > img { visibility: hidden; }
+.play-figure.is-moving > img { opacity: 0; }
 .play-figure.is-flipped > .play-moves { transform: scaleX(-1); }
