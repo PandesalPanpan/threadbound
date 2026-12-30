@@ -898,7 +898,7 @@ export function GameShellApp() {
           <TableInView.Provider value={reportTable}><AdventureStream entries={entries} ephemeralCard={ephemeralCard} panel={panel} onLoadMore={loadEarlier} hasMore={false} connected={connected} viewerId={viewerId} assets={assets} areas={presentedAreas} onRequest={request} onCommand={handleCommand} onDungeonReplayComplete={markDungeonReplayComplete} onFightShown={markFightShown} busy={busy} dashboard={presentedDashboard} /></TableInView.Provider>
           <div className="game-shell-busy-slot">{busy ? <span className={hunting ? 'sr-only' : 'game-shell-busy'} role="status" data-testid="stream-busy"><span className="tb-spinner" aria-hidden="true" />{pendingCopy(pendingCommand)}</span> : null}</div>
           <ResumeBar items={shownResume} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : item.kind === 'dungeon-run' ? openDungeonRun() : item.kind === 'auto-hunt' ? openAutoHunt() : handleCommand('dungeon')} busy={busy} />
-          <NextStep step={huntPlaying ? null : dashboard.nextStep} busy={busy} onHunt={() => handleCommand('hunt')} />
+          <NextStep step={dashboard.nextStep} waiting={huntPlaying} busy={busy} onHunt={() => handleCommand('hunt')} />
           <CommandComposer onSubmit={handleCommand} busy={busy} contextualActions={composerActions} />
         </main>
         <LiveContextRail dashboard={chatDashboard} areas={presentedAreas} quests={quests} connected={connected} onCommand={handleCommand} />

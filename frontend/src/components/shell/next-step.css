@@ -7,3 +7,6 @@
 .next-step:active { transform: translateY(1px); }
 .shell-suggestion-button.is-urgent:not(:disabled) { color: #fff; background: #2f8f4e; }
 .shell-suggestion-button.is-urgent:not(:disabled) :is(span, small) { color: #fff; }
+/* On a short phone the fight needs the room more than the explanation does. */
+@media (max-height: 700px) { .next-step { min-height: 48px; margin-top: 4px; padding-block: 2px; } .next-step small { display: none; } }
+@media (max-height: 640px) { .next-step { display: none; } }
