@@ -242,7 +242,7 @@ for (const sheet of sheets) {
         id: visualAssetId,
         kind: sheet.kind,
         label: label.replace(/\b\w/g, (letter) => letter.toUpperCase()),
-        description: `Pixel-art ${label}.`,
+        description: modelled ? `${label[0].toUpperCase()}${label.slice(1)}.` : `Pixel-art ${label}.`,
         tags: tags(sheet.kind, label),
         src: `/assets/runtime/${name}`,
         width: info.width,
@@ -252,6 +252,32 @@ for (const sheet of sheets) {
       });
     }
   }
+}
+
+// Icons that were never on a sheet: modelled in art/blender from the start.
+const AUTHORED_ICONS = Object.freeze([
+  { slug: 'trait-shieldwall', label: 'Shieldwall', description: 'A blue shield with two white chevrons.' },
+  { slug: 'trait-deadeye', label: 'Deadeye', description: 'A red-orange crosshair.' },
+  { slug: 'trait-spellbound', label: 'Spellbound', description: 'A violet star.' },
+  { slug: 'trait-lifebinder', label: 'Lifebinder', description: 'A green heart with the veins of a leaf.' },
+  { slug: 'trait-swift', label: 'Swift', description: 'A teal boot with a white wing.' },
+  { slug: 'trait-wild', label: 'Wild', description: 'An amber paw with claws.' },
+]);
+for (const { slug: name, label, description } of AUTHORED_ICONS) {
+  const id = `icon.${name}.v1`;
+  const modelled = await renderedThing(id);
+  if (!modelled) throw new Error(`Render ${id} with art/blender/render_things.py first.`);
+  assets.push({
+    id,
+    kind: 'icon',
+    label,
+    description,
+    tags: tags('icon', name.replaceAll('-', ' ')),
+    src: `/assets/runtime/${modelled.name}`,
+    width: modelled.info.width,
+    height: modelled.info.height,
+    provenance: { creator: 'Threadbound project', license: 'project-owned' },
+  });
 }
 
 for (const authored of FIGMA_BATTLE_ASSETS) {
