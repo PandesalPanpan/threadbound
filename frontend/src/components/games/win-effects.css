@@ -7,7 +7,7 @@
   100% { opacity: 0; transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 90px)) scale(.8); }
 }
 
-.game-stage { position: relative; display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 148px; margin-top: 12px; padding: 14px; background: var(--tb-bg-deep); border-radius: 6px; }
+.game-stage { position: relative; display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 160px; margin-top: 12px; padding: 14px; background: var(--tb-bg-deep); border-radius: 6px; }
 .game-stage__line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 10px; min-height: 26px; margin: 0; font-size: 15px; }
 .game-stage__line b { color: var(--tb-muted); font-size: 18px; font-weight: 800; }
 .game-stage__line strong { font-size: 15px; }
