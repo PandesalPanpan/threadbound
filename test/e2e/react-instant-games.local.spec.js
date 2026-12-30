@@ -62,9 +62,10 @@ test('a Blackjack card is on its way from the tap, in one trip, and never shown 
   expect(hand.status).toBe('active');
   await page.reload();
   await expect(page.getByTestId('stream-connection')).toHaveClass(/is-live/);
-  await expect(page.getByTestId('resume-blackjack')).toBeVisible();
   const table = page.locator('.stream-entry[data-own]').getByTestId('shared-blackjack-active');
   await expect(table).toBeVisible();
+  // Playable right here, so nothing offers a way back to it.
+  await expect(page.getByTestId('resume-blackjack')).toHaveCount(0);
 
   const asked = [];
   page.on('request', (request) => { if (new URL(request.url()).pathname.startsWith('/api/gambling')) asked.push(`${request.method()} ${new URL(request.url()).pathname.split('/').pop()}`); });

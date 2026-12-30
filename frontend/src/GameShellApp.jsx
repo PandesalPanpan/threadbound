@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, commandKey, connectRealtime, getAreas, getDashboard, getGambling, getQuests, getResume, getShop, getStream, getVisualAssets, postInventoryView, postShopView, postStatusView, postStreamMessage } from './api/client.js';
+import { TableInView } from './components/games/BlackjackSurface.jsx';
 import { AdventureStream } from './components/chat/AdventureStream.jsx';
 import { HuntWaiting } from './components/chat/HuntWaiting.jsx';
 import { CommandComposer } from './components/chat/CommandComposer.jsx';
@@ -167,6 +168,12 @@ export function GameShellApp() {
   const [blackjack, setBlackjack] = useState(null);
   const blackjackRef = useRef(null);
   blackjackRef.current = blackjack;
+  const [tablesInView, setTablesInView] = useState([]);
+  // The same hand can be on two cards at once, so each card speaks for itself.
+  const reportTable = useCallback((card, roundId) => setTablesInView((current) => {
+    const others = current.filter((seen) => seen.card !== card);
+    return roundId ? [...others, { card, roundId }] : others.length === current.length ? current : others;
+  }), []);
   const missedRef = useRef(false);
   const [suspenseGold, setSuspenseGold] = useState(null);
   const [completedDungeonReplayIds, setCompletedDungeonReplayIds] = useState(() => new Set());
@@ -868,6 +875,8 @@ export function GameShellApp() {
   // A fight on its way. The scene covers the trip, and the screen reader still hears the wait.
   const hunting = busy ? { hunt: 'hunt', adventure: 'adventure', adv: 'adventure', duel: 'duel' }[pendingCommand.replace(/^\//, '').split(' ')[0].toLowerCase()] || null : null;
   const ephemeralCard = hunting ? <HuntWaiting hero={presentedDashboard.character} kind={hunting} /> : renderGameplayPanel({ panel, blackjack, dashboard: presentedDashboard, assets, areas: presentedAreas, quests, shop, onRequest: requestFromView, onCommand: handleCommand, onPlay: (command) => handleCommand(command, { keepPanel: true }), onSuspense: setSuspenseGold, onClose: () => setPanel(null), dungeonChooserDisabled: terminalReplayPending || dungeonReplayPending, busy });
+  // A hand on the table, or one that just ended, needs no way back to it. A bar for it would push the table around.
+  const shownResume = resumeItems.filter((item) => item.kind !== 'blackjack' || (!tablesInView.some((seen) => seen.roundId === item.id) && !(item.id === blackjack?.round?.id && blackjack.round.status !== 'active')));
   const shell = { dashboard: presentedDashboard, assets, entries, areas: presentedAreas, quests: shownQuests, shop: shownShop, busy, hunting, quick, error, clearError: () => setError(''), request, heal, acceptDuel, forgetDuel, forgetTitles, run: handleCommand, refresh: () => refresh({ includeStream: true }).catch(() => {}), check, refreshWorld: () => refreshWorld().catch(() => {}) };
   return (
     <PlayFrame shell={shell}>
@@ -876,9 +885,9 @@ export function GameShellApp() {
       <div className="game-shell-layout">
         <QuickRail dashboard={presentedDashboard} onCommand={handleCommand} />
         <main className="game-shell-center">
-          <AdventureStream entries={entries} ephemeralCard={ephemeralCard} panel={panel} onLoadMore={loadEarlier} hasMore={false} connected={connected} viewerId={viewerId} assets={assets} areas={presentedAreas} onRequest={request} onCommand={handleCommand} onDungeonReplayComplete={markDungeonReplayComplete} onFightShown={markFightShown} busy={busy} dashboard={presentedDashboard} />
+          <TableInView.Provider value={reportTable}><AdventureStream entries={entries} ephemeralCard={ephemeralCard} panel={panel} onLoadMore={loadEarlier} hasMore={false} connected={connected} viewerId={viewerId} assets={assets} areas={presentedAreas} onRequest={request} onCommand={handleCommand} onDungeonReplayComplete={markDungeonReplayComplete} onFightShown={markFightShown} busy={busy} dashboard={presentedDashboard} /></TableInView.Provider>
           <div className="game-shell-busy-slot">{busy ? <span className={hunting ? 'sr-only' : 'game-shell-busy'} role="status" data-testid="stream-busy"><span className="tb-spinner" aria-hidden="true" />{pendingCopy(pendingCommand)}</span> : null}</div>
-          <ResumeBar items={resumeItems} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : item.kind === 'dungeon-run' ? openDungeonRun() : item.kind === 'auto-hunt' ? openAutoHunt() : handleCommand('dungeon')} busy={busy} />
+          <ResumeBar items={shownResume} onOpen={(item) => item.kind === 'blackjack' ? openGambling('blackjack') : item.kind === 'dungeon-run' ? openDungeonRun() : item.kind === 'auto-hunt' ? openAutoHunt() : handleCommand('dungeon')} busy={busy} />
           <CommandComposer onSubmit={handleCommand} busy={busy} contextualActions={composerActions} />
         </main>
         <LiveContextRail dashboard={chatDashboard} areas={presentedAreas} quests={quests} connected={connected} onCommand={handleCommand} />
