@@ -340,6 +340,22 @@ for (const authored of FIGMA_ITEM_LIBRARY) {
   });
 }
 
+/** Figures that never had an older picture. Each needs its still and moves in FIGURES_DIR. */
+const NEW_FIGURES = [
+  { id: 'boss.skybell-griffin.v1', kind: 'boss', name: 'skybell-griffin', label: 'Skybell Griffin', tags: ['boss', 'griffin', 'sky', 'highland'] },
+];
+for (const { name, label, ...figure } of NEW_FIGURES) {
+  const still = path.join(FIGURES_DIR, `${name}.webp`);
+  if (!existsSync(still)) continue;
+  const rendered = await copyRendered(still, `figure-${name}`);
+  const moves = await copyRendered(path.join(FIGURES_DIR, `${name}.moves.webp`), `figure-${name}-moves`);
+  assets.push({
+    ...figure, label, description: `${label}, modelled in Blender for this project.`, family: 'figure',
+    src: `/assets/runtime/${rendered.name}`, moves: `/assets/runtime/${moves.name}`, width: rendered.info.width, height: rendered.info.height,
+    provenance: { sourceCollection: 'blender-figures-v1', creator: 'Threadbound project', license: 'project-owned' },
+  });
+}
+
 const renderedCharacterLibrarySources = new Map();
 for (const authored of FIGMA_CHARACTER_LIBRARY) {
   const source = path.join(SOURCE_DIR, 'figma-character-library', 'v1', authored.sourceFilename);
