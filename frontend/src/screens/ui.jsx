@@ -109,11 +109,11 @@ export function Confirm({ open, title, children, confirmLabel, cancelLabel = 'Ke
 /** One candle for each fighter. It goes out when they die. */
 export function Candle({ lit = true, low = false, size = 40 }) {
   return <svg className={`play-candle${lit ? ' is-lit' : ''}${low ? ' is-low' : ''}`} viewBox="0 0 40 64" width={size * 0.625} height={size} aria-hidden="true" focusable="false">
-    <path d="M8 60h24l-3-6H11z" fill="#6b5a4e" stroke="#120c0e" strokeWidth="3" strokeLinejoin="round" />
-    <path d={low ? 'M13 54V42c3 2 5-2 7 1s5-2 7 0v11z' : 'M13 54V30c3 3 5-2 7 1s5-3 7 0v23z'} fill="#e9dcc0" stroke="#120c0e" strokeWidth="3" strokeLinejoin="round" />
-    <path d={low ? 'M20 42v-6' : 'M20 30v-6'} stroke="#120c0e" strokeWidth="3" strokeLinecap="round" />
-    {lit ? <path className="flame" d={low ? 'M20 18c6 7 6 15 0 18-6-3-6-11 0-18z' : 'M20 4c7 8 7 17 0 21-7-4-7-13 0-21z'} fill="#f0a441" stroke="#120c0e" strokeWidth="2.5" strokeLinejoin="round" />
-      : <path className="smoke" d="M20 21c-7-5 6-8 0-16" fill="none" stroke="#8d8390" strokeWidth="2.5" strokeLinecap="round" />}
+    <path d="M8 60h24l-3-6H11z" fill="#c98a3c" stroke="#7a5320" strokeWidth="3" strokeLinejoin="round" />
+    <path d={low ? 'M13 54V42c3 2 5-2 7 1s5-2 7 0v11z' : 'M13 54V30c3 3 5-2 7 1s5-3 7 0v23z'} fill="#fff6e0" stroke="#7a5320" strokeWidth="3" strokeLinejoin="round" />
+    <path d={low ? 'M20 42v-6' : 'M20 30v-6'} stroke="#7a5320" strokeWidth="3" strokeLinecap="round" />
+    {lit ? <path className="flame" d={low ? 'M20 18c6 7 6 15 0 18-6-3-6-11 0-18z' : 'M20 4c7 8 7 17 0 21-7-4-7-13 0-21z'} fill="#ffb52e" stroke="#7a5320" strokeWidth="2.5" strokeLinejoin="round" />
+      : <path className="smoke" d="M20 21c-7-5 6-8 0-16" fill="none" stroke="#a79fbd" strokeWidth="2.5" strokeLinecap="round" />}
   </svg>;
 }
 

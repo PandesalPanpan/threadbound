@@ -1,25 +1,25 @@
 /* Today's three goals, on top of the Quest board. */
-.daily-goals { display: grid; gap: 10px; margin-bottom: 14px; padding: 14px 16px 12px; color: var(--paper-ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 3px; }
+.daily-goals { display: grid; gap: 10px; margin-bottom: 14px; padding: 14px 16px 12px; }
 .daily-goals header, .daily-goals footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .daily-goals__reward { display: inline-flex; align-items: center; gap: 4px; font-weight: 750; }
 .daily-goals ul { display: grid; gap: 6px; }
-.daily-goals li button { display: grid; grid-template-columns: minmax(0, 1fr) auto 18px; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 10px 4px 12px; color: inherit; text-align: left; background: #fff6df; border: 2px solid var(--ink); border-radius: 6px; font-size: 16px; font-weight: 700; }
+.daily-goals li button { display: grid; grid-template-columns: minmax(0, 1fr) auto 18px; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 10px 4px 12px; color: inherit; text-align: left; background: var(--paper); border: 1px solid var(--ink); border-radius: var(--round-button); font-size: 16px; font-weight: 700; }
 .daily-goals li button:active { transform: translateY(2px); }
 .daily-goals li .tb-glyph { width: 18px; height: 18px; transform: scaleX(-1); }
 .daily-goals li.is-complete button { background: none; border-color: transparent; }
-.daily-goals li.is-complete span { opacity: .7; }
-.daily-goals li.is-complete .tb-glyph { color: #4c7a22; transform: none; }
-.daily-goals footer small { color: #5b4c43; font-size: 14px; }
+.daily-goals li.is-complete span { color: var(--soft); }
+.daily-goals li.is-complete .tb-glyph { color: var(--up); transform: none; }
+.daily-goals footer small { font-size: 14px; }
 .daily-goals footer { white-space: nowrap; }
 .daily-goals footer span { font-weight: 700; }
 .daily-goals footer small { margin-left: auto; }
 .daily-goals__days { display: flex; gap: 4px; }
-.daily-goals__days b { width: 18px; height: 8px; background: #fff6df; border: 2px solid var(--ink); border-radius: 3px; }
-.daily-goals__days b.is-won { background: #b27a1e; }
+.daily-goals__days b { width: 18px; height: 8px; background: var(--track); border: 2px solid var(--track); border-radius: 4px; }
+.daily-goals__days b.is-won { background: var(--gold); }
 
-.goals-chest { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 84px; padding: 8px 12px 8px 8px; background: var(--gold); border: 2px solid var(--ink); border-radius: 6px; }
+.goals-chest { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 84px; padding: 8px 12px 8px 8px; color: var(--gold-ink); background: var(--gold-face); border: 1px solid var(--gold-edge); border-radius: var(--round); }
 .goals-chest strong, .goals-chest small { display: block; }
-.daily-goals .goals-chest small { color: #4a3417; }
+.daily-goals .goals-chest small { color: #5d3d0b; }
 .goals-chest strong { font-size: 16px; }
 .goals-chest.is-opening strong { font-size: 24px; animation: chest-told .42s cubic-bezier(.2, 1.6, .4, 1) both; }
 .goals-chest.is-shaking > .play-icon { animation: chest-shake .36s ease-in-out infinite; }
@@ -28,8 +28,8 @@
 @keyframes chest-pop { 40% { transform: scale(1.3); } }
 @keyframes chest-told { from { opacity: 0; transform: scale(.5); } }
 
-.goals-chip { display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; justify-content: center; padding: 0 8px 0 5px; color: var(--bone); background: transparent; border: 1px solid var(--tb-border-soft); border-radius: 8px; font-size: 15px; font-weight: 750; }
-.goals-chip.is-ready { padding: 0; background: var(--gold); border-color: var(--gold); }
+.goals-chip { display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; justify-content: center; padding: 0 8px 0 5px; color: var(--bone); background: var(--inset); border: 0; border-radius: var(--round-button); font-size: 15px; font-weight: 750; }
+.goals-chip.is-ready { padding: 0; background: var(--gold); }
 /* A rich Hero on a small phone: Gold and HP keep their room. */
 @media (max-width: 380px) { .play-home .game-shell-topbar { gap: 6px; } .play-home .game-shell-nav a { padding: 0 4px; } }
 @media (prefers-reduced-motion: reduce) { .goals-chest * { animation: none !important; } }
