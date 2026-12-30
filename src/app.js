@@ -36,6 +36,7 @@ import { InventoryService } from './application/InventoryService.js';
 import { PartyService } from './application/PartyService.js';
 import { ArenaFormationService } from './application/ArenaFormationService.js';
 import { AreaService } from './application/AreaService.js';
+import { VisitService } from './application/VisitService.js';
 import { TownService } from './application/TownService.js';
 import { QuestService } from './application/QuestService.js';
 import { ResumeService } from './application/ResumeService.js';
@@ -83,6 +84,7 @@ const LOCAL_PROFILES = Object.freeze({
     z: Object.freeze({ id: 'local:z', name: 'Local Weaver Z', username: 'local-z', capabilities: Object.freeze({ arcWorkshop: false }) }),
     social: Object.freeze({ id: 'local:social', name: 'Wren Alder', username: 'local-social', capabilities: Object.freeze({ arcWorkshop: false }) }),
     socialmate: Object.freeze({ id: 'local:socialmate', name: 'Finn Marlow', username: 'local-socialmate', capabilities: Object.freeze({ arcWorkshop: false }) }),
+    newcomer: Object.freeze({ id: 'local:newcomer', name: 'Local Hero New', username: 'local-newcomer', capabilities: Object.freeze({ arcWorkshop: false }) }),
     games: Object.freeze({ id: 'local:games', name: 'Local Weaver Games', username: 'local-games', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     bag: Object.freeze({ id: 'local:bag', name: 'Local Weaver Bag', username: 'local-bag', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
     hunter: Object.freeze({ id: 'local:hunter', name: 'Local Weaver Hunter', username: 'local-hunter', startingGold: 200, capabilities: Object.freeze({ arcWorkshop: false }) }),
@@ -204,6 +206,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
   });
   const dailyGoalService = new DailyGoalService({ repository, eventBus, progressionRepository });
   // Listens after the chat and the daily goals, so their counts are up to date.
+  const visitService = new VisitService({ repository });
   const heroService = new HeroService({ repository, eventBus });
   const duelService = new DuelService({ repository, eventBus });
   const duelChallengeService = new DuelChallengeService({ repository, duelService, describe: playerLooks({ repository, progressionRepository }) });
@@ -377,6 +380,7 @@ export function createApp({ config, threadedGateway, repository, codexRepository
 
   app.get('/api/dashboard', requireConnection, (request, response) => {
     const connection = request.session.threaded;
+    visitService.note(connection.playerId);
     const dashboard = gameService.dashboard(connection.playerId);
     const runUpgrades = decorateRunUpgradeOffers(dashboard.activeRun, dashboard.runUpgrades);
     const actionPreviews = request.query.previews === '1' && dashboard.activeRun && !dashboard.activeRun.simpleCombat

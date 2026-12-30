@@ -103,7 +103,7 @@ function finalBattleDetail(metadata, victory) {
   const xp = Number(metadata.experienceGained ?? metadata.xp ?? 0) || 0;
   const loss = Number(metadata.goldLost || 0) || 0;
   const growth = metadata.leveledUp ? ` · Level ${metadata.level} · Max HP +${Number(metadata.maxHealthIncrease || 0)}` : '';
-  if (victory) return `+${gold} Gold · +${xp} XP${growth}${metadata.itemName ? ` · Loot: ${metadata.itemName}` : ''}`;
+  if (victory) return `+${gold} Gold · +${xp} XP${metadata.outgrown ? ' (you outgrew this Area)' : ''}${growth}${metadata.itemName ? ` · Loot: ${metadata.itemName}` : ''}`;
   return loss > 0 ? `−${loss} Gold · Bank safe` : 'No reward · Recover before the next Hunt';
 }
 
@@ -342,7 +342,7 @@ function AdventureSharedCard({ entry, viewerId, assets }) {
   const loot = metadata.itemName ? { id: metadata.itemId, name: metadata.itemName, visualAssetId: metadata.itemVisualAssetId, itemSlot: metadata.itemSlot, itemStats: metadata.itemStats } : null;
   const lootAsset = loot ? resolveShellAsset(loot, assets, ['item', 'icon']) : null;
   return <RichCard kind="adventure" title="Adventure" className={`stream-shared-card ${isOwner(entry, viewerId) ? 'is-owner' : 'is-observer'}`} testId="stream-adventure-rich-card">
-    <div className={`stream-outcome-banner ${victory ? 'is-win' : 'is-loss'}`}><span>{victory ? 'VICTORY' : 'DEFEAT'}</span><strong>{victory ? `${actorLabel(entry)} defeated ${metadata.enemyName || 'the encounter'}` : `${actorLabel(entry)} fell to ${metadata.enemyName || 'the encounter'}`}</strong><b>{victory ? `+${gold} GOLD · +${xp} XP` : loss > 0 ? `−${loss} GOLD · BANK SAFE` : 'NO REWARD'}</b></div>
+    <div className={`stream-outcome-banner ${victory ? 'is-win' : 'is-loss'}`}><span>{victory ? 'VICTORY' : 'DEFEAT'}</span><strong>{victory ? `${actorLabel(entry)} defeated ${metadata.enemyName || 'the encounter'}` : `${actorLabel(entry)} fell to ${metadata.enemyName || 'the encounter'}`}</strong><b>{victory ? `+${gold} GOLD · +${xp} XP${metadata.outgrown ? ' · AREA OUTGROWN' : ''}` : loss > 0 ? `−${loss} GOLD · BANK SAFE` : 'NO REWARD'}</b></div>
     <div className="stream-card-facts"><span>HP <strong>{metadata.remainingHp ?? 0}/{metadata.maxHp ?? 0}</strong></span><span>Area <strong>{metadata.areaName || `Area ${metadata.areaNumber || 1}`}</strong></span>{metadata.itemName ? <span>Loot <strong>{metadata.itemName}</strong></span> : null}</div>
     {metadata.leveledUp ? <div className="stream-card-facts" data-testid="adventure-level-up"><span>Level <strong>+{metadata.levelsGained || 1} · {metadata.level}</strong></span>{Number(metadata.maxHealthIncrease) > 0 ? <span>Max HP <strong>+{metadata.maxHealthIncrease}</strong></span> : null}</div> : null}
     {loot ? <div className="stream-loot-line" data-testid="adventure-loot"><span>LOOT</span>{lootAsset ? <img src={lootAsset.src} alt="" data-visual-asset-id={lootAsset.id} /> : null}<strong>{loot.name}</strong><small>{EQUIPMENT_SLOT_LABELS[loot.itemSlot] || loot.itemSlot || 'Equipment'}{itemStatSummary(loot) ? ` · ${itemStatSummary(loot)}` : ''}</small></div> : null}
@@ -538,5 +538,5 @@ export function AdventureStream({ entries = [], ephemeralCard = null, panel = nu
     const fromDungeon = DUNGEON_EVENT_TYPES.has(entry.eventType);
     return <StreamRow key={entryKey(entry)} entry={entry} viewerId={viewerId} assets={assets} areas={entry.eventType === 'NpcInteracted' ? areas : null} onRequest={steadyRequest} onCommand={steadyCommand} onDungeonReplayComplete={onDungeonReplayComplete} onFightShown={onFightShown}
       busy={busy && WAITS.has(entry.eventType)} latestBlackjack={roundId ? (latestBlackjack.get(roundId) === entry.id && entry.id) : null} dashboard={fromDungeon ? dashboard : null} interactiveDungeon={entry.id === latestDungeonEntryId} />;
-  }) : <div className="stream-empty"><h2>Start with a Hunt</h2><p>One quick fight for Gold, XP, and maybe gear. Then hire a team before you try a Dungeon.</p></div>}{ephemeralCard ? <div className="stream-active-card">{ephemeralCard}</div> : null}</div></section>;
+  }) : <div className="stream-empty"><h2>Welcome, Hero</h2><p>Win fights, build a team of four, and take on Dungeons with friends. Start with a Hunt.</p></div>}{ephemeralCard ? <div className="stream-active-card">{ephemeralCard}</div> : null}</div></section>;
 }

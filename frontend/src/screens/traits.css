@@ -1,0 +1,21 @@
+.team-bonuses { margin-top: 16px !important; }
+.team-bonuses h2 { margin-bottom: 8px; font-size: 18px; }
+.team-bonuses > ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.team-bonuses > ul > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; min-height: 56px; padding: 4px 8px 4px 4px; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; }
+.team-bonuses > ul > li.is-active { border-color: var(--gold); box-shadow: inset 5px 0 0 var(--gold); }
+.team-bonuses > ul > li > button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; min-height: 48px; padding: 0 0 0 8px; color: inherit; text-align: left; background: none; border: 0; }
+.team-bonuses li:not(.is-active) > button .play-icon { opacity: .55; }
+.team-bonuses strong { display: block; font-size: 15px; font-weight: 800; line-height: 1.2; }
+.team-bonuses small { display: block; color: var(--soft); font-size: 13px; line-height: 1.25; }
+.trait-members { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.trait-members button { padding: 0; background: none; border: 0; }
+.trait-members .is-free { width: 30px; height: 30px; align-self: center; margin: 0 4px; border: 2px dashed var(--line); border-radius: 50%; }
+.trait-more { grid-column: 1 / -1; padding: 4px 8px 8px; font-size: 14px; }
+.trait-more p { margin: 0; }
+.trait-more ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.trait-more ol li { padding: 5px 10px; background: var(--panel-2); border-radius: 999px; }
+.trait-more ol li.is-reached { color: #33240a; background: var(--gold); }
+.trait-marks { display: flex; justify-content: center; gap: 2px; min-height: 18px; }
+.trait-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0 !important; }
+.trait-tags span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 4px; font-size: 13px; font-weight: 700; background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; }
+.trait-tags span > span, .trait-tags span .play-icon { padding: 0; background: none; border: 0; }

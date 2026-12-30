@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { AUTO_HUNT_RULES, STOP_REASONS, addFight, autoHuntSettings, emptyTotals, nextStep } from '../domain/AutoHuntPolicy.js';
+import { areaTraining } from '../content/AreaContentCatalog.js';
+import { trainingShare } from '../domain/AreaTrainingPolicy.js';
+import { SQLiteAreaRepository } from '../infrastructure/SQLiteAreaRepository.js';
 import { SQLiteAutoHuntRepository } from '../infrastructure/SQLiteAutoHuntRepository.js';
 import { GameCommandRunner } from './GameCommandRunner.js';
 import { TeamReader } from './TeamReader.js';
@@ -14,6 +17,7 @@ export class AutoHuntService {
     this.idFactory = idFactory;
     this.now = now;
     this.hunts = new SQLiteAutoHuntRepository({ database: repository.db });
+    this.areas = new SQLiteAreaRepository({ database: repository.db });
     this.reader = teamReader || new TeamReader({ repository });
     this.commands = commandRunner || new GameCommandRunner({ repository });
   }
@@ -21,7 +25,8 @@ export class AutoHuntService {
   /** The current Auto-Hunt, or the last finished one so its result is still there on return. */
   view(playerId) {
     const saved = this.hunts.latest(playerId);
-    if (!saved) return { autoHunt: null };
+    const training = this.#training(playerId);
+    if (!saved) return { autoHunt: null, training };
     const { id, status, startedAt, endsAt, settings, totals: { itemIds, ...totals }, stopReason } = saved;
     return {
       autoHunt: {
@@ -31,7 +36,14 @@ export class AutoHuntService {
         totals: { ...totals, itemCount: itemIds.length, items: itemIds.slice(-12).map((itemId) => this.repository.getItem(itemId)).filter(Boolean) },
         team: this.reader.team(playerId, this.now()),
       },
+      training,
     };
+  }
+
+  /** Whether the Hero still earns XP here, and up to which level. */
+  #training(playerId) {
+    const rules = areaTraining(this.areas.get(playerId).currentAreaNumber);
+    return { topLevel: rules.lastArea ? null : rules.topLevel, earnsXp: trainingShare({ level: this.reader.heroLevel(playerId), auto: true, ...rules }) > 0 };
   }
 
   resumeItem(playerId) {

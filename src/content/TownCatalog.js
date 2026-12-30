@@ -103,7 +103,7 @@ const NPC_RECORDS = Object.freeze([
   }),
   Object.freeze({
     id: 'area-3-healer', name: 'Mara Cloudrest', role: 'Heal', kind: 'service', service: 'heal', spriteVariant: 'female', visualAssetId: 'character.temple-acolyte.v1',
-    dialogue: 'Rest here before the summit. The next stretch is easier with another Weaver beside you.',
+    dialogue: 'Rest here before the summit. The next stretch is easier with a friend beside you.',
   }),
   Object.freeze({
     id: 'mirrorfen-guide', name: 'Edda Glassline', role: 'Mirrorfen Scout', kind: 'background', service: 'quest', spriteVariant: 'female', visualAssetId: 'character.camp-ranger.v1',

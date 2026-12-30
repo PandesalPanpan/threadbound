@@ -63,7 +63,7 @@ test('ordinary Adventure resolves from the mobile Adventure Stream with authorit
   expect(repeatResponse.status()).toBe(409);
   const blocked = await repeatResponse.json();
   expect(blocked.error).toBe('adventure_cooldown');
-  expect(blocked.message).toMatch(/^Adventure is recharging\. Ready in \d+s \(.+Z\)\.$/);
+  expect(blocked.message).toMatch(/^Adventure is recharging\. Ready in \d+s\.$/);
 
   await expect(page.getByTestId('stream-message')).toBeVisible();
   await expect(page.getByTestId('stream-message')).toBeEditable();
