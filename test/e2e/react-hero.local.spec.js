@@ -10,7 +10,7 @@ import { installTeamRoutes } from '../../src/team-routes.js';
 import { SQLiteArcManifestRepository } from '../../src/infrastructure/SQLiteArcManifestRepository.js';
 import { SQLiteCodexRepository } from '../../src/infrastructure/SQLiteCodexRepository.js';
 import { SQLiteGameRepository } from '../../src/infrastructure/SQLiteGameRepository.js';
-import { expectPhoneReady, signIn } from './helpers/play-mock.js';
+import { expectNoticeUnderWideScreen, expectPhoneReady, signIn } from './helpers/play-mock.js';
 
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const shows = (scope, asset) => scope.locator(`img[data-visual-asset-id="character.${asset}.v1"]`);
@@ -137,6 +137,7 @@ test('looks and titles fit a narrow phone, and several new titles make one note'
   await expect(page.getByTestId('title-note')).toContainText('3 new titles');
   await expectPhoneReady(page, expect);
   await shot(page, 'note-many-360');
+  await expectNoticeUnderWideScreen(page, expect, page.getByTestId('title-note'));
   await page.getByTestId('title-note-see').click();
   await expect(page.getByTestId('open-titles')).toContainText('3 new');
   await expect(page.getByTestId('title-note')).toHaveCount(0);
