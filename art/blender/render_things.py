@@ -45,7 +45,7 @@ def render(name, out, draft):
     parts = flat(build())
     lay(parts, **pose)
     low, high = bounds(parts)
-    scene = kit.studio(max(high.x - low.x, high.z - low.z) / FILL, 0, tilt=0, pixels=128 if draft else pixels * 2, samples=10 if draft else 24)
+    scene = kit.studio(max(high.x - low.x, high.z - low.z) / FILL, 0, tilt=0, pixels=128 if draft else round(pixels * 1.5), samples=10 if draft else 16)
     scene.camera.location = ((low.x + high.x) / 2, low.y - 10, (low.z + high.z) / 2)
     kit.shoot(out / f'{name}.png')
 
