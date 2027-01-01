@@ -83,12 +83,25 @@ export function isRangedStyle(style) {
   return RANGED.has(style);
 }
 
+function unitSeed(id) {
+  let seed = 0;
+  for (let i = 0; i < id.length; i += 1) seed = (seed * 31 + id.charCodeAt(i)) % 997;
+  return seed;
+}
+
 function trackUnits(replay, mortalIds) {
   const mortal = new Set(mortalIds.map(String));
-  const units = (replay.combatants || []).map((unit) => ({
-    id: String(unit.id), base: unit, team: unit.team, style: attackStyle(unit), mortal: mortal.has(String(unit.id)),
-    side: unit.team === 'enemies' ? SIDE_STEP : -SIDE_STEP, moves: [], turns: [{ at: -Infinity, facing: unit.team === 'enemies' ? -1 : 1 }], deathAt: null, deathFrom: null, finalHp: null,
-  }));
+  const units = (replay.combatants || []).map((unit) => {
+    const id = String(unit.id);
+    const startHp = number(unit.hp);
+    const maxHp = Math.max(1, number(unit.maxHp, startHp || 1));
+    return {
+      id, seed: unitSeed(id), base: unit, team: unit.team, style: attackStyle(unit), mortal: mortal.has(id),
+      side: unit.team === 'enemies' ? SIDE_STEP : -SIDE_STEP, maxHp,
+      hpTimeline: [{ at: -Infinity, hp: startHp }],
+      moves: [], turns: [{ at: -Infinity, facing: unit.team === 'enemies' ? -1 : 1 }], deathAt: null, deathFrom: null, finalHp: null,
+    };
+  });
   return new Map(units.map((unit) => [unit.id, unit]));
 }
 
@@ -122,9 +135,20 @@ function facingAt(track, time) {
   return facing;
 }
 
+function hpRatioAt(track, time) {
+  const timeline = track.hpTimeline;
+  let hp = timeline[0].hp;
+  for (let i = 1; i < timeline.length; i += 1) {
+    if (timeline[i].at > time) break;
+    hp = timeline[i].hp;
+  }
+  return clamp(hp / track.maxHp, 0, 1);
+}
+
 /** Builds every beat, death, and camera move once per replay. */
 export function planBattle(replay, { mortalIds = [] } = {}) {
   const tracks = trackUnits(replay, mortalIds);
+  const trackList = [...tracks.values()];
   const durationMs = Math.max(1, number(replay.durationMs, 1));
   const beats = [];
   const numbers = [];
@@ -140,7 +164,7 @@ export function planBattle(replay, { mortalIds = [] } = {}) {
     if (dx) track.turns.push({ at: number(event.atMs), facing: Math.sign(dx) });
   }
 
-  const hpById = new Map([...tracks.values()].map((track) => [track.id, number(track.base.hp)]));
+  const hpById = new Map(trackList.map((track) => [track.id, number(track.base.hp)]));
   events.forEach((event, index) => {
     if (event.updates?.length) states.push({ at: number(event.atMs), updates: event.updates });
     if (event.kind === 'move') return;
@@ -178,7 +202,7 @@ export function planBattle(replay, { mortalIds = [] } = {}) {
     const style = actor?.style || 'slash';
     const ranged = isRangedStyle(style);
     const tone = isSkill ? SKILL_TONES[skillId] || 'arcane' : null;
-    const livingAllies = actor ? [...tracks.values()].filter((track) => track.team === actor.team && number(hpById.get(track.id)) > 0).map((track) => track.id) : [];
+    const livingAllies = actor ? trackList.filter((track) => track.team === actor.team && number(hpById.get(track.id)) > 0).map((track) => track.id) : [];
     const manaAllies = (event.manaEvents || []).filter((entry) => {
       const delta = number(entry.delta ?? (number(entry.manaAfter) - number(entry.manaBefore)));
       const id = String(entry.combatantId || entry.targetId || '');
@@ -193,6 +217,7 @@ export function planBattle(replay, { mortalIds = [] } = {}) {
       hits, heals, guards, allies, teamIds, critical: Boolean(event.critical) || hits.some((hit) => hit.critical),
       effectType: tick ? String(event.effectEvents?.[0]?.effect?.type || event.effectEvents?.[0]?.type || event.effectEvents?.[0]?.effectType || '') : null,
     };
+    beat.hostileTargets = hostileTargets(beat);
     if (actor && target && actor !== target) {
       const from = positionAt(actor, at);
       const to = positionAt(target, at);
@@ -214,20 +239,26 @@ export function planBattle(replay, { mortalIds = [] } = {}) {
       numbers.push({ id: `number-${index}-${part}`, at, targetId: entry.targetId, amount: entry.amount, type: entry.type, critical: Boolean(entry.critical), tick: tick || Boolean(entry.seeped), lane: crowd % 3 });
     });
     for (const update of event.updates || []) {
-      const track = tracks.get(String(update.id));
-      hpById.set(String(update.id), number(update.hp));
-      if (track && track.deathAt === null && number(update.hp) <= 0) {
-        track.deathAt = at;
-        track.deathFrom = beat.dx || (track.team === 'enemies' ? 1 : -1);
-        beat.fatal = true;
+      const id = String(update.id);
+      const nextHp = number(update.hp);
+      const track = tracks.get(id);
+      hpById.set(id, nextHp);
+      if (track) {
+        track.hpTimeline.push({ at, hp: nextHp });
+        if (track.deathAt === null && nextHp <= 0) {
+          track.deathAt = at;
+          track.deathFrom = beat.dx || (track.team === 'enemies' ? 1 : -1);
+          beat.fatal = true;
+        }
       }
     }
   });
-  for (const track of tracks.values()) track.turns.sort((left, right) => left.at - right.at);
+  for (const track of trackList) track.turns.sort((left, right) => left.at - right.at);
   beats.sort((left, right) => left.start - left.start);
 
   const plan = {
-    replay, tracks, beats, numbers, states, durationMs, totalMs: durationMs + TAIL_MS,
+    replay, tracks, trackList, mortalTracks: trackList.filter((track) => track.mortal),
+    beats, numbers, states, durationMs, totalMs: durationMs + TAIL_MS,
     outcome: replay.outcome, environment: environmentFor(replay.context),
     longestBeat: beats.reduce((longest, beat) => Math.max(longest, beat.end - beat.start), 0),
   };
@@ -343,10 +374,12 @@ function addShot(pose, beat, time) {
   const age = time - beat.at;
   let pull = 0;
   if (age < release) pull = easeOut(span(age, -beat.windup - beat.flight * 0.2, release));
-  else pull = -0.7 * (1 - easeOut(span(age, release, release + 260)));
-  pose.dx -= number(beat.dx) * 0.13 * pull;
-  pose.dy -= number(beat.dy) * 0.13 * pull;
-  pose.scaleX *= 1 + 0.05 * pull; pose.scaleY *= 1 - 0.05 * pull;
+  else pull = -0.78 * (1 - easeOut(span(age, release, release + 240)));
+  const dir = beat.dx < 0 ? -1 : 1;
+  pose.dx -= number(beat.dx) * 0.14 * pull;
+  pose.dy -= number(beat.dy) * 0.14 * pull;
+  pose.scaleX *= 1 + 0.06 * pull; pose.scaleY *= 1 - 0.05 * pull;
+  pose.turn -= 6 * pull * dir;
 }
 
 function addCast(pose, beat, time) {
@@ -461,7 +494,7 @@ function addSkillEffects(effects, beat, poses, age, { reduced = false } = {}) {
   const skillId = beat.skill?.id;
   if (!skillId || !CUSTOM_SKILLS.has(skillId)) return false;
   const actor = beat.actorId ? poses.get(beat.actorId) : null;
-  const targets = hostileTargets(beat);
+  const targets = beat.hostileTargets || hostileTargets(beat);
 
   if (skillId === 'ember-burst') {
     targets.forEach((targetId, index) => {
@@ -830,31 +863,95 @@ const FRAMES = 8;
 const BLOW = 0.55;
 
 /** Which drawing of the figure fits this moment: standing, walking, or mid-blow. */
-function drawingOf(track, position, time) {
-  if (position.walking) return { move: 'walk', frame: Math.floor((position.walking % 1) * FRAMES) };
-  let seed = 0;
-  for (const character of track.id) seed = (seed * 31 + character.charCodeAt(0)) % 997;
-  return { move: 'idle', frame: Math.floor(time / 170 + seed) % FRAMES };
+function applyIdleOrWalk(pose, track, walking, time) {
+  if (walking) {
+    pose.move = 'walk';
+    pose.frame = Math.floor((walking % 1) * FRAMES);
+    return;
+  }
+  pose.move = 'idle';
+  pose.frame = Math.floor(time / 170 + track.seed) % FRAMES;
 }
 
 function drawBlow(pose, beat, time) {
   const landing = beat.at - number(beat.flight);
   const start = landing - Math.max(200, number(beat.windup));
-  const end = landing + 380;
+  const end = landing + (beat.skill ? 460 : 380);
   if (time < start || time >= end) return;
-  const done = time < landing ? BLOW * span(time, start, landing) : BLOW + (1 - BLOW) * span(time, landing, end);
-  pose.move = 'attack';
+  let done;
+  if (time < landing) {
+    done = BLOW * span(time, start, landing);
+  } else if (beat.skill && time < landing + 90) {
+    // Brief impact hold on frame 4 so the skill pose and SVG effect peak together.
+    done = BLOW;
+  } else {
+    const resume = beat.skill ? landing + 90 : landing;
+    done = BLOW + (1 - BLOW) * span(time, resume, end);
+  }
+  pose.move = beat.skill ? 'skill' : 'attack';
   pose.frame = Math.min(FRAMES - 1, Math.floor(done * FRAMES));
 }
 
 /** Idle life: each figure breathes on its own phase, faster when hurt. */
 function addBreath(pose, track, time, hpRatio) {
-  let seed = 0;
-  for (const character of track.id) seed = (seed * 31 + character.charCodeAt(0)) % 997;
   const pace = hpRatio < 0.35 ? 620 : 1050;
-  const wave = Math.sin((time / pace) * Math.PI + seed);
-  pose.scaleY *= 1 + 0.022 * wave;
-  pose.scaleX *= 1 - 0.012 * wave;
+  const amp = hpRatio < 0.35 ? 0.03 : 0.022;
+  const wave = Math.sin((time / pace) * Math.PI + track.seed);
+  pose.scaleY *= 1 + amp * wave;
+  pose.scaleX *= 1 - amp * 0.55 * wave;
+}
+
+function addSkillReactions(beat, poses, age) {
+  const skillId = beat.skill?.id;
+  if (!skillId || age < 0) return;
+  const targets = beat.hostileTargets || [];
+  if (skillId === 'frost-bind' && age < 680) {
+    const fade = 1 - span(age, 180, 680);
+    const shiver = Math.sin(age * 0.09) * 0.028 * fade;
+    for (let i = 0; i < targets.length; i += 1) {
+      const target = poses.get(targets[i]);
+      if (target && !target.dead) {
+        target.dx += shiver;
+        target.scaleY *= 1 - 0.04 * fade;
+      }
+    }
+  } else if (skillId === 'mire-song' && age < 680) {
+    const fade = 1 - span(age, 180, 680);
+    const wobble = Math.sin(age * 0.028) * 5.5 * fade;
+    for (let i = 0; i < targets.length; i += 1) {
+      const target = poses.get(targets[i]);
+      if (target && !target.dead) {
+        target.turn += wobble;
+        target.scaleY *= 1 - 0.035 * fade;
+      }
+    }
+  } else if (skillId === 'mending-chorus' && age < 660) {
+    const lift = Math.sin(span(age, 0, 660) * Math.PI);
+    const healed = beat.teamIds?.length ? beat.teamIds : beat.heals.map((h) => h.targetId);
+    for (let i = 0; i < healed.length; i += 1) {
+      const ally = poses.get(healed[i]);
+      if (ally && !ally.dead) {
+        ally.lift += 0.1 * lift;
+        ally.glow = Math.max(ally.glow, 0.85 * lift);
+      }
+    }
+  } else if (skillId === 'threadsong' && age >= 180 && age < 660) {
+    const pulse = Math.sin(span(age, 180, 660) * Math.PI);
+    for (let i = 0; i < (beat.allies?.length || 0); i += 1) {
+      const ally = poses.get(beat.allies[i]);
+      if (ally && !ally.dead) {
+        ally.lift += 0.07 * pulse;
+        ally.glow = Math.max(ally.glow, 0.75 * pulse);
+      }
+    }
+  } else if (skillId === 'blood-pact' && age >= 240 && age < 640) {
+    const actor = beat.actorId ? poses.get(beat.actorId) : null;
+    if (actor && !actor.dead) {
+      const pulse = Math.sin(span(age, 240, 640) * Math.PI);
+      actor.scaleY *= 1 + 0.06 * pulse;
+      actor.glow = Math.max(actor.glow, 0.85 * pulse);
+    }
+  }
 }
 
 function addDeath(pose, track, time) {
@@ -890,7 +987,7 @@ export function unitsAt(plan, time) {
     if (state.at > time) break;
     for (const update of state.updates) latest.set(String(update.id), update);
   }
-  return [...plan.tracks.values()].map((track) => {
+  return plan.trackList.map((track) => {
     const final = complete ? plan.replay.finalCombatants?.find((unit) => String(unit.id) === track.id) : null;
     return { ...track.base, ...(latest.get(track.id) || {}), ...(final || {}), equipment: track.base.equipment };
   });
@@ -909,20 +1006,26 @@ export function sampleBattle(plan, time, { reduced = false } = {}) {
   const poses = new Map();
   const complete = time >= plan.durationMs;
   const tail = time - plan.durationMs;
+  const trackList = plan.trackList;
 
-  for (const track of plan.tracks.values()) {
+  for (let i = 0; i < trackList.length; i += 1) {
+    const track = trackList[i];
     const position = positionAt(track, time, { reduced });
-    const pose = { ...REST, ...position, facing: facingAt(track, time), dead: track.deathAt !== null && time >= track.deathAt };
-    Object.assign(pose, { move: 'idle', frame: 0 });
-    if (!reduced && !pose.dead) {
-      Object.assign(pose, drawingOf(track, position, time));
-      addBreath(pose, track, time, 1);
+    const dead = track.deathAt !== null && time >= track.deathAt;
+    const pose = {
+      dx: 0, dy: 0, lift: 0, scaleX: 1, scaleY: 1, turn: 0, flash: 0, opacity: 1, glow: 0, torn: 0,
+      x: position.x, y: position.y, walking: position.walking,
+      facing: facingAt(track, time), dead, move: 'idle', frame: 0, graveIn: 0,
+    };
+    if (!reduced && !dead) {
+      applyIdleOrWalk(pose, track, position.walking, time);
+      addBreath(pose, track, time, hpRatioAt(track, time));
       if (position.walking) {
         pose.lift += 0.09 * Math.abs(Math.sin(position.walking * Math.PI * 2));
         pose.turn += 3 * Math.sin(position.walking * Math.PI * 2);
       }
     }
-    if (pose.dead) {
+    if (dead) {
       if (reduced) pose.opacity = track.team === 'enemies' || track.mortal ? 0 : 0.45;
       else addDeath(pose, track, time);
       pose.graveIn = track.mortal ? (reduced ? 1 : span(time - track.deathAt, 1300, TEAR_MS)) : 0;
@@ -936,7 +1039,8 @@ export function sampleBattle(plan, time, { reduced = false } = {}) {
   const effects = [];
   let shake = 0;
   let announce = null;
-  for (const beat of beats) {
+  for (let b = 0; b < beats.length; b += 1) {
+    const beat = beats[b];
     const age = time - beat.at;
     const skillId = beat.skill?.id || '';
     const customSkill = Boolean(skillId && CUSTOM_SKILLS.has(skillId));
@@ -944,7 +1048,7 @@ export function sampleBattle(plan, time, { reduced = false } = {}) {
     if (actor && !actor.dead) {
       if (!reduced && beat.kind !== 'tick') drawBlow(actor, beat, time);
       if (reduced) actor.glow = Math.max(actor.glow, beat.kind === 'tick' ? 0 : 0.6);
-      else if (skillId === 'shadow-lunge') addShadowLunge(actor, beat, poses.get(hostileTargets(beat)[0] || beat.targetId), time);
+      else if (skillId === 'shadow-lunge') addShadowLunge(actor, beat, poses.get(beat.hostileTargets?.[0] || beat.targetId), time);
       else if (skillId === 'shield-break') addShieldBreakSlam(actor, beat, time);
       else if (skillId === 'iron-bloom') addIronBloomBrace(actor, beat, time);
       else if (skillId === 'blood-pact' && beat.kind === 'strike') { addStrike(actor, beat, time); actor.glow = Math.max(actor.glow, 1 - Math.abs(span(age, -beat.windup, 260) * 2 - 1)); }
@@ -970,7 +1074,9 @@ export function sampleBattle(plan, time, { reduced = false } = {}) {
     const handledSkill = addSkillEffects(effects, beat, poses, age, { reduced });
     if (beat.skill && !handledSkill && !reduced && age < 260) effects.push({ id: `${beat.id}-ring`, type: 'ring', tone: beat.tone, unitId: beat.actorId, progress: span(age, -beat.windup, 260) });
     if (age < 0) continue;
-    for (const [index, hit] of beat.hits.entries()) {
+    if (!reduced && handledSkill) addSkillReactions(beat, poses, age);
+    for (let index = 0; index < beat.hits.length; index += 1) {
+      const hit = beat.hits[index];
       const target = poses.get(hit.targetId);
       if (!target) continue;
       if (!reduced) addHit(target, beat, hit, time);
@@ -980,18 +1086,28 @@ export function sampleBattle(plan, time, { reduced = false } = {}) {
       });
     }
     if (!handledSkill) {
-      for (const [index, heal] of beat.heals.entries()) if (age <= 800) effects.push({ id: `${beat.id}-heal-${index}`, type: 'heal', unitId: heal.targetId, progress: span(age, 0, 800) });
-      for (const [index, id] of beat.guards.entries()) if (age <= 800) effects.push({ id: `${beat.id}-guard-${index}`, type: 'guard', unitId: id, progress: span(age, 0, 800) });
+      for (let index = 0; index < beat.heals.length; index += 1) if (age <= 800) effects.push({ id: `${beat.id}-heal-${index}`, type: 'heal', unitId: beat.heals[index].targetId, progress: span(age, 0, 800) });
+      for (let index = 0; index < beat.guards.length; index += 1) if (age <= 800) effects.push({ id: `${beat.id}-guard-${index}`, type: 'guard', unitId: beat.guards[index], progress: span(age, 0, 800) });
     }
     if (!reduced && beat.hits.length && beat.kind !== 'tick' && (beat.critical || beat.tone === 'heavy' || skillId === 'ember-burst' || beat.style === 'smash' || beat.fatal) && age < 260) {
       shake = Math.max(shake, (beat.fatal || skillId === 'shield-break' ? 1 : 0.72) * (1 - age / 260));
     }
   }
 
-  const numbers = plan.numbers.filter((entry) => time >= entry.at && time < entry.at + NUMBER_MS)
-    .map((entry) => ({ ...entry, progress: span(time, entry.at, entry.at + NUMBER_MS) }));
-  const fallen = [...plan.tracks.values()].filter((track) => track.mortal && track.deathAt !== null && time >= track.deathAt && time < Math.min(plan.totalMs, track.deathAt + TEAR_MS + 500))
-    .sort((left, right) => right.deathAt - left.deathAt)[0];
+  const numbers = [];
+  for (let i = 0; i < plan.numbers.length; i += 1) {
+    const entry = plan.numbers[i];
+    if (time >= entry.at && time < entry.at + NUMBER_MS) {
+      numbers.push({ ...entry, progress: span(time, entry.at, entry.at + NUMBER_MS) });
+    }
+  }
+  let fallen = null;
+  for (let i = 0; i < plan.mortalTracks.length; i += 1) {
+    const track = plan.mortalTracks[i];
+    if (track.deathAt !== null && time >= track.deathAt && time < Math.min(plan.totalMs, track.deathAt + TEAR_MS + 500)) {
+      if (!fallen || track.deathAt > fallen.deathAt) fallen = track;
+    }
+  }
   return {
     poses, effects, numbers, announce, complete,
     shakeX: shake ? Math.sin(time / 11) * shake * 7 : 0,

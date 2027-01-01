@@ -13,7 +13,7 @@ NAVY, SKY, TEAL, GRASS, LEAF, SUN, AMBER, RUST, ROSE, WINE, PLUM, LILAC, CREAM, 
     '#2f55b8', '#4aa8f5', '#1fa39a', '#5cb947', '#2f8f4d', '#ffcb3d', '#f79a2b', '#c9552b', '#e84a54', '#a32f4a', '#7a46c4', '#b08cf0', '#fff0d2', '#ffffff', '#e3b878', '#5a6a86', '#3a3f55')
 
 
-def model(name, attack=slash, tall=None):
+def model(name, attack=slash, tall=None, skill=None):
     def keep(build):
         def tidy():
             # Shapes tried and not used would stand still in the picture while the figure moves.
@@ -22,7 +22,7 @@ def model(name, attack=slash, tall=None):
                 bpy.data.objects.remove(spare)
             return rig
         MODELS[name] = tidy
-        MOVES_BY_NAME[name] = {'idle': person_idle, 'walk': person_walk, 'attack': attack}
+        MOVES_BY_NAME[name] = {'idle': person_idle, 'walk': person_walk, 'attack': attack, 'skill': skill or SKILL_FOR_ATTACK.get(attack, skill_slash)}
         if tall:
             FRAME[name] = tall
         return build
@@ -239,8 +239,15 @@ palm = act(
     (6 / 7, {**_body(4, 5, -.04), 'R': {'at': (-.42, -.38, .88), 'turn': (-50, 0, 0)}, 'float': {'scale': .7}}),
 )
 
+skill_palm = act(
+    (2 / 7, {**_body(-14, -32, .08, drop=-.03), 'R': {'at': (-.56, -.02, 1.24), 'turn': (-76, -8, 0)}, 'L': {'at': (.46, -.36, .98), 'turn': (-44, 0, 12)}, 'float': {'scale': 1.22}}),
+    (4 / 7, {**_body(16, 20, -.08), 'R': {'at': (-.12, -.48, 1.10), 'turn': (12, 0, 22)}, 'L': {'at': (.52, -.28, 1.06), 'turn': (-36, 0, 14)}, 'float': {'scale': .001}, 'fx-burst': {'scale': 1.0}}),
+    (5 / 7, {**_body(14, 18, -.06), 'R': {'at': (-.14, -.46, 1.06), 'turn': (8, 0, 18)}, 'float': {'scale': .001}, 'fx-burst': {'scale': .72}}),
+    (6 / 7, {**_body(6, 8, -.04), 'R': {'at': (-.40, -.38, .90), 'turn': (-50, 0, 0)}, 'float': {'scale': .75}}),
+)
 
-@model('ash-reader', palm)
+
+@model('ash-reader', palm, skill=skill_palm)
 def ash_reader():
     rig = person(skin='tan', hair='#4a4a58', style='slick', beard='#4a4a58', beard_style='goatee', mood='smirk', top='#d8432f', outfit='robe', trim=SUN, legs='#5a2f3a', iris='#c9641e', open_right=True, left=[], hold=((-.56, -.34, .80), (-64, 0, 0)), off=((.42, -.40, .82), (-34, 0, 6)), right_size=1.0)
     group(rig, 'handL', *moved([box((-.13, .02, 0), (.27, .05, .36), cloth('#8c2f3f'), (0, 0, 14), bevel=.02), box((.13, .02, 0), (.27, .05, .36), cloth('#8c2f3f'), (0, 0, -14), bevel=.02), box((-.125, -.02, 0), (.24, .04, .32), clean('#fff6df', .8), (0, 0, 14), bevel=.015), box((.125, -.02, 0), (.24, .04, .32), clean('#fff6df', .8), (0, 0, -14), bevel=.015),
@@ -305,7 +312,7 @@ def night_mugger():
     return add_slash(rig, '#f2f7ff', '#8fb4ff')
 
 
-@model('torch-zealot', slash)
+@model('torch-zealot', slash, 2.95)
 def torch_zealot():
     rig = person(skin='tan', hair='#ff6a1f', style='mohawk', beard='#ff6a1f', beard_style='short', mood='bold', top='#ff9d2b', outfit='vest', undershirt='#a83a2f', arms='skin', legs='#a83a2f', trim='#fff0c8', boots='#7a3a28', belt='#7a2f28', iris='#d8541a', build='normal', right=[pole(-.25, .50, .05, '#8a5230'), lathe((0, 0, .52), [(.075, -.10), (.12, .04), (.10, .07)], steel('#7a869c')), *flame(1.15, (0, 0, .55))], hold=((-.56, -.24, .80), (18, -14, 0)), paint='#fff0c8', cape='#c8372d', cape_len=.8)
     sash(rig, '#fff0c8')
@@ -659,7 +666,7 @@ def dust_ghoul():
 
 # --- Elites and bosses ------------------------------------------------------------------------------
 
-@model('black-banner-captain', slash, 3.05)
+@model('black-banner-captain', slash, 3.12)
 def black_banner_captain():
     rig = person(skin='tan', hair='#2a2634', style='long', beard='#2a2634', beard_style='full', mood='fierce', top='#4a5578', outfit='plate', trim=GOLD, cape='#d8323f', legs='#33394f', boots='#3a3048', hat='horned', hat_color='#4a5578', build='big', iris='#d8502a', brow='#2a2634', right=sword('#dfe9f5', GOLD, '#8c2f3f', 1.04, .135), hold=((-.72, -.24, .76), (30, -22, 0)), off=((.68, -.20, .74), (0, 0, 0)), size=1.08)
     flag = [pole(-.55, 1.42, .036, '#5a3a3a'), ball((0, 0, 1.46), .06, gilt()), limb((-.05, 0, 1.32), (.62, 0, 1.32), .026, .026, gilt()), slab((.31, 0, .98), [(-.28, .32), (-.28, -.30), (-.14, -.20), (0, -.34), (.14, -.20), (.28, -.30), (.28, .32)], .045, cloth('#33394f'), bevel=.015), slab((.31, -.03, 1.02), [(0, .17), (.12, 0), (0, -.17), (-.12, 0)], .03, clean('#ff4a4a', .4), bevel=.01)]
@@ -685,7 +692,7 @@ def pit_champion():
     return add_slam(rig, .0, size=1.5, off=(0, -.24, 0))
 
 
-@model('veil-executioner', chop, 3.05)
+@model('veil-executioner', chop, 3.24)
 def veil_executioner():
     rig = person(skin='grey', hair='none', mood='fierce', hat='cowl', hat_color='#c83a5a', trim='#ffd9a0', mask='#7a2f58', top='#8a4a8a', outfit='leather', legs='#6a4a7a', boots='#6a4a7a', cape='#c83a5a', build='big', iris='#ff5a8a', glow_eyes=.3, glove='#6a4a7a', belt='#4a2f55', hem='#ffd9a0', right=great_axe(), right_size=1.12, hold=((-.72, -.26, .78), (12, -14, 0)), grip=.44, both=0, size=1.08)
     fall = slab((0, -.335, Z - .30), [(-.20, .16), (.20, .16), (.17, -.12), (.06, -.05), (0, -.17), (-.06, -.05), (-.17, -.12)], .045, cloth('#7a2f58'), (-6, 0, 0), bevel=.014)

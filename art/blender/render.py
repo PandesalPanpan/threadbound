@@ -13,7 +13,7 @@ from pathlib import Path
 import kit
 
 FRAMES = 8
-MOVES = ('idle', 'walk', 'attack')
+MOVES = ('idle', 'walk', 'attack', 'skill')
 CASTS = [path.stem for path in sorted(Path(__file__).parent.glob('cast_*.py'))]
 FEET = 0.08  # Feet stand this far up the picture, so every figure shares one ground line.
 
@@ -49,8 +49,8 @@ def render(name, out, shots, still_only):
     scene.cycles.samples = 20
     for move in MOVES:
         for index in range(FRAMES):
-            # Idle and walk loop; an attack runs from rest to rest.
-            at = index / FRAMES if move != 'attack' else index / (FRAMES - 1)
+            # Idle and walk loop; attack and skill run from rest to rest.
+            at = index / FRAMES if move in ('idle', 'walk') else index / (FRAMES - 1)
             rig.pose(moves[move](at))
             kit.shoot(out / f'{name}.{move}.{index}.png')
 

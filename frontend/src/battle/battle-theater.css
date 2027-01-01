@@ -28,7 +28,7 @@
 .theater-standee__art img, .theater-standee__halves img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .theater-standee__art.is-pixel img { image-rendering: pixelated; object-position: bottom; }
 .theater-standee__sheet { position: absolute; inset: 0; overflow: hidden; }
-.theater-standee__sheet > span { position: absolute; left: 0; top: 0; width: 800%; height: 300%; background-size: 100% 100%; will-change: transform; }
+.theater-standee__sheet > span { position: absolute; left: 0; top: 0; width: 800%; height: 400%; background-size: 100% 100%; will-change: transform; }
 .theater-standee__art.is-moving > img:first-child { opacity: 0; }
 .theater-standee__art .theater-standee__flash { opacity: 0; filter: brightness(0) invert(1); will-change: opacity; }
 .theater-standee__blank { position: absolute; inset: 20% 30% 14%; background: #8a7a6c; border: 5px solid var(--ink); border-radius: 40px 40px 8px 8px; }

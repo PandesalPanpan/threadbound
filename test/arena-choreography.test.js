@@ -213,3 +213,23 @@ test('ember-burst hits every enemy with a falling fireball and explosion, and sh
     ['ally', 'hero'],
   );
 });
+
+test('skill beats play the skill pose row while basic attacks keep the attack row', () => {
+  for (const skillId of SKILL_IDS) {
+    const plan = planBattle(skillReplay(skillId));
+    const windup = sampleBattle(plan, 900).poses.get('hero');
+    const impact = sampleBattle(plan, 1200).poses.get('hero');
+    const after = sampleBattle(plan, 1800).poses.get('hero');
+    assert.equal(windup.move, 'skill', `${skillId} windup uses skill row`);
+    assert.equal(impact.move, 'skill', `${skillId} impact uses skill row`);
+    assert.equal(impact.frame, 4, `${skillId} impact lands on peak frame 4`);
+    assert.equal(after.move, 'idle', `${skillId} returns to idle after follow-through`);
+  }
+
+  const basicPlan = planBattle(easy);
+  const basicBeat = basicPlan.beats.find((beat) => !beat.skill && beat.kind !== 'tick' && beat.actorId);
+  assert.ok(basicBeat, 'easy replay includes a basic attack beat');
+  const duringBasic = sampleBattle(basicPlan, basicBeat.at - basicBeat.flight).poses.get(basicBeat.actorId);
+  assert.equal(duringBasic.move, 'attack');
+});
+

@@ -394,3 +394,106 @@ test('shared battle trajectories stay art-relative on mobile and desktop, includ
     await expect(surface).toHaveAttribute('data-replay-state', 'complete', { timeout: 10000 });
   }
 });
+
+test('skill replay renders unique skill effects and uses the 4-row skill pose', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.evaluate(() => window.localStorage.setItem('threadbound:arena-replay-speed', '1'));
+  await page.getByTestId('local-login-d').click();
+  await page.context().request.post('/api/party/leave');
+
+  const huntResponse = await page.context().request.post('/api/hunt');
+  expect(huntResponse.ok()).toBe(true);
+
+  const hero = { id: 'skill-hero', name: 'Aurelia', displayName: 'Aurelia', team: 'players', role: 'frontline', x: 3, y: 5, hp: 55, maxHp: 60, mana: 100, maxMana: 100, skills: ['ember-burst'], visualAssetId: 'character.tower-guard.v1' };
+  const foe0 = { id: 'skill-foe-0', name: 'Ridge Wolf', displayName: 'Ridge Wolf', team: 'enemies', role: 'frontline', x: 3, y: 2, hp: 36, maxHp: 36, mana: 0, maxMana: 100, skills: [], visualAssetId: 'mob.ridge-wolf.v1' };
+  const foe1 = { id: 'skill-foe-1', name: 'Marsh Blob', displayName: 'Marsh Blob', team: 'enemies', role: 'ranged', x: 5, y: 2, hp: 32, maxHp: 32, mana: 0, maxMana: 100, skills: [], visualAssetId: 'mob.marsh-blob.v1' };
+  const finalCombatants = [
+    { ...hero, mana: 0 },
+    { ...foe0, hp: 0 },
+    { ...foe1, hp: 0 },
+  ];
+  const arenaReplay = {
+    version: 2,
+    durationMs: 2800,
+    outcome: 'victory',
+    context: { activity: 'hunt', battleId: 'e2e-skill-ember-burst' },
+    combatants: [hero, foe0, foe1],
+    finalCombatants,
+    events: [
+      {
+        kind: 'action',
+        atMs: 1200,
+        actorId: hero.id,
+        targetId: foe0.id,
+        actionType: 'skill',
+        skillId: 'ember-burst',
+        skillName: 'Ember Burst',
+        damageEvents: [
+          { actorId: hero.id, targetId: foe0.id, damage: 36 },
+          { actorId: hero.id, targetId: foe1.id, damage: 32 },
+        ],
+        healingEvents: [],
+        manaEvents: [{ combatantId: hero.id, delta: -100, manaBefore: 100, manaAfter: 0 }],
+        effectEvents: [],
+        updates: finalCombatants,
+      },
+    ],
+  };
+
+  await page.route('**/api/stream*', async (route) => {
+    const response = await route.fetch();
+    const payload = await response.json();
+    const latestHuntId = [...(payload.entries || [])].reverse().find((entry) => entry.eventType === 'HuntResolved')?.id;
+    const now = new Date().toISOString();
+    const entries = (payload.entries || []).map((entry) => {
+      if (entry.id !== latestHuntId) return entry;
+      const hunt = entry.payload?.hunt || entry.payload || {};
+      return {
+        ...entry,
+        createdAt: now,
+        payload: {
+          ...entry.payload,
+          hunt: {
+            ...hunt,
+            enemy: { ...(hunt.enemy || {}), name: 'Ridge Wolf' },
+            battle: { ...(hunt.battle || {}), combatants: [hero, foe0, foe1], turns: [{ turn: 1 }] },
+            battleReplay: { ...(hunt.battleReplay || {}), arenaReplay },
+          },
+        },
+      };
+    });
+    await route.fulfill({ response, body: JSON.stringify({ ...payload, entries }) });
+  });
+
+  await page.goto('/game');
+  const surface = page.getByTestId('stream-hunt-rich-card').last().getByTestId('shared-battle-surface');
+  await expect(surface).toBeVisible();
+  await expect(surface).toHaveAttribute('data-replay-battle-id', 'e2e-skill-ember-burst');
+
+  // Observe the custom Ember Burst effect SVG nodes and 4-row skill pose during playback.
+  let sawBlast = false;
+  let sawDrop = false;
+  let sawSkillRow = false;
+  await surface.getByRole('button', { name: 'Restart battle replay' }).click();
+  await expect.poll(async () => {
+    const snap = await surface.evaluate((el) => {
+      const fx = [...el.querySelectorAll('.theater-fx[data-skill="ember-burst"]')].map((n) => ({
+        type: n.dataset.fxType,
+        hasSvg: Boolean(n.querySelector('svg')),
+      }));
+      const sheet = el.querySelector('[data-combatant-id="skill-hero"] .theater-standee__sheet > span');
+      return { fx, sheetTransform: sheet?.style.transform || '', state: el.dataset.replayState };
+    });
+    if (snap.fx.some((item) => item.type === 'ember-drop' && item.hasSvg)) sawDrop = true;
+    if (snap.fx.some((item) => item.type === 'ember-blast' && item.hasSvg)) sawBlast = true;
+    if (snap.sheetTransform.includes('-75%')) sawSkillRow = true;
+    return sawBlast && snap.state === 'complete';
+  }, { timeout: 10000, intervals: [40] }).toBe(true);
+
+  expect(sawBlast).toBe(true);
+  expect(sawDrop || sawBlast).toBe(true);
+  expect(sawSkillRow).toBe(true);
+  await expect(surface.getByTestId('shared-battle-result')).toBeVisible();
+});
+

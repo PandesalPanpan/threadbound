@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { resolveShellAsset } from '../shell/presentation.js';
 import { RareBanner, isRare } from '../components/chat/RareMonster.jsx';
@@ -18,6 +18,9 @@ const STATUS_ICONS = Object.freeze({
   poison: 'icon.poison.v1', fire: 'icon.burn.v1', burn: 'icon.burn.v1', ice: 'icon.freeze.v1', bleed: 'icon.bleed.v1', stun: 'icon.stun.v1',
   'defense-up': 'icon.defense-shield.v1', 'attack-up': 'icon.level-up.v1', 'defense-down': 'icon.level-down.v1', 'attack-down': 'icon.level-down.v1',
 });
+
+const px = (value) => Math.round(value * 10) / 10;
+const sc = (value) => Math.round(value * 1000) / 1000;
 
 /** Where each fight was left, so opening it full screen carries on from the same beat. */
 const playheads = new Map();
@@ -47,40 +50,49 @@ function statusTypes(unit) {
 }
 
 /** One figure on the board. React draws it once; the clock moves it. */
-function Standee({ unit, asset, mortal, over, registerNode }) {
-  const tall = asset && asset.width >= 200;
+const Standee = memo(function Standee({ unit, asset, mortal, over, registerNode }) {
+  const tall = Boolean(asset && asset.width >= 200);
   const size = (tall ? ART : ART * 0.72) * (unit.isBoss ? 1.32 : 1);
-  const style = { width: size, height: size, left: -size / 2, top: -size * (tall ? 0.845 : 0.97) };
+  const style = useMemo(() => ({ width: size, height: size, left: -size / 2, top: -size * (tall ? 0.845 : 0.97) }), [size, tall]);
   const sheet = useMoves(asset?.moves, !over);
+  const id = unit.id;
+  const setRoot = useCallback((node) => registerNode(id, 'root', node), [id, registerNode]);
+  const setBase = useCallback((node) => registerNode(id, 'base', node), [id, registerNode]);
+  const setBody = useCallback((node) => registerNode(id, 'body', node), [id, registerNode]);
+  const setArt = useCallback((node) => registerNode(id, 'art', node), [id, registerNode]);
+  const setSheet = useCallback((node) => registerNode(id, 'sheet', node), [id, registerNode]);
+  const setFlash = useCallback((node) => registerNode(id, 'flash', node), [id, registerNode]);
+  const setHalves = useCallback((node) => registerNode(id, 'halves', node), [id, registerNode]);
+  const setGrave = useCallback((node) => registerNode(id, 'grave', node), [id, registerNode]);
   const image = asset
     ? <img src={asset.src} alt="" data-visual-asset-id={asset.id} draggable="false" />
     : <span className="theater-standee__blank" />;
-  return <div className={`theater-standee is-${unit.team}${isRare(unit) ? ' is-rare' : ''}`} ref={(node) => registerNode(unit.id, 'root', node)} data-testid={`arena-replay-unit-${unit.id}`} data-combatant-id={unit.id} data-combat-profile={unit.combatProfileCode || ''}>
-    <span className="theater-standee__base" ref={(node) => registerNode(unit.id, 'base', node)} />
-    <div className="theater-standee__body" ref={(node) => registerNode(unit.id, 'body', node)}>
-      <div className={`theater-standee__art${tall ? '' : ' is-pixel'}${sheet ? ' is-moving' : ''}`} style={style} ref={(node) => registerNode(unit.id, 'art', node)}>
+  return <div className={`theater-standee is-${unit.team}${isRare(unit) ? ' is-rare' : ''}`} ref={setRoot} data-testid={`arena-replay-unit-${unit.id}`} data-combatant-id={unit.id} data-combat-profile={unit.combatProfileCode || ''}>
+    <span className="theater-standee__base" ref={setBase} />
+    <div className="theater-standee__body" ref={setBody}>
+      <div className={`theater-standee__art${tall ? '' : ' is-pixel'}${sheet ? ' is-moving' : ''}`} style={style} ref={setArt}>
         {image}
-        {sheet ? <span className="theater-standee__sheet"><span style={{ backgroundImage: `url("${sheet}")` }} ref={(node) => registerNode(unit.id, 'sheet', node)} /></span> : null}
-        {asset ? <img className="theater-standee__flash" src={asset.src} alt="" draggable="false" ref={(node) => registerNode(unit.id, 'flash', node)} /> : null}
+        {sheet ? <span className="theater-standee__sheet"><span style={{ backgroundImage: `url("${sheet}")` }} ref={setSheet} /></span> : null}
+        {asset ? <img className="theater-standee__flash" src={asset.src} alt="" draggable="false" ref={setFlash} /> : null}
       </div>
-      {mortal && asset ? <div className="theater-standee__halves" style={style} ref={(node) => registerNode(unit.id, 'halves', node)}><img src={asset.src} alt="" draggable="false" /><img src={asset.src} alt="" draggable="false" /></div> : null}
+      {mortal && asset ? <div className="theater-standee__halves" style={style} ref={setHalves}><img src={asset.src} alt="" draggable="false" /><img src={asset.src} alt="" draggable="false" /></div> : null}
     </div>
-    {mortal ? <span className="theater-standee__grave" ref={(node) => registerNode(unit.id, 'grave', node)} dangerouslySetInnerHTML={{ __html: GRAVE_MARKUP }} /> : null}
+    {mortal ? <span className="theater-standee__grave" ref={setGrave} dangerouslySetInnerHTML={{ __html: GRAVE_MARKUP }} /> : null}
   </div>;
-}
+});
 
-function Plate({ unit, assets, registerNode }) {
+const Plate = memo(function Plate({ unit, assetById, registerNode }) {
   const statuses = statusTypes(unit);
-  return <div className={`theater-plate is-${unit.team}${unit.hp <= 0 ? ' is-out' : ''}`} data-plate-for={unit.id} ref={(node) => registerNode(unit.id, 'plate', node)}>
-    {statuses.length || unit.shield > 0 ? <span className="theater-plate__statuses">{unit.shield > 0 ? <img src={assets.find((asset) => asset.id === 'icon.defense-shield.v1')?.src} alt="" /> : null}{statuses.slice(0, 3).map((type) => { const icon = assets.find((asset) => asset.id === STATUS_ICONS[type]); return icon ? <img key={type} src={icon.src} alt="" /> : null; })}</span> : null}
+  const setPlate = useCallback((node) => registerNode(unit.id, 'plate', node), [unit.id, registerNode]);
+  return <div className={`theater-plate is-${unit.team}${unit.hp <= 0 ? ' is-out' : ''}`} data-plate-for={unit.id} ref={setPlate}>
+    {statuses.length || unit.shield > 0 ? <span className="theater-plate__statuses">{unit.shield > 0 ? <img src={assetById.get('icon.defense-shield.v1')?.src} alt="" /> : null}{statuses.slice(0, 3).map((type) => { const icon = assetById.get(STATUS_ICONS[type]); return icon ? <img key={type} src={icon.src} alt="" /> : null; })}</span> : null}
     <span className="theater-plate__hp"><i className="ghost" style={{ width: `${percent(unit.hp, unit.maxHp) * 100}%` }} /><i style={{ width: `${percent(unit.hp, unit.maxHp) * 100}%` }} /></span>
     {unit.maxMana > 0 ? <span className="theater-plate__mana"><i style={{ width: `${percent(unit.mana, unit.maxMana) * 100}%` }} /></span> : null}
   </div>;
-}
+});
 
-function Chip({ unit, assets, showGear }) {
+const Chip = memo(function Chip({ unit, asset, assets, showGear }) {
   const enemy = unit.team === 'enemies';
-  const asset = unitAsset(unit, assets);
   const gear = showGear ? GEAR_SLOTS.map(([slot, label]) => [slot, label, unit.equipment?.[slot]]).filter(([, , item]) => item && (item.name || item.visualAssetId)) : [];
   const skill = unit.signatureSkill?.name || (unit.skills?.[0] ? skillLabel(unit.skills[0]) : '');
   const statuses = statusTypes(unit);
@@ -98,7 +110,7 @@ function Chip({ unit, assets, showGear }) {
       })}</span> : null}
     </div>
   </li>;
-}
+});
 
 /**
  * The battlefield. `variant="inline"` sits inside a chat card and
@@ -115,7 +127,10 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
   const plan = useMemo(() => planBattle(replay, { mortalIds }), [replay, mortalKey]);
   const replayId = replay.context?.battleId || legacyReplay?.battleId || legacyReplay?.runId || createdAt || 'arena-replay';
   const headKey = playheadKey || String(replayId);
-  const rises = useMemo(() => new Map([...plan.tracks.values()].map((track) => [track.id, (unitAsset(track.base, assets)?.width >= 200 ? 0.78 : 0.68) * (track.base.isBoss ? 1.32 : 1)])), [plan, assets]);
+  const assetById = useMemo(() => new Map(assets.map((asset) => [asset.id, asset])), [assets]);
+  const unitAssets = useMemo(() => new Map(plan.trackList.map((track) => [track.id, unitAsset(track.base, assets)])), [plan, assets]);
+  const rises = useMemo(() => new Map(plan.trackList.map((track) => [track.id, (unitAssets.get(track.id)?.width >= 200 ? 0.78 : 0.68) * (track.base.isBoss ? 1.32 : 1)])), [plan, unitAssets]);
+  const groundHtml = useMemo(() => ({ __html: groundMarkup(plan.environment) }), [plan.environment]);
   const [playing, setPlaying] = useState(true);
   const speed = useReplaySpeed();
   const [cursor, setCursor] = useState(0);
@@ -136,35 +151,58 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
   const sizeRef = useRef({ width: 0, height: 0 });
   const visibleRef = useRef(true);
   const pooled = useRef(new Map());
+  const frameStampRef = useRef(0);
+  const lastDrawRef = useRef({ time: -1, width: 0, height: 0, reduced: false, ground: '', progress: '', bannerOpacity: -1, dreadOpacity: -1, bannerTransform: '' });
   const completedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
   const registerNode = useCallback((unitId, part, node) => {
     const entry = nodes.current.get(unitId) || {};
-    entry[part] = node;
+    if (entry[part] !== node) {
+      entry[part] = node;
+      lastDrawRef.current.time = -1;
+      if (part === 'sheet') entry.drawing = null;
+      if (part === 'plate') { entry.plateWidth = null; entry.plateTransform = null; }
+      if (part === 'root') { entry.rootTransform = null; entry.depth = null; }
+      if (part === 'body') { entry.bodyTransform = null; entry.bodyOpacity = null; }
+      if (part === 'base') { entry.baseTransform = null; entry.baseOpacity = null; }
+      if (part === 'flash') entry.flashOpacity = null;
+      if (part === 'halves') entry.torn = null;
+      if (part === 'grave') entry.graveScale = null;
+    }
     nodes.current.set(unitId, entry);
   }, []);
 
-  const pool = useCallback((parent, key, create) => {
-    let node = pooled.current.get(key);
-    if (!node) {
-      node = create();
+  const pool = useCallback((parent, key, stamp, create) => {
+    let entry = pooled.current.get(key);
+    if (!entry) {
+      const node = create();
       parent.appendChild(node);
-      pooled.current.set(key, node);
+      entry = { node, stamp, transform: '', opacity: -1 };
+      pooled.current.set(key, entry);
+    } else {
+      entry.stamp = stamp;
     }
-    node.dataset.live = '1';
-    return node;
+    return entry;
   }, []);
 
-  const draw = useCallback(() => {
+  const draw = useCallback((force = false) => {
     const root = rootRef.current;
     if (!root) return;
     const time = clockRef.current;
-    root.dataset.replayProgress = Math.min(1, time / plan.durationMs).toFixed(4);
-    if (progressRef.current) progressRef.current.style.transform = `scaleX(${Math.min(1, time / plan.durationMs)})`;
     const { width, height } = sizeRef.current;
+    const last = lastDrawRef.current;
+    const progressRatio = Math.min(1, time / plan.durationMs);
+    const progressText = progressRatio.toFixed(4);
+    if (last.progress !== progressText) {
+      root.dataset.replayProgress = progressText;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${sc(progressRatio)})`;
+      last.progress = progressText;
+    }
     if (!visibleRef.current || !width || !height) return;
+    if (!force && last.time === time && last.width === width && last.height === height && last.reduced === reduced) return;
+    last.time = time; last.width = width; last.height = height; last.reduced = reduced;
 
     const frame = sampleBattle(plan, time, { reduced });
     // Once the last blow has landed, the scene slides up to stand clear of the result banner.
@@ -174,8 +212,14 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
     const figure = Math.min(view.tile * 1.5, height * 0.42) / ART;
     const at = (x, y) => [left + (x + 0.5) * view.tile, top + (y + 0.66) * view.row];
 
-    groundRef.current.style.transform = `translate3d(${left - GROUND.left * view.tile}px,${top - GROUND.above * view.row}px,0) scale(${view.tile / GROUND.tile},${view.row / GROUND.tile})`;
+    const groundTransform = `translate3d(${px(left - GROUND.left * view.tile)}px,${px(top - GROUND.above * view.row)}px,0) scale(${sc(view.tile / GROUND.tile)},${sc(view.row / GROUND.tile)})`;
+    if (last.ground !== groundTransform) {
+      groundRef.current.style.transform = groundTransform;
+      last.ground = groundTransform;
+    }
 
+    const plateW = `${px(Math.min(92, view.tile * 0.86))}px`;
+    const figScale = sc(figure);
     for (const [id, pose] of frame.poses) {
       const node = nodes.current.get(id);
       if (!node?.root) continue;
@@ -183,39 +227,57 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
       const dying = pose.torn > 0 || (pose.dead && frame.fallen?.id === id);
       const depth = String(dying ? 950 : pose.dead ? 5 : 20 + Math.round(pose.y * 10));
       if (node.depth !== depth) { node.root.style.zIndex = depth; node.depth = depth; }
-      node.root.style.transform = `translate3d(${x}px,${y}px,0) scale(${figure})`;
+      const rootTransform = `translate3d(${px(x)}px,${px(y)}px,0) scale(${figScale})`;
+      if (node.rootTransform !== rootTransform) { node.root.style.transform = rootTransform; node.rootTransform = rootTransform; }
+
       const shiftX = (pose.dx * view.tile) / figure; const shiftY = (pose.dy * view.row) / figure;
-      node.body.style.transform = `translate3d(${shiftX}px,${shiftY - (pose.lift * view.tile) / figure}px,0) rotate(${pose.turn}deg) scale(${pose.facing * pose.scaleX},${pose.scaleY})`;
-      node.body.style.opacity = pose.opacity;
-      const baseFade = pose.dead ? Math.max(0, pose.opacity * (pose.torn ? 1 - pose.torn : 1)) : pose.opacity;
-      node.base.style.transform = `translate3d(${shiftX}px,${shiftY}px,0) scale(${1 + pose.glow * 0.16})`;
-      node.base.style.opacity = baseFade;
+      const bodyTransform = `translate3d(${px(shiftX)}px,${px(shiftY - (pose.lift * view.tile) / figure)}px,0) rotate(${px(pose.turn)}deg) scale(${sc(pose.facing * pose.scaleX)},${sc(pose.scaleY)})`;
+      if (node.bodyTransform !== bodyTransform) { node.body.style.transform = bodyTransform; node.bodyTransform = bodyTransform; }
+      const bodyOpacity = sc(pose.opacity);
+      if (node.bodyOpacity !== bodyOpacity) { node.body.style.opacity = bodyOpacity; node.bodyOpacity = bodyOpacity; }
+
+      const baseFade = sc(pose.dead ? Math.max(0, pose.opacity * (pose.torn ? 1 - pose.torn : 1)) : pose.opacity);
+      const baseTransform = `translate3d(${px(shiftX)}px,${px(shiftY)}px,0) scale(${sc(1 + pose.glow * 0.16)})`;
+      if (node.baseTransform !== baseTransform) { node.base.style.transform = baseTransform; node.baseTransform = baseTransform; }
+      if (node.baseOpacity !== baseFade) { node.base.style.opacity = baseFade; node.baseOpacity = baseFade; }
+
       if (node.sheet) {
-        const drawing = `translate3d(${pose.frame * -12.5}%,${MOVE_ROWS[pose.move] * (-100 / 3)}%,0)`;
+        const drawing = `translate3d(${pose.frame * -12.5}%,${MOVE_ROWS[pose.move] * -25}%,0)`;
         if (node.drawing !== drawing) { node.sheet.style.transform = drawing; node.drawing = drawing; }
       }
-      if (node.flash) node.flash.style.opacity = pose.flash;
+      if (node.flash) {
+        const flashOpacity = sc(pose.flash);
+        if (node.flashOpacity !== flashOpacity) { node.flash.style.opacity = flashOpacity; node.flashOpacity = flashOpacity; }
+      }
       if (node.halves) {
         const torn = pose.torn > 0.02;
-        node.halves.style.opacity = torn ? 1 : 0;
-        node.art.style.opacity = torn ? 0 : 1;
+        if (node.torn !== torn) {
+          node.halves.style.opacity = torn ? 1 : 0;
+          node.art.style.opacity = torn ? 0 : 1;
+          node.torn = torn;
+        }
         if (torn) {
-          node.halves.children[0].style.transform = `translate3d(${-34 * pose.torn}px,${16 * pose.torn}px,0) rotate(${-24 * pose.torn}deg)`;
-          node.halves.children[1].style.transform = `translate3d(${34 * pose.torn}px,${30 * pose.torn}px,0) rotate(${30 * pose.torn}deg)`;
+          node.halves.children[0].style.transform = `translate3d(${px(-34 * pose.torn)}px,${px(16 * pose.torn)}px,0) rotate(${px(-24 * pose.torn)}deg)`;
+          node.halves.children[1].style.transform = `translate3d(${px(34 * pose.torn)}px,${px(30 * pose.torn)}px,0) rotate(${px(30 * pose.torn)}deg)`;
         }
       }
-      if (node.grave) node.grave.style.transform = `translate(-50%,-88%) scale(${pose.graveIn || 0})`;
+      if (node.grave) {
+        const graveScale = sc(pose.graveIn || 0);
+        if (node.graveScale !== graveScale) { node.grave.style.transform = `translate(-50%,-88%) scale(${graveScale})`; node.graveScale = graveScale; }
+      }
       if (node.plate) {
         const rise = figure * ART * (rises.get(id) || 0.78);
-        node.plate.style.transform = `translate3d(${x}px,${y - rise}px,0) translate(-50%,-100%)`;
-        node.plate.style.width = `${Math.min(92, view.tile * 0.86)}px`;
+        const plateTransform = `translate3d(${px(x)}px,${px(y - rise)}px,0) translate(-50%,-100%)`;
+        if (node.plateTransform !== plateTransform) { node.plate.style.transform = plateTransform; node.plateTransform = plateTransform; }
+        if (node.plateWidth !== plateW) { node.plate.style.width = plateW; node.plateWidth = plateW; }
       }
     }
 
-    for (const node of pooled.current.values()) node.dataset.live = '';
+    const stamp = frameStampRef.current + 1;
+    frameStampRef.current = stamp;
     for (const effect of frame.effects) {
       const host = effect.layer === 'ground' && groundFxRef.current ? groundFxRef.current : fxRef.current;
-      const node = pool(host, effect.id, () => {
+      const pooledEntry = pool(host, effect.id, stamp, () => {
         const element = document.createElement('span');
         element.className = `theater-fx is-${effect.type}`;
         element.dataset.fxType = effect.type;
@@ -223,6 +285,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
         element.innerHTML = effectMarkup(effect);
         return element;
       });
+      const node = pooledEntry.node;
       const pose = effect.unitId ? frame.poses.get(effect.unitId) : null;
       const [x, y] = at(pose ? pose.x + pose.dx * 0.5 : effect.x, pose ? pose.y + pose.dy * 0.5 : effect.y);
       const chest = figure * ART * 0.42;
@@ -393,13 +456,14 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
       }
     }
     for (const entry of frame.numbers) {
-      const node = pool(numbersRef.current, entry.id, () => {
+      const pooledEntry = pool(numbersRef.current, entry.id, stamp, () => {
         const element = document.createElement('b');
         element.className = `theater-number is-${entry.type}${entry.critical ? ' is-critical' : ''}${entry.tick ? ' is-tick' : ''}`;
         element.dataset.targetId = entry.targetId;
         element.textContent = `${entry.type === 'heal' ? '+' : '−'}${entry.amount}${entry.critical ? '!' : ''}`;
         return element;
       });
+      const node = pooledEntry.node;
       const pose = frame.poses.get(entry.targetId);
       if (!pose) continue;
       const [x, y] = at(pose.x, pose.y);
@@ -408,10 +472,12 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
       const lane = [0, -0.52, 0.52][entry.lane];
       // Numbers rise over the body and stop short of the plate, so they never hide the health bar.
       const ceiling = figure * ART * (rises.get(entry.targetId) || 0.78) - 20;
-      node.style.transform = `translate3d(${x + lane * view.tile}px,${y - ceiling * (reduced ? 0.8 : 0.5 + 0.5 * entry.progress)}px,0) translate(-50%,-50%) scale(${pop * scale})`;
-      node.style.opacity = 1 - Math.max(0, (entry.progress - 0.7) / 0.3);
+      node.style.transform = `translate3d(${px(x + lane * view.tile)}px,${px(y - ceiling * (reduced ? 0.8 : 0.5 + 0.5 * entry.progress))}px,0) translate(-50%,-50%) scale(${sc(pop * scale)})`;
+      node.style.opacity = sc(1 - Math.max(0, (entry.progress - 0.7) / 0.3));
     }
-    for (const [key, node] of pooled.current) if (!node.dataset.live) { node.remove(); pooled.current.delete(key); }
+    for (const [key, entry] of pooled.current) {
+      if (entry.stamp !== stamp) { entry.node.remove(); pooled.current.delete(key); }
+    }
 
     const banner = announceRef.current;
     if (frame.announce) {
@@ -423,9 +489,14 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
         banner.style.setProperty('--tone', toneColor(frame.announce.tone));
       }
       const enter = Math.min(1, frame.announce.progress / 0.12); const leave = Math.max(0, (frame.announce.progress - 0.82) / 0.18);
-      banner.style.opacity = Math.min(enter, 1 - leave);
-      banner.style.transform = reduced ? 'none' : `translate3d(${(1 - enter) * -28 + leave * 20}px,0,0)`;
-    } else banner.style.opacity = 0;
+      const bannerOpacity = sc(Math.min(enter, 1 - leave));
+      const bannerTransform = reduced ? 'none' : `translate3d(${px((1 - enter) * -28 + leave * 20)}px,0,0)`;
+      if (last.bannerOpacity !== bannerOpacity) { banner.style.opacity = bannerOpacity; last.bannerOpacity = bannerOpacity; }
+      if (last.bannerTransform !== bannerTransform) { banner.style.transform = bannerTransform; last.bannerTransform = bannerTransform; }
+    } else if (last.bannerOpacity !== 0) {
+      banner.style.opacity = 0;
+      last.bannerOpacity = 0;
+    }
 
     const dread = dreadRef.current;
     if (frame.fallen) {
@@ -436,11 +507,15 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
       }
       // The words keep clear of the one they are about.
       const lowest = at(0, frame.poses.get(frame.fallen.id).y)[1];
-      dread.dataset.place = lowest > height * 0.62 ? 'high' : 'low';
-      const strength = Math.min(1, progress / 0.1) * (1 - Math.max(0, (progress - 0.82) / 0.18));
-      dread.style.opacity = strength;
-      dread.children[0].style.transform = reduced ? 'none' : `scale(${1 + 0.08 * progress})`;
-    } else dread.style.opacity = 0;
+      const place = lowest > height * 0.62 ? 'high' : 'low';
+      if (dread.dataset.place !== place) dread.dataset.place = place;
+      const strength = sc(Math.min(1, progress / 0.1) * (1 - Math.max(0, (progress - 0.82) / 0.18)));
+      if (last.dreadOpacity !== strength) { dread.style.opacity = strength; last.dreadOpacity = strength; }
+      dread.children[0].style.transform = reduced ? 'none' : `scale(${sc(1 + 0.08 * progress)})`;
+    } else if (last.dreadOpacity !== 0) {
+      dread.style.opacity = 0;
+      last.dreadOpacity = 0;
+    }
   }, [plan, pool, reduced, rises]);
 
   const readClock = useCallback(() => {
@@ -456,13 +531,14 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
 
   // The clock covers the committed replay, then a short tail for the last blow and the result.
   useLayoutEffect(() => {
-    for (const node of pooled.current.values()) node.remove();
+    for (const entry of pooled.current.values()) entry.node.remove();
     pooled.current.clear();
+    lastDrawRef.current = { time: -1, width: 0, height: 0, reduced: false, ground: '', progress: '', bannerOpacity: -1, dreadOpacity: -1, bannerTransform: '' };
     completedRef.current = false;
     const head = { time: 0 };
     const timeline = gsap.timeline({
       paused: true,
-      onUpdate: () => { clockRef.current = head.time; draw(); readClock(); },
+      onUpdate: () => { clockRef.current = head.time; draw(false); readClock(); },
       onComplete: () => setPlaying(false),
     });
     timeline.to(head, { time: plan.totalMs, duration: plan.totalMs / 1000, ease: 'none' });
@@ -471,7 +547,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
     const resumeAt = playheads.get(headKey) ?? (variant === 'inline' && age > FINISHED_AFTER_MS ? plan.totalMs : 0);
     clockRef.current = resumeAt;
     timeline.time(resumeAt / 1000, false);
-    draw();
+    draw(true);
     readClock();
     setPlaying(resumeAt < plan.totalMs);
     return () => {
@@ -481,7 +557,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
     };
   }, [plan, headKey]);
 
-  useEffect(() => { draw(); }, [draw, complete, cursor]);
+  useEffect(() => { draw(false); }, [draw, complete, cursor]);
 
   useEffect(() => {
     const timeline = timelineRef.current;
@@ -501,18 +577,18 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
-    const measure = () => { sizeRef.current = { width: stage.clientWidth, height: stage.clientHeight }; draw(); };
+    const measure = () => { sizeRef.current = { width: stage.clientWidth, height: stage.clientHeight }; draw(true); };
     measure();
     const resize = new ResizeObserver(measure);
     resize.observe(stage);
-    const sight = new IntersectionObserver(([entry]) => { visibleRef.current = entry.isIntersecting; if (entry.isIntersecting) draw(); }, { rootMargin: '120px' });
+    const sight = new IntersectionObserver(([entry]) => { visibleRef.current = entry.isIntersecting; if (entry.isIntersecting) draw(true); }, { rootMargin: '120px' });
     sight.observe(stage);
     return () => { resize.disconnect(); sight.disconnect(); };
   }, [draw]);
 
   const units = useMemo(() => unitsAt(plan, complete ? plan.durationMs : plan.states[cursor - 1]?.at ?? 0), [plan, cursor, complete]);
-  const players = units.filter((unit) => unit.team !== 'enemies');
-  const enemies = units.filter((unit) => unit.team === 'enemies');
+  const players = useMemo(() => units.filter((unit) => unit.team !== 'enemies'), [units]);
+  const enemies = useMemo(() => units.filter((unit) => unit.team === 'enemies'), [units]);
   const now = complete ? plan.durationMs : plan.states[cursor - 1]?.at ?? 0;
   const latestBeat = plan.beats.filter((beat) => beat.at <= now && beat.kind !== 'tick').reduce((latest, beat) => (!latest || beat.at >= latest.at ? beat : latest), null);
   const manaUpdates = (plan.replay.events || []).filter((event) => event.manaEvents?.length && Number(event.atMs) === now).flatMap((event) => event.manaEvents).map((event) => {
@@ -522,7 +598,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
   }).filter(Boolean);
   const status = legacyReplay?.status && OUTCOME_TITLES[legacyReplay.status] ? legacyReplay.status : replay.outcome || 'draw';
   const good = status === 'victory' || status === 'room_clear';
-  const lastDeath = Math.max(0, ...[...plan.tracks.values()].filter((track) => track.mortal && track.deathAt !== null).map((track) => track.deathAt + TEAR_MS - plan.durationMs));
+  const lastDeath = useMemo(() => Math.max(0, ...plan.mortalTracks.filter((track) => track.deathAt !== null).map((track) => track.deathAt + TEAR_MS - plan.durationMs)), [plan]);
   const showGear = replay.context?.activity === 'duel';
   const golden = enemies.find(isRare);
 
@@ -537,17 +613,17 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
   const skip = () => {
     timelineRef.current.progress(1).pause();
     clockRef.current = plan.totalMs;
-    draw(); readClock(); setPlaying(false);
+    draw(true); readClock(); setPlaying(false);
   };
 
   return <section ref={rootRef} className={`theater arena-replay-surface is-${variant} is-${plan.environment} ${waiting ? 'is-waiting' : complete ? 'is-complete' : 'is-playing'} ${className}`.trim()} style={{ '--replay-speed': speed, '--scene': sceneColor(plan.environment) }} data-testid="shared-battle-surface" data-arena-replay-surface="true" data-replay-state={waiting ? 'waiting' : complete ? 'complete' : 'playing'} data-replay-battle-id={replayId} data-replay-duration-ms={plan.durationMs} data-replay-speed={speed} data-running={playing && !complete && !waiting ? 'true' : undefined}>
-    <ul className="theater-strip is-enemies" data-count={enemies.length} aria-label="Enemies">{enemies.map((unit) => <Chip key={unit.id} unit={unit} assets={assets} showGear={showGear} />)}</ul>
+    <ul className="theater-strip is-enemies" data-count={enemies.length} aria-label="Enemies">{enemies.map((unit) => <Chip key={unit.id} unit={unit} asset={unitAssets.get(unit.id)} assets={assets} showGear={showGear} />)}</ul>
     <div className="theater-stage" ref={stageRef}>
       <div className="theater-board arena-replay-board" role="img" aria-label={`8 by 8 battle arena. ${players.length} on your side and ${enemies.length} against.`}>
-      <div className="theater-ground" ref={groundRef} dangerouslySetInnerHTML={{ __html: groundMarkup(plan.environment) }} />
+      <div className="theater-ground" ref={groundRef} dangerouslySetInnerHTML={groundHtml} />
       <div className="theater-ground-effects" ref={groundFxRef} />
-      {[...plan.tracks.values()].map((track) => <Standee key={track.id} unit={track.base} mortal={track.mortal} over={complete} asset={unitAsset(track.base, assets)} registerNode={registerNode} />)}
-      <div className="theater-plates">{units.map((unit) => <Plate key={unit.id} unit={unit} assets={assets} registerNode={registerNode} />)}</div>
+      {plan.trackList.map((track) => <Standee key={track.id} unit={track.base} mortal={track.mortal} over={complete} asset={unitAssets.get(track.id)} registerNode={registerNode} />)}
+      <div className="theater-plates">{units.map((unit) => <Plate key={unit.id} unit={unit} assetById={assetById} registerNode={registerNode} />)}</div>
       <div className="theater-dread" ref={dreadRef}><strong /></div>
       <div className="theater-effects" ref={fxRef} />
       <div className="theater-numbers" ref={numbersRef} />
@@ -558,7 +634,7 @@ export function BattleTheater({ replay, legacyReplay = null, createdAt, assets =
       {onExpand ? <button type="button" className="theater-expand" onClick={() => { playheads.set(headKey, clockRef.current); onExpand(headKey); }} aria-label="Watch full screen"><Glyph name="expand" /></button> : null}
       {complete ? <div className={`theater-result is-${good || resultTitle ? 'good' : status === 'draw' ? 'draw' : 'bad'}`} style={{ animationDelay: `${(500 + Math.max(0, lastDeath)) / speed}ms` }} role="status" data-testid="shared-battle-result"><strong>{resultTitle || OUTCOME_TITLES[status] || 'Draw'}</strong>{finalTitle ? <b>{finalTitle}</b> : null}<span>{finalDetail || (battleLabel ?? '')}</span></div> : null}
     </div>
-    <ul className="theater-strip is-players" data-count={players.length} aria-label="Your side">{players.map((unit) => <Chip key={unit.id} unit={unit} assets={assets} showGear={showGear} />)}</ul>
+    <ul className="theater-strip is-players" data-count={players.length} aria-label="Your side">{players.map((unit) => <Chip key={unit.id} unit={unit} asset={unitAssets.get(unit.id)} assets={assets} showGear={showGear} />)}</ul>
     {children}
     <div className="theater-caption" aria-live={complete || variant === 'full' ? 'polite' : 'off'}>
       {latestBeat?.skill && !complete ? <span className="shared-battle-action-label sr-only">{latestBeat.skill.name}</span> : null}
