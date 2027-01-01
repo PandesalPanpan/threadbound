@@ -113,6 +113,8 @@ test('Hunts won in a row are counted, and every fifth opens a chest', async ({ p
     throw new Error(`Never won ${wins} in a row.`);
   };
   expect((await huntUntil(4)).chest).toBeNull();
+  // Below half HP the button warns about that instead of naming the chest.
+  await mend();
   await page.reload();
   const hunt = page.getByTestId('stream-context-hunt');
   await expect(hunt).toContainText('Win for a chest');
