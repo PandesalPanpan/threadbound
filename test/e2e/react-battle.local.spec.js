@@ -448,18 +448,13 @@ test('skill replay renders unique skill effects and uses the 4-row skill pose', 
     const now = new Date().toISOString();
     const entries = (payload.entries || []).map((entry) => {
       if (entry.id !== latestHuntId) return entry;
-      const hunt = entry.payload?.hunt || entry.payload || {};
+      const meta = entry.metadata || {};
       return {
         ...entry,
         createdAt: now,
-        payload: {
-          ...entry.payload,
-          hunt: {
-            ...hunt,
-            enemy: { ...(hunt.enemy || {}), name: 'Ridge Wolf' },
-            battle: { ...(hunt.battle || {}), combatants: [hero, foe0, foe1], turns: [{ turn: 1 }] },
-            battleReplay: { ...(hunt.battleReplay || {}), arenaReplay },
-          },
+        metadata: {
+          ...meta,
+          battleReplay: { ...(meta.battleReplay || {}), arenaReplay },
         },
       };
     });
@@ -467,6 +462,7 @@ test('skill replay renders unique skill effects and uses the 4-row skill pose', 
   });
 
   await page.goto('/game');
+  await page.reload();
   const surface = page.getByTestId('stream-hunt-rich-card').last().getByTestId('shared-battle-surface');
   await expect(surface).toBeVisible();
   await expect(surface).toHaveAttribute('data-replay-battle-id', 'e2e-skill-ember-burst');

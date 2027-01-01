@@ -9,7 +9,7 @@ export const NEWS = Object.freeze([
     date: '2026-12-30',
     title: 'Every skill has its own look',
     added: [
-      'All ten skills now have their own animation on the battlefield, and every Hero and monster strikes a bigger pose when using a skill.',
+      'Every skill now has its own battle effect, and all fighters have a skill pose.',
     ],
     better: [
       'Fights run smoother on phones, with sharper hits and reactions.',
