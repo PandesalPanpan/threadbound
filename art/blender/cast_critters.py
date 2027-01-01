@@ -18,7 +18,7 @@ CAST = {
     'root-creeper': (root_creeper, CREEPER, 2.6),
     'thorn-sprout': (thorn_sprout, SPROUT, 2.5),
     'moss-maw': (moss_maw, MAW, 2.4),
-    'grave-maw': (grave_maw, GRAVE, 3.5),
+    'grave-maw': (grave_maw, GRAVE, 3.82),
     'mold-mite': (mold_mite, BUG, 2.15),
     'mud-tick': (mud_tick, BUG, 2.38),
     'needle-gnat': (needle_gnat, FLY, 2.5),

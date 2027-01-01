@@ -598,6 +598,102 @@ claw = act(
 )
 
 
+# --- Skill poses: bigger wind-up and finish fitting each fighting style -------------------------
+
+skill_slash = act(
+    (WIND, {**_body(-16, -38, .08, drop=-.04), 'R': {'at': (-.50, .14, 1.46), 'turn': (-54, -36, 0)}, 'L': {'at': (.48, -.28, .92), 'turn': (-10, 0, -10)}}),
+    (BLOW, {**_body(18, 20, -.02, drop=.02), 'R': {'at': (-.14, -.42, .88), 'turn': (60, 40, 0)}, 'L': {'at': (.56, .06, .78), 'turn': (0, 0, 26)}, 'fx-slash': {'scale': .96}}),
+    (HOLD, {**_body(15, 22, -.02, drop=.01), 'R': {'at': (-.08, -.38, .78), 'turn': (72, 48, 0)}, 'L': {'at': (.56, .06, .78), 'turn': (0, 0, 26)}}),
+)
+
+skill_guard_slash = act(
+    (WIND, {**_body(-14, -34, .07, drop=.03), 'R': {'at': (-.52, .14, 1.44), 'turn': (-52, -36, 0)}, 'L': {'at': (.36, -.44, .92), 'turn': (0, 0, 4)}}),
+    (BLOW, {**_body(20, 22, -.06, drop=.02), 'R': {'at': (-.10, -.44, .96), 'turn': (64, 44, 0)}, 'L': {'at': (.42, -.44, .94), 'turn': (0, 0, 18)}, 'fx-slash': {'scale': 1.0}}),
+    (HOLD, {**_body(16, 22, -.05), 'R': {'at': (-.04, -.40, .84), 'turn': (76, 56, 0)}, 'L': {'at': (.42, -.42, .92), 'turn': (0, 0, 16)}}),
+)
+
+skill_chop = act(
+    (1 / 7, {**_body(6, -6, .04, drop=.05), 'R': {'at': (-.34, -.16, 1.10), 'turn': (-12, -6, 0)}}),
+    (WIND, {**_body(-18, -14, .08, drop=-.04), 'R': {'at': (-.20, -.04, 1.52), 'turn': (-60, -10, 0)}}),
+    (BLOW, {**_body(20, 8, -.01, drop=.02), 'R': {'at': (-.16, -.42, .94), 'turn': (60, 22, 0)}, 'fx-slam': {'scale': .96}}),
+    (HOLD, {**_body(18, 8, -.01, drop=.02), 'R': {'at': (-.16, -.40, .90), 'turn': (64, 22, 0)}}),
+)
+
+skill_stab = act(
+    (WIND, {**_body(-12, -40, .10, drop=.03), 'both': {'by': 1}, 'R': {'at': (-.48, .20, .88), 'turn': (68, 22, 0)}}),
+    (BLOW, {**_body(14, 10, -.05), 'both': {'by': 1}, 'R': {'at': (-.36, -.28, .98), 'turn': (72, 14, 0)}, 'fx-spark': {'scale': 1.02}}),
+    (HOLD, {**_body(12, 8, -.04), 'both': {'by': 1}, 'R': {'at': (-.36, -.26, .96), 'turn': (72, 12, 0)}}),
+)
+
+skill_punch = act(
+    (WIND, {**_body(-14, -46, .09, drop=.03), 'R': {'at': (-.54, .18, 1.06), 'turn': (36, 0, 0)}, 'L': {'at': (.22, -.46, 1.14), 'turn': (16, 0, 0)}}),
+    (BLOW, {**_body(20, 44, -.14), 'R': {'at': (-.16, -.52, 1.10), 'turn': (74, 0, 0)}, 'L': {'at': (.50, .10, .88), 'turn': (24, 0, 0)}, 'fx-slam': {'scale': 1.08}}),
+    (HOLD, {**_body(16, 34, -.12), 'R': {'at': (-.20, -.48, 1.06), 'turn': (70, 0, 0)}, 'L': {'at': (.48, .06, .90), 'turn': (22, 0, 0)}}),
+)
+
+skill_twin = act(
+    (WIND, {**_body(-14, -20, .08, drop=.05), 'R': {'at': (-.56, .06, 1.40), 'turn': (-46, -38, 0)}, 'L': {'at': (.56, .04, 1.36), 'turn': (-42, 38, 0)}}),
+    (BLOW, {**_body(22, 16, -.12), 'R': {'at': (.08, -.46, .88), 'turn': (70, 62, 0)}, 'L': {'at': (-.08, -.42, .98), 'turn': (70, -62, 0)}, 'fx-slash': {'scale': 1.05}}),
+    (HOLD, {**_body(18, 16, -.10), 'R': {'at': (.14, -.40, .78), 'turn': (80, 76, 0)}, 'L': {'at': (-.14, -.36, .88), 'turn': (80, -76, 0)}}),
+)
+
+_AIM_DEEP = {'hips': {'rot': (-4, 0, -24)}, 'chest': {'rot': (-8, 0, -40)}, 'head': {'rot': (6, 0, 48)}, 'legR': {'rot': (18, 0, 0)}, 'legL': {'rot': (-16, 0, 0)}, 'cape': {'rot': (14, 0, 0)}}
+
+skill_shoot = act(
+    (1 / 7, {**_AIM_DEEP, 'L': _BOW, 'R': {'at': (.18, -.42, 1.12), 'turn': (0, 0, -8)}, 'draw': {'by': .22}, 'fx-arrow': {}}),
+    (CUT, {**_AIM_DEEP, 'L': _BOW, 'R': {'at': (-.18, -.36, 1.15), 'turn': (0, 0, -8)}, 'draw': {'by': .68}, 'fx-arrow': {'loc': (-.54, 0, 0)}}),
+    (BLOW, {**_AIM_DEEP, 'chest': {'rot': (-14, 0, -26)}, 'L': _BOW, 'R': {'at': (-.46, -.16, 1.16), 'turn': (0, 0, -8)}, 'fx-arrow': {'loc': (.34, 0, 0)}, 'fx-streak': {'scale': 1.08}}),
+    (HOLD, {**_AIM_DEEP, 'chest': {'rot': (-9, 0, -28)}, 'L': _BOW, 'R': {'at': (-.48, -.10, 1.12), 'turn': (0, 0, -8)}}),
+)
+
+skill_snap = act(
+    (WIND, {**_body(10, -20, .02, drop=.05), 'R': {'at': (-.16, -.34, 1.04), 'turn': (4, 26, 36)}, 'L': {'at': (.14, -.52, 1.06), 'turn': (0, 0, 0)}}),
+    (CUT, {**_body(12, -18, .0, drop=.06), 'R': {'at': (-.16, -.36, 1.04), 'turn': (4, 26, 38)}, 'L': {'at': (.14, -.54, 1.06), 'turn': (0, 0, 0)}}),
+    (BLOW, {**_body(-16, -10, .10, drop=-.02), 'R': {'at': (-.20, -.18, 1.18), 'turn': (-16, 26, 40)}, 'L': {'at': (.10, -.40, 1.22), 'turn': (0, 0, 0)}, 'fx-flash': {'scale': 1.10}}),
+    (HOLD, {**_body(-8, -12, .07), 'R': {'at': (-.18, -.24, 1.12), 'turn': (-8, 26, 38)}, 'L': {'at': (.12, -.44, 1.14), 'turn': (0, 0, 0)}}),
+)
+
+skill_cast = act(
+    (WIND, {**_body(-14, -24, .06, drop=-.03), 'R': {'at': (-.46, -.02, 1.04), 'turn': (-18, -6, 0)}, 'L': {'at': (.38, -.30, 1.04), 'turn': (-4, 8, 0)}, 'fx-charge': {'scale': 1.06}}),
+    (BLOW, {**_body(11, 10, -.02), 'R': {'at': (-.36, -.38, .98), 'turn': (32, 6, 0)}, 'L': {'at': (.50, -.28, 1.20), 'turn': (8, 16, 0)}, 'fx-burst': {'scale': .92}}),
+    (HOLD, {**_body(9, 8, -.02), 'R': {'at': (-.36, -.36, .96), 'turn': (28, 6, 0)}, 'L': {'at': (.48, -.26, 1.16), 'turn': (10, 14, 0)}, 'fx-burst': {'scale': .64}}),
+)
+
+skill_bless = act(
+    (WIND, {**_body(12, -14, .02, drop=.06), 'R': {'at': (-.42, -.30, .82), 'turn': (12, 8, 0)}, 'L': {'at': (.24, -.44, .88), 'turn': (36, 0, 0)}, 'fx-charge': {'scale': 1.06}}),
+    (BLOW, {**_body(-6, 10, -.04, drop=.02), 'R': {'at': (-.44, -.36, .92), 'turn': (18, 4, 0)}, 'L': {'at': (.50, -.26, 1.22), 'turn': (-4, 16, 0)}, 'fx-burst': {'scale': .92}}),
+    (HOLD, {**_body(-5, 8, -.03, drop=.02), 'R': {'at': (-.44, -.36, .90), 'turn': (16, 4, 0)}, 'L': {'at': (.50, -.26, 1.20), 'turn': (-4, 14, 0)}, 'fx-burst': {'scale': .64}}),
+)
+
+skill_throw = act(
+    (WIND, {**_body(-16, -44, .08, drop=-.03), 'R': {'at': (-.52, .20, 1.44), 'turn': (-42, 0, 0)}, 'L': {'at': (.38, -.42, 1.14), 'turn': (24, 0, 0)}}),
+    (BLOW, {**_body(20, 32, -.10), 'R': {'at': (-.06, -.46, 1.06), 'turn': (60, 20, 0)}, 'missile': {'scale': .001}, 'fx-burst': {'scale': 1.0}}),
+    (HOLD, {**_body(16, 28, -.08), 'R': {'at': (.02, -.42, .84), 'turn': (80, 20, 0)}, 'missile': {'scale': .001}, 'fx-burst': {'scale': .72}}),
+    (6 / 7, {**_body(8, 16, -.04), 'R': {'at': (-.34, -.24, .74), 'turn': (24, 0, 0)}, 'missile': {'scale': .85}}),
+)
+
+skill_claw = act(
+    (WIND, {**_body(-18, -16, .08, drop=-.04), 'R': {'at': (-.52, -.06, 1.46), 'turn': (-20, -24, 0)}, 'L': {'at': (.52, -.06, 1.42), 'turn': (-20, 24, 0)}}),
+    (BLOW, {**_body(22, 14, -.10, drop=.03), 'R': {'at': (-.12, -.48, .92), 'turn': (86, 16, 0)}, 'L': {'at': (.18, -.46, .98), 'turn': (86, -10, 0)}, 'fx-slash': {'scale': 1.02}}),
+    (HOLD, {**_body(18, 14, -.08, drop=.02), 'R': {'at': (-.06, -.44, .80), 'turn': (100, 16, 0)}, 'L': {'at': (.16, -.44, .86), 'turn': (100, -10, 0)}}),
+)
+
+SKILL_FOR_ATTACK = {
+    slash: skill_slash,
+    guard_slash: skill_guard_slash,
+    chop: skill_chop,
+    stab: skill_stab,
+    punch: skill_punch,
+    twin: skill_twin,
+    shoot: skill_shoot,
+    snap: skill_snap,
+    cast: skill_cast,
+    bless: skill_bless,
+    throw: skill_throw,
+    claw: skill_claw,
+}
+
+
 # --- Effects the attacks switch on ---------------------------------------------------------------
 
 def _crescent(radius, wide, start, end, material):
@@ -662,4 +758,4 @@ def add_burst(rig, length, color='#8be6ff', core='#ffffff', name='burst', size=1
     return rig
 
 
-PEOPLE_MOVES = {'idle': person_idle, 'walk': person_walk, 'attack': person_attack}
+PEOPLE_MOVES = {'idle': person_idle, 'walk': person_walk, 'attack': person_attack, 'skill': skill_slash}

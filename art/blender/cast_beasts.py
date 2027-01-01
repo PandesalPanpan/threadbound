@@ -1,7 +1,7 @@
 """Every animal-like monster. One entry per name in the character library."""
 from beasts import *
 
-FUR = {'idle': prowl(), 'walk': trot(), 'attack': bite()}
+FUR = {'idle': prowl(), 'walk': trot(), 'attack': bite(), 'skill': bite(reach=.24, crouch=.16, gape=52, rear=24, paw=.24, wag=26)}
 
 
 def embers(rig, z, low):
@@ -42,11 +42,11 @@ MODELS = {
     'plague-finch': lambda: bird('#a5cf3a', '#7a4fb0', '#eef59a', '#ff8a4a', '#8a3fb8', tips='#54357f', beak_long=.17, beak_deep=.16, hook=.03, dark='#5f7f22', body=1.2, head=1.08, crest=((-.05, 0, .05, .42), (.06, .02, .08, .46)), patches=(('#7a4fb0', (.22, -.24, 1.02), (.07, .2, .07), .1), ('#7a4fb0', (.3, -.1, .84), (.2, .09, .09), .1)), face=(('#7a4fb0', (.17, -.3, 1.47), (.15, .3, .16), .1),), white='#fff3a0'),
     'needle-bat': bat,
 }
-AIR = {'idle': hover(), 'walk': fly(), 'attack': swoop()}
-GRAB = {**AIR, 'attack': swoop(claws=62)}
+AIR = {'idle': hover(), 'walk': fly(), 'attack': swoop(), 'skill': skill_swoop()}
+GRAB = {**AIR, 'attack': swoop(claws=62), 'skill': skill_swoop(claws=74)}
 HEAVY = trot(heavy=True)
-SPRAWL = {'idle': prowl(wag=12), 'walk': trot(stride=.13, lift=.1, bob=.025, wag=22, twist=9, roll=1.5), 'attack': bite(reach=.24, paw=.1)}
-SCURRY = {'idle': prowl(wag=10), 'walk': trot(stride=.12, lift=.09, bob=.05, wag=16), 'attack': bite(rear=22, reach=.24)}
+SPRAWL = {'idle': prowl(wag=12), 'walk': trot(stride=.13, lift=.1, bob=.025, wag=22, twist=9, roll=1.5), 'attack': bite(reach=.24, paw=.1), 'skill': bite(reach=.22, crouch=.15, gape=50, rear=22, paw=.18, wag=26)}
+SCURRY = {'idle': prowl(wag=10), 'walk': trot(stride=.12, lift=.09, bob=.05, wag=16), 'attack': bite(rear=22, reach=.24), 'skill': bite(rear=32, reach=.22, crouch=.09, gape=50, paw=.24, wag=24)}
 
 
 def flier(moves=AIR, **options):
@@ -60,17 +60,17 @@ MOVES_BY_NAME = {
     'cinder-jackal': staged(FUR, head=1.14, rear=4, shift=(-0.05, 0)),
     'bramble-fox': staged(FUR, head=1.2, rear=3, shift=(-0.05, 0)),
     'feral-pup': staged(FUR, head=1.3, rear=3, shift=(-0.11, 0)),
-    'ashhorn-brute': staged({'idle': prowl(), 'walk': HEAVY, 'attack': gore(reach=.22)}, head=1.08, shift=(-0.28, 0)),
-    'thornback-alpha': staged({'idle': prowl(), 'walk': HEAVY, 'attack': bite(reach=.24, gape=40)}, head=1.14, rear=4, shift=(-0.29, 0)),
+    'ashhorn-brute': staged({'idle': prowl(), 'walk': HEAVY, 'attack': gore(reach=.22), 'skill': gore(reach=.22, toss=40, paw=.20)}, head=1.08, shift=(-0.28, 0)),
+    'thornback-alpha': staged({'idle': prowl(), 'walk': HEAVY, 'attack': bite(reach=.24, gape=40), 'skill': bite(reach=.22, crouch=.15, gape=54, rear=24, paw=.24, wag=24)}, head=1.14, rear=4, shift=(-0.29, 0)),
     'skybell-griffin': staged(griffin_moves(), head=1.14, rear=5, shift=(.08, 0), base={'tail': {'pitch': -34}, 'wingR': {'rot': (0, 13, 0)}, 'wingL': {'rot': (0, 0, -34)}}),
-    'briar-hare': staged({'idle': prowl(), 'walk': hop(high=.22), 'attack': bite(rear=24)}, head=1.1, shift=(-0.27, 0)),
+    'briar-hare': staged({'idle': prowl(), 'walk': hop(high=.22), 'attack': bite(rear=24), 'skill': bite(rear=34, reach=.22, crouch=.15, gape=50, paw=.26)}, head=1.1, shift=(-0.27, 0)),
     'cave-ratling': staged(SCURRY, head=1.16, shift=(-0.06, 0)),
     'field-mouse': staged(SCURRY, head=1.16, shift=(-0.06, 0)),
     'scale-lizard': staged(SPRAWL, head=1.2, rear=4, shift=(0.03, 0)),
     'cave-skink': staged(SPRAWL, head=1.18, shift=(0.03, 0)),
     'mud-newt': staged(SPRAWL, head=1.2, shift=(-0.08, 0)),
     'reed-snake': staged(slither(), turn=0, look=-10, head=1.25, shift=(0.02, 0)),
-    'pond-snapper': staged({'idle': prowl(), 'walk': trot(stride=.1, lift=.07, heavy=True), 'attack': snap()}, head=1.15, shift=(-0.11, 0)),
+    'pond-snapper': staged({'idle': prowl(), 'walk': trot(stride=.1, lift=.07, heavy=True), 'attack': snap(), 'skill': snap(reach=.21, gape=56)}, head=1.15, shift=(-0.11, 0)),
     'ash-raven': flier(shift=(0.11, 0)),
     'grim-sparrow': flier(GRAB, shift=(0.11, 0)),
     'bog-gull': flier(shift=(0.09, 0)),
@@ -98,7 +98,7 @@ FRAME = {
     'cave-skink': 2.24,
     'mud-newt': 2.46,
     'reed-snake': 2.22,
-    'pond-snapper': 2.28,
+    'pond-snapper': 2.34,
     'ash-raven': 2.52,
     'grim-sparrow': 2.58,
     'bog-gull': 2.64,

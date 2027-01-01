@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import './moves.css';
 
 /** The rows of a figure's sheet, eight frames each. */
-export const MOVE_ROWS = Object.freeze({ idle: 0, walk: 1, attack: 2 });
+export const MOVE_ROWS = Object.freeze({ idle: 0, walk: 1, attack: 2, skill: 3 });
 
 const ready = new Set();
 const coming = new Map();

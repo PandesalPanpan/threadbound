@@ -11,7 +11,8 @@
 .theater-board { position: absolute; inset: 0; }
 .theater-ground { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 .theater-ground svg { display: block; }
-.theater-effects, .theater-numbers, .theater-plates { position: absolute; inset: 0; pointer-events: none; }
+.theater-ground-effects, .theater-effects, .theater-numbers, .theater-plates { position: absolute; inset: 0; pointer-events: none; }
+.theater-ground-effects { z-index: 15; }
 .theater-plates { z-index: 800; }
 .theater-dread { position: absolute; inset: 0; z-index: 900; display: grid; place-items: end center; padding: 0 20px 18%; opacity: 0; background: rgba(34, 22, 78, .78); pointer-events: none; }
 .theater-dread[data-place='high'] { place-items: start center; padding: 16% 20px 0; }
@@ -27,7 +28,7 @@
 .theater-standee__art img, .theater-standee__halves img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .theater-standee__art.is-pixel img { image-rendering: pixelated; object-position: bottom; }
 .theater-standee__sheet { position: absolute; inset: 0; overflow: hidden; }
-.theater-standee__sheet > span { position: absolute; left: 0; top: 0; width: 800%; height: 300%; background-size: 100% 100%; will-change: transform; }
+.theater-standee__sheet > span { position: absolute; left: 0; top: 0; width: 800%; height: 400%; background-size: 100% 100%; will-change: transform; }
 .theater-standee__art.is-moving > img:first-child { opacity: 0; }
 .theater-standee__art .theater-standee__flash { opacity: 0; filter: brightness(0) invert(1); will-change: opacity; }
 .theater-standee__blank { position: absolute; inset: 20% 30% 14%; background: #8a7a6c; border: 5px solid var(--ink); border-radius: 40px 40px 8px 8px; }
@@ -50,8 +51,18 @@
 .theater-plate__statuses { display: flex; justify-content: center; gap: 1px; height: 18px; }
 .theater-plate__statuses img { width: 18px; height: 18px; object-fit: contain; }
 
-.theater-fx { position: absolute; left: 0; top: 0; width: 100px; will-change: transform, opacity; }
-.theater-fx.is-ring { width: 120px; }
+.theater-fx { position: absolute; left: 0; top: 0; width: 100px; transform-origin: 0 0; will-change: transform, opacity; }
+.theater-fx.is-ring, .theater-fx.is-shield-half, .theater-fx.is-shield-crack { width: 120px; }
+.theater-fx.is-ember-drop { width: 90px; }
+.theater-fx.is-ember-blast, .theater-fx.is-ember-ring, .theater-fx.is-thorn-ground { width: 140px; }
+.theater-fx.is-thorn-burst, .theater-fx.is-mend-ring, .theater-fx.is-iron-base, .theater-fx.is-frost-crystals-back, .theater-fx.is-frost-crystals-front { width: 150px; }
+.theater-fx.is-ground-crack, .theater-fx.is-slam-wave, .theater-fx.is-mire-puddle, .theater-fx.is-frost-ground { width: 160px; }
+.theater-fx.is-thread-whip { width: 200px; }
+.theater-fx.is-shadow-smoke, .theater-fx.is-shadow-slash, .theater-fx.is-blood-slash, .theater-fx.is-blood-siphon { width: 130px; }
+.theater-fx.is-iron-petal { width: 70px; }
+.theater-fx.is-mana-spark, .theater-fx.is-blood-drop { width: 60px; }
+.theater-fx.is-mire-bubble, .theater-fx.is-frost-spark { width: 50px; }
+.theater-fx.is-mire-note, .theater-fx.is-mend-note { width: 84px; }
 .theater-fx svg { display: block; width: 100%; height: auto; overflow: visible; }
 /* The outline is a shadow, not a stroke: without paint-order a stroke covers the digits in black. */
 .theater-number { position: absolute; left: 0; top: 0; color: #fff; font-size: 27px; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 2px 2px var(--ink), -2px 2px var(--ink), 2px -2px var(--ink), -2px -2px var(--ink), 0 4px var(--ink); will-change: transform, opacity; }

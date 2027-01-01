@@ -1081,7 +1081,14 @@ def _bite(rest):
         size = keys(t, (0, 1), (F[2], 1.03), (F[3], .95), (F[4], .9), (F[5], 1.03), (1, 1))
         arm = keys(t, (0, 0), (F[2], -26), (F[3], 14), (F[4], 12), (1, 0))
         return {'>': reach, 'body': {'scale': squash(size), 'rot': (keys(t, (0, 0), (F[2], -7), (F[3], 8), (F[4], 7), (1, 0)), 0, 0)}, 'head': {'rot': (-open_, 0, 0)}, 'jaw': {'rot': (open_ * .22 - rest * .22, 0, 0)}, 'armL': {'rot': (arm, 0, 0)}, 'armR': {'rot': (arm, 0, 0)}}
-    return {'idle': idle, 'walk': walk, 'attack': attack}
+
+    def skill(t):
+        open_ = keys(t, (0, rest), (F[2], 47), (F[3], 0), (F[4], -2), (F[5], rest + 7), (1, rest))
+        reach = keys(t, (0, 0), (F[2], -.03), (F[3], .06), (F[4], .07), (1, 0))
+        size = keys(t, (0, 1), (F[2], 1.05), (F[3], .94), (F[4], .90), (F[5], 1.04), (1, 1))
+        arm = keys(t, (0, 0), (F[2], -36), (F[3], 18), (F[4], 15), (1, 0))
+        return {'>': reach, 'body': {'scale': squash(size), 'rot': (keys(t, (0, 0), (F[2], -6), (F[3], 7), (F[4], 6), (1, 0)), 0, 0)}, 'head': {'rot': (-open_, 0, 0)}, 'jaw': {'rot': (open_ * .24 - rest * .24, 0, 0)}, 'armL': {'rot': (arm, 0, 0)}, 'armR': {'rot': (arm, 0, 0)}}
+    return {'idle': idle, 'walk': walk, 'attack': attack, 'skill': skill}
 
 
 MAW, GRAVE = _bite(15), _bite(21)
@@ -1776,3 +1783,141 @@ def watcher_attack(t):
 
 
 WATCHER = {'idle': watcher_idle, 'walk': watcher_walk, 'attack': watcher_attack}
+
+
+# --- Skill poses: bigger wind-up and finish for every critter family ---------------------------
+
+def slime_skill(t):
+    size = keys(t, (0, 1), (F[2], .72), (F[3], 1.10), (F[4], .74), (F[5], 1.10), (F[6], .94), (1, 1))
+    lean = keys(t, (0, 0), (F[2], -.24), (F[3], .28), (F[4], .22), (F[5], -.10), (1, 0))
+    reach = keys(t, (0, 0), (F[2], -.08), (F[3], .09), (F[4], .08), (F[6], .02), (1, 0))
+    high = keys(t, (0, 0), (F[2], 0), (F[3], .07), (F[4], 0), (1, 0))
+    return {'>': reach, 'root': {'loc': (0, 0, high)}, 'body': {'scale': squash(size), 'slant': (lean * .88, -lean * .47)}, 'top': {'rot': (0, -lean * 68, 0)}, 'face': {'scale': 1 + .32 * abs(lean)}}
+
+
+def jelly_skill(t):
+    size = keys(t, (0, 1), (F[2], .78), (F[3], 1.10), (F[4], .90), (F[5], 1.05), (1, 1))
+    tip = keys(t, (0, 0), (F[2], -14), (F[3], 20), (F[4], 15), (F[6], -3), (1, 0))
+    reach = keys(t, (0, 0), (F[2], -.05), (F[3], .09), (F[4], .09), (1, 0))
+    return {'>': reach, 'body': {'scale': squash(size), 'rot': (tip * .5, tip * .88, 0)}, 'whirl': {'rot': (0, tip * .8, 0), 'scale': 1 - abs(tip) * .014}, '~': {'sway': (.11, 0, 0), 'phase': t, 'pull': (tip * .013, -tip * .006, abs(tip) * .012)}}
+
+
+def slug_skill(t):
+    rear = keys(t, (0, 0), (F[2], .34), (F[3], -.34), (F[4], -.26), (F[6], .04), (1, 0))
+    size = keys(t, (0, 1), (F[2], 1.18), (F[3], .84), (F[4], .80), (F[5], 1.06), (1, 1))
+    reach = keys(t, (0, 0), (F[2], -.05), (F[3], .05), (F[4], .05), (1, 0))
+    return {'>': reach, 'body': {'scale': squash(size), 'slant': (0, rear)}}
+
+
+def toad_skill(t):
+    size = keys(t, (0, 1), (F[2], .78), (F[3], 1.12), (F[4], 1.06), (F[5], .90), (1, 1))
+    out = keys(t, (0, .02), (F[2], .02), (F[3], .88), (F[4], .88), (F[5], .35), (F[6], .02), (1, .02))
+    gape = keys(t, (0, .02), (F[1], .02), (F[2], .95), (F[4], 1.15), (F[5], .7), (F[6], .02), (1, .02))
+    tip = keys(t, (0, 0), (F[2], -12), (F[3], 12), (F[4], 10), (1, 0))
+    reach = keys(t, (0, 0), (F[2], -.08), (F[3], -.04), (F[4], -.04), (1, 0))
+    return {'>': reach, 'root': {'rot': (tip, 0, 0)}, 'body': {'scale': squash(size)}, 'gape': {'scale': gape}, 'tongue': {'scale': (.45 + .65 * out, out, .45 + .65 * out) if out > .03 else .02, 'rot': (4, 0, 48)}}
+
+
+def titan_skill(t):
+    arms = keys(t, (0, 0), (F[2], 96), (F[3], 4), (F[4], -18), (F[5], -8), (1, 0))
+    lean = keys(t, (0, 0), (F[2], -12), (F[3], 22), (F[4], 19), (F[6], 3), (1, 0))
+    size = keys(t, (0, 1), (F[2], 1.05), (F[3], .90), (F[4], .88), (F[5], 1.04), (1, 1))
+    return {'>': keys(t, (0, 0), (F[2], -.05), (F[3], .06), (F[4], .06), (1, 0)), 'body': {'rot': (lean, lean * .35, 0), 'scale': (1 / size ** .5, 1 / size ** .5, size)}, 'armL': {'rot': (-arms, 0, -arms * .12)}, 'armR': {'rot': (-arms, 0, arms * .12)}, 'face': {'scale': 1 + .06 * max(0, lean) / 18}, '~': {'pull': (lean * .009, 0, 0)}}
+
+
+def shroom_skill(t):
+    lean = keys(t, (0, 0), (F[2], -18), (F[3], 24), (F[4], 20), (F[5], 6), (F[6], -5), (1, 0))
+    size = keys(t, (0, 1), (F[2], 1.08), (F[3], .86), (F[4], .86), (F[5], 1.06), (1, 1))
+    burst = keys(t, (0, 0), (F[2], -.10), (F[3], .95), (F[4], 1.15), (F[6], .25), (1, 0))
+    spores = {f'spore{i}': {'loc': (x * burst, 0, z * burst), 'scale': 1 + .95 * max(0, burst)} for i, (x, z) in enumerate(((-.05, .10), (.06, .08), (.10, .04), (-.08, .05)))}
+    return {'>': keys(t, (0, 0), (F[2], -.06), (F[3], -.02), (F[4], -.02), (1, 0)), 'body': {'rot': (lean * .45, lean * .58, 0), 'scale': squash(size)}, 'cap': {'scale': squash(1 + (size - 1) * 1.5), 'rot': (0, lean * .2, 0)}, 'armL': {'rot': (lean * 1.6, 0, 0)}, 'armR': {'rot': (lean * 1.6, 0, 0)}, **spores}
+
+
+def leech_skill(t):
+    rear = keys(t, (0, 0), (F[2], .26), (F[3], -.19), (F[4], -.15), (F[6], .04), (1, 0))
+    size = keys(t, (0, 1), (F[2], 1.14), (F[3], .88), (F[4], .86), (F[5], 1.06), (1, 1))
+    nod = keys(t, (0, 0), (F[2], -26), (F[3], 20), (F[4], 22), (1, 0))
+    return {'>': keys(t, (0, 0), (F[2], -.08), (F[3], .01), (F[4], .02), (1, 0)), 'body': {'scale': squash(size), 'slant': (0, rear)}, 'head': {'rot': (nod, 0, 0), 'scale': keys(t, (0, 1), (F[2], .88), (F[3], 1.12), (F[4], 1.08), (1, 1))}}
+
+
+def creeper_skill(t):
+    lean = keys(t, (0, 0), (F[2], -18), (F[3], 18), (F[4], 14), (1, 0))
+    whip = keys(t, (0, 0), (F[2], -.82), (F[3], 1.10), (F[4], .90), (F[6], .14), (1, 0))
+    high = max(0, 1 - abs(whip)) * (1 if .2 < t < .8 else 0)
+    grab = {'pull': (.30 * whip, -.32 * max(0, whip), .78 * abs(min(0, whip)) + .45 * max(0, whip) + .50 * high)}
+    return {'>': keys(t, (0, 0), (F[2], -.09), (F[3], .06), (F[4], .06), (1, 0)), 'body': {'rot': (lean, lean * .5, 0)}, '~leg1': grab, '~leg2': grab, **{f'leaf{x}': {'rot': (-lean * 1.1, 0, 0)} for x in (-.72, -.3, .8, .5, -.12, .26)}}
+
+
+def blade_skill(t):
+    lean = keys(t, (0, 0), (F[2], -16), (F[3], 15), (F[5], 14), (1, 0))
+    first = keys(t, (0, 0), (F[2], -74), (F[3], 82), (F[4], 64), (F[6], 0), (1, 0))
+    second = keys(t, (0, 0), (F[2], -64), (F[3], 44), (F[4], 84), (F[5], 86), (F[6], 20), (1, 0))
+    return {'>': keys(t, (0, 0), (F[2], -.09), (F[3], .03), (F[5], .04), (1, 0)), 'body': {'rot': (lean, 0, keys(t, (0, 0), (F[2], -30), (F[3], 28), (F[5], -20), (1, 0)))}, 'cap': {'rot': (-lean, 0, 0)}, 'armR': {'rot': (first, 0, first * .40)}, 'armL': {'rot': (second, 0, -second * .40)}, 'legL': {'rot': (lean * 1.0, 0, 0)}, 'legR': {'rot': (-lean * 1.0, 0, 0)}}
+
+
+def bug_skill(t):
+    rear = keys(t, (0, 0), (F[2], -30), (F[3], 15), (F[4], 12), (F[6], -3), (1, 0))
+    high = keys(t, (0, 0), (F[2], .12), (F[3], .03), (F[4], 0), (1, 0))
+    reach = keys(t, (0, 0), (F[2], -.07), (F[3], .09), (F[4], .09), (1, 0))
+    bite = keys(t, (0, 0), (F[2], 38), (F[3], -20), (F[4], -26), (F[5], 0), (1, 0))
+    paws = keys(t, (0, 0), (F[2], -42), (F[3], 14), (F[4], 10), (1, 0))
+    size = keys(t, (0, 1), (F[2], 1.06), (F[3], .93), (F[4], .88), (F[5], 1.04), (1, 1))
+    shell = max(0, -rear) * .65
+    return {'>': reach, 'body': {'rot': (rear, 0, 0), 'loc': (0, 0, high), 'scale': squash(size)}, 'head': {'rot': (rear * .25, 0, 0)}, 'jawL': {'rot': (0, 0, bite)}, 'jawR': {'rot': (0, 0, -bite)}, 'leg0': {'rot': (paws, 0, 0), 'loc': (0, 0, high)}, 'leg3': {'rot': (paws, 0, 0), 'loc': (0, 0, high)}, 'shellL': {'rot': (0, shell, shell)}, 'shellR': {'rot': (0, -shell, -shell)}, '~': {'pull': (0, -rear * .007, .10 if rear < 0 else 0)}}
+
+
+def fly_skill(t):
+    tail = keys(t, (0, 0), (F[2], 42), (F[3], -58), (F[4], -50), (F[6], 8), (1, 0))
+    body = keys(t, (0, 0), (F[2], 22), (F[3], -28), (F[4], -22), (1, 0))
+    reach = keys(t, (0, 0), (F[2], -.16), (F[3], .12), (F[4], .14), (1, 0))
+    high = keys(t, (0, 0), (F[2], .07), (F[3], .04), (F[4], .02), (1, 0))
+    glow = keys(t, (0, 1), (F[2], .88), (F[3], 1.26), (F[4], 1.18), (1, 1))
+    return {'>': reach, 'root': {'loc': (0, 0, high)}, 'body': {'rot': (body, 0, 0)}, 'head': {'rot': (-body * .6, 0, 0)}, 'tail': {'rot': (tail, 0, 0), 'scale': glow}, **_flap(t, 30, 4), '~': {'pull': (0, body * .007, 0)}}
+
+
+def wisp_skill(t):
+    size = keys(t, (0, 1), (F[2], .74), (F[3], 1.14), (F[4], 1.08), (1, 1))
+    lean = keys(t, (0, 0), (F[2], -18), (F[3], 24), (F[4], 20), (1, 0))
+    arms = keys(t, (0, 0), (F[2], 48), (F[3], -56), (F[4], -50), (1, 0))
+    return {'>': keys(t, (0, 0), (F[2], -.12), (F[3], .10), (F[4], .11), (1, 0)), 'body': {'rot': (lean * .6, lean * .75, 0), 'scale': size}, 'armL': {'rot': (arms, 0, 0), 'loc': (0, arms * .004, 0)}, 'armR': {'rot': (arms, 0, 0), 'loc': (0, arms * .004, 0)}, **_flames(t, .09, (-lean * .012, 0, -abs(lean) * .006 + .06 * (size - 1)))}
+
+
+def drifter_skill(t):
+    arm = keys(t, (0, 0), (F[2], -72), (F[3], 36), (F[4], 30), (F[6], -4), (1, 0))
+    lean = keys(t, (0, 0), (F[2], -14), (F[3], 20), (F[4], 16), (1, 0))
+    return {'>': keys(t, (0, 0), (F[2], -.10), (F[3], .07), (F[4], .08), (1, 0)), 'root': {'loc': (0, 0, keys(t, (0, 0), (F[2], .04), (F[3], .07), (1, 0)))}, 'body': {'rot': (lean, 0, lean * -.85)}, 'head': {'rot': (-lean * .6, 0, 0)}, 'armL': {'rot': (arm * .9, 0, 0)}, 'armR': {'rot': (-arm * .42, 0, 0)}, 'lamp': {'rot': (-arm * .55, 0, 0), 'scale': keys(t, (0, 1), (F[2], 1.15), (F[3], 1.38), (F[4], 1.28), (1, 1))}}
+
+
+def skull_skill(t):
+    jaw = keys(t, (0, 4), (F[2], -4), (F[3], 44), (F[4], 46), (F[5], 32), (1, 4))
+    lean = keys(t, (0, 0), (F[2], -16), (F[3], 14), (F[4], 12), (1, 0))
+    ring = keys(t, (0, .02), (F[2], .02), (F[3], .72), (F[4], 1.18), (F[5], 1.48), (F[6], .02), (1, .02))
+    gems = {f'gem{i}': {'loc': (0, 0, .09 * wave(t, i / 3) * math.sin(t * math.pi)), 'scale': 1 + .6 * math.sin(t * math.pi)} for i in range(3)}
+    if t > .75:
+        ring = .02
+    return {'>': keys(t, (0, 0), (F[2], -.10), (F[3], .04), (1, 0)), 'body': {'rot': (lean, 0, 0), 'scale': squash(keys(t, (0, 1), (F[2], .90), (F[3], 1.08), (1, 1)))}, 'jaw': {'rot': (jaw, 0, 0)}, 'shout': {'scale': ring, 'loc': (.2 * ring, -.3 * ring, -.05), 'rot': (0, 0, 24)}, **gems, **_flames(t, .10, (0, .06, .14 * math.sin(t * math.pi)))}
+
+
+def golem_skill(t):
+    arms = keys(t, (0, 0), (F[2], 98), (F[3], 22), (F[4], 4), (F[5], 4), (1, 0))
+    lean = keys(t, (0, 0), (F[2], -12), (F[3], 22), (F[4], 20), (F[6], 2), (1, 0))
+    drop = keys(t, (0, 0), (F[2], .02), (F[3], -.07), (F[4], -.08), (1, 0))
+    return {'>': keys(t, (0, 0), (F[2], -.05), (F[3], .07), (F[4], .08), (1, 0)), 'hips': {'loc': (0, 0, drop), 'rot': (lean * .45, 0, 0)}, 'chest': {'rot': (lean * .8, 0, 0)}, 'head': {'rot': (-lean * .65, 0, 0)}, 'core': {'scale': keys(t, (0, 1), (F[2], 1.30), (F[3], 1.22), (1, 1))}, 'armL': {'rot': (-arms, 0, -arms * .08)}, 'armR': {'rot': (-arms, 0, arms * .08)}, 'fistL': {'rot': (keys(t, (0, 0), (F[2], -26), (F[3], 0), (1, 0)), 0, 0)}, 'fistR': {'rot': (keys(t, (0, 0), (F[2], -26), (F[3], 0), (1, 0)), 0, 0)}, 'legL': {'rot': (lean * .45, 0, 0)}, 'legR': {'rot': (-lean * .45, 0, 0)}}
+
+
+def watcher_skill(t):
+    shut = keys(t, (0, 3), (F[2], 34), (F[3], -16), (F[4], -14), (1, 3))
+    size = keys(t, (0, 1), (F[2], .88), (F[3], 1.04), (F[4], 1.04), (1, 1))
+    wide_ = keys(t, (0, 1.12), (F[2], .40), (F[3], 2.15), (F[4], 1.95), (F[6], 1), (1, 1.12))
+    lean = keys(t, (0, 0), (F[2], -14), (F[3], 12), (F[4], 9), (1, 0))
+    whip = keys(t, (0, 0), (F[2], -.26), (F[3], .32), (F[4], .28), (1, 0))
+    return {'>': keys(t, (0, 0), (F[2], -.07), (F[3], .03), (1, 0)), 'body': {'rot': (lean, 0, 0), 'scale': size}, 'eye': {'scale': 1 + .1 * max(0, size - 1) * 20 * .6, 'loc': (0, -.5 * max(0, size - 1), 0)}, 'pupil': {'scale': (wide_, 1, 1 + (wide_ - 1) * .14)}, 'lidT': {'rot': (shut, 0, 0)}, 'lidB': {'rot': (-shut * .7, 0, 0)}, 'stalk0': {'rot': (0, whip * 44, 0)}, 'stalk1': {'rot': (0, -whip * 34, 0)}, **_shards(t, .11 * max(0, whip)), **{f'~arm{i}': {'sway': (.07, 0, 0), 'phase': t + i * .17, 'pull': (whip * .30, -.52 * max(0, whip), abs(whip) * .95)} for i in range(7)}}
+
+
+for _moves, _skill in (
+    (SLIME, slime_skill), (JELLY, jelly_skill), (SLUG, slug_skill), (TOAD, toad_skill),
+    (TITAN, titan_skill), (SHROOM, shroom_skill), (LEECH, leech_skill), (CREEPER, creeper_skill),
+    (SPROUT, blade_skill), (BUG, bug_skill), (FLY, fly_skill), (WISP, wisp_skill),
+    (DRIFTER, drifter_skill), (SKULL, skull_skill), (GOLEM, golem_skill), (WATCHER, watcher_skill),
+):
+    _moves['skill'] = _skill

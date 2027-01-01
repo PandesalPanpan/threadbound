@@ -5,6 +5,18 @@
  */
 export const NEWS = Object.freeze([
   {
+    id: '2026-12-30-skill-animations',
+    date: '2026-12-30',
+    title: 'Every skill has its own look',
+    added: [
+      'Every skill now has its own battle effect, and all fighters have a skill pose.',
+    ],
+    better: [
+      'Fights run smoother on phones, with sharper hits and reactions.',
+      'The Hunt loading screen now fills wide screens cleanly with no blue gap.',
+    ],
+  },
+  {
     id: '2026-12-30-new-look',
     date: '2026-12-30',
     title: 'A bright new look',

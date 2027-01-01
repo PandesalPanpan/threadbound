@@ -15595,8 +15595,8 @@ export const VISUAL_ASSETS = Object.freeze([
     "label": "Skybell Griffin",
     "description": "Skybell Griffin, modelled in Blender for this project.",
     "family": "figure",
-    "src": "/assets/runtime/figure-skybell-griffin.9f492d35cf5c.webp",
-    "moves": "/assets/runtime/figure-skybell-griffin-moves.2d7d931e8e1a.webp",
+    "src": "/assets/runtime/figure-skybell-griffin.fe0e468c4a65.webp",
+    "moves": "/assets/runtime/figure-skybell-griffin-moves.fbd67a167bdb.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -15619,8 +15619,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "traveler"
     ],
-    "src": "/assets/runtime/figure-road-sellsword.7e0f3e17be72.webp",
-    "moves": "/assets/runtime/figure-road-sellsword-moves.ff138c2bf72b.webp",
+    "src": "/assets/runtime/figure-road-sellsword.76580131d11a.webp",
+    "moves": "/assets/runtime/figure-road-sellsword-moves.c1a30182d0dd.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -15652,8 +15652,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "traveler"
     ],
-    "src": "/assets/runtime/figure-road-sellsword.7e0f3e17be72.webp",
-    "moves": "/assets/runtime/figure-road-sellsword-moves.ff138c2bf72b.webp",
+    "src": "/assets/runtime/figure-road-sellsword.76580131d11a.webp",
+    "moves": "/assets/runtime/figure-road-sellsword-moves.c1a30182d0dd.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -15685,8 +15685,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "town"
     ],
-    "src": "/assets/runtime/figure-farm-defender.60a293311377.webp",
-    "moves": "/assets/runtime/figure-farm-defender-moves.6761e1fad0c8.webp",
+    "src": "/assets/runtime/figure-farm-defender.c030a0505da9.webp",
+    "moves": "/assets/runtime/figure-farm-defender-moves.9ca1a0a1687f.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -15718,8 +15718,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "town"
     ],
-    "src": "/assets/runtime/figure-farm-defender.60a293311377.webp",
-    "moves": "/assets/runtime/figure-farm-defender-moves.6761e1fad0c8.webp",
+    "src": "/assets/runtime/figure-farm-defender.c030a0505da9.webp",
+    "moves": "/assets/runtime/figure-farm-defender-moves.9ca1a0a1687f.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -15751,8 +15751,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "patrol",
       "town"
     ],
-    "src": "/assets/runtime/figure-town-watcher.a99585e3c0bd.webp",
-    "moves": "/assets/runtime/figure-town-watcher-moves.7f35022dc487.webp",
+    "src": "/assets/runtime/figure-town-watcher.5bf828137686.webp",
+    "moves": "/assets/runtime/figure-town-watcher-moves.89c6c0b78c80.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -15784,8 +15784,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "patrol",
       "town"
     ],
-    "src": "/assets/runtime/figure-town-watcher.a99585e3c0bd.webp",
-    "moves": "/assets/runtime/figure-town-watcher-moves.7f35022dc487.webp",
+    "src": "/assets/runtime/figure-town-watcher.5bf828137686.webp",
+    "moves": "/assets/runtime/figure-town-watcher-moves.89c6c0b78c80.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -15817,8 +15817,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "harbor"
     ],
-    "src": "/assets/runtime/figure-dock-bruiser.a32e74ce2ec8.webp",
-    "moves": "/assets/runtime/figure-dock-bruiser-moves.67350f28f37f.webp",
+    "src": "/assets/runtime/figure-dock-bruiser.88a3a462a263.webp",
+    "moves": "/assets/runtime/figure-dock-bruiser-moves.76776010e192.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -15850,8 +15850,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "harbor"
     ],
-    "src": "/assets/runtime/figure-dock-bruiser.a32e74ce2ec8.webp",
-    "moves": "/assets/runtime/figure-dock-bruiser-moves.67350f28f37f.webp",
+    "src": "/assets/runtime/figure-dock-bruiser.88a3a462a263.webp",
+    "moves": "/assets/runtime/figure-dock-bruiser-moves.76776010e192.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -15883,8 +15883,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "town"
     ],
-    "src": "/assets/runtime/figure-stable-runner.8c0cf3698931.webp",
-    "moves": "/assets/runtime/figure-stable-runner-moves.990af90fb6b6.webp",
+    "src": "/assets/runtime/figure-stable-runner.3e37a7893c0c.webp",
+    "moves": "/assets/runtime/figure-stable-runner-moves.6c9241a3b6cd.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -15916,8 +15916,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "town"
     ],
-    "src": "/assets/runtime/figure-stable-runner.8c0cf3698931.webp",
-    "moves": "/assets/runtime/figure-stable-runner-moves.990af90fb6b6.webp",
+    "src": "/assets/runtime/figure-stable-runner.3e37a7893c0c.webp",
+    "moves": "/assets/runtime/figure-stable-runner-moves.6c9241a3b6cd.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -15949,8 +15949,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "shield",
       "town"
     ],
-    "src": "/assets/runtime/figure-market-guard.427849ee23d4.webp",
-    "moves": "/assets/runtime/figure-market-guard-moves.1d36d616ba44.webp",
+    "src": "/assets/runtime/figure-market-guard.1be64afb6c33.webp",
+    "moves": "/assets/runtime/figure-market-guard-moves.be5cf9019723.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -15982,8 +15982,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "shield",
       "town"
     ],
-    "src": "/assets/runtime/figure-market-guard.427849ee23d4.webp",
-    "moves": "/assets/runtime/figure-market-guard-moves.1d36d616ba44.webp",
+    "src": "/assets/runtime/figure-market-guard.1be64afb6c33.webp",
+    "moves": "/assets/runtime/figure-market-guard-moves.be5cf9019723.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16015,8 +16015,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "street"
     ],
-    "src": "/assets/runtime/figure-cutpurse-scout.721760a07a2e.webp",
-    "moves": "/assets/runtime/figure-cutpurse-scout-moves.20c61d05ed85.webp",
+    "src": "/assets/runtime/figure-cutpurse-scout.b794ebf63a59.webp",
+    "moves": "/assets/runtime/figure-cutpurse-scout-moves.578262b549c1.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16048,8 +16048,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "street"
     ],
-    "src": "/assets/runtime/figure-cutpurse-scout.721760a07a2e.webp",
-    "moves": "/assets/runtime/figure-cutpurse-scout-moves.20c61d05ed85.webp",
+    "src": "/assets/runtime/figure-cutpurse-scout.b794ebf63a59.webp",
+    "moves": "/assets/runtime/figure-cutpurse-scout-moves.578262b549c1.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16081,8 +16081,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "street"
     ],
-    "src": "/assets/runtime/figure-ragged-thief.8aaa5b2fbd7e.webp",
-    "moves": "/assets/runtime/figure-ragged-thief-moves.be89be9ee74f.webp",
+    "src": "/assets/runtime/figure-ragged-thief.8e17cb314f34.webp",
+    "moves": "/assets/runtime/figure-ragged-thief-moves.6e6e94f66265.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16114,8 +16114,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "street"
     ],
-    "src": "/assets/runtime/figure-ragged-thief.8aaa5b2fbd7e.webp",
-    "moves": "/assets/runtime/figure-ragged-thief-moves.be89be9ee74f.webp",
+    "src": "/assets/runtime/figure-ragged-thief.8e17cb314f34.webp",
+    "moves": "/assets/runtime/figure-ragged-thief-moves.6e6e94f66265.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16147,8 +16147,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "ambush",
       "wilds"
     ],
-    "src": "/assets/runtime/figure-brush-raider.137d164d533b.webp",
-    "moves": "/assets/runtime/figure-brush-raider-moves.1026f9dd8d80.webp",
+    "src": "/assets/runtime/figure-brush-raider.10be59a97e6a.webp",
+    "moves": "/assets/runtime/figure-brush-raider-moves.cf01599709ef.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16180,8 +16180,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "ambush",
       "wilds"
     ],
-    "src": "/assets/runtime/figure-brush-raider.137d164d533b.webp",
-    "moves": "/assets/runtime/figure-brush-raider-moves.1026f9dd8d80.webp",
+    "src": "/assets/runtime/figure-brush-raider.10be59a97e6a.webp",
+    "moves": "/assets/runtime/figure-brush-raider-moves.cf01599709ef.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16213,8 +16213,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "melee"
     ],
-    "src": "/assets/runtime/figure-hood-stalker.fefda59cef38.webp",
-    "moves": "/assets/runtime/figure-hood-stalker-moves.2ba338fa27e0.webp",
+    "src": "/assets/runtime/figure-hood-stalker.2cb46fe5759f.webp",
+    "moves": "/assets/runtime/figure-hood-stalker-moves.f3693c006b1a.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16246,8 +16246,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "melee"
     ],
-    "src": "/assets/runtime/figure-hood-stalker.fefda59cef38.webp",
-    "moves": "/assets/runtime/figure-hood-stalker-moves.2ba338fa27e0.webp",
+    "src": "/assets/runtime/figure-hood-stalker.2cb46fe5759f.webp",
+    "moves": "/assets/runtime/figure-hood-stalker-moves.f3693c006b1a.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16279,8 +16279,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "smuggler"
     ],
-    "src": "/assets/runtime/figure-fence-runner.c2f7de4325e5.webp",
-    "moves": "/assets/runtime/figure-fence-runner-moves.d8d8d757777d.webp",
+    "src": "/assets/runtime/figure-fence-runner.a836685e9831.webp",
+    "moves": "/assets/runtime/figure-fence-runner-moves.ed1391703a1b.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16312,8 +16312,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "smuggler"
     ],
-    "src": "/assets/runtime/figure-fence-runner.c2f7de4325e5.webp",
-    "moves": "/assets/runtime/figure-fence-runner-moves.d8d8d757777d.webp",
+    "src": "/assets/runtime/figure-fence-runner.a836685e9831.webp",
+    "moves": "/assets/runtime/figure-fence-runner-moves.ed1391703a1b.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16345,8 +16345,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "street"
     ],
-    "src": "/assets/runtime/figure-night-mugger.30819bd3d11b.webp",
-    "moves": "/assets/runtime/figure-night-mugger-moves.1c7ac940efd5.webp",
+    "src": "/assets/runtime/figure-night-mugger.bd73ed10113c.webp",
+    "moves": "/assets/runtime/figure-night-mugger-moves.8e0500df6695.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16378,8 +16378,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "stealth",
       "street"
     ],
-    "src": "/assets/runtime/figure-night-mugger.30819bd3d11b.webp",
-    "moves": "/assets/runtime/figure-night-mugger-moves.1c7ac940efd5.webp",
+    "src": "/assets/runtime/figure-night-mugger.bd73ed10113c.webp",
+    "moves": "/assets/runtime/figure-night-mugger-moves.8e0500df6695.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16411,8 +16411,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "militia"
     ],
-    "src": "/assets/runtime/figure-pike-recruit.97a962420a47.webp",
-    "moves": "/assets/runtime/figure-pike-recruit-moves.755f70ac0d4c.webp",
+    "src": "/assets/runtime/figure-pike-recruit.3a3089b78d1a.webp",
+    "moves": "/assets/runtime/figure-pike-recruit-moves.72ff2316ee57.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16444,8 +16444,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "militia"
     ],
-    "src": "/assets/runtime/figure-pike-recruit.97a962420a47.webp",
-    "moves": "/assets/runtime/figure-pike-recruit-moves.755f70ac0d4c.webp",
+    "src": "/assets/runtime/figure-pike-recruit.3a3089b78d1a.webp",
+    "moves": "/assets/runtime/figure-pike-recruit-moves.72ff2316ee57.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16477,8 +16477,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "militia"
     ],
-    "src": "/assets/runtime/figure-wall-archer.171cdd5e950a.webp",
-    "moves": "/assets/runtime/figure-wall-archer-moves.c3297470c43d.webp",
+    "src": "/assets/runtime/figure-wall-archer.c8ac1bef3a74.webp",
+    "moves": "/assets/runtime/figure-wall-archer-moves.3dc15be7c476.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16510,8 +16510,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "militia"
     ],
-    "src": "/assets/runtime/figure-wall-archer.171cdd5e950a.webp",
-    "moves": "/assets/runtime/figure-wall-archer-moves.c3297470c43d.webp",
+    "src": "/assets/runtime/figure-wall-archer.c8ac1bef3a74.webp",
+    "moves": "/assets/runtime/figure-wall-archer-moves.3dc15be7c476.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16543,8 +16543,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "defense",
       "militia"
     ],
-    "src": "/assets/runtime/figure-tower-guard.1c4902336892.webp",
-    "moves": "/assets/runtime/figure-tower-guard-moves.a8fa87e7475d.webp",
+    "src": "/assets/runtime/figure-tower-guard.4430052a9236.webp",
+    "moves": "/assets/runtime/figure-tower-guard-moves.c1941593f1b9.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16576,8 +16576,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "defense",
       "militia"
     ],
-    "src": "/assets/runtime/figure-tower-guard.1c4902336892.webp",
-    "moves": "/assets/runtime/figure-tower-guard-moves.a8fa87e7475d.webp",
+    "src": "/assets/runtime/figure-tower-guard.4430052a9236.webp",
+    "moves": "/assets/runtime/figure-tower-guard-moves.c1941593f1b9.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16609,8 +16609,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "militia"
     ],
-    "src": "/assets/runtime/figure-barracks-trainee.8be5ff9d3432.webp",
-    "moves": "/assets/runtime/figure-barracks-trainee-moves.427678246ad3.webp",
+    "src": "/assets/runtime/figure-barracks-trainee.e607619bacb3.webp",
+    "moves": "/assets/runtime/figure-barracks-trainee-moves.266270119141.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16642,8 +16642,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "militia"
     ],
-    "src": "/assets/runtime/figure-barracks-trainee.8be5ff9d3432.webp",
-    "moves": "/assets/runtime/figure-barracks-trainee-moves.427678246ad3.webp",
+    "src": "/assets/runtime/figure-barracks-trainee.e607619bacb3.webp",
+    "moves": "/assets/runtime/figure-barracks-trainee-moves.266270119141.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16675,8 +16675,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "rally",
       "militia"
     ],
-    "src": "/assets/runtime/figure-banner-guard.f47b09523532.webp",
-    "moves": "/assets/runtime/figure-banner-guard-moves.1023964d041b.webp",
+    "src": "/assets/runtime/figure-banner-guard.53ccb95aa1e9.webp",
+    "moves": "/assets/runtime/figure-banner-guard-moves.310a22956bf6.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16708,8 +16708,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "rally",
       "militia"
     ],
-    "src": "/assets/runtime/figure-banner-guard.f47b09523532.webp",
-    "moves": "/assets/runtime/figure-banner-guard-moves.1023964d041b.webp",
+    "src": "/assets/runtime/figure-banner-guard.53ccb95aa1e9.webp",
+    "moves": "/assets/runtime/figure-banner-guard-moves.310a22956bf6.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16741,8 +16741,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "defense",
       "road"
     ],
-    "src": "/assets/runtime/figure-crossroad-warden.260afc721874.webp",
-    "moves": "/assets/runtime/figure-crossroad-warden-moves.283cb6fac5a2.webp",
+    "src": "/assets/runtime/figure-crossroad-warden.d496b971e84e.webp",
+    "moves": "/assets/runtime/figure-crossroad-warden-moves.66b68bc5dce6.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16774,8 +16774,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "defense",
       "road"
     ],
-    "src": "/assets/runtime/figure-crossroad-warden.260afc721874.webp",
-    "moves": "/assets/runtime/figure-crossroad-warden-moves.283cb6fac5a2.webp",
+    "src": "/assets/runtime/figure-crossroad-warden.d496b971e84e.webp",
+    "moves": "/assets/runtime/figure-crossroad-warden-moves.66b68bc5dce6.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16807,8 +16807,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "traveler",
       "staff"
     ],
-    "src": "/assets/runtime/figure-worn-pilgrim.7c6d42d1ac93.webp",
-    "moves": "/assets/runtime/figure-worn-pilgrim-moves.950b1e44a706.webp",
+    "src": "/assets/runtime/figure-worn-pilgrim.276188b7ecec.webp",
+    "moves": "/assets/runtime/figure-worn-pilgrim-moves.de75fef6691f.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16840,8 +16840,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "traveler",
       "staff"
     ],
-    "src": "/assets/runtime/figure-worn-pilgrim.7c6d42d1ac93.webp",
-    "moves": "/assets/runtime/figure-worn-pilgrim-moves.950b1e44a706.webp",
+    "src": "/assets/runtime/figure-worn-pilgrim.276188b7ecec.webp",
+    "moves": "/assets/runtime/figure-worn-pilgrim-moves.de75fef6691f.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16873,8 +16873,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "forest"
     ],
-    "src": "/assets/runtime/figure-trail-hunter.73a5752d7f88.webp",
-    "moves": "/assets/runtime/figure-trail-hunter-moves.5b2b88ca1c06.webp",
+    "src": "/assets/runtime/figure-trail-hunter.fd90a25bc65b.webp",
+    "moves": "/assets/runtime/figure-trail-hunter-moves.14d422d6784c.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16906,8 +16906,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "forest"
     ],
-    "src": "/assets/runtime/figure-trail-hunter.73a5752d7f88.webp",
-    "moves": "/assets/runtime/figure-trail-hunter-moves.5b2b88ca1c06.webp",
+    "src": "/assets/runtime/figure-trail-hunter.fd90a25bc65b.webp",
+    "moves": "/assets/runtime/figure-trail-hunter-moves.14d422d6784c.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16939,8 +16939,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "road"
     ],
-    "src": "/assets/runtime/figure-courier-lancer.885bce3de3b8.webp",
-    "moves": "/assets/runtime/figure-courier-lancer-moves.0a04c7563153.webp",
+    "src": "/assets/runtime/figure-courier-lancer.6c06c4e4053f.webp",
+    "moves": "/assets/runtime/figure-courier-lancer-moves.1c673b0b181c.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -16972,8 +16972,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "road"
     ],
-    "src": "/assets/runtime/figure-courier-lancer.885bce3de3b8.webp",
-    "moves": "/assets/runtime/figure-courier-lancer-moves.0a04c7563153.webp",
+    "src": "/assets/runtime/figure-courier-lancer.6c06c4e4053f.webp",
+    "moves": "/assets/runtime/figure-courier-lancer-moves.1c673b0b181c.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17005,8 +17005,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "explorer",
       "ruin"
     ],
-    "src": "/assets/runtime/figure-ruin-delver.6f6cce176151.webp",
-    "moves": "/assets/runtime/figure-ruin-delver-moves.3b2a9b182236.webp",
+    "src": "/assets/runtime/figure-ruin-delver.fa5816acf0fa.webp",
+    "moves": "/assets/runtime/figure-ruin-delver-moves.3d2ffbe919a7.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17038,8 +17038,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "explorer",
       "ruin"
     ],
-    "src": "/assets/runtime/figure-ruin-delver.6f6cce176151.webp",
-    "moves": "/assets/runtime/figure-ruin-delver-moves.3b2a9b182236.webp",
+    "src": "/assets/runtime/figure-ruin-delver.fa5816acf0fa.webp",
+    "moves": "/assets/runtime/figure-ruin-delver-moves.3d2ffbe919a7.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17071,8 +17071,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "wilds"
     ],
-    "src": "/assets/runtime/figure-camp-ranger.60ab7a56c07e.webp",
-    "moves": "/assets/runtime/figure-camp-ranger-moves.f5a6c237ac09.webp",
+    "src": "/assets/runtime/figure-camp-ranger.c1143754b874.webp",
+    "moves": "/assets/runtime/figure-camp-ranger-moves.03b347dc73e8.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17104,8 +17104,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "wilds"
     ],
-    "src": "/assets/runtime/figure-camp-ranger.60ab7a56c07e.webp",
-    "moves": "/assets/runtime/figure-camp-ranger-moves.f5a6c237ac09.webp",
+    "src": "/assets/runtime/figure-camp-ranger.c1143754b874.webp",
+    "moves": "/assets/runtime/figure-camp-ranger-moves.03b347dc73e8.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17137,8 +17137,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "support",
       "traveler"
     ],
-    "src": "/assets/runtime/figure-wayfarer-healer.b9a2fe59bd70.webp",
-    "moves": "/assets/runtime/figure-wayfarer-healer-moves.40788e9ecae2.webp",
+    "src": "/assets/runtime/figure-wayfarer-healer.4c8c0433eafe.webp",
+    "moves": "/assets/runtime/figure-wayfarer-healer-moves.01354fd71d93.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17170,8 +17170,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "support",
       "traveler"
     ],
-    "src": "/assets/runtime/figure-wayfarer-healer.b9a2fe59bd70.webp",
-    "moves": "/assets/runtime/figure-wayfarer-healer-moves.40788e9ecae2.webp",
+    "src": "/assets/runtime/figure-wayfarer-healer.4c8c0433eafe.webp",
+    "moves": "/assets/runtime/figure-wayfarer-healer-moves.01354fd71d93.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17203,8 +17203,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "arcane",
       "support"
     ],
-    "src": "/assets/runtime/figure-apprentice-alchemist.42b9c3668f04.webp",
-    "moves": "/assets/runtime/figure-apprentice-alchemist-moves.edf45c40ea61.webp",
+    "src": "/assets/runtime/figure-apprentice-alchemist.de1b204600b4.webp",
+    "moves": "/assets/runtime/figure-apprentice-alchemist-moves.830fa6681b3d.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17236,8 +17236,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "arcane",
       "support"
     ],
-    "src": "/assets/runtime/figure-apprentice-alchemist.42b9c3668f04.webp",
-    "moves": "/assets/runtime/figure-apprentice-alchemist-moves.edf45c40ea61.webp",
+    "src": "/assets/runtime/figure-apprentice-alchemist.de1b204600b4.webp",
+    "moves": "/assets/runtime/figure-apprentice-alchemist-moves.830fa6681b3d.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17269,8 +17269,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "support"
     ],
-    "src": "/assets/runtime/figure-temple-acolyte.4750f9601b2b.webp",
-    "moves": "/assets/runtime/figure-temple-acolyte-moves.333ce721ce4c.webp",
+    "src": "/assets/runtime/figure-temple-acolyte.7f39af7913c6.webp",
+    "moves": "/assets/runtime/figure-temple-acolyte-moves.5ad7d04ae493.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17302,8 +17302,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "support"
     ],
-    "src": "/assets/runtime/figure-temple-acolyte.4750f9601b2b.webp",
-    "moves": "/assets/runtime/figure-temple-acolyte-moves.333ce721ce4c.webp",
+    "src": "/assets/runtime/figure-temple-acolyte.7f39af7913c6.webp",
+    "moves": "/assets/runtime/figure-temple-acolyte-moves.5ad7d04ae493.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17335,8 +17335,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "arcane"
     ],
-    "src": "/assets/runtime/figure-ash-reader.e073883ade08.webp",
-    "moves": "/assets/runtime/figure-ash-reader-moves.dce37ef36e13.webp",
+    "src": "/assets/runtime/figure-ash-reader.075087c8bf09.webp",
+    "moves": "/assets/runtime/figure-ash-reader-moves.5f558a400099.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17368,8 +17368,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "arcane"
     ],
-    "src": "/assets/runtime/figure-ash-reader.e073883ade08.webp",
-    "moves": "/assets/runtime/figure-ash-reader-moves.dce37ef36e13.webp",
+    "src": "/assets/runtime/figure-ash-reader.075087c8bf09.webp",
+    "moves": "/assets/runtime/figure-ash-reader-moves.5f558a400099.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17401,8 +17401,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "nature",
       "support"
     ],
-    "src": "/assets/runtime/figure-herb-mystic.e6c967c83a94.webp",
-    "moves": "/assets/runtime/figure-herb-mystic-moves.fb6ef2f213ca.webp",
+    "src": "/assets/runtime/figure-herb-mystic.59ffbf741343.webp",
+    "moves": "/assets/runtime/figure-herb-mystic-moves.97f417698bcb.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17434,8 +17434,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "nature",
       "support"
     ],
-    "src": "/assets/runtime/figure-herb-mystic.e6c967c83a94.webp",
-    "moves": "/assets/runtime/figure-herb-mystic-moves.fb6ef2f213ca.webp",
+    "src": "/assets/runtime/figure-herb-mystic.59ffbf741343.webp",
+    "moves": "/assets/runtime/figure-herb-mystic-moves.97f417698bcb.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17467,8 +17467,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "arcane",
       "ranged"
     ],
-    "src": "/assets/runtime/figure-rune-novice.355c08bdfa5d.webp",
-    "moves": "/assets/runtime/figure-rune-novice-moves.f8551e76f826.webp",
+    "src": "/assets/runtime/figure-rune-novice.15923265592d.webp",
+    "moves": "/assets/runtime/figure-rune-novice-moves.181a4203dc00.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17500,8 +17500,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "arcane",
       "ranged"
     ],
-    "src": "/assets/runtime/figure-rune-novice.355c08bdfa5d.webp",
-    "moves": "/assets/runtime/figure-rune-novice-moves.f8551e76f826.webp",
+    "src": "/assets/runtime/figure-rune-novice.15923265592d.webp",
+    "moves": "/assets/runtime/figure-rune-novice-moves.181a4203dc00.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17533,8 +17533,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "omen",
       "arcane"
     ],
-    "src": "/assets/runtime/figure-bell-seer.c0829d9b6442.webp",
-    "moves": "/assets/runtime/figure-bell-seer-moves.35cb225f1a2d.webp",
+    "src": "/assets/runtime/figure-bell-seer.02ff08227d5d.webp",
+    "moves": "/assets/runtime/figure-bell-seer-moves.09022e9d4a5a.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17566,8 +17566,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "omen",
       "arcane"
     ],
-    "src": "/assets/runtime/figure-bell-seer.c0829d9b6442.webp",
-    "moves": "/assets/runtime/figure-bell-seer-moves.35cb225f1a2d.webp",
+    "src": "/assets/runtime/figure-bell-seer.02ff08227d5d.webp",
+    "moves": "/assets/runtime/figure-bell-seer-moves.09022e9d4a5a.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17599,8 +17599,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "arena"
     ],
-    "src": "/assets/runtime/figure-chain-brawler.283b742053e2.webp",
-    "moves": "/assets/runtime/figure-chain-brawler-moves.50632020dbc3.webp",
+    "src": "/assets/runtime/figure-chain-brawler.2294ec11e0ff.webp",
+    "moves": "/assets/runtime/figure-chain-brawler-moves.a28081af49e0.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17632,8 +17632,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "arena"
     ],
-    "src": "/assets/runtime/figure-chain-brawler.283b742053e2.webp",
-    "moves": "/assets/runtime/figure-chain-brawler-moves.50632020dbc3.webp",
+    "src": "/assets/runtime/figure-chain-brawler.2294ec11e0ff.webp",
+    "moves": "/assets/runtime/figure-chain-brawler-moves.a28081af49e0.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17665,8 +17665,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "mine"
     ],
-    "src": "/assets/runtime/figure-mine-breaker.df5d85ab04b7.webp",
-    "moves": "/assets/runtime/figure-mine-breaker-moves.d7d723e5e947.webp",
+    "src": "/assets/runtime/figure-mine-breaker.bcb78026ff4a.webp",
+    "moves": "/assets/runtime/figure-mine-breaker-moves.63aaaefec481.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17698,8 +17698,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "mine"
     ],
-    "src": "/assets/runtime/figure-mine-breaker.df5d85ab04b7.webp",
-    "moves": "/assets/runtime/figure-mine-breaker-moves.d7d723e5e947.webp",
+    "src": "/assets/runtime/figure-mine-breaker.bcb78026ff4a.webp",
+    "moves": "/assets/runtime/figure-mine-breaker-moves.63aaaefec481.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17731,8 +17731,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "raider",
       "desert"
     ],
-    "src": "/assets/runtime/figure-dust-marauder.92705081c981.webp",
-    "moves": "/assets/runtime/figure-dust-marauder-moves.4d9295649899.webp",
+    "src": "/assets/runtime/figure-dust-marauder.b1adc4e43d6a.webp",
+    "moves": "/assets/runtime/figure-dust-marauder-moves.060188f69ba2.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17764,8 +17764,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "raider",
       "desert"
     ],
-    "src": "/assets/runtime/figure-dust-marauder.92705081c981.webp",
-    "moves": "/assets/runtime/figure-dust-marauder-moves.4d9295649899.webp",
+    "src": "/assets/runtime/figure-dust-marauder.b1adc4e43d6a.webp",
+    "moves": "/assets/runtime/figure-dust-marauder-moves.060188f69ba2.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17797,8 +17797,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "marsh"
     ],
-    "src": "/assets/runtime/figure-bog-hunter.58668b5e805c.webp",
-    "moves": "/assets/runtime/figure-bog-hunter-moves.4c69466a3a8b.webp",
+    "src": "/assets/runtime/figure-bog-hunter.7f9273d26f8f.webp",
+    "moves": "/assets/runtime/figure-bog-hunter-moves.5c7099347908.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17830,8 +17830,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "marsh"
     ],
-    "src": "/assets/runtime/figure-bog-hunter.58668b5e805c.webp",
-    "moves": "/assets/runtime/figure-bog-hunter-moves.4c69466a3a8b.webp",
+    "src": "/assets/runtime/figure-bog-hunter.7f9273d26f8f.webp",
+    "moves": "/assets/runtime/figure-bog-hunter-moves.5c7099347908.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17863,8 +17863,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "shadow",
       "arcane"
     ],
-    "src": "/assets/runtime/figure-mask-cultist.e1c8f8895cd5.webp",
-    "moves": "/assets/runtime/figure-mask-cultist-moves.2d84cd639079.webp",
+    "src": "/assets/runtime/figure-mask-cultist.76d44ae0de4f.webp",
+    "moves": "/assets/runtime/figure-mask-cultist-moves.d435c5dce6e7.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17896,8 +17896,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "shadow",
       "arcane"
     ],
-    "src": "/assets/runtime/figure-mask-cultist.e1c8f8895cd5.webp",
-    "moves": "/assets/runtime/figure-mask-cultist-moves.2d84cd639079.webp",
+    "src": "/assets/runtime/figure-mask-cultist.76d44ae0de4f.webp",
+    "moves": "/assets/runtime/figure-mask-cultist-moves.d435c5dce6e7.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17929,8 +17929,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "melee"
     ],
-    "src": "/assets/runtime/figure-torch-zealot.c1bcbe30d386.webp",
-    "moves": "/assets/runtime/figure-torch-zealot-moves.ba607c454385.webp",
+    "src": "/assets/runtime/figure-torch-zealot.bd3b71cd2b43.webp",
+    "moves": "/assets/runtime/figure-torch-zealot-moves.5851fca8dcfb.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17962,8 +17962,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "melee"
     ],
-    "src": "/assets/runtime/figure-torch-zealot.c1bcbe30d386.webp",
-    "moves": "/assets/runtime/figure-torch-zealot-moves.ba607c454385.webp",
+    "src": "/assets/runtime/figure-torch-zealot.bd3b71cd2b43.webp",
+    "moves": "/assets/runtime/figure-torch-zealot-moves.5851fca8dcfb.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -17995,8 +17995,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "court"
     ],
-    "src": "/assets/runtime/figure-noble-retainer.3c2eedc9d589.webp",
-    "moves": "/assets/runtime/figure-noble-retainer-moves.fab230de9918.webp",
+    "src": "/assets/runtime/figure-noble-retainer.8c43540684e3.webp",
+    "moves": "/assets/runtime/figure-noble-retainer-moves.aa68f1b4bd9d.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18028,8 +18028,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "court"
     ],
-    "src": "/assets/runtime/figure-noble-retainer.3c2eedc9d589.webp",
-    "moves": "/assets/runtime/figure-noble-retainer-moves.fab230de9918.webp",
+    "src": "/assets/runtime/figure-noble-retainer.8c43540684e3.webp",
+    "moves": "/assets/runtime/figure-noble-retainer-moves.aa68f1b4bd9d.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18061,8 +18061,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "guild"
     ],
-    "src": "/assets/runtime/figure-guild-recruit.b06f2e2c9a04.webp",
-    "moves": "/assets/runtime/figure-guild-recruit-moves.0ca2e08aee70.webp",
+    "src": "/assets/runtime/figure-guild-recruit.eb29f27ea21a.webp",
+    "moves": "/assets/runtime/figure-guild-recruit-moves.9e8a3f2cf8b6.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18094,8 +18094,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "guild"
     ],
-    "src": "/assets/runtime/figure-guild-recruit.b06f2e2c9a04.webp",
-    "moves": "/assets/runtime/figure-guild-recruit-moves.0ca2e08aee70.webp",
+    "src": "/assets/runtime/figure-guild-recruit.eb29f27ea21a.webp",
+    "moves": "/assets/runtime/figure-guild-recruit-moves.9e8a3f2cf8b6.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18127,8 +18127,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "guild"
     ],
-    "src": "/assets/runtime/figure-tinker-courier.8dd321e33d4e.webp",
-    "moves": "/assets/runtime/figure-tinker-courier-moves.055d7ff53ae0.webp",
+    "src": "/assets/runtime/figure-tinker-courier.1e43c6c76887.webp",
+    "moves": "/assets/runtime/figure-tinker-courier-moves.10ba7a060e17.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18160,8 +18160,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "utility",
       "guild"
     ],
-    "src": "/assets/runtime/figure-tinker-courier.8dd321e33d4e.webp",
-    "moves": "/assets/runtime/figure-tinker-courier-moves.055d7ff53ae0.webp",
+    "src": "/assets/runtime/figure-tinker-courier.1e43c6c76887.webp",
+    "moves": "/assets/runtime/figure-tinker-courier-moves.10ba7a060e17.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18193,8 +18193,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "caravan"
     ],
-    "src": "/assets/runtime/figure-caravan-archer.1323545dff22.webp",
-    "moves": "/assets/runtime/figure-caravan-archer-moves.0f4d23ffc509.webp",
+    "src": "/assets/runtime/figure-caravan-archer.6ddd72c7f700.webp",
+    "moves": "/assets/runtime/figure-caravan-archer-moves.1a8340b558c4.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18226,8 +18226,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "ranged",
       "caravan"
     ],
-    "src": "/assets/runtime/figure-caravan-archer.1323545dff22.webp",
-    "moves": "/assets/runtime/figure-caravan-archer-moves.0f4d23ffc509.webp",
+    "src": "/assets/runtime/figure-caravan-archer.6ddd72c7f700.webp",
+    "moves": "/assets/runtime/figure-caravan-archer-moves.1a8340b558c4.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18259,8 +18259,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "highland"
     ],
-    "src": "/assets/runtime/figure-ridge-spearman.11b1242b19b8.webp",
-    "moves": "/assets/runtime/figure-ridge-spearman-moves.4f630ebf3945.webp",
+    "src": "/assets/runtime/figure-ridge-spearman.866f30fde2fa.webp",
+    "moves": "/assets/runtime/figure-ridge-spearman-moves.c343af82ebda.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18292,8 +18292,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "highland"
     ],
-    "src": "/assets/runtime/figure-ridge-spearman.11b1242b19b8.webp",
-    "moves": "/assets/runtime/figure-ridge-spearman-moves.4f630ebf3945.webp",
+    "src": "/assets/runtime/figure-ridge-spearman.866f30fde2fa.webp",
+    "moves": "/assets/runtime/figure-ridge-spearman-moves.c343af82ebda.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18325,8 +18325,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "support"
     ],
-    "src": "/assets/runtime/figure-shrine-keeper.1467ba591676.webp",
-    "moves": "/assets/runtime/figure-shrine-keeper-moves.650da386e063.webp",
+    "src": "/assets/runtime/figure-shrine-keeper.7850335614e6.webp",
+    "moves": "/assets/runtime/figure-shrine-keeper-moves.765339db8df8.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18358,8 +18358,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "holy",
       "support"
     ],
-    "src": "/assets/runtime/figure-shrine-keeper.1467ba591676.webp",
-    "moves": "/assets/runtime/figure-shrine-keeper-moves.650da386e063.webp",
+    "src": "/assets/runtime/figure-shrine-keeper.7850335614e6.webp",
+    "moves": "/assets/runtime/figure-shrine-keeper-moves.765339db8df8.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18391,8 +18391,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "field"
     ],
-    "src": "/assets/runtime/figure-field-mouse.28c59fd03584.webp",
-    "moves": "/assets/runtime/figure-field-mouse-moves.a632c11063b1.webp",
+    "src": "/assets/runtime/figure-field-mouse.d26aaf03ef30.webp",
+    "moves": "/assets/runtime/figure-field-mouse-moves.48968d1fc61c.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18424,8 +18424,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "cave"
     ],
-    "src": "/assets/runtime/figure-cave-ratling.9797510e4c21.webp",
-    "moves": "/assets/runtime/figure-cave-ratling-moves.9514333c9d24.webp",
+    "src": "/assets/runtime/figure-cave-ratling.b4e08261eece.webp",
+    "moves": "/assets/runtime/figure-cave-ratling-moves.0f303c35620b.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18457,8 +18457,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "scrap"
     ],
-    "src": "/assets/runtime/figure-scrap-roach.b98527765e5c.webp",
-    "moves": "/assets/runtime/figure-scrap-roach-moves.315f92ba79ad.webp",
+    "src": "/assets/runtime/figure-scrap-roach.342eb3b1f6a8.webp",
+    "moves": "/assets/runtime/figure-scrap-roach-moves.a338ae48167c.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18490,8 +18490,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "marsh"
     ],
-    "src": "/assets/runtime/figure-marsh-hopper.f44da108aecc.webp",
-    "moves": "/assets/runtime/figure-marsh-hopper-moves.6cc96a794dad.webp",
+    "src": "/assets/runtime/figure-marsh-hopper.477fa12c2fe3.webp",
+    "moves": "/assets/runtime/figure-marsh-hopper-moves.2cb953f03085.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18523,8 +18523,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "wilds"
     ],
-    "src": "/assets/runtime/figure-briar-hare.0738ac7fb389.webp",
-    "moves": "/assets/runtime/figure-briar-hare-moves.1c50dfceac42.webp",
+    "src": "/assets/runtime/figure-briar-hare.d8e81a8dbf97.webp",
+    "moves": "/assets/runtime/figure-briar-hare-moves.899e2bf4aef3.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18556,8 +18556,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "fungus"
     ],
-    "src": "/assets/runtime/figure-mold-mite.6d04440871aa.webp",
-    "moves": "/assets/runtime/figure-mold-mite-moves.5c89efa27902.webp",
+    "src": "/assets/runtime/figure-mold-mite.ad53265c29b6.webp",
+    "moves": "/assets/runtime/figure-mold-mite-moves.d3e02c53ef6b.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18589,8 +18589,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "pack",
       "highland"
     ],
-    "src": "/assets/runtime/figure-ridge-wolf.210ab5f7521d.webp",
-    "moves": "/assets/runtime/figure-ridge-wolf-moves.1b91f42d7c41.webp",
+    "src": "/assets/runtime/figure-ridge-wolf.f0caad8eea6c.webp",
+    "moves": "/assets/runtime/figure-ridge-wolf-moves.8ec1625ac329.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18622,8 +18622,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "pack",
       "marsh"
     ],
-    "src": "/assets/runtime/figure-mud-hound.ac0018d24a77.webp",
-    "moves": "/assets/runtime/figure-mud-hound-moves.875b2a33ee3e.webp",
+    "src": "/assets/runtime/figure-mud-hound.cf9fec21c708.webp",
+    "moves": "/assets/runtime/figure-mud-hound-moves.5d3b3e7db73a.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18655,8 +18655,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "pack",
       "fire"
     ],
-    "src": "/assets/runtime/figure-cinder-jackal.550c7341f1c2.webp",
-    "moves": "/assets/runtime/figure-cinder-jackal-moves.e9aed43fa834.webp",
+    "src": "/assets/runtime/figure-cinder-jackal.ac7243ce5c60.webp",
+    "moves": "/assets/runtime/figure-cinder-jackal-moves.e403ed10e930.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18688,8 +18688,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "pack",
       "shadow"
     ],
-    "src": "/assets/runtime/figure-gloom-coyote.d079c89dc131.webp",
-    "moves": "/assets/runtime/figure-gloom-coyote-moves.5199133eef4b.webp",
+    "src": "/assets/runtime/figure-gloom-coyote.1883421f9cee.webp",
+    "moves": "/assets/runtime/figure-gloom-coyote-moves.a73ca5d97a1c.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18721,8 +18721,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "forest"
     ],
-    "src": "/assets/runtime/figure-bramble-fox.7c341eac0868.webp",
-    "moves": "/assets/runtime/figure-bramble-fox-moves.473d78fa5999.webp",
+    "src": "/assets/runtime/figure-bramble-fox.b8b2262a9732.webp",
+    "moves": "/assets/runtime/figure-bramble-fox-moves.5aea0b46ccda.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18754,8 +18754,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "wilds"
     ],
-    "src": "/assets/runtime/figure-feral-pup.b41a8d9c8bb7.webp",
-    "moves": "/assets/runtime/figure-feral-pup-moves.683c4a8e3024.webp",
+    "src": "/assets/runtime/figure-feral-pup.7e983c666be5.webp",
+    "moves": "/assets/runtime/figure-feral-pup-moves.0b67a166af00.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18787,8 +18787,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "marsh",
       "mud"
     ],
-    "src": "/assets/runtime/figure-marsh-blob.97aea69fc176.webp",
-    "moves": "/assets/runtime/figure-marsh-blob-moves.d5a8545a9df3.webp",
+    "src": "/assets/runtime/figure-marsh-blob.9481488da2ee.webp",
+    "moves": "/assets/runtime/figure-marsh-blob-moves.91410e0da039.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18820,8 +18820,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "forest",
       "sticky"
     ],
-    "src": "/assets/runtime/figure-sap-ooze.3e9fa7e7d2d1.webp",
-    "moves": "/assets/runtime/figure-sap-ooze-moves.bc9a2f47044e.webp",
+    "src": "/assets/runtime/figure-sap-ooze.9a3831564edb.webp",
+    "moves": "/assets/runtime/figure-sap-ooze-moves.2c42d681d749.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18853,8 +18853,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "glow",
       "cave"
     ],
-    "src": "/assets/runtime/figure-glow-jelly.c3fc95ff9877.webp",
-    "moves": "/assets/runtime/figure-glow-jelly-moves.feee7163862a.webp",
+    "src": "/assets/runtime/figure-glow-jelly.2cbf5c57ee16.webp",
+    "moves": "/assets/runtime/figure-glow-jelly-moves.3f1abed22f83.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18886,8 +18886,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "dark",
       "sticky"
     ],
-    "src": "/assets/runtime/figure-tar-slug.cdc34d54bb4a.webp",
-    "moves": "/assets/runtime/figure-tar-slug-moves.97d83cf0e6b5.webp",
+    "src": "/assets/runtime/figure-tar-slug.b2f8587b7d50.webp",
+    "moves": "/assets/runtime/figure-tar-slug-moves.6e61a6e529ce.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18919,8 +18919,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "ice",
       "chill"
     ],
-    "src": "/assets/runtime/figure-frost-blob.73aa33980ad9.webp",
-    "moves": "/assets/runtime/figure-frost-blob-moves.2a1d58a63b53.webp",
+    "src": "/assets/runtime/figure-frost-blob.1cce1f5fab9f.webp",
+    "moves": "/assets/runtime/figure-frost-blob-moves.53bb41b519ea.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18952,8 +18952,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "poison",
       "decay"
     ],
-    "src": "/assets/runtime/figure-rot-pudding.1698339f6157.webp",
-    "moves": "/assets/runtime/figure-rot-pudding-moves.3edf6369764c.webp",
+    "src": "/assets/runtime/figure-rot-pudding.3dd826aa9236.webp",
+    "moves": "/assets/runtime/figure-rot-pudding-moves.65c98b67c15b.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -18985,8 +18985,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "armor"
     ],
-    "src": "/assets/runtime/figure-pebble-beetle.5d5fd8fed51e.webp",
-    "moves": "/assets/runtime/figure-pebble-beetle-moves.9916ee13ddf0.webp",
+    "src": "/assets/runtime/figure-pebble-beetle.f26a37418265.webp",
+    "moves": "/assets/runtime/figure-pebble-beetle-moves.2441d65814f6.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19018,8 +19018,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "swarm"
     ],
-    "src": "/assets/runtime/figure-needle-gnat.1f4e06082bfc.webp",
-    "moves": "/assets/runtime/figure-needle-gnat-moves.546ea6b12518.webp",
+    "src": "/assets/runtime/figure-needle-gnat.3def9d35c0e7.webp",
+    "moves": "/assets/runtime/figure-needle-gnat-moves.ee36f0477b7b.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19051,8 +19051,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "marsh"
     ],
-    "src": "/assets/runtime/figure-mud-tick.841b1c492d4a.webp",
-    "moves": "/assets/runtime/figure-mud-tick-moves.f3dd7172016d.webp",
+    "src": "/assets/runtime/figure-mud-tick.d988f1eb3298.webp",
+    "moves": "/assets/runtime/figure-mud-tick-moves.e052eb07119b.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19084,8 +19084,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "desert"
     ],
-    "src": "/assets/runtime/figure-red-scarab.c038a164d309.webp",
-    "moves": "/assets/runtime/figure-red-scarab-moves.41dd34d300c2.webp",
+    "src": "/assets/runtime/figure-red-scarab.03db430a3c19.webp",
+    "moves": "/assets/runtime/figure-red-scarab-moves.63c569c79cf2.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19117,8 +19117,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "forest"
     ],
-    "src": "/assets/runtime/figure-root-ant.e78d66c2cce6.webp",
-    "moves": "/assets/runtime/figure-root-ant-moves.1212ed6b5163.webp",
+    "src": "/assets/runtime/figure-root-ant.fdcf19172051.webp",
+    "moves": "/assets/runtime/figure-root-ant-moves.029c4cb8d926.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19150,8 +19150,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "glow",
       "swarm"
     ],
-    "src": "/assets/runtime/figure-glow-firefly.6a167e1f5ee1.webp",
-    "moves": "/assets/runtime/figure-glow-firefly-moves.8ea66d8d940a.webp",
+    "src": "/assets/runtime/figure-glow-firefly.b316d4d85b9c.webp",
+    "moves": "/assets/runtime/figure-glow-firefly-moves.a84e9d91acbe.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19183,8 +19183,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "shadow"
     ],
-    "src": "/assets/runtime/figure-grim-sparrow.a2e42e2876c4.webp",
-    "moves": "/assets/runtime/figure-grim-sparrow-moves.3ed135ea9305.webp",
+    "src": "/assets/runtime/figure-grim-sparrow.2367c40ef3ba.webp",
+    "moves": "/assets/runtime/figure-grim-sparrow-moves.ca61faeadf2d.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19216,8 +19216,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "marsh",
       "flier"
     ],
-    "src": "/assets/runtime/figure-bog-gull.334a8b7a63aa.webp",
-    "moves": "/assets/runtime/figure-bog-gull-moves.3364cf619fe0.webp",
+    "src": "/assets/runtime/figure-bog-gull.72b97f905427.webp",
+    "moves": "/assets/runtime/figure-bog-gull-moves.0ef167fd407a.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19249,8 +19249,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "fire",
       "shadow"
     ],
-    "src": "/assets/runtime/figure-ash-raven.992f47d35232.webp",
-    "moves": "/assets/runtime/figure-ash-raven-moves.7eb8362a74c0.webp",
+    "src": "/assets/runtime/figure-ash-raven.f02d8d23d0d5.webp",
+    "moves": "/assets/runtime/figure-ash-raven-moves.72ee8567ed03.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19282,8 +19282,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "cave",
       "flier"
     ],
-    "src": "/assets/runtime/figure-needle-bat.9c8e36de5f7b.webp",
-    "moves": "/assets/runtime/figure-needle-bat-moves.1da2f6c3d56f.webp",
+    "src": "/assets/runtime/figure-needle-bat.ed31cd0fa59c.webp",
+    "moves": "/assets/runtime/figure-needle-bat-moves.50d29420bfb7.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19315,8 +19315,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "desert",
       "stealth"
     ],
-    "src": "/assets/runtime/figure-dust-owl.3ddb4b305492.webp",
-    "moves": "/assets/runtime/figure-dust-owl-moves.a8b50df66ef9.webp",
+    "src": "/assets/runtime/figure-dust-owl.82c3274534de.webp",
+    "moves": "/assets/runtime/figure-dust-owl-moves.6bd52877da14.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19348,8 +19348,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "poison",
       "flier"
     ],
-    "src": "/assets/runtime/figure-plague-finch.7968eead770d.webp",
-    "moves": "/assets/runtime/figure-plague-finch-moves.e5685f391f23.webp",
+    "src": "/assets/runtime/figure-plague-finch.5abc4b8ca820.webp",
+    "moves": "/assets/runtime/figure-plague-finch-moves.aa995743b38f.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19381,8 +19381,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "poison",
       "marsh"
     ],
-    "src": "/assets/runtime/figure-fen-toad.6d09f24383a6.webp",
-    "moves": "/assets/runtime/figure-fen-toad-moves.00b5a3dae222.webp",
+    "src": "/assets/runtime/figure-fen-toad.cc14b3fe94f9.webp",
+    "moves": "/assets/runtime/figure-fen-toad-moves.43c70a40fb96.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19414,8 +19414,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "marsh",
       "small"
     ],
-    "src": "/assets/runtime/figure-mud-newt.88203c5d3c87.webp",
-    "moves": "/assets/runtime/figure-mud-newt-moves.67bcf18fe13e.webp",
+    "src": "/assets/runtime/figure-mud-newt.9465352c3933.webp",
+    "moves": "/assets/runtime/figure-mud-newt-moves.5284ed942025.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19447,8 +19447,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "melee",
       "wilds"
     ],
-    "src": "/assets/runtime/figure-scale-lizard.72c073c4ccf2.webp",
-    "moves": "/assets/runtime/figure-scale-lizard-moves.a392fcd9a638.webp",
+    "src": "/assets/runtime/figure-scale-lizard.4a62dca30dd5.webp",
+    "moves": "/assets/runtime/figure-scale-lizard-moves.f0ab8905e916.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19480,8 +19480,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "poison",
       "marsh"
     ],
-    "src": "/assets/runtime/figure-reed-snake.c1a2d83a118a.webp",
-    "moves": "/assets/runtime/figure-reed-snake-moves.0c99793a36b8.webp",
+    "src": "/assets/runtime/figure-reed-snake.2bf68183f681.webp",
+    "moves": "/assets/runtime/figure-reed-snake-moves.3d44f3df4ad0.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19513,8 +19513,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "agile",
       "cave"
     ],
-    "src": "/assets/runtime/figure-cave-skink.419c3671f0fa.webp",
-    "moves": "/assets/runtime/figure-cave-skink-moves.aa243c7a7a6b.webp",
+    "src": "/assets/runtime/figure-cave-skink.e6728aef313c.webp",
+    "moves": "/assets/runtime/figure-cave-skink-moves.f6b28c426ef3.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19546,8 +19546,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "marsh"
     ],
-    "src": "/assets/runtime/figure-pond-snapper.cfc2cbfb6fd5.webp",
-    "moves": "/assets/runtime/figure-pond-snapper-moves.7ed26fc0a4d1.webp",
+    "src": "/assets/runtime/figure-pond-snapper.066f07726229.webp",
+    "moves": "/assets/runtime/figure-pond-snapper-moves.159428e5139b.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19579,8 +19579,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "small",
       "poison"
     ],
-    "src": "/assets/runtime/figure-spore-bud.81c0138a763b.webp",
-    "moves": "/assets/runtime/figure-spore-bud-moves.542d17b114be.webp",
+    "src": "/assets/runtime/figure-spore-bud.26b2ebbf4875.webp",
+    "moves": "/assets/runtime/figure-spore-bud-moves.cf80dcb51a7e.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19612,8 +19612,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "forest",
       "melee"
     ],
-    "src": "/assets/runtime/figure-thorn-sprout.c706e4d22b4a.webp",
-    "moves": "/assets/runtime/figure-thorn-sprout-moves.1ed51acd7fee.webp",
+    "src": "/assets/runtime/figure-thorn-sprout.00dcf324e501.webp",
+    "moves": "/assets/runtime/figure-thorn-sprout-moves.613165787178.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19645,8 +19645,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "forest",
       "bruiser"
     ],
-    "src": "/assets/runtime/figure-moss-maw.5db9bf45176f.webp",
-    "moves": "/assets/runtime/figure-moss-maw-moves.3d27ea21a3b1.webp",
+    "src": "/assets/runtime/figure-moss-maw.620b94054df6.webp",
+    "moves": "/assets/runtime/figure-moss-maw-moves.3f68460c5581.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19678,8 +19678,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "forest",
       "control"
     ],
-    "src": "/assets/runtime/figure-root-creeper.7b774d5dd431.webp",
-    "moves": "/assets/runtime/figure-root-creeper-moves.e78c14903efc.webp",
+    "src": "/assets/runtime/figure-root-creeper.4fb298785b76.webp",
+    "moves": "/assets/runtime/figure-root-creeper-moves.a22d0d984a82.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19711,8 +19711,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "forest",
       "parasite"
     ],
-    "src": "/assets/runtime/figure-bloom-leech.725ea17db660.webp",
-    "moves": "/assets/runtime/figure-bloom-leech-moves.424012a9fc86.webp",
+    "src": "/assets/runtime/figure-bloom-leech.5fe5eb0121e8.webp",
+    "moves": "/assets/runtime/figure-bloom-leech-moves.adddc44b3834.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19744,8 +19744,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "forest",
       "slow"
     ],
-    "src": "/assets/runtime/figure-cap-shambler.124cf61e3436.webp",
-    "moves": "/assets/runtime/figure-cap-shambler-moves.612d535ab7bf.webp",
+    "src": "/assets/runtime/figure-cap-shambler.be11e0c0a3ab.webp",
+    "moves": "/assets/runtime/figure-cap-shambler-moves.1f968ca0f807.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19776,8 +19776,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "melee"
     ],
-    "src": "/assets/runtime/figure-loose-bones.8d35ffb88aac.webp",
-    "moves": "/assets/runtime/figure-loose-bones-moves.68e29c94fd20.webp",
+    "src": "/assets/runtime/figure-loose-bones.29253bb1370e.webp",
+    "moves": "/assets/runtime/figure-loose-bones-moves.1e12a5d694bd.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19809,8 +19809,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "arcane"
     ],
-    "src": "/assets/runtime/figure-grave-wisp.436bc9db0137.webp",
-    "moves": "/assets/runtime/figure-grave-wisp-moves.367647102787.webp",
+    "src": "/assets/runtime/figure-grave-wisp.af26a34f28c3.webp",
+    "moves": "/assets/runtime/figure-grave-wisp-moves.e2cab257e026.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19841,8 +19841,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "melee"
     ],
-    "src": "/assets/runtime/figure-dust-ghoul.936022a7575e.webp",
-    "moves": "/assets/runtime/figure-dust-ghoul-moves.41de745ae8c3.webp",
+    "src": "/assets/runtime/figure-dust-ghoul.504cce23f3c8.webp",
+    "moves": "/assets/runtime/figure-dust-ghoul-moves.187b3ccca626.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19873,8 +19873,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "flier"
     ],
-    "src": "/assets/runtime/figure-coffin-crow.e801db268795.webp",
-    "moves": "/assets/runtime/figure-coffin-crow-moves.0b2b88b7db8e.webp",
+    "src": "/assets/runtime/figure-coffin-crow.d58ec12168c4.webp",
+    "moves": "/assets/runtime/figure-coffin-crow-moves.e092d4abc9c1.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19905,8 +19905,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "arcane"
     ],
-    "src": "/assets/runtime/figure-hex-skull.401ceb55260b.webp",
-    "moves": "/assets/runtime/figure-hex-skull-moves.2ab5fb8eb799.webp",
+    "src": "/assets/runtime/figure-hex-skull.557230e37d09.webp",
+    "moves": "/assets/runtime/figure-hex-skull-moves.35f2c325572e.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19938,8 +19938,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "shadow",
       "undead"
     ],
-    "src": "/assets/runtime/figure-shade-drifter.44dc82be511f.webp",
-    "moves": "/assets/runtime/figure-shade-drifter-moves.839531f176bf.webp",
+    "src": "/assets/runtime/figure-shade-drifter.494675722362.webp",
+    "moves": "/assets/runtime/figure-shade-drifter-moves.5d795fc6220a.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -19971,8 +19971,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "melee"
     ],
-    "src": "/assets/runtime/figure-black-banner-captain.08f153cb931b.webp",
-    "moves": "/assets/runtime/figure-black-banner-captain-moves.da30d30f28d0.webp",
+    "src": "/assets/runtime/figure-black-banner-captain.f76e3484611d.webp",
+    "moves": "/assets/runtime/figure-black-banner-captain-moves.46b0b16f21b4.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20004,8 +20004,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "melee"
     ],
-    "src": "/assets/runtime/figure-black-banner-captain.08f153cb931b.webp",
-    "moves": "/assets/runtime/figure-black-banner-captain-moves.da30d30f28d0.webp",
+    "src": "/assets/runtime/figure-black-banner-captain.f76e3484611d.webp",
+    "moves": "/assets/runtime/figure-black-banner-captain-moves.46b0b16f21b4.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20037,8 +20037,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "melee"
     ],
-    "src": "/assets/runtime/figure-pit-champion.6284a23975e4.webp",
-    "moves": "/assets/runtime/figure-pit-champion-moves.6128ce246563.webp",
+    "src": "/assets/runtime/figure-pit-champion.5a02946b884c.webp",
+    "moves": "/assets/runtime/figure-pit-champion-moves.495b93295e0e.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20070,8 +20070,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "melee"
     ],
-    "src": "/assets/runtime/figure-pit-champion.6284a23975e4.webp",
-    "moves": "/assets/runtime/figure-pit-champion-moves.6128ce246563.webp",
+    "src": "/assets/runtime/figure-pit-champion.5a02946b884c.webp",
+    "moves": "/assets/runtime/figure-pit-champion-moves.495b93295e0e.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20103,8 +20103,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "stealth"
     ],
-    "src": "/assets/runtime/figure-veil-executioner.e1c98dfa168f.webp",
-    "moves": "/assets/runtime/figure-veil-executioner-moves.08a2370e9033.webp",
+    "src": "/assets/runtime/figure-veil-executioner.5c4eaadefb48.webp",
+    "moves": "/assets/runtime/figure-veil-executioner-moves.821c03a2e7fc.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20136,8 +20136,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "stealth"
     ],
-    "src": "/assets/runtime/figure-veil-executioner.e1c98dfa168f.webp",
-    "moves": "/assets/runtime/figure-veil-executioner-moves.08a2370e9033.webp",
+    "src": "/assets/runtime/figure-veil-executioner.5c4eaadefb48.webp",
+    "moves": "/assets/runtime/figure-veil-executioner-moves.821c03a2e7fc.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20169,8 +20169,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "arcane"
     ],
-    "src": "/assets/runtime/figure-ruin-magister.cfbd93896126.webp",
-    "moves": "/assets/runtime/figure-ruin-magister-moves.2e40d9a305c3.webp",
+    "src": "/assets/runtime/figure-ruin-magister.9b936bc9e86e.webp",
+    "moves": "/assets/runtime/figure-ruin-magister-moves.465838cb77e0.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20202,8 +20202,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "humanoid",
       "arcane"
     ],
-    "src": "/assets/runtime/figure-ruin-magister.cfbd93896126.webp",
-    "moves": "/assets/runtime/figure-ruin-magister-moves.2e40d9a305c3.webp",
+    "src": "/assets/runtime/figure-ruin-magister.9b936bc9e86e.webp",
+    "moves": "/assets/runtime/figure-ruin-magister-moves.465838cb77e0.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20234,8 +20234,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "beast",
       "forest"
     ],
-    "src": "/assets/runtime/figure-thornback-alpha.0f18b3d1b2c9.webp",
-    "moves": "/assets/runtime/figure-thornback-alpha-moves.5220b9a4eb0f.webp",
+    "src": "/assets/runtime/figure-thornback-alpha.bc8f28e88b3d.webp",
+    "moves": "/assets/runtime/figure-thornback-alpha-moves.70b9f6b66b5f.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20266,8 +20266,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "beast",
       "forest"
     ],
-    "src": "/assets/runtime/figure-thornback-alpha.0f18b3d1b2c9.webp",
-    "moves": "/assets/runtime/figure-thornback-alpha-moves.5220b9a4eb0f.webp",
+    "src": "/assets/runtime/figure-thornback-alpha.bc8f28e88b3d.webp",
+    "moves": "/assets/runtime/figure-thornback-alpha-moves.70b9f6b66b5f.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20298,8 +20298,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "melee"
     ],
-    "src": "/assets/runtime/figure-grave-maw.6ea41b15cbb6.webp",
-    "moves": "/assets/runtime/figure-grave-maw-moves.50b9aede26ae.webp",
+    "src": "/assets/runtime/figure-grave-maw.284f72d27de4.webp",
+    "moves": "/assets/runtime/figure-grave-maw-moves.5ebafff5605d.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20330,8 +20330,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "undead",
       "melee"
     ],
-    "src": "/assets/runtime/figure-grave-maw.6ea41b15cbb6.webp",
-    "moves": "/assets/runtime/figure-grave-maw-moves.50b9aede26ae.webp",
+    "src": "/assets/runtime/figure-grave-maw.284f72d27de4.webp",
+    "moves": "/assets/runtime/figure-grave-maw-moves.5ebafff5605d.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20362,8 +20362,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "beast",
       "fire"
     ],
-    "src": "/assets/runtime/figure-ashhorn-brute.5c8a04475ef4.webp",
-    "moves": "/assets/runtime/figure-ashhorn-brute-moves.55f207536819.webp",
+    "src": "/assets/runtime/figure-ashhorn-brute.91593b47b7bc.webp",
+    "moves": "/assets/runtime/figure-ashhorn-brute-moves.e9f78353eb20.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20394,8 +20394,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "beast",
       "fire"
     ],
-    "src": "/assets/runtime/figure-ashhorn-brute.5c8a04475ef4.webp",
-    "moves": "/assets/runtime/figure-ashhorn-brute-moves.55f207536819.webp",
+    "src": "/assets/runtime/figure-ashhorn-brute.91593b47b7bc.webp",
+    "moves": "/assets/runtime/figure-ashhorn-brute-moves.e9f78353eb20.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20427,8 +20427,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "aberration",
       "arcane"
     ],
-    "src": "/assets/runtime/figure-watcher-prime.74d74f6fb183.webp",
-    "moves": "/assets/runtime/figure-watcher-prime-moves.a84b2ece730f.webp",
+    "src": "/assets/runtime/figure-watcher-prime.4a838e1f8790.webp",
+    "moves": "/assets/runtime/figure-watcher-prime-moves.888d973d942d.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20460,8 +20460,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "aberration",
       "arcane"
     ],
-    "src": "/assets/runtime/figure-watcher-prime.74d74f6fb183.webp",
-    "moves": "/assets/runtime/figure-watcher-prime-moves.a84b2ece730f.webp",
+    "src": "/assets/runtime/figure-watcher-prime.4a838e1f8790.webp",
+    "moves": "/assets/runtime/figure-watcher-prime-moves.888d973d942d.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20492,8 +20492,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "beast",
       "marsh"
     ],
-    "src": "/assets/runtime/figure-bog-titanling.95f4ead7ca86.webp",
-    "moves": "/assets/runtime/figure-bog-titanling-moves.0674295b078d.webp",
+    "src": "/assets/runtime/figure-bog-titanling.6fbc2eba0587.webp",
+    "moves": "/assets/runtime/figure-bog-titanling-moves.41f5efbe1f26.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20524,8 +20524,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "beast",
       "marsh"
     ],
-    "src": "/assets/runtime/figure-bog-titanling.95f4ead7ca86.webp",
-    "moves": "/assets/runtime/figure-bog-titanling-moves.0674295b078d.webp",
+    "src": "/assets/runtime/figure-bog-titanling.6fbc2eba0587.webp",
+    "moves": "/assets/runtime/figure-bog-titanling-moves.41f5efbe1f26.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20556,8 +20556,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "construct",
       "melee"
     ],
-    "src": "/assets/runtime/figure-iron-husk.bd577aaf49b7.webp",
-    "moves": "/assets/runtime/figure-iron-husk-moves.f193023739a9.webp",
+    "src": "/assets/runtime/figure-iron-husk.701b877f5f1f.webp",
+    "moves": "/assets/runtime/figure-iron-husk-moves.b6e3801020db.webp",
     "width": 320,
     "height": 320,
     "provenance": {
@@ -20588,8 +20588,8 @@ export const VISUAL_ASSETS = Object.freeze([
       "construct",
       "melee"
     ],
-    "src": "/assets/runtime/figure-iron-husk.bd577aaf49b7.webp",
-    "moves": "/assets/runtime/figure-iron-husk-moves.f193023739a9.webp",
+    "src": "/assets/runtime/figure-iron-husk.701b877f5f1f.webp",
+    "moves": "/assets/runtime/figure-iron-husk-moves.b6e3801020db.webp",
     "width": 320,
     "height": 320,
     "provenance": {

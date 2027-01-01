@@ -1006,6 +1006,7 @@ def griffin(feather='#3d8ff0', white='#ffffff', deep='#1f52b8', fur='#f2b14e', t
 def griffin_moves():
     """The brute's gait under half-open wings; the attack rears up with them spread wide, then pounces."""
     stand, walk, pounce = prowl(ear=5), trot(heavy=True, stride=.2, lift=.16), bite(reach=.2, crouch=.08, gape=30, rear=20, paw=.4)
+    super_pounce = bite(reach=.20, crouch=.12, gape=44, rear=26, paw=.50, wag=22)
 
     def idle(t):
         up = wave(t, -.08)
@@ -1018,7 +1019,11 @@ def griffin_moves():
     def attack(t):
         up = keys(t, (.28, 18), (.45, 14), (.6, -34), (.8, -6))
         return {**pounce(t), **_wings(30.6 + up, -14.9 + keys(t, (.28, 14), (.45, 12), (.6, -16)), 26 + keys(t, (.28, -6), (.45, -12), (.6, 10))), 'bell': {'rot': (keys(t, (.28, 16), (.45, -34), (.6, 24), (.8, -8)), 0, 0)}}
-    return {'idle': idle, 'walk': march, 'attack': attack}
+
+    def skill(t):
+        up = keys(t, (.28, 21), (.44, 16), (.6, -40), (.82, -10))
+        return {**super_pounce(t), **_wings(30.6 + up, -14.9 + keys(t, (.28, 15), (.44, 12), (.6, -20)), 26 + keys(t, (.28, -10), (.44, -14), (.6, 14))), 'bell': {'rot': (keys(t, (.28, 24), (.44, -46), (.6, 36), (.8, -12)), 0, 0)}}
+    return {'idle': idle, 'walk': march, 'attack': attack, 'skill': skill}
 
 
 # --- Moves for wings, bellies and hops ----------------------------------------------------------
@@ -1074,6 +1079,22 @@ def swoop(reach=.3, rise=.14, high=36, claws=0, gape=26):
     return attack
 
 
+def skill_swoop(reach=.30, rise=.13, high=36, claws=0, gape=42):
+    """Coils back with wings swept wide, then plunges steeply beak or talons first."""
+    def skill(t):
+        up = high + keys(t, (.28, 8), (.46, -high - 34), (.62, -high + 4), (.82, -12))
+        go = keys(t, (.28, -reach * .45), (.5, reach), (.64, reach * .85))
+        lean = keys(t, (.28, -32), (.5, 44 - claws * .72), (.66, 28 - claws * .4))
+        return {
+            **_wings(up, 6.7 * (up / high) if up > 0 else up * .45, 6 + keys(t, (.28, -18), (.5, 34))),
+            'body': {'loc': (0, -go, -.05 + keys(t, (.28, rise * .42), (.5, -rise * 1.15), (.66, -rise * .75))), 'rot': (lean, 0, 0)}, 'head': {'rot': (keys(t, (.28, 10), (.5, -12 + claws * .35), (.64, 14)), 0, 0)},
+            'jaw': {'rot': (3 + keys(t, (.28, 8), (.43, gape), (.57, -3)), 0, 0)}, 'tail': {'rot': (keys(t, (.28, -28), (.5, 34)), 0, 0)},
+            'footR': {'rot': (keys(t, (.28, 32), (.5, -max(claws, 34))), 0, 0)}, 'footL': {'rot': (keys(t, (.28, 32), (.5, -max(claws, 34))), 0, 0)},
+            'earR': {'rot': (keys(t, (.28, 16), (.5, -36)), 0, 0)}, 'earL': {'rot': (keys(t, (.28, 16), (.5, -36)), 0, 0)},
+        }
+    return skill
+
+
 def hop(reach=.2, high=.3):
     """A hare's bound: gather, spring off both hind legs, land on the front."""
     def walk(t):
@@ -1117,16 +1138,21 @@ def slither():
         go = keys(t, (.3, -.26), (.48, .52), (.6, .46), (.8, .08))
         return {'spine': {'points': coil(0, 0, (0, -go, keys(t, (.3, .16), (.48, -.2), (.6, -.22), (.8, 0))), .15 * keys(t, (.3, 1), (.5, 0)))},
                 'head': {'rot': (keys(t, (.3, -14), (.44, -16), (.58, 12), (.8, 2)), 0, 0)}, 'jaw': {'rot': (4 + keys(t, (.3, 16), (.44, 52), (.58, -2)), 0, 0)}, 'tongue': {'scale': (1, max(.05, .55 + keys(t, (.3, -.5), (.6, -.5))), 1)}}
-    return {'idle': idle, 'walk': walk, 'attack': attack}
+
+    def skill(t):
+        go = keys(t, (.28, -.28), (.48, .54), (.62, .48), (.82, .08))
+        return {'spine': {'points': coil(0, 0, (0, -go, keys(t, (.28, .14), (.48, -.24), (.62, -.26), (.82, 0))), .22 * keys(t, (.28, 1), (.5, 0)))},
+                'head': {'rot': (keys(t, (.28, -24), (.44, -22), (.58, 18), (.82, 4)), 0, 0)}, 'jaw': {'rot': (4 + keys(t, (.28, 28), (.44, 64), (.58, -2)), 0, 0)}, 'tongue': {'scale': (1, max(.05, .55 + keys(t, (.28, -.5), (.6, -.5))), 1)}}
+    return {'idle': idle, 'walk': walk, 'attack': attack, 'skill': skill}
 
 
-def snap(reach=.2):
+def snap(reach=.2, gape=40):
     """A turtle's strike: draws the head in, then shoots it out."""
     def attack(t):
         out = keys(t, (.3, -.8), (.46, 1), (.58, .9), (.8, .1))
         return {
             'body': {'loc': (0, -reach * .5 * out, keys(t, (.3, -.07), (.46, .05), (.6, 0))), 'rot': (keys(t, (.3, 3), (.46, -8), (.6, 2)), 0, 0)}, 'shell': {'rot': (keys(t, (.3, 5), (.46, -4)), 0, 0)},
-            'neck': {'loc': (0, -reach * out, .03 * out)}, 'head': {'rot': (keys(t, (.3, 10), (.43, -16), (.57, 14), (.8, 2)), 0, 0)}, 'jaw': {'rot': (keys(t, (.3, 6), (.43, 40), (.57, -2)), 0, 0)},
+            'neck': {'loc': (0, -reach * out, .03 * out)}, 'head': {'rot': (keys(t, (.3, 10), (.43, -16), (.57, 14), (.8, 2)), 0, 0)}, 'jaw': {'rot': (keys(t, (.3, 6), (.43, gape), (.57, -2)), 0, 0)},
             'FR': {'foot': (keys(t, (.46, .1), (.6, .1)), .08 * keys(t, (.3, 0), (.4, 1), (.5, 0)))}, 'FL': {'foot': (keys(t, (.46, .08), (.6, .08)), 0)}, 'HR': {'foot': (0, 0)}, 'HL': {'foot': (0, 0)}, 'tail': {'pitch': keys(t, (.3, 20), (.5, -10)), 'yaw': keys(t, (.3, 16), (.5, -16))},
         }
     return attack
